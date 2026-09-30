@@ -332,7 +332,10 @@ pub fn generate_natural(
                 "bare_rock" | "ridge" | "cliff" => STONE,
                 "blockfield" | "mountain_range" | "saddle" => ANDESITE, // Rocha bruta
                 "glacier" => PACKED_ICE,
-                "mud" | "wetland" => MUD,
+                "mud" => MUD,
+                // Campo úmido: o chão-base é capim; lama, musgo e poças entram
+                // pela mistura de `wetland_mix` (mais abaixo).
+                "wetland" => GRASS_BLOCK,
                 "shrubbery" | "tundra" | "hill" => GRASS_BLOCK,
                 _ => GRASS_BLOCK,
             };
@@ -658,36 +661,60 @@ pub fn generate_natural(
                         }
                     }
                     "wetland" => {
-                        let base_block = if rng.random_bool(0.4) {
+                        // Campo úmido: capim dominante, musgo, lama e poças
+                        // esparsas (`WETLAND_MIX`); brejo/pântano mapeado como
+                        // tal fica mais encharcado. Antes era 60% lama, 40%
+                        // musgo e 30% d'água em TODA área úmida — do alto, o
+                        // campo úmido ao sul da EPTG virava um espelho cinza
+                        // onde a ortofoto mostra capim verde.
+                        let (moss, mud, water) = wetland_mix(element.tags().get("wetland"));
+                        let roll: f64 = rng.random();
+                        let base_block = if roll < water {
+                            WATER
+                        } else if roll < water + mud {
+                            MUD
+                        } else if roll < water + mud + moss {
                             MOSS_BLOCK
                         } else {
-                            MUD
+                            GRASS_BLOCK
                         };
-                        editor.set_block_absolute(
-                            base_block,
-                            x,
-                            ground_y,
-                            z,
-                            Some(&[GRASS_BLOCK, MUD]),
-                            None,
-                        );
-                        if rng.random_bool(0.3) {
+                        if base_block != GRASS_BLOCK {
                             editor.set_block_absolute(
-                                WATER,
+                                base_block,
                                 x,
                                 ground_y,
                                 z,
-                                Some(&[MUD, MOSS_BLOCK]),
+                                Some(&[GRASS_BLOCK, MUD]),
                                 None,
                             );
-                        } else if rng.random_bool(0.6) {
-                            editor.set_block_if_absent_absolute(SHORT_GRASS, x, ground_y + 1, z);
+                        }
+                        if base_block == GRASS_BLOCK || base_block == MOSS_BLOCK {
+                            if rng.random_bool(0.5) {
+                                editor.set_block_if_absent_absolute(
+                                    SHORT_GRASS,
+                                    x,
+                                    ground_y + 1,
+                                    z,
+                                );
+                            } else if rng.random_bool(0.1) {
+                                editor.set_block_if_absent_absolute(FERN, x, ground_y + 1, z);
+                            }
                         }
                     }
                     _ => {}
                 }
             }
         }
+    }
+}
+
+/// Frações (musgo, lama, água) do chão de uma área úmida pelo subtipo
+/// `wetland=*`; o resto é capim. Sem subtipo (o caso do Guará) é campo úmido.
+fn wetland_mix(kind: Option<&String>) -> (f64, f64, f64) {
+    match kind.map(String::as_str) {
+        Some("marsh" | "reedbed" | "swamp" | "bog" | "fen") => (0.25, 0.25, 0.15),
+        Some("wet_meadow") | None => (0.15, 0.08, 0.03),
+        Some(_) => (0.20, 0.12, 0.05),
     }
 }
 
@@ -737,5 +764,23 @@ pub fn generate_natural_from_relation(
                 );
             }
         }
+    }
+}
+
+#[cfg(test)]
+mod wetland_tests {
+    use super::*;
+
+    /// Campo úmido sem subtipo: capim domina, água é pontual; brejo mapeado
+    /// como tal é mais encharcado. Nenhuma combinação passa de 100%.
+    #[test]
+    fn wetland_mix_is_grass_dominated_unless_marsh() {
+        let (moss, mud, water) = wetland_mix(None);
+        assert!(1.0 - moss - mud - water > 0.7, "capim");
+        assert!(water < 0.05);
+        let marsh = "marsh".to_string();
+        let (m2, u2, w2) = wetland_mix(Some(&marsh));
+        assert!(w2 > water && u2 > mud);
+        assert!(m2 + u2 + w2 < 1.0);
     }
 }

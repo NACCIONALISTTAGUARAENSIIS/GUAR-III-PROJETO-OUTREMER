@@ -9,6 +9,7 @@ use crate::coordinate_system::geographic::LLBBox;
 use crate::element_processing::*;
 use crate::floodfill_cache::{BuildingFootprintBitmap, FloodFillCache};
 use crate::ground::Ground;
+use crate::land_cover::ObservedSurface;
 use crate::master_control::BesmSignal; // 🚨 A Ponte com a Telemetria
 use crate::osm_parser::{ProcessedElement, ProcessedMemberRole, ProcessedWay};
 use crate::progress::{emit_gui_progress_update, emit_open_mcworld_file};
@@ -42,6 +43,9 @@ pub struct GenerationOptions {
     // 🚨 RECONEXÃO: Liga a floresta ambiente procedural (tree::generate_chunk) no
     // Scanline. Calculado em main.rs a partir de `--terrain` e `--no-ambient-forest`.
     pub ambient_forest: bool,
+    // Cobertura do solo observada (ortofoto do GDF), se disponível — ver
+    // `land_cover.rs`. Consultada pelo passe de chão e pela floresta ambiente.
+    pub land_cover: Option<Arc<crate::land_cover::CoverageGrid>>,
     // 🚨 BESM-6: Canal de telemetria opcional para GUI/MasterControl
     pub telemetry_tx: Option<mpsc::Sender<BesmSignal>>,
 }
@@ -587,6 +591,26 @@ fn dispatch_element(
                     building_footprints,
                 );
                 dispatched_modules.push("leisure::from_relation");
+            } else if rel.tags.contains_key("highway")
+                && rel.tags.get("area").map(|s| s.as_str()) == Some("yes")
+            {
+                // Via-área com furos (rede de calçadas do GDF em volta de um
+                // miolo de quadra): `highways.rs` preenche pelo polígono
+                // complexo.
+                highways::generate_highways(
+                    editor,
+                    &element,
+                    args,
+                    highway_connectivity,
+                    flood_fill_cache,
+                    building_footprints,
+                    street_trees,
+                );
+                dispatched_modules.push("highways::area_relation");
+            } else if rel.tags.get("amenity").map(|s| s.as_str()) == Some("parking") {
+                // Estacionamento com canteiro interno (furo).
+                amenities::generate_amenities(editor, &element, args, flood_fill_cache);
+                dispatched_modules.push("amenities::parking_relation");
             }
         }
     }
@@ -803,6 +827,14 @@ pub fn generate_world_with_options(
     } else {
         None
     };
+    // Parques, gramados e vegetação mapeada: a floresta ambiente entra neles só onde a
+    // cobertura observada mostra mata ou Cerrado (ver `tree::generate_chunk`).
+    let soft_green = if options.ambient_forest && options.land_cover.is_some() {
+        Some(flood_fill_cache.collect_soft_green_coverage(&elements, &xzbbox))
+    } else {
+        None
+    };
+    let land_cover = options.land_cover.clone();
 
     let building_centroids = if args.city_boundaries {
         flood_fill_cache.collect_building_centroids(&elements)
@@ -811,7 +843,7 @@ pub fn generate_world_with_options(
     };
 
     let urban_lookup = if args.city_boundaries && !building_centroids.is_empty() {
-        urban_ground::compute_urban_ground_lookup(building_centroids, &xzbbox)
+        urban_ground::compute_urban_ground_from_footprints(&building_footprints, &xzbbox)
     } else {
         urban_ground::UrbanGroundLookup::empty()
     };
@@ -921,10 +953,19 @@ pub fn generate_world_with_options(
                                 // gramado de landuse, água) a substitui, como no Arnis,
                                 // onde o chão nascia depois dos elementos. Ver
                                 // `WorldEditor::terrain_surface_y`.
-                                let surface = if is_urban {
-                                    POLISHED_ANDESITE
-                                } else {
-                                    GRASS_BLOCK
+                                // A cobertura OBSERVADA decide (ortofoto do GDF:
+                                // mancha de solo exposto vira terra, pátio vira
+                                // andesito, vegetação vira grama); sem
+                                // observação, vale a heurística do chão urbano.
+                                let surface = match land_cover
+                                    .as_deref()
+                                    .map_or(ObservedSurface::Unknown, |c| c.surface(x, z))
+                                {
+                                    ObservedSurface::Vegetated => GRASS_BLOCK,
+                                    ObservedSurface::Bare => COARSE_DIRT,
+                                    ObservedSurface::Paved => POLISHED_ANDESITE,
+                                    ObservedSurface::Unknown if is_urban => POLISHED_ANDESITE,
+                                    ObservedSurface::Unknown => GRASS_BLOCK,
                                 };
                                 editor.set_terrain_surface_absolute(surface, x, ground_y, z);
                                 editor.set_block_if_absent_absolute(
@@ -1128,16 +1169,16 @@ pub fn generate_world_with_options(
             // `element_processing/tree.rs`) veja o chão real e não brote árvore em
             // cima de rua recém-pavimentada. `--no-ambient-forest` desliga.
             if options.ambient_forest {
+                let ambient = tree::AmbientContext {
+                    building_footprints: Some(&building_footprints),
+                    mapped_areas: mapped_areas.as_ref(),
+                    road_verges: road_verges.as_ref(),
+                    soft_green: soft_green.as_ref(),
+                    land_cover: land_cover.as_deref(),
+                };
                 for cx in chunk_min_x..=chunk_max_x {
                     for cz in chunk_min_z..=chunk_max_z {
-                        tree::generate_chunk(
-                            cx,
-                            cz,
-                            Some(&building_footprints),
-                            mapped_areas.as_ref(),
-                            road_verges.as_ref(),
-                            &mut editor,
-                        );
+                        tree::generate_chunk(cx, cz, &ambient, &mut editor);
                     }
                 }
             }

@@ -1,5 +1,33 @@
 ATENÇÃO: aqui serão dispostos todos os changelogs, tudo o que foi mudado, por que, razão etc de forma extremamente documentada
 
+## 2026-09-30 — Vista de cima: cobertura do solo observada na ortofoto do GDF
+
+Detalhes, calibração e medições em `docs/QUALIDADE_GERACAO.md` (Parte VI,
+§34–§37). O Guará gerado comparado pixel a pixel com a ortofoto oficial do GDF
+(voo 2021, 0,5 m), com o 3D do Google Earth e o Street View de conferência.
+
+1. **Cobertura observada** (`land_cover.rs` e `providers/ortofoto_provider.rs`
+   novos; `main.rs`, `args.rs`): a ortofoto do bbox é baixada (com cache) e
+   classificada em mata, Cerrado, gramado, campo seco, solo exposto e
+   pavimento, numa grade em espaço de blocos. Ligada com `--terrain`;
+   `--no-land-cover` desliga.
+2. **Floresta ambiente guiada pela foto** (`tree.rs`, `floodfill_cache.rs`,
+   `data_processing.rs`): mata onde a foto mostra mata — inclusive em pátio de
+   quadra e parque mapeado —, Cerrado onde há Cerrado, nada em gramado, solo e
+   pavimento; tronco longe da borda da mancha para a copa fechar no contorno
+   real.
+3. **Chão** (`data_processing.rs`, `urban_ground.rs`, `landuse.rs`): a
+   superfície observada decide (terra, andesito, grama); a heurística urbana
+   passa a usar a cobertura construída real (≥ 45% numa janela de 60 m,
+   medido na foto); `landuse=residential` não pinta mais grama por cima.
+4. **Furos de polígono** (`geojson_provider.rs`, `highways.rs`,
+   `amenities.rs`, `data_processing.rs`): calçadas, edificações,
+   estacionamentos, jardins e matas do GDF com furo ou em várias partes são
+   lidos por inteiro; via-área e estacionamento preenchem respeitando os
+   furos.
+5. **Campo úmido** (`natural.rs`): capim com musgo, lama e poças esparsas, em
+   vez de lama e água em 100% da área.
+
 ## 2026-09-30 — Street View: o gerado contra a rua real
 
 Detalhes, metodologia e medições em `docs/QUALIDADE_GERACAO.md` (Parte V,

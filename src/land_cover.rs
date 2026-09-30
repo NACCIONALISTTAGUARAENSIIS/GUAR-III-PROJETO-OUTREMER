@@ -1,0 +1,470 @@
+//! Cobertura do solo OBSERVADA — o que a foto aérea mostra em cada ponto.
+//!
+//! Até aqui, onde o dado vetorial (OSM/GDF) não dizia nada, o motor decidia o
+//! chão e a vegetação por heurística: a floresta ambiente sorteava mata,
+//! Cerrado ou campo por ruído de Perlin (`tree::generate_chunk`), e o "chão
+//! urbano" punha andesito em volta de qualquer grupo de construções
+//! (`urban_ground.rs`). Comparando o Guará gerado com a ortofoto oficial do GDF
+//! (voo 2021, 0,5 m), o resultado divergia justamente no que não está mapeado:
+//! o Parque Ecológico do Guará (mata de galeria e Cerrado) saía como gramado
+//! liso; as chácaras do Park Way, com jardins e pomares, saíam com nuvens de
+//! andesito; e o miolo arborizado das quadras saía pelado.
+//!
+//! Este módulo guarda a cobertura observada numa grade densa em espaço de
+//! BLOCOS (a mesma de `XZBBox`), montada a partir de uma ortofoto classificada
+//! por `providers::ortofoto_provider`. Quem desenha (chão, floresta ambiente)
+//! consulta `CoverageGrid::get`; onde a classe é `UNKNOWN` (sombra, fora da
+//! cobertura da foto, `--offline`), vale o comportamento anterior.
+
+use crate::coordinate_system::cartesian::{XZBBox, XZPoint};
+use crate::coordinate_system::transformation::CoordTransformer;
+
+/// Sem observação: sombra, pixel ambíguo, fora da foto.
+pub const UNKNOWN: u8 = 0;
+/// Copa densa (mata de galeria, cerradão, árvore adulta isolada).
+pub const FOREST: u8 = 1;
+/// Cerrado/arbustivo: vegetação oliva, escura e texturizada.
+pub const SAVANNA: u8 = 2;
+/// Gramado verde (parque, canteiro, campo irrigado).
+pub const LAWN: u8 = 3;
+/// Campo seco (capim palha).
+pub const DRY_FIELD: u8 = 4;
+/// Solo exposto (latossolo vermelho, obra, trilha). Telhado cerâmico tem a
+/// MESMA cor: o chão de prédio é sempre decidido pelo próprio prédio.
+pub const BARE_SOIL: u8 = 5;
+/// Cinza/branco de baixa saturação: pavimento, pátio, laje.
+pub const PAVED: u8 = 6;
+
+/// Classifica um pixel RGB da ortofoto. Limiar calibrado em manchas
+/// conhecidas da ortofoto GDF 2021 do Guará (mediana de 30 × 30 px):
+///
+/// | mancha                 | H (°) | S    | V    |
+/// |------------------------|-------|------|------|
+/// | mata de galeria        | 110   | 0,56 | 0,10 |
+/// | Cerrado (sentido estr.)| 54–65 | 0,33–0,50 | 0,24–0,41 |
+/// | campo seco             | 38–42 | 0,31–0,42 | 0,30–0,33 |
+///
+/// A ordem das regras importa (as de baixo sobrescrevem): é a mesma do
+/// script de auditoria que mede a concordância mundo × foto (Parte VI de
+/// `docs/QUALIDADE_GERACAO.md`).
+pub fn classify_rgb(r: u8, g: u8, b: u8) -> u8 {
+    let (r, g, b) = (f32::from(r), f32::from(g), f32::from(b));
+    let max = r.max(g).max(b);
+    let min = r.min(g).min(b);
+    let v = max / 255.0;
+    let s = if max > 0.0 { (max - min) / max } else { 0.0 };
+    let delta = max - min;
+    let h = if delta <= f32::EPSILON {
+        0.0
+    } else if max == r {
+        (60.0 * ((g - b) / delta)).rem_euclid(360.0)
+    } else if max == g {
+        60.0 * ((b - r) / delta) + 120.0
+    } else {
+        60.0 * ((r - g) / delta) + 240.0
+    };
+
+    let mut class = UNKNOWN;
+    let green = (75.0..=170.0).contains(&h) && s > 0.12;
+    if green && v < 0.22 {
+        class = FOREST;
+    }
+    if (45.0..75.0).contains(&h) && s > 0.20 {
+        class = SAVANNA;
+    }
+    if green && v >= 0.22 {
+        class = LAWN;
+    }
+    if (30.0..45.0).contains(&h) && s > 0.20 && s < 0.50 && v < 0.45 {
+        class = DRY_FIELD;
+    }
+    // Vermelho também do lado de lá do círculo (H ≥ 345°).
+    let red = h < 30.0 || h >= 345.0;
+    if (red || (h < 45.0 && s >= 0.5)) && s > 0.35 && v > 0.30 {
+        class = BARE_SOIL;
+    }
+    if s <= 0.14 && v > 0.30 && class == UNKNOWN {
+        class = PAVED;
+    }
+    class
+}
+
+/// Raster de classes em graus (plate carrée), linha 0 no norte.
+pub struct PixelRaster {
+    /// Longitude da borda oeste e latitude da borda norte do pixel (0, 0).
+    pub west: f64,
+    pub north: f64,
+    /// Tamanho do pixel em graus.
+    pub dlon: f64,
+    pub dlat: f64,
+    pub width: usize,
+    pub height: usize,
+    pub classes: Vec<u8>,
+}
+
+impl PixelRaster {
+    /// Classe no ponto (lat, lon); `UNKNOWN` fora do raster.
+    pub fn sample(&self, lat: f64, lon: f64) -> u8 {
+        let col = ((lon - self.west) / self.dlon).floor();
+        let row = ((self.north - lat) / self.dlat).floor();
+        if col < 0.0 || row < 0.0 {
+            return UNKNOWN;
+        }
+        let (col, row) = (col as usize, row as usize);
+        if col >= self.width || row >= self.height {
+            return UNKNOWN;
+        }
+        self.classes[row * self.width + col]
+    }
+}
+
+/// Superfície do chão decidida pela cobertura observada (ver
+/// `CoverageGrid::surface`).
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+pub enum ObservedSurface {
+    /// Sem observação: vale a heurística (chão urbano ou grama).
+    Unknown,
+    /// Vegetação (mata, Cerrado, gramado, campo seco): grama.
+    Vegetated,
+    /// Solo exposto: terra.
+    Bare,
+    /// Pavimento: andesito.
+    Paved,
+}
+
+/// Janela (células) do preenchimento de sombra e da moda de superfície:
+/// 5 × 5 células de 2 blocos ≈ 7,5 m.
+const SMOOTH_RADIUS: i32 = 2;
+/// Fração mínima de células conhecidas na janela para preencher uma sombra.
+const FILL_MIN_KNOWN: usize = 8;
+
+/// Cobertura observada por célula de `cell` × `cell` blocos, cobrindo o
+/// `XZBBox` do mundo. Densa (1 byte por célula): o Guará inteiro com célula de
+/// 2 blocos cabe em ~12 MB (mais outro tanto para a superfície suavizada).
+pub struct CoverageGrid {
+    min_x: i32,
+    min_z: i32,
+    cell: i32,
+    width: usize,
+    height: usize,
+    data: Vec<u8>,
+    surface: Vec<ObservedSurface>,
+    /// Distância (em células, métrica de xadrez) de cada célula de mata até a
+    /// célula não-mata mais próxima; 0 fora da mata. Ver `canopy_depth`.
+    canopy_depth: Vec<u8>,
+}
+
+impl CoverageGrid {
+    /// Amostra `raster` no centro de cada célula, levando o centro de volta a
+    /// lat/lon pela inversa da MESMA projeção do motor
+    /// (`CoordTransformer::inverse_transform`) — assim a grade fica alinhada aos
+    /// blocos que o resto do motor desenha, sem supor que graus e blocos sejam
+    /// proporcionais.
+    pub fn from_raster(
+        xzbbox: &XZBBox,
+        transformer: &CoordTransformer,
+        raster: &PixelRaster,
+        cell: i32,
+    ) -> Self {
+        let cell = cell.max(1);
+        let width = ((xzbbox.max_x() - xzbbox.min_x()) / cell + 1) as usize;
+        let height = ((xzbbox.max_z() - xzbbox.min_z()) / cell + 1) as usize;
+        let mut data = vec![UNKNOWN; width * height];
+        for row in 0..height {
+            for col in 0..width {
+                let x = xzbbox.min_x() + col as i32 * cell + cell / 2;
+                let z = xzbbox.min_z() + row as i32 * cell + cell / 2;
+                if let Ok(ll) = transformer.inverse_transform(XZPoint::new(x, z)) {
+                    data[row * width + col] = raster.sample(ll.lat(), ll.lng());
+                }
+            }
+        }
+        let data = fill_shadows(&data, width, height);
+        let surface = smooth_surface(&data, width, height);
+        let canopy_depth = chessboard_depth(&data, width, height, FOREST);
+        Self {
+            min_x: xzbbox.min_x(),
+            min_z: xzbbox.min_z(),
+            cell,
+            width,
+            height,
+            data,
+            surface,
+            canopy_depth,
+        }
+    }
+
+    /// Profundidade da mancha de mata no bloco `(x, z)`, em BLOCOS: a
+    /// distância até a borda da copa observada (0 fora da mata). Quem planta
+    /// usa isso para pôr o tronco longe da borda — a copa de uma árvore do
+    /// motor abre ~5 blocos em volta do tronco; com o tronco na borda, a mancha
+    /// gerada saía ~5 blocos mais larga que a real (no Guará, o dobro da
+    /// cobertura de copa da foto).
+    #[inline]
+    pub fn canopy_depth(&self, x: i32, z: i32) -> i32 {
+        self.index(x, z)
+            .map_or(0, |i| i32::from(self.canopy_depth[i]) * self.cell)
+    }
+
+    #[inline]
+    fn index(&self, x: i32, z: i32) -> Option<usize> {
+        let col = (x - self.min_x).div_euclid(self.cell);
+        let row = (z - self.min_z).div_euclid(self.cell);
+        if col < 0 || row < 0 || col as usize >= self.width || row as usize >= self.height {
+            return None;
+        }
+        Some(row as usize * self.width + col as usize)
+    }
+
+    /// Superfície observada no bloco `(x, z)`: a moda da vizinhança de ~7,5 m
+    /// (ver `smooth_surface`), para uma mancha de solo ou pátio real virar
+    /// chão, e um pixel solto de cinza num gramado não virar andesito.
+    #[inline]
+    pub fn surface(&self, x: i32, z: i32) -> ObservedSurface {
+        self.index(x, z)
+            .map_or(ObservedSurface::Unknown, |i| self.surface[i])
+    }
+
+    /// Classe observada no bloco `(x, z)` (coordenadas absolutas); `UNKNOWN`
+    /// fora da grade.
+    #[inline]
+    pub fn get(&self, x: i32, z: i32) -> u8 {
+        self.index(x, z).map_or(UNKNOWN, |i| self.data[i])
+    }
+
+    /// Fração das células com cada classe (diagnóstico para o log).
+    pub fn class_fractions(&self) -> [f64; 7] {
+        let mut counts = [0usize; 7];
+        for &c in &self.data {
+            counts[(c as usize).min(6)] += 1;
+        }
+        let total = self.data.len().max(1) as f64;
+        counts.map(|n| n as f64 / total)
+    }
+}
+
+/// Sombras e pixels ambíguos (`UNKNOWN`) recebem a classe mais comum entre as
+/// células conhecidas da janela 5 × 5, se houver ao menos `FILL_MIN_KNOWN`
+/// delas. O interior da mata de galeria tem muita sombra de copa: sem isso,
+/// metade dela voltaria para a heurística de ruído.
+fn fill_shadows(data: &[u8], width: usize, height: usize) -> Vec<u8> {
+    let mut out = data.to_vec();
+    for row in 0..height {
+        for col in 0..width {
+            if data[row * width + col] != UNKNOWN {
+                continue;
+            }
+            let mut counts = [0usize; 7];
+            for dz in -SMOOTH_RADIUS..=SMOOTH_RADIUS {
+                for dx in -SMOOTH_RADIUS..=SMOOTH_RADIUS {
+                    let (r, c) = (row as i32 + dz, col as i32 + dx);
+                    if r < 0 || c < 0 || r as usize >= height || c as usize >= width {
+                        continue;
+                    }
+                    let v = data[r as usize * width + c as usize] as usize;
+                    if v != UNKNOWN as usize && v < 7 {
+                        counts[v] += 1;
+                    }
+                }
+            }
+            let known: usize = counts.iter().sum();
+            if known >= FILL_MIN_KNOWN {
+                let (best, _) = counts
+                    .iter()
+                    .enumerate()
+                    .max_by_key(|&(_, n)| *n)
+                    .unwrap_or((0, &0));
+                out[row * width + col] = best as u8;
+            }
+        }
+    }
+    out
+}
+
+/// Distância de xadrez (8-vizinhança) de cada célula da classe `class` até a
+/// célula de outra classe mais próxima, em duas varreduras (Rosenfeld &
+/// Pfaltz). Células de outra classe valem 0; a borda da grade conta como
+/// fora.
+fn chessboard_depth(data: &[u8], width: usize, height: usize, class: u8) -> Vec<u8> {
+    let mut d = vec![0u8; data.len()];
+    let at = |d: &[u8], r: isize, c: isize| -> u8 {
+        if r < 0 || c < 0 || r as usize >= height || c as usize >= width {
+            0
+        } else {
+            d[r as usize * width + c as usize]
+        }
+    };
+    for r in 0..height as isize {
+        for c in 0..width as isize {
+            let i = r as usize * width + c as usize;
+            if data[i] != class {
+                continue;
+            }
+            let m = at(&d, r - 1, c - 1)
+                .min(at(&d, r - 1, c))
+                .min(at(&d, r - 1, c + 1))
+                .min(at(&d, r, c - 1));
+            d[i] = m.saturating_add(1);
+        }
+    }
+    for r in (0..height as isize).rev() {
+        for c in (0..width as isize).rev() {
+            let i = r as usize * width + c as usize;
+            if data[i] != class {
+                continue;
+            }
+            let m = at(&d, r + 1, c + 1)
+                .min(at(&d, r + 1, c))
+                .min(at(&d, r + 1, c - 1))
+                .min(at(&d, r, c + 1));
+            d[i] = d[i].min(m.saturating_add(1));
+        }
+    }
+    d
+}
+
+fn surface_of(class: u8) -> ObservedSurface {
+    match class {
+        FOREST | SAVANNA | LAWN | DRY_FIELD => ObservedSurface::Vegetated,
+        BARE_SOIL => ObservedSurface::Bare,
+        PAVED => ObservedSurface::Paved,
+        _ => ObservedSurface::Unknown,
+    }
+}
+
+/// Moda da superfície na janela 5 × 5 (≈ 7,5 m). Empate ou maioria
+/// desconhecida → `Unknown`.
+fn smooth_surface(data: &[u8], width: usize, height: usize) -> Vec<ObservedSurface> {
+    let mut out = vec![ObservedSurface::Unknown; data.len()];
+    for row in 0..height {
+        for col in 0..width {
+            // Vegetated, Bare, Paved, Unknown
+            let mut counts = [0usize; 4];
+            for dz in -SMOOTH_RADIUS..=SMOOTH_RADIUS {
+                for dx in -SMOOTH_RADIUS..=SMOOTH_RADIUS {
+                    let (r, c) = (row as i32 + dz, col as i32 + dx);
+                    if r < 0 || c < 0 || r as usize >= height || c as usize >= width {
+                        continue;
+                    }
+                    let idx = match surface_of(data[r as usize * width + c as usize]) {
+                        ObservedSurface::Vegetated => 0,
+                        ObservedSurface::Bare => 1,
+                        ObservedSurface::Paved => 2,
+                        ObservedSurface::Unknown => 3,
+                    };
+                    counts[idx] += 1;
+                }
+            }
+            let (best, n) = counts
+                .iter()
+                .enumerate()
+                .max_by_key(|&(_, n)| *n)
+                .map(|(i, n)| (i, *n))
+                .unwrap_or((3, 0));
+            let tie = counts.iter().filter(|&&c| c == n).count() > 1;
+            out[row * width + col] = if tie {
+                ObservedSurface::Unknown
+            } else {
+                match best {
+                    0 => ObservedSurface::Vegetated,
+                    1 => ObservedSurface::Bare,
+                    2 => ObservedSurface::Paved,
+                    _ => ObservedSurface::Unknown,
+                }
+            };
+        }
+    }
+    out
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::coordinate_system::geographic::LLBBox;
+
+    /// As manchas de calibração caem nas classes esperadas (RGB médio medido
+    /// na ortofoto GDF 2021 do Guará).
+    #[test]
+    fn calibration_patches_are_classified() {
+        assert_eq!(classify_rgb(13, 25, 11), FOREST, "mata de galeria");
+        assert_eq!(classify_rgb(17, 31, 15), FOREST, "mata de galeria 2");
+        assert_eq!(classify_rgb(67, 65, 35), SAVANNA, "Cerrado");
+        assert_eq!(classify_rgb(75, 64, 43), DRY_FIELD, "campo seco");
+        assert_eq!(classify_rgb(110, 160, 70), LAWN, "gramado");
+        assert_eq!(classify_rgb(190, 95, 50), BARE_SOIL, "latossolo vermelho");
+        assert_eq!(classify_rgb(150, 150, 152), PAVED, "concreto");
+        assert_eq!(classify_rgb(0, 0, 0), UNKNOWN, "fora da foto");
+        assert_eq!(classify_rgb(20, 20, 22), UNKNOWN, "sombra");
+    }
+
+    /// A grade amostra o raster pela projeção do motor: um raster com metade
+    /// oeste mata e metade leste pavimento vira uma grade com a mesma divisa.
+    #[test]
+    fn grid_follows_the_engine_projection() {
+        let llbbox = LLBBox::new(-15.8200, -47.9800, -15.8100, -47.9700).unwrap();
+        let (transformer, xzbbox) = CoordTransformer::llbbox_to_xzbbox(&llbbox, 1.33).unwrap();
+        let (w, h) = (100usize, 100usize);
+        let mut classes = vec![PAVED; w * h];
+        for row in 0..h {
+            for col in 0..w / 2 {
+                classes[row * w + col] = FOREST;
+            }
+        }
+        let raster = PixelRaster {
+            west: -47.98,
+            north: -15.81,
+            dlon: 0.01 / w as f64,
+            dlat: 0.01 / h as f64,
+            width: w,
+            height: h,
+            classes,
+        };
+        let grid = CoverageGrid::from_raster(&xzbbox, &transformer, &raster, 2);
+        let mid_lon = transformer.transform_point(
+            crate::coordinate_system::geographic::LLPoint::new(-15.815, -47.975).unwrap(),
+        );
+        let z = mid_lon.z;
+        assert_eq!(grid.get(mid_lon.x - 20, z), FOREST);
+        assert_eq!(grid.get(mid_lon.x + 20, z), PAVED);
+        assert_eq!(grid.get(xzbbox.max_x() + 100, z), UNKNOWN, "fora da grade");
+        let f = grid.class_fractions();
+        assert!((f[FOREST as usize] - 0.5).abs() < 0.05, "{f:?}");
+        assert_eq!(grid.surface(mid_lon.x - 20, z), ObservedSurface::Vegetated);
+        assert_eq!(grid.surface(mid_lon.x + 20, z), ObservedSurface::Paved);
+    }
+
+    /// Profundidade de xadrez: 1 na borda da mancha, crescendo para dentro.
+    #[test]
+    fn canopy_depth_grows_inward() {
+        let (w, h) = (7usize, 7usize);
+        let mut data = vec![LAWN; w * h];
+        for r in 1..6 {
+            for c in 1..6 {
+                data[r * w + c] = FOREST;
+            }
+        }
+        let d = chessboard_depth(&data, w, h, FOREST);
+        assert_eq!(d[0], 0);
+        assert_eq!(d[w + 1], 1, "borda");
+        assert_eq!(d[2 * w + 2], 2);
+        assert_eq!(d[3 * w + 3], 3, "centro");
+    }
+
+    /// Sombra dentro da mata vira mata; um pixel solto de pavimento no gramado
+    /// não muda a superfície (moda 5 × 5).
+    #[test]
+    fn shadows_are_filled_and_speckles_smoothed() {
+        let (w, h) = (9usize, 9usize);
+        let mut data = vec![FOREST; w * h];
+        data[4 * w + 4] = UNKNOWN;
+        data[2 * w + 2] = PAVED;
+        let filled = fill_shadows(&data, w, h);
+        assert_eq!(filled[4 * w + 4], FOREST);
+        let surf = smooth_surface(&filled, w, h);
+        assert_eq!(surf[2 * w + 2], ObservedSurface::Vegetated);
+        // Poucas células conhecidas: a sombra continua desconhecida.
+        let mut sparse = vec![UNKNOWN; w * h];
+        sparse[0] = FOREST;
+        assert_eq!(fill_shadows(&sparse, w, h)[4 * w + 4], UNKNOWN);
+    }
+}

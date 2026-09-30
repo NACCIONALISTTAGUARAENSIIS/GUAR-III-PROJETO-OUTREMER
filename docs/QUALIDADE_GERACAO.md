@@ -1089,3 +1089,222 @@ gerações; v4 = commit 886c07c, v8 = esta parte.
 Guará I+II v5–v8 sobre os mesmos arquivos (≈ 7 min 40 s cada); renders dos 7
 pontos em cada uma. Evolução intermediária dos troncos sobre piso: v4 572 →
 v7 253 (gabarito na escrita) → v8 86 (leito limpa o gabarito ao ser gravado).
+
+---
+
+# Parte VI — Vista de cima: ortofoto oficial do GDF × mundo gerado
+
+A Parte V comparou o mundo com a rua. Esta compara com a **foto aérea
+oficial**: o geoportal do DF (`www.geoservicos.ide.df.gov.br`, pasta
+`Imagens`) publica ortofotos como ArcGIS ImageServer. O voo 2021 (`2021_50CM`,
+0,5 m/px) cobre o DF inteiro; os de 2023/2024 (8 cm) ainda não cobrem o
+Guará. O serviço reprojeta sob demanda (`exportImage` em EPSG:4326), então a
+foto sai na mesma geometria do mapa do motor (`arnis_world_map.png`, 1 px por
+bloco) e as duas imagens se sobrepõem pixel a pixel. O Google Earth (3D
+fotogramétrico de 2024) e o Street View entram como conferência dos volumes e
+do chão.
+
+## Metodologia
+
+1. **Classificação da ortofoto** em cobertura do solo por matiz, saturação e
+   brilho, com limiar calibrado em manchas conhecidas (mediana de 30 × 30 px):
+
+   | mancha                  | H (°) | S         | V         | classe       |
+   |-------------------------|-------|-----------|-----------|--------------|
+   | mata de galeria         | 110   | 0,56      | 0,10      | mata         |
+   | Cerrado                 | 54–65 | 0,33–0,50 | 0,24–0,41 | cerrado      |
+   | campo seco              | 38–42 | 0,31–0,42 | 0,30–0,33 | campo seco   |
+   | gramado verde           | 75–170| > 0,12    | ≥ 0,22    | gramado      |
+   | latossolo / cerâmica    | < 30  | > 0,35    | > 0,30    | solo         |
+   | concreto, laje, asfalto claro | — | ≤ 0,14 | > 0,30  | pavimento    |
+
+   Telhado cerâmico e solo exposto têm a mesma cor; na comparação, os
+   26.555 polígonos de edificação do GDF são mascarados (dilatados 3 m).
+2. **Classes do mundo** (`world_classes.py`, fora do repositório): bloco do
+   topo de cada coluna em relação à cota do chão — copa, sub-bosque, gramado,
+   solo, pavimento, construído, água.
+3. **Concordância** (`cover_compare.py`) fora dos prédios e dos pixels
+   indefinidos da foto: recall e precisão de copa (mundo × mata da foto),
+   solo exposto, pavimento, e "falso pavimento" (andesito onde a foto mostra
+   vegetação).
+4. **Calibração do chão urbano**: a fração do espaço SEM prédio que é
+   vegetação na foto, por faixa de cobertura construída (janela de 60 m).
+
+## 34. Vegetação decidida por ruído, não pelo que existe
+
+**Sintoma.** O Parque Ecológico do Guará (mata de galeria na grota, Cerrado
+na encosta) saía como gramado liso de dois tons; o miolo arborizado das
+quadras, sem árvore; a floresta ambiente punha mata onde a foto mostra campo
+e campo onde há mata. Na v8: a cobertura total de copa batia (22,8% × 23,5%),
+mas o lugar não — recall 43%, precisão 42%.
+
+**Causa.** Onde o dado vetorial não descreve a vegetação, a floresta ambiente
+(`tree::generate_chunk`) sorteava mata, Cerrado ou campo por ruído de Perlin;
+área mapeada (parque, `natural=scrub`, residencial) ficava de fora. O caminho
+de bioma real (MapBiomas/IBGE, `vegetation_provider.rs`) existia mas nunca
+alimentou a floresta ambiente, e foi desenhado para raster de 30 m guardado
+por bloco num `FxHashMap` — inviável para uma fonte fina.
+
+**Correção.**
+- `providers/ortofoto_provider.rs` (novo): baixa a ortofoto `2021_50CM` do
+  bbox em ladrilhos de 2.048 px a 1,5 m/px (PNG — o serviço recusa JPEG),
+  com cache em `<cache_dir>/gdf_ortofoto/` (`--offline` usa só o cache), e
+  classifica cada pixel.
+- `land_cover.rs` (novo): `classify_rgb` (o classificador acima);
+  `CoverageGrid`, grade densa em espaço de BLOCOS (célula de 2 blocos, ~12 MB
+  para o Guará) amostrada pela inversa da projeção do motor
+  (`CoordTransformer::inverse_transform`); sombra preenchida pela classe
+  majoritária da vizinhança 5 × 5 (`fill_shadows` — o interior da mata tem
+  muita sombra de copa); superfície suavizada pela moda 5 × 5
+  (`ObservedSurface`); profundidade de xadrez de cada célula de mata até a
+  borda da mancha (`canopy_depth`).
+- `main.rs`/`args.rs`: ligada por padrão com `--terrain` (como a elevação
+  SRTM), `--no-land-cover` desliga; falha de rede ou área fora da foto
+  degradam para as heurísticas com aviso no log.
+- `tree::generate_chunk` (`AmbientContext`): **mata observada** vira árvore
+  em qualquer chão verde fora do afastamento de prédio — inclusive em pátio
+  de quadra e parque mapeado —, com o tronco a ≥ 4 blocos da borda da mancha
+  (`CANOPY_TRUNK_MIN_DEPTH`) e troncos a ≥ 6 blocos entre si
+  (`OBSERVED_CANOPY_MIN_DIST2`), porque a copa do motor abre ~9 blocos;
+  espécie nativa no mato, de arborização na cidade (ipês em 1/8), nunca ao
+  lado de tronco existente. **Cerrado observado** mantém o Cerrado procedural,
+  em chão livre e em vegetação mapeada (`collect_soft_green_coverage`:
+  parque, reserva, gramado e `natural=*` de vegetação). **Campo seco**: tufos
+  esparsos. **Gramado, solo, pavimento**: nada. **Indefinido**: a
+  heurística anterior.
+
+Testes: `land_cover::tests` (5), `ortofoto_provider::tests` (2),
+`soft_green_areas_are_vegetated_mapped_areas`.
+
+## 35. Chão: andesito em volta de qualquer grupo de casas
+
+**Sintoma.** Nas chácaras do Park Way, nuvens de andesito de ~24 m em volta
+de cada casa; nos condomínios, o jardim entre os blocos virava praça cinza.
+Na v8, 20,7% da vegetação da foto estava sob pavimento no mundo.
+
+**Causa.** `urban_ground.rs` marcava urbana toda célula de 16 blocos com UM
+centroide de prédio e expandia 2 células; grupo de 3 construções = cluster
+urbano. Medido na foto (janela de 60 m), o espaço sem prédio é
+majoritariamente vegetação até ~45% de cobertura construída: 79% com 5–10%,
+63% com 30–40%, 53% com 40–50%.
+
+**Correção.**
+- Passe de chão (`data_processing.rs`): a superfície OBSERVADA decide —
+  vegetação → grama, solo exposto → terra, pavimento → andesito; a heurística
+  só vale onde não há observação.
+- A heurística (`compute_urban_ground_from_footprints`) passa a usar a
+  cobertura construída real (footprints rasterizados, janela 5 × 5 células,
+  limiar `URBAN_BUILT_COVERAGE` = 0,45). A regra por centroide fica no código
+  como referência.
+- `landuse=residential` deixa de pintar grama sobre o chão já decidido: o
+  bloco-base era sempre grama (o ramo de "quintal" nunca rodava) e, cobrindo
+  quase todo o Guará, apagava a observação.
+
+Teste `urban_ground_follows_built_coverage`.
+
+## 36. Polígonos do GDF perdiam os furos
+
+**Sintoma.** No Residencial Lúcio Costa, o miolo inteiro de uma quadra virava
+uma praça de andesito, onde a foto mostra blocos, estacionamento e árvores.
+
+**Causa.** `geojson_provider.rs` lia só o anel externo do primeiro polígono.
+A rede de calçadas de uma quadra é UM polígono cujos furos são os miolos:
+área real 1.971 m², preenchida sem furos 12.818 m². No Guará: 483 calçadas,
+1.170 edificações (pátio interno), 85 estacionamentos, 276 jardins e 60
+manchas de mata com furo; 75 calçadas, 20 jardins e 5 matas em várias partes
+(só a 1ª era desenhada).
+
+**Correção.** Todos os anéis e partes são lidos; com furo ou mais de uma
+parte, a feição vira `MultiPolygon { outer, inner }` (relação no motor). A
+via-área (`highways.rs`) e o estacionamento (`amenities.rs`) passam a
+preencher pelo polígono complexo (`get_or_compute_element`, que respeita os
+furos) e o despacho de relações ganha os ramos `highway` + `area=yes` e
+`amenity=parking`. O merge de provedores já tratava `MultiPolygon` como área.
+Teste `polygon_holes_and_parts_are_preserved`.
+
+## 37. Área úmida como espelho d'água
+
+**Sintoma.** O campo úmido ao sul da EPTG era, do alto, um retângulo
+cinza-azulado; na foto, capim verde com manchas escuras.
+
+**Causa.** `natural=wetland` pintava a área toda de lama (bloco-base) e,
+coluna a coluna, 40% musgo e 30% água.
+
+**Correção (`natural.rs`).** Bloco-base grama; `wetland_mix` por subtipo:
+campo úmido (sem subtipo ou `wet_meadow`) 15% musgo, 8% lama, 3% poça;
+brejo/pântano (`marsh`, `reedbed`, `swamp`, `bog`, `fen`) 25/25/15%. Teste
+`wetland_mix_is_grass_dominated_unless_marsh`.
+
+## Medições
+
+Mesmos arquivos de entrada; v8 = commit 5313623, v12 = esta parte.
+
+| medida (fora dos prédios)                         | v8     | v12        |
+|---------------------------------------------------|--------|------------|
+| recall de copa (mundo copa ∣ foto mata)           | 43,4%  | 72,9%    |
+| precisão de copa (foto mata ∣ mundo copa)         | 42,1%  | 40,0%   |
+| IoU de copa                                       | 27,2%  | 34,8%    |
+| cobertura de copa: foto × mundo                   | 22,8% × 23,5% | 22,1% × 40,3% |
+| solo exposto da foto que é solo no mundo          | 3,5%   | 20,1%   |
+| cinza da foto que é pavimento no mundo            | 57,9%  | 65,1%  |
+| vegetação da foto sob pavimento no mundo          | 20,7%  | 17,5%  |
+
+A comparação é pixel a pixel (1,5 m) e penaliza o deslocamento de uma copa
+de poucos metros; o deslocamento que maximiza a concordância é de 2 px (3 m),
+com IoU praticamente igual — o registro entre mundo e foto está correto.
+
+**A "mata" da foto subestima a copa.** O limiar de mata (V < 0,22) só pega a
+copa escura; a copa ensolarada de árvore urbana cai em "gramado". Prova: os
+pixels "gramado" da foto sob copa do mundo têm textura (desvio local de
+brilho, janela 5 × 5) mediana de 0,042 — a mesma da mata (0,043) —, e os sob
+grama do mundo, 0,035 (gramado liso). Contando como copa também o verde
+claro com textura ≥ 0,042, a copa real é ~33% da área, e:
+
+| copa estendida (mata ou verde texturizado)   | v8     | v12    |
+|----------------------------------------------|--------|--------|
+| cobertura: foto × mundo                      | 33,0% × 23,5% | 32,5% × 40,3% |
+| recall                                       | 38,2%  | 62,7%  |
+| precisão                                     | 53,6%  | 50,6%  |
+| IoU                                          | 28,7%  | 38,9%  |
+
+O mundo fica com ~1,2× a copa real (a copa das espécies do motor tem ~9
+blocos de diâmetro), aceitável na escala de roleplay.
+
+**Varreduras da Parte IV/V na v12.** Prédios idênticos (a política de
+pavimentos não mudou). "Buraco na cota do chão" 440 → 567: os novos são
+cupinzeiros (`generate_termite_mound`: terracota vermelha, terra grossa e
+terracota marrom), que o varredor confunde com a camada da Scanline — há mais
+deles porque as matas do GDF agora entram inteiras (§36). "Leito com
+vegetação acima" 0,35% → 0,59%: numa amostra de 22 regiões, 90% dessas
+colunas estão sobre concreto cinza/branco, pavers, cascalho e paralelepípedo
+(estacionamento, praça, pátio) — a copa observada agora cobre os
+estacionamentos arborizados; sobre asfalto de via são 10%. O gabarito (§28)
+vale para o leito das vias, não para esses pisos.
+
+## O que foi verificado e NÃO é defeito
+
+- **Rua sem pintura, poste e muro** dos novos pontos de Street View conferem.
+- **Copa cobrindo o córrego** na mata de galeria: do alto a água some sob o
+  dossel, como na foto.
+
+## Resíduos abertos (próxima rodada)
+
+- **Edificações de geometria aproximada** (`ed_geom_apr = 1`, 1.995 no
+  Guará): nos blocos residenciais do Guará II o polígono é a envoltória do
+  lote (≈ 2.670 m²) com dois blocos dentro; o motor desenha uma caixa maciça
+  do tamanho do lote. A ortofoto mostra os telhados reais dentro da
+  envoltória.
+- **Cor de telhado**: no 3D do Google Earth o Guará é dominado por cerâmica
+  laranja; o gerado sai marrom-escuro e cinza. A ortofoto dá a cor de cada
+  telhado.
+- **Fachada residencial de vidro**: os blocos de apartamento saem com
+  cortina de vidro azul; no DF são alvenaria pintada com janelas.
+- **Cobertura de copa ainda acima da foto** (ver tabela): a copa das
+  espécies do motor é larga para uma árvore urbana isolada.
+
+## Validação da Parte VI
+
+`cargo fmt --check`; `clippy -D warnings` (`--all-targets --all-features` e
+`--no-default-features`); `cargo test` (163 e 156). Gerações completas
+v9–v12 com a ortofoto em cache (27 MB de ladrilhos para o Guará);
+v12 em 9 min 54 s (v8: 7 min 38 s).

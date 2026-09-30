@@ -410,9 +410,11 @@ fn generate_highways_internal(
             .get("area")
             .is_some_and(|v: &String| v.as_str() == "yes")
         {
-            let ProcessedElement::Way(way) = element else {
+            // Via ou relação (área com furos: a rede de calçadas de uma quadra
+            // do GDF é UM polígono cujos furos são os miolos da quadra).
+            if matches!(element, ProcessedElement::Node(_)) {
                 return;
-            };
+            }
 
             // Calçada mapeada como área (`footway=sidewalk`, ex.: camada "Passeio e
             // ou Calçadas" do GDF) usa o mesmo andesito do passeio que as vias
@@ -447,7 +449,7 @@ fn generate_highways_internal(
             }
 
             let filled_area: Vec<(i32, i32)> =
-                flood_fill_cache.get_or_compute(way, args.timeout.as_ref());
+                flood_fill_cache.get_or_compute_element(element, args.timeout.as_ref());
 
             for (x, z) in filled_area {
                 let ground_y = editor.get_ground_level(x, z);

@@ -402,75 +402,64 @@ impl DataProvider for GeoJsonProvider {
                         continue;
                     }
                 }
-                "Polygon" => {
-                    // GeoJSON Polygon is an array of LinearRings. The first is the exterior ring.
-                    if let Some(rings) = coords.as_array() {
-                        if let Some(exterior_ring) = rings.first().and_then(|r| r.as_array()) {
-                            let mut outer = Vec::with_capacity(exterior_ring.len());
-                            for c in exterior_ring {
+                // Polígonos preservam TODOS os anéis: o 1º de cada polígono é o
+                // externo, os demais são furos. Antes só o anel externo do 1º
+                // polígono era lido, e no Guará 483 calçadas, 1.170 edificações
+                // (pátio interno), 85 estacionamentos, 276 jardins e 60 manchas
+                // de mata tinham os furos preenchidos — a rede de calçadas em
+                // volta de um miolo de quadra virava uma praça de andesito do
+                // tamanho da quadra (área real 1.971 m²; preenchida, 12.818 m²).
+                // Com furo ou mais de um polígono, a feição vira
+                // `MultiPolygon { outer, inner }` (uma relação no motor).
+                "Polygon" | "MultiPolygon" => {
+                    let polygons: Vec<&Vec<Value>> = if geom_type == "Polygon" {
+                        coords.as_array().into_iter().collect()
+                    } else {
+                        coords
+                            .as_array()
+                            .map(|ps| ps.iter().filter_map(|p| p.as_array()).collect())
+                            .unwrap_or_default()
+                    };
+                    let mut outer_rings: Vec<Vec<XZPoint>> = Vec::new();
+                    let mut inner_rings: Vec<Vec<XZPoint>> = Vec::new();
+                    for rings in polygons {
+                        for (i, ring) in rings.iter().filter_map(|r| r.as_array()).enumerate() {
+                            let mut pts = Vec::with_capacity(ring.len());
+                            for c in ring {
                                 if let Some(pt) = Self::parse_coord(
                                     c,
                                     bbox,
                                     &transformer,
                                     &mut is_completely_outside,
                                 ) {
-                                    outer.push(pt);
+                                    pts.push(pt);
                                 }
                             }
-
-                            // Garante fechamento do polígono
-                            if outer.len() > 2 && outer.first() != outer.last() {
-                                let first = outer[0];
-                                outer.push(first);
+                            // Garante fechamento do anel
+                            if pts.len() > 2 && pts.first() != pts.last() {
+                                let first = pts[0];
+                                pts.push(first);
                             }
-
-                            if outer.len() < 4 {
+                            if pts.len() < 4 {
                                 continue;
                             }
-                            GeometryType::Polygon(outer)
-                        } else {
-                            continue;
+                            if i == 0 {
+                                outer_rings.push(pts);
+                            } else {
+                                inner_rings.push(pts);
+                            }
                         }
-                    } else {
+                    }
+                    if outer_rings.is_empty() {
                         continue;
                     }
-                }
-                "MultiPolygon" => {
-                    // Pega o primeiro polígono, primeiro anel externo para não complexificar a engine voxel
-                    if let Some(multipoly) = coords.as_array() {
-                        if let Some(first_poly) = multipoly.first().and_then(|p| p.as_array()) {
-                            if let Some(exterior_ring) =
-                                first_poly.first().and_then(|r| r.as_array())
-                            {
-                                let mut outer = Vec::with_capacity(exterior_ring.len());
-                                for c in exterior_ring {
-                                    if let Some(pt) = Self::parse_coord(
-                                        c,
-                                        bbox,
-                                        &transformer,
-                                        &mut is_completely_outside,
-                                    ) {
-                                        outer.push(pt);
-                                    }
-                                }
-
-                                if outer.len() > 2 && outer.first() != outer.last() {
-                                    let first = outer[0];
-                                    outer.push(first);
-                                }
-
-                                if outer.len() < 4 {
-                                    continue;
-                                }
-                                GeometryType::Polygon(outer)
-                            } else {
-                                continue;
-                            }
-                        } else {
-                            continue;
-                        }
+                    if outer_rings.len() == 1 && inner_rings.is_empty() {
+                        GeometryType::Polygon(outer_rings.remove(0))
                     } else {
-                        continue;
+                        GeometryType::MultiPolygon {
+                            outer: outer_rings,
+                            inner: inner_rings,
+                        }
                     }
                 }
                 _ => continue, // FeatureCollection ou GeometryCollection aninhadas são ignoradas
@@ -531,6 +520,46 @@ mod tests {
         assert_eq!(tags.get("highway").unwrap(), "footway");
         assert_eq!(tags.get("area").unwrap(), "yes");
         assert_eq!(tags.get("surface").unwrap(), "concrete:plates");
+    }
+
+    /// Furos e partes de polígono sobrevivem à leitura: a rede de calçadas em
+    /// volta de um miolo de quadra (anel externo + furo) e um jardim em duas
+    /// partes chegam como `MultiPolygon` completo; um anel simples segue
+    /// `Polygon`.
+    #[test]
+    fn polygon_holes_and_parts_are_preserved() {
+        let ring = |w: f64, s: f64, e: f64, n: f64| json!([[w, s], [e, s], [e, n], [w, n], [w, s]]);
+        let fc = json!({"type": "FeatureCollection", "features": [
+            {"type": "Feature", "properties": {"_gdf_layer": "calcadas", "calcada": "Sim"},
+             "geometry": {"type": "Polygon", "coordinates": [
+                ring(-47.9800, -15.8200, -47.9780, -15.8180),
+                ring(-47.9795, -15.8195, -47.9785, -15.8185)]}},
+            {"type": "Feature", "properties": {"_gdf_layer": "jardins"},
+             "geometry": {"type": "MultiPolygon", "coordinates": [
+                [ring(-47.9800, -15.8170, -47.9795, -15.8165)],
+                [ring(-47.9790, -15.8170, -47.9785, -15.8165)]]}},
+            {"type": "Feature", "properties": {"_gdf_layer": "edificacao"},
+             "geometry": {"type": "Polygon", "coordinates": [
+                ring(-47.9770, -15.8170, -47.9768, -15.8168)]}}
+        ]});
+        let path = std::env::temp_dir().join(format!("gj_holes_{}.geojson", std::process::id()));
+        std::fs::write(&path, fc.to_string()).unwrap();
+        let provider = GeoJsonProvider::new(path.clone(), 1.33, 5, None);
+        let bbox = LLBBox::new(-15.8210, -47.9810, -15.8150, -47.9760).unwrap();
+        let features = provider.fetch_features(&bbox).unwrap();
+        let _ = std::fs::remove_file(&path);
+        assert_eq!(features.len(), 3);
+        let kinds: Vec<(usize, usize)> = features
+            .iter()
+            .map(|f| match &f.geometry {
+                GeometryType::MultiPolygon { outer, inner } => (outer.len(), inner.len()),
+                GeometryType::Polygon(_) => (1, 0),
+                _ => (0, 0),
+            })
+            .collect();
+        assert!(kinds.contains(&(1, 1)), "calçada com furo: {kinds:?}");
+        assert!(kinds.contains(&(2, 0)), "jardim em duas partes: {kinds:?}");
+        assert!(kinds.contains(&(1, 0)), "prédio simples: {kinds:?}");
     }
 
     /// A camada de edificações continua gerando prédio mesmo sem pavimentos.

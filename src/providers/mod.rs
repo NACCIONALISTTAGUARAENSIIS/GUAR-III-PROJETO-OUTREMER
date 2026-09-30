@@ -11,6 +11,7 @@ pub mod kml_provider;
 pub mod lidar_provider;
 pub mod mesh_provider;
 pub mod mvt_provider;
+pub mod ortofoto_provider;
 pub mod osm_provider;
 pub mod pbf_provider;
 pub mod postgis_provider;

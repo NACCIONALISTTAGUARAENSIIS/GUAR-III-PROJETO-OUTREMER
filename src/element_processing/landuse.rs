@@ -153,7 +153,13 @@ pub fn generate_landuse(
         }
 
         // Lógica Restaurada para placement base de Ilhas de Trânsito, Obras e Ferrovias
-        if landuse_tag == "traffic_island" {
+        if landuse_tag == "residential" {
+            // Residencial não pinta chão-base: o bloco era sempre grama (o ramo
+            // de "quintal" acima exige base ≠ grama e nunca roda) e, cobrindo
+            // quase todo o Guará, apagava a superfície já decidida pelo passe
+            // de chão — a cobertura observada na ortofoto (pátio, solo) ou o
+            // chão urbano calibrado por cobertura construída (`urban_ground`).
+        } else if landuse_tag == "traffic_island" {
             editor.set_block(actual_block, x, 1, z, None, None);
         } else if landuse_tag == "construction" || landuse_tag == "railway" {
             editor.set_block(actual_block, x, 0, z, None, Some(&[SPONGE]));

@@ -32,6 +32,7 @@ Thumbs.db
 /elevation_debug.png
 /terrain-tile-cache
 /arnis-tile-cache
+/arnis_cache
 /gen/
 /build/
 *.rmeta

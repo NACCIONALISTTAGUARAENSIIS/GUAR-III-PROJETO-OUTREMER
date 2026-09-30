@@ -319,6 +319,30 @@ impl FloodFillCache {
         coverage
     }
 
+    /// Áreas verdes mapeadas cujo polígono é grosseiro diante da vegetação
+    /// real: parque, reserva, gramado/prado, e a vegetação `natural=*`
+    /// (`is_soft_green_area`). A floresta ambiente não entra em área mapeada;
+    /// nestas, entra se a cobertura OBSERVADA (`land_cover`) disser que ali há
+    /// mata ou Cerrado, com espécies nativas. O Parque Ecológico do Guará é
+    /// `leisure=park` e `natural=scrub` no OSM e, na foto, mata de galeria e
+    /// Cerrado.
+    pub fn collect_soft_green_coverage(
+        &self,
+        elements: &[ProcessedElement],
+        xzbbox: &XZBBox,
+    ) -> CoordinateBitmap {
+        let mut coverage = CoordinateBitmap::new(xzbbox);
+        for element in elements {
+            if !is_mapped_area(element) || !is_soft_green_area(element.tags()) {
+                continue;
+            }
+            if let Some(complex_poly) = extract_complex_polygon_from_element(element) {
+                rasterize_polygon_into(&mut coverage, &complex_poly, xzbbox);
+            }
+        }
+        coverage
+    }
+
     /// Faixa de domínio das vias motorizadas: o eixo de cada `highway`
     /// linear, dilatado por `road_verge_radius`. Na faixa, a floresta ambiente
     /// do Cerrado vira gramado com árvores esparsas (ver
@@ -487,8 +511,31 @@ pub fn rasterize_polygon_into(
     }
 }
 
-/// Chaves de tag cuja presença numa geometria FECHADA significa "este chão já
-/// está descrito por um dado real" — a floresta ambiente não entra aqui.
+/// Área verde mapeada de vegetação grosseiramente descrita (ver
+/// `FloodFillCache::collect_soft_green_coverage`). Inclui `natural=*` de
+/// vegetação: `natural.rs` pinta o polígono inteiro de um tipo só, e a foto
+/// mostra a mistura real (mata na grota, Cerrado na encosta).
+fn is_soft_green_area(tags: &std::collections::HashMap<String, String>) -> bool {
+    let is = |k: &str, vals: &[&str]| tags.get(k).is_some_and(|v| vals.contains(&v.as_str()));
+    !tags.contains_key("building")
+        && (is("leisure", &["park", "nature_reserve"])
+            || is(
+                "landuse",
+                &[
+                    "grass",
+                    "meadow",
+                    "recreation_ground",
+                    "village_green",
+                    "forest",
+                ],
+            )
+            || is("boundary", &["protected_area"])
+            || is(
+                "natural",
+                &["wood", "scrub", "grassland", "heath", "wetland", "tree_row"],
+            ))
+}
+
 /// Raio (blocos, a partir do eixo) da faixa de domínio de uma via, por
 /// classe: meia-pista típica + margem roçada. Caminhos de pedestre/ciclovia
 /// e trilhas não têm faixa — a mata de um parque atravessada por trilha é
@@ -541,6 +588,8 @@ fn stamp_polyline(
     }
 }
 
+/// Chaves de tag cuja presença numa geometria FECHADA significa "este chão já
+/// está descrito por um dado real" — a floresta ambiente não entra aqui.
 const MAPPED_AREA_KEYS: &[&str] = &[
     "building",
     "building:part",
@@ -683,6 +732,31 @@ mod mapped_area_tests {
         assert!(!v.contains(150, -60), "calçada/trilha não tem faixa");
         assert!(!v.contains(150, -95), "túnel não tem faixa");
         assert_eq!(road_verge_radius("path"), None);
+    }
+
+    /// Parque, gramado e vegetação `natural=*` mapeados são verdes "brandos";
+    /// quadra esportiva não.
+    #[test]
+    fn soft_green_areas_are_vegetated_mapped_areas() {
+        let xzbbox = XZBBox::new(0, 63, 0, 63);
+        let cache = FloodFillCache::new();
+        let elements = vec![
+            way(1, &[("leisure", "park")], SQUARE),
+            way(
+                2,
+                &[("natural", "wood")],
+                &[(40, 40), (60, 40), (60, 60), (40, 60), (40, 40)],
+            ),
+            way(
+                3,
+                &[("leisure", "pitch")],
+                &[(0, 40), (20, 40), (20, 60), (0, 60), (0, 40)],
+            ),
+        ];
+        let soft = cache.collect_soft_green_coverage(&elements, &xzbbox);
+        assert!(soft.contains(20, 20));
+        assert!(soft.contains(50, 50), "mata mapeada");
+        assert!(!soft.contains(10, 50), "quadra esportiva não");
     }
 
     #[test]

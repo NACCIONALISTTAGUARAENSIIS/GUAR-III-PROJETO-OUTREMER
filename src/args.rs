@@ -308,6 +308,14 @@ pub struct Args {
     #[arg(long, default_value_t = false)]
     pub no_ambient_forest: bool,
 
+    /// Disable the observed land cover (official GDF orthophoto, classified into
+    /// forest / Cerrado / lawn / dry field / bare soil / paved). Enabled by
+    /// default when --terrain is set and not --offline (an offline run still uses
+    /// tiles already in --cache-dir); without it, ground and ambient vegetation
+    /// fall back to the procedural heuristics.
+    #[arg(long, default_value_t = false)]
+    pub no_land_cover: bool,
+
     /// Enable debug mode (optional)
     #[arg(long)]
     pub debug: bool,

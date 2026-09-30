@@ -17,6 +17,7 @@ mod elevation_data;
 mod floodfill;
 mod floodfill_cache;
 mod ground;
+mod land_cover;
 mod map_renderer;
 mod master_control;
 mod osm_parser;
@@ -339,6 +340,46 @@ pub fn run_generation_pipeline(
         None
     };
 
+    // Cobertura do solo OBSERVADA (ortofoto oficial do GDF classificada — ver
+    // `land_cover.rs` e `providers::ortofoto_provider`). Decide o chão e a
+    // vegetação onde o dado vetorial não diz nada; sem ela (falha de rede,
+    // fora do DF, `--no-land-cover`), valem as heurísticas de sempre. Em
+    // `--offline`, só o cache de ladrilhos é usado.
+    let land_cover: Option<std::sync::Arc<land_cover::CoverageGrid>> = if args.terrain
+        && !args.no_land_cover
+    {
+        println!(
+            "{} Fetching observed land cover (GDF orthophoto)...",
+            "[3.6/7]".bold()
+        );
+        let provider = providers::ortofoto_provider::OrtofotoProvider::new(
+            args.cache_dir.clone(),
+            args.offline,
+        );
+        match provider.fetch_coverage(&args.bbox, args.scale_h) {
+            Ok(grid) => {
+                let f = grid.class_fractions();
+                println!(
+                        "[INFO] Cobertura observada: mata {:.1}% | cerrado {:.1}% | gramado {:.1}% | campo seco {:.1}% | solo {:.1}% | pavimento {:.1}% | indefinido {:.1}%",
+                        100.0 * f[1], 100.0 * f[2], 100.0 * f[3], 100.0 * f[4], 100.0 * f[5], 100.0 * f[6], 100.0 * f[0]
+                    );
+                Some(std::sync::Arc::new(grid))
+            }
+            Err(e) => {
+                let msg = format!(
+                        "Cobertura observada indisponível ({e}); chão e vegetação seguem as heurísticas."
+                    );
+                if let Some(ref tx) = telemetry_tx {
+                    let _ = tx.send(master_control::BesmSignal::Log(msg.clone()));
+                }
+                eprintln!("{} {}", "Aviso:".yellow().bold(), msg);
+                None
+            }
+        }
+    } else {
+        None
+    };
+
     // 🚨 RECONEXÃO DSM: Superfície real (telhados/copas). Só produz dados reais
     // se --local-dsm (+ --dsm-top-left-lat/-lon/--dsm-pixel-size-deg) forem
     // passados via CLI; sem eles, `canopy_surface_cache` fica vazio e
@@ -489,6 +530,7 @@ pub fn run_generation_pipeline(
         provider_features: provider_specific_features, // 🚨 BESM-6: Injeta features governamentais
         ground: std::sync::Arc::clone(&world_ground),
         ambient_forest: args.terrain && !args.no_ambient_forest, // 🚨 Reconexão: floresta ambiente
+        land_cover,
         telemetry_tx,
     };
 

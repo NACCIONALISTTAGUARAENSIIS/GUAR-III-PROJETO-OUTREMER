@@ -282,6 +282,67 @@ impl UrbanGroundComputer {
     }
 }
 
+/// Cobertura construída mínima (fração da janela ocupada por footprint de
+/// prédio) para o chão livre da célula virar pavimento urbano. Medido na
+/// ortofoto GDF 2021 do Guará contra os 26,5 mil polígonos de edificação:
+/// com a janela de ~60 m, o espaço SEM prédio é majoritariamente vegetação
+/// até ~45% de cobertura (79% do classificado com 5–10%, 63% com 30–40%,
+/// 53% com 40–50%); só acima disso pavimento e solo passam a dominar.
+pub const URBAN_BUILT_COVERAGE: f64 = 0.45;
+/// Raio da janela, em células de 16 blocos: 5 × 5 células = 80 blocos ≈ 60 m.
+const COVERAGE_WINDOW_RADIUS: i32 = 2;
+
+/// Chão urbano pela COBERTURA CONSTRUÍDA real (footprints rasterizados), não
+/// pela contagem de centroides. A regra por centroide (`compute_urban_ground_lookup`)
+/// marcava urbana toda célula com UM prédio e expandia 2 células: qualquer
+/// grupo de 3 casas de chácara ganhava um halo de andesito de ~24 m, e o miolo
+/// ajardinado de condomínio virava praça cinza. Esta regra só vale onde não há
+/// cobertura observada (ver `land_cover.rs`).
+pub fn compute_urban_ground_from_footprints(
+    footprints: &crate::floodfill_cache::CoordinateBitmap,
+    xzbbox: &XZBBox,
+) -> UrbanGroundLookup {
+    let (cx0, cx1) = (xzbbox.min_x() >> 4, xzbbox.max_x() >> 4);
+    let (cz0, cz1) = (xzbbox.min_z() >> 4, xzbbox.max_z() >> 4);
+    let w = (cx1 - cx0 + 1) as usize;
+    let h = (cz1 - cz0 + 1) as usize;
+    let mut built = vec![0usize; w * h];
+    let mut total = vec![0usize; w * h];
+    for cz in cz0..=cz1 {
+        for cx in cx0..=cx1 {
+            let (set, all) =
+                footprints.count_in_range(cx << 4, cz << 4, (cx << 4) + 15, (cz << 4) + 15);
+            let i = (cz - cz0) as usize * w + (cx - cx0) as usize;
+            built[i] = set;
+            total[i] = all;
+        }
+    }
+    let mut urban_cells = FxHashSet::default();
+    for cz in 0..h as i32 {
+        for cx in 0..w as i32 {
+            let (mut b, mut t) = (0usize, 0usize);
+            for dz in -COVERAGE_WINDOW_RADIUS..=COVERAGE_WINDOW_RADIUS {
+                for dx in -COVERAGE_WINDOW_RADIUS..=COVERAGE_WINDOW_RADIUS {
+                    let (x, z) = (cx + dx, cz + dz);
+                    if x < 0 || z < 0 || x >= w as i32 || z >= h as i32 {
+                        continue;
+                    }
+                    let i = z as usize * w + x as usize;
+                    b += built[i];
+                    t += total[i];
+                }
+            }
+            if t > 0 && b as f64 / t as f64 >= URBAN_BUILT_COVERAGE {
+                urban_cells.insert((cx0 + cx, cz0 + cz));
+            }
+        }
+    }
+    UrbanGroundLookup { urban_cells }
+}
+
+/// Regra antiga por centroide — substituída por
+/// `compute_urban_ground_from_footprints` no motor; mantida (e testada) como
+/// referência do comportamento anterior.
 #[allow(dead_code)]
 pub fn compute_urban_ground_lookup(
     anchors: Vec<(i32, i32)>,
@@ -295,6 +356,37 @@ pub fn compute_urban_ground_lookup(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// Casas de chácara esparsas (≈ 8% de cobertura) não viram chão urbano;
+    /// um miolo de quadra densa (≈ 60%) vira.
+    #[test]
+    fn urban_ground_follows_built_coverage() {
+        let xzbbox = XZBBox::new(0, 511, 0, 255);
+        let mut fp = crate::floodfill_cache::CoordinateBitmap::new(&xzbbox);
+        // Chácaras: casa de 8 × 8 blocos a cada 28 blocos (x < 256).
+        for bx in (0..256).step_by(28) {
+            for bz in (0..256).step_by(28) {
+                for x in bx..bx + 8 {
+                    for z in bz..bz + 8 {
+                        fp.set(x, z);
+                    }
+                }
+            }
+        }
+        // Quadra densa: lotes de 10 × 10 com 8 × 8 construídos, 64% (x ≥ 256).
+        for bx in (256..512).step_by(10) {
+            for bz in (0..256).step_by(10) {
+                for x in bx..bx + 8 {
+                    for z in bz..bz + 8 {
+                        fp.set(x, z);
+                    }
+                }
+            }
+        }
+        let lookup = compute_urban_ground_from_footprints(&fp, &xzbbox);
+        assert!(!lookup.is_urban(128, 128), "chácaras");
+        assert!(lookup.is_urban(384, 128), "quadra densa");
+    }
 
     #[test]
     fn test_no_buildings() {

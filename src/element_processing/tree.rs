@@ -3,6 +3,7 @@
 use crate::block_definitions::*;
 use crate::deterministic_rng::coord_rng;
 use crate::floodfill_cache::BuildingFootprintBitmap;
+use crate::land_cover::{self, CoverageGrid};
 use crate::world_editor::WorldEditor;
 use noise::{NoiseFn, OpenSimplex};
 use once_cell::sync::Lazy;
@@ -1095,22 +1096,160 @@ pub fn is_wild_ground(
 /// 10 × 10 blocos, o espaçamento do plantio solto das margens do DF.
 const ROAD_VERGE_TREE_CHANCE: f64 = 0.02;
 
-pub fn generate_chunk(
-    chunk_x: i32,
-    chunk_z: i32,
+/// Tudo o que a floresta ambiente consulta além do próprio mundo: bitmaps
+/// pré-computados do bbox inteiro e a cobertura observada.
+pub struct AmbientContext<'a> {
+    pub building_footprints: Option<&'a BuildingFootprintBitmap>,
+    /// Áreas mapeadas (qualquer uso): a floresta ambiente não entra, salvo o
+    /// que a cobertura observada autoriza (ver `generate_chunk`).
+    pub mapped_areas: Option<&'a BuildingFootprintBitmap>,
+    /// Faixa de domínio das vias (margem roçada).
+    pub road_verges: Option<&'a BuildingFootprintBitmap>,
+    /// Parques, gramados e vegetação `natural=*` mapeados
+    /// (`collect_soft_green_coverage`).
+    pub soft_green: Option<&'a BuildingFootprintBitmap>,
+    /// Cobertura do solo observada (ortofoto do GDF).
+    pub land_cover: Option<&'a CoverageGrid>,
+}
+
+/// Espaçamento mínimo (blocos²) entre árvores ambientes do mesmo chunk.
+const MIN_TREE_DIST2: i32 = 16;
+/// Espaçamento mínimo (blocos²) entre árvores da copa OBSERVADA. A copa de
+/// uma árvore do motor tem ~9 blocos de diâmetro: a 6 blocos elas ainda se
+/// tocam (dossel contínuo na mata), e a mancha gerada não passa muito da real.
+/// A 4 blocos (o espaçamento do Cerrado procedural), a cobertura de copa do
+/// Guará saía com o dobro da medida na ortofoto (40% × 22%).
+const OBSERVED_CANOPY_MIN_DIST2: i32 = 36;
+/// Na copa OBSERVADA, fração das colunas candidatas a tronco (o espaçamento
+/// `OBSERVED_CANOPY_MIN_DIST2` é que limita a densidade).
+const OBSERVED_CANOPY_TREE_CHANCE: f64 = 0.5;
+/// Profundidade mínima (blocos) do tronco dentro da mancha de copa observada
+/// (`CoverageGrid::canopy_depth`): com a copa abrindo ~5 blocos, o dossel
+/// gerado fecha perto do contorno real. Uma mancha de 3 × 3 células (uma
+/// árvore de ~4,5 m de copa) tem profundidade 4 só no centro: um tronco.
+const CANOPY_TRUNK_MIN_DEPTH: i32 = 4;
+/// No campo seco observado, fração das colunas com capim/arbusto seco.
+const DRY_FIELD_TUFT_CHANCE: f64 = 0.06;
+
+/// Chão natural (grama) fora do afastamento de prédio — a parte de
+/// `is_wild_ground` que não depende de a área estar mapeada.
+fn is_natural_green(
+    editor: &WorldEditor,
+    x: i32,
+    ground_y: i32,
+    z: i32,
     building_footprints: Option<&BuildingFootprintBitmap>,
-    mapped_areas: Option<&BuildingFootprintBitmap>,
-    road_verges: Option<&BuildingFootprintBitmap>,
-    editor: &mut WorldEditor,
-) {
+) -> bool {
+    is_wild_ground(editor, x, ground_y, z, None, building_footprints)
+}
+
+/// Já há tronco (de `natural.rs`, da árvore de via, de um nó do OSM) a até
+/// `radius` blocos: a copa observada é a mesma árvore, não se planta outra.
+fn trunk_nearby(editor: &WorldEditor, x: i32, ground_y: i32, z: i32, radius: i32) -> bool {
+    const LOGS: &[Block] = &[
+        OAK_LOG,
+        DARK_OAK_LOG,
+        ACACIA_LOG,
+        BIRCH_LOG,
+        SPRUCE_LOG,
+        JUNGLE_LOG,
+    ];
+    (-radius..=radius).any(|dx| {
+        (-radius..=radius).any(|dz| {
+            (1..=3).any(|dy| {
+                editor.check_for_block_absolute(x + dx, ground_y + dy, z + dz, Some(LOGS), None)
+            })
+        })
+    })
+}
+
+/// Espécie nativa pelo ruído (a mistura de sempre do Cerrado).
+fn native_species(moisture: f64, species_roll: f64) -> TreeType {
+    if moisture > 0.8 && species_roll > 0.7 {
+        TreeType::Buriti
+    } else if species_roll > 0.6 {
+        TreeType::Copaiba
+    } else if species_roll > 0.35 {
+        TreeType::Jatoba
+    } else if species_roll > 0.15 {
+        TreeType::Pequi
+    } else if species_roll > -0.15 {
+        TreeType::Acacia
+    } else if species_roll > -0.35 {
+        TreeType::Baru
+    } else if species_roll > -0.6 {
+        TreeType::Sucupira
+    } else {
+        TreeType::Aroeira
+    }
+}
+
+/// Espécie de arborização urbana (copa observada dentro de área mapeada que
+/// não é vegetação): a mistura das vias de satélite (`highways.rs`) com ipês
+/// em 1/8 — o ipê florido marca o DF, mas floresce um mês por ano; em 2/7
+/// (a primeira versão) a copa urbana saía salpicada de magenta e amarelo.
+fn urban_species(rng: &mut SmallRng) -> TreeType {
+    match rng.random_range(0..16) {
+        0 => TreeType::IpeAmarelo,
+        1 => TreeType::IpeRoxo,
+        2..=4 => TreeType::Sucupira,
+        5..=7 => TreeType::Angico,
+        8..=9 => TreeType::Aroeira,
+        10..=12 => TreeType::Copaiba,
+        _ => TreeType::Baru,
+    }
+}
+
+/// Floresta ambiente de um chunk.
+///
+/// Com cobertura OBSERVADA (`ctx.land_cover`), a foto decide:
+/// * **mata** (`FOREST`): árvore em qualquer chão verde natural fora do
+///   afastamento de prédio — inclusive dentro de área mapeada (pátio de
+///   quadra, parque, canteiro): é a árvore que está lá. Nativa no mato,
+///   espécie de arborização na cidade; nunca ao lado de tronco existente.
+/// * **Cerrado** (`SAVANNA`): o Cerrado procedural de sempre, em chão livre e
+///   em parque, gramado ou vegetação mapeada (`soft_green`).
+/// * **campo seco**: tufos esparsos de capim e arbusto seco, sem árvore.
+/// * **gramado, solo, pavimento**: nada.
+/// * **indefinido**: a heurística anterior (ruído), só em chão livre.
+///
+/// A margem de via (`road_verges`) continua roçada, salvo onde a foto mostra
+/// copa.
+pub fn generate_chunk(chunk_x: i32, chunk_z: i32, ctx: &AmbientContext, editor: &mut WorldEditor) {
+    let building_footprints = ctx.building_footprints;
+    let mapped_areas = ctx.mapped_areas;
     let mut tree_positions: Vec<(i32, i32)> = Vec::new();
     let chunk_seed =
         (chunk_x as u64).wrapping_mul(2654435761) ^ (chunk_z as u64).wrapping_mul(2246822519);
     let mut chunk_rng = SmallRng::seed_from_u64(chunk_seed);
-    let in_verge = |x: i32, z: i32| road_verges.is_some_and(|v| v.contains(x, z));
+    let in_verge = |x: i32, z: i32| ctx.road_verges.is_some_and(|v| v.contains(x, z));
+    let observed = |x: i32, z: i32| ctx.land_cover.map_or(land_cover::UNKNOWN, |c| c.get(x, z));
+    let mapped = |x: i32, z: i32| mapped_areas.is_some_and(|m| m.contains(x, z));
+    let soft = |x: i32, z: i32| ctx.soft_green.is_some_and(|m| m.contains(x, z));
+    // Onde o Cerrado procedural pode nascer, dada a classe observada.
+    let cerrado_allowed = |class: u8, x: i32, z: i32| match class {
+        land_cover::UNKNOWN => !mapped(x, z),
+        land_cover::SAVANNA | land_cover::FOREST => !mapped(x, z) || soft(x, z),
+        _ => false,
+    };
+    let too_close_by = |positions: &[(i32, i32)], x: i32, z: i32, min2: i32| {
+        positions
+            .iter()
+            .any(|&(px, pz)| (x - px) * (x - px) + (z - pz) * (z - pz) < min2)
+    };
+    let too_close =
+        |positions: &[(i32, i32)], x: i32, z: i32| too_close_by(positions, x, z, MIN_TREE_DIST2);
 
-    // Tronco Caído Gigante (Dead Log do Cerrado) — nunca na margem roçada.
-    if chunk_rng.random_bool(0.02) && !in_verge(chunk_x * 16 + 8, chunk_z * 16 + 8) {
+    // Tronco Caído Gigante (Dead Log do Cerrado) — nunca na margem roçada nem
+    // onde a foto mostra gramado, solo ou pavimento.
+    let (cx, cz) = (chunk_x * 16 + 8, chunk_z * 16 + 8);
+    if chunk_rng.random_bool(0.02)
+        && !in_verge(cx, cz)
+        && matches!(
+            observed(cx, cz),
+            land_cover::UNKNOWN | land_cover::FOREST | land_cover::SAVANNA
+        )
+    {
         generate_fallen_log(
             chunk_x,
             chunk_z,
@@ -1139,17 +1278,67 @@ pub fn generate_chunk(
                 (topo * 40.0 * VERTICAL_SCALE) as i32 + 70
             };
 
-            // 🚨 Só chão natural e não mapeado (ver `is_wild_ground`): nem o
-            // sub-bosque nem a árvore nascem em quadra, calçada, asfalto, campo,
-            // quintal ou a menos de 2 blocos de um prédio.
-            if !is_wild_ground(
-                editor,
-                wx,
-                base_height,
-                wz,
-                mapped_areas,
-                building_footprints,
-            ) {
+            let class = observed(wx, wz);
+            let seed = (wx as u64).wrapping_mul(2654435761) ^ (wz as u64).wrapping_mul(2246822519);
+            let mut rng = SmallRng::seed_from_u64(seed);
+
+            match class {
+                // Copa observada: a árvore está lá, mapeado ou não.
+                land_cover::FOREST => {
+                    if !is_natural_green(editor, wx, base_height, wz, building_footprints) {
+                        continue;
+                    }
+                    let wild = !mapped(wx, wz);
+                    let deep = ctx
+                        .land_cover
+                        .is_some_and(|c| c.canopy_depth(wx, wz) >= CANOPY_TRUNK_MIN_DEPTH);
+                    if !deep
+                        || !rng.random_bool(OBSERVED_CANOPY_TREE_CHANCE)
+                        || too_close_by(&tree_positions, wx, wz, OBSERVED_CANOPY_MIN_DIST2)
+                        || trunk_nearby(editor, wx, base_height, wz, 2)
+                    {
+                        if wild && rng.random_bool(0.3) {
+                            generate_undergrowth(wx, base_height, wz, moisture, editor);
+                        }
+                        continue;
+                    }
+                    tree_positions.push((wx, wz));
+                    let tree_type = if wild || soft(wx, wz) {
+                        native_species(moisture, NOISE_SPECIES.get([sx * 1.5, sz * 1.5]))
+                    } else {
+                        urban_species(&mut rng)
+                    };
+                    Tree::create_of_type_with_height(
+                        editor,
+                        (wx, base_height, wz),
+                        tree_type,
+                        None,
+                        building_footprints,
+                    );
+                    continue;
+                }
+                land_cover::DRY_FIELD => {
+                    if (!mapped(wx, wz) || soft(wx, wz))
+                        && is_natural_green(editor, wx, base_height, wz, building_footprints)
+                        && rng.random_bool(DRY_FIELD_TUFT_CHANCE)
+                    {
+                        let tuft = if rng.random_bool(0.3) {
+                            DEAD_BUSH
+                        } else {
+                            SHORT_GRASS
+                        };
+                        editor.set_block_if_absent_absolute(tuft, wx, base_height + 1, wz);
+                    }
+                    continue;
+                }
+                land_cover::LAWN | land_cover::BARE_SOIL | land_cover::PAVED => continue,
+                _ => {}
+            }
+
+            // Cerrado procedural (classe observada SAVANNA, ou sem observação).
+            if !cerrado_allowed(class, wx, wz)
+                || !is_natural_green(editor, wx, base_height, wz, building_footprints)
+            {
                 continue;
             }
 
@@ -1166,8 +1355,6 @@ pub fn generate_chunk(
                 continue;
             }
 
-            let seed = (wx as u64).wrapping_mul(2654435761) ^ (wz as u64).wrapping_mul(2246822519);
-            let mut rng = SmallRng::seed_from_u64(seed);
             if verge && !rng.random_bool(ROAD_VERGE_TREE_CHANCE) {
                 continue;
             }
@@ -1181,17 +1368,12 @@ pub fn generate_chunk(
             let tx = chunk_x * 16 + safe_lx;
             let tz = chunk_z * 16 + safe_lz;
 
-            // Root Kiss Fix: Raio mínimo entre árvores orgânicas
-            let mut too_close = false;
-            for &(px, pz) in &tree_positions {
-                let dx = tx - px;
-                let dz = tz - pz;
-                if (dx * dx) + (dz * dz) < 16 {
-                    too_close = true;
-                    break;
-                }
-            }
-            if too_close {
+            // Root Kiss Fix: Raio mínimo entre árvores orgânicas — e nunca ao
+            // lado de um tronco já plantado por `natural.rs` numa mata mapeada.
+            if too_close(&tree_positions, tx, tz)
+                || (mapped(tx, tz)
+                    && trunk_nearby(editor, tx, editor.get_ground_level(tx, tz), tz, 2))
+            {
                 continue;
             }
             tree_positions.push((tx, tz));
@@ -1199,36 +1381,14 @@ pub fn generate_chunk(
             // O jitter pode ter movido a árvore para uma coluna vizinha: confere
             // de novo no ponto final (e usa a cota real DELE).
             let tree_ground_y = editor.get_ground_level(tx, tz);
-            if !is_wild_ground(
-                editor,
-                tx,
-                tree_ground_y,
-                tz,
-                mapped_areas,
-                building_footprints,
-            ) {
+            let final_class = observed(tx, tz);
+            if !cerrado_allowed(final_class, tx, tz)
+                || !is_natural_green(editor, tx, tree_ground_y, tz, building_footprints)
+            {
                 continue;
             }
 
-            let species_roll = NOISE_SPECIES.get([sx * 1.5, sz * 1.5]);
-            let tree_type = if moisture > 0.8 && species_roll > 0.7 {
-                TreeType::Buriti
-            } else if species_roll > 0.6 {
-                TreeType::Copaiba
-            } else if species_roll > 0.35 {
-                TreeType::Jatoba
-            } else if species_roll > 0.15 {
-                TreeType::Pequi
-            } else if species_roll > -0.15 {
-                TreeType::Acacia
-            } else if species_roll > -0.35 {
-                TreeType::Baru
-            } else if species_roll > -0.6 {
-                TreeType::Sucupira
-            } else {
-                TreeType::Aroeira
-            };
-
+            let tree_type = native_species(moisture, NOISE_SPECIES.get([sx * 1.5, sz * 1.5]));
             Tree::create_of_type_with_height(
                 editor,
                 (tx, tree_ground_y, tz),

@@ -3,7 +3,6 @@ use crate::block_definitions::*;
 use crate::bresenham::bresenham_line;
 use crate::coordinate_system::cartesian::XZPoint;
 use crate::deterministic_rng::element_rng;
-use crate::floodfill::flood_fill_area; // Needed for inline amenity flood fills
 use crate::floodfill_cache::FloodFillCache;
 use crate::osm_parser::ProcessedElement;
 use crate::world_editor::WorldEditor;
@@ -390,7 +389,6 @@ pub fn generate_amenities(
             "parking" | "fountain" => {
                 let mut previous_node: Option<XZPoint> = None;
                 let mut corner_addup: (i32, i32, i32) = (0, 0, 0);
-                let mut current_amenity: Vec<(i32, i32)> = vec![];
 
                 let block_type = match amenity_type.as_str() {
                     "fountain" => WATER,
@@ -401,11 +399,32 @@ pub fn generate_amenities(
                 let mut min_x = i32::MAX;
                 let mut min_z = i32::MAX;
 
-                for node in element.nodes() {
-                    let pt: XZPoint = node.xz();
+                // Anéis do contorno: a própria via, ou os membros (externos e
+                // furos) de uma relação — estacionamento do GDF com canteiro
+                // interno chega como multipolígono.
+                let rings: Vec<&[crate::osm_parser::ProcessedNode]> = match element {
+                    ProcessedElement::Way(way) => vec![way.nodes.as_slice()],
+                    ProcessedElement::Relation(rel) => {
+                        rel.members.iter().map(|m| m.way.nodes.as_slice()).collect()
+                    }
+                    ProcessedElement::Node(_) => Vec::new(),
+                };
 
+                for node in rings.iter().flat_map(|r| r.iter()) {
                     min_x = min_x.min(node.x);
                     min_z = min_z.min(node.z);
+                }
+
+                for node in rings.iter().flat_map(|ring| {
+                    // `None` entre anéis: o traço não liga o fim de um anel ao
+                    // começo do próximo.
+                    ring.iter().map(Some).chain(std::iter::once(None))
+                }) {
+                    let Some(node) = node else {
+                        previous_node = None;
+                        continue;
+                    };
+                    let pt: XZPoint = node.xz();
 
                     if let Some(prev) = previous_node {
                         let bresenham_points: Vec<(i32, i32, i32)> =
@@ -438,7 +457,6 @@ pub fn generate_amenities(
                                 }
                             }
 
-                            current_amenity.push((node.x, node.z));
                             corner_addup.0 += node.x;
                             corner_addup.1 += node.z;
                             corner_addup.2 += 1;
@@ -448,9 +466,10 @@ pub fn generate_amenities(
                 }
 
                 if corner_addup.2 > 0 {
-                    let polygon_coords: Vec<(i32, i32)> = current_amenity.to_vec();
+                    // Preenchimento pelo elemento: respeita os furos de uma
+                    // relação (para uma via é o mesmo polígono do contorno).
                     let flood_area: Vec<(i32, i32)> =
-                        flood_fill_area(&polygon_coords, args.timeout.as_ref());
+                        flood_fill_cache.get_or_compute_element(element, args.timeout.as_ref());
 
                     for (x, z) in flood_area {
                         let ground_y = editor.get_ground_level(x, z);
