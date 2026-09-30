@@ -1,5 +1,34 @@
 ATENÇÃO: aqui serão dispostos todos os changelogs, tudo o que foi mudado, por que, razão etc de forma extremamente documentada
 
+## 2026-09-30 — Street View: o gerado contra a rua real
+
+Detalhes, metodologia e medições em `docs/QUALIDADE_GERACAO.md` (Parte V,
+§28–§33). Sete pontos do Guará comparados com o Google Street View por render
+em primeira pessoa do mundo gerado, mais a conferência das ~26 mil edificações
+do GDF e uma varredura de todas as colunas de pista. Escala de roleplay: julga-se
+estrutura e proporção, não tamanho absoluto.
+
+1. **Gabarito da pista** (`world_editor/mod.rs`): folha, tronco e cerca de
+   madeira não ficam nos 6 blocos acima do leito — barrados se chegam depois
+   da via (in-core e Halo), limpos quando o leito é gravado depois deles.
+2. **Margem de via roçada** (`floodfill_cache.rs`, `tree.rs`,
+   `data_processing.rs`): na faixa de domínio (eixo dilatado por classe) a
+   floresta ambiente é gramado com árvores soltas, sem sub-bosque nem tronco
+   caído.
+3. **Árvores de via** (`highways.rs`, `data_processing.rs`): plantadas depois de
+   todas as vias da região, fora do leito de qualquer pista e a 6 blocos de
+   outra árvore viária (avenidas com pistas paralelas deixam de ter fileiras
+   sobre as faixas).
+4. **Altura por pavimento** (`buildings.rs`): `building:levels` manda, `height`
+   vira pavimentos a 3 m; 4 blocos por pavimento, térreo alto só em prédio de
+   3+; lajes, níveis do interior e partes empilhadas na mesma métrica; telhado
+   automático de duas águas só até 2 pavimentos; padrões por tipo só sem dado.
+5. **Fachada alinhada às lajes** (`buildings.rs`): janelas, faixas, venezianas,
+   peitoris e sacadas contados a partir da laje, com peitoril de 1 bloco (antes
+   `h % 4` na cota absoluta, vidro do piso ao teto).
+6. **Rua de conjunto sem pintura** (`highways.rs`): eixo amarelo e vagas
+   marcadas só na coletora (`tertiary`).
+
 ## 2026-09-29 — Auditoria do Guará I+II completo: inconsistências entre módulos
 
 Detalhes, medições e verificação em `docs/QUALIDADE_GERACAO.md` (Parte IV,

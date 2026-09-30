@@ -1089,20 +1089,28 @@ pub fn is_wild_ground(
     editor.check_for_block_absolute(x, ground_y, z, Some(&[GRASS_BLOCK]), None)
 }
 
+/// Na faixa de domínio viária (`road_verges`, ver
+/// `FloodFillCache::collect_road_verge_coverage`), fração dos pontos que a
+/// floresta ambiente plantaria que de fato recebem árvore: ~1 árvore a cada
+/// 10 × 10 blocos, o espaçamento do plantio solto das margens do DF.
+const ROAD_VERGE_TREE_CHANCE: f64 = 0.02;
+
 pub fn generate_chunk(
     chunk_x: i32,
     chunk_z: i32,
     building_footprints: Option<&BuildingFootprintBitmap>,
     mapped_areas: Option<&BuildingFootprintBitmap>,
+    road_verges: Option<&BuildingFootprintBitmap>,
     editor: &mut WorldEditor,
 ) {
     let mut tree_positions: Vec<(i32, i32)> = Vec::new();
     let chunk_seed =
         (chunk_x as u64).wrapping_mul(2654435761) ^ (chunk_z as u64).wrapping_mul(2246822519);
     let mut chunk_rng = SmallRng::seed_from_u64(chunk_seed);
+    let in_verge = |x: i32, z: i32| road_verges.is_some_and(|v| v.contains(x, z));
 
-    // Tronco Caído Gigante (Dead Log do Cerrado)
-    if chunk_rng.random_bool(0.02) {
+    // Tronco Caído Gigante (Dead Log do Cerrado) — nunca na margem roçada.
+    if chunk_rng.random_bool(0.02) && !in_verge(chunk_x * 16 + 8, chunk_z * 16 + 8) {
         generate_fallen_log(
             chunk_x,
             chunk_z,
@@ -1148,13 +1156,21 @@ pub fn generate_chunk(
             let density = NOISE_DENSITY.get([sx * 0.6, sz * 0.6]);
             let spawn_threshold = 0.25 - (moisture * 0.4);
 
+            // Margem de via: gramado roçado — sem sub-bosque, e só uma fração
+            // das árvores (plantio solto, `ROAD_VERGE_TREE_CHANCE`).
+            let verge = in_verge(wx, wz);
             if density < spawn_threshold {
-                generate_undergrowth(wx, base_height, wz, moisture, editor);
+                if !verge {
+                    generate_undergrowth(wx, base_height, wz, moisture, editor);
+                }
                 continue;
             }
 
             let seed = (wx as u64).wrapping_mul(2654435761) ^ (wz as u64).wrapping_mul(2246822519);
             let mut rng = SmallRng::seed_from_u64(seed);
+            if verge && !rng.random_bool(ROAD_VERGE_TREE_CHANCE) {
+                continue;
+            }
 
             let jitter_x = (NOISE_JITTER.get([sx * 3.0, sz * 3.0]) * 1.5).round() as i32;
             let jitter_z = (NOISE_JITTER.get([sz * 3.0, sx * 3.0]) * 1.5).round() as i32;

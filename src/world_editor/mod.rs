@@ -114,6 +114,39 @@ pub const STRUCTURAL_WRITE_PRIORITY_MAX: u8 = 8;
 /// mapeado, acima do terreno.
 pub const DEFAULT_WRITE_PRIORITY: u8 = 100;
 
+/// Precedência de `highway=*` em `osm_parser::get_priority`.
+const HIGHWAY_WRITE_PRIORITY: u8 = 2;
+/// Gabarito vertical livre sobre o leito de uma via, em blocos: 6 × (1/1,15)
+/// ≈ 5,2 m, entre os 4,5 m de via urbana e os 5,5 m de rodovia das normas de
+/// trânsito (CTB/DNIT). Nenhuma copa, tronco ou galho é escrito aí.
+const ROAD_CLEARANCE_BLOCKS: i32 = 6;
+/// Superfícies de LEITO de via (pista, sinalização, revestimentos). Grama da
+/// faixa verde e andesito de calçada/meio-fio ficam de fora: árvore de
+/// calçada e de canteiro continua existindo, só não pode invadir a pista.
+const CARRIAGEWAY_SURFACES: &[Block] = &[
+    BLACK_CONCRETE,
+    GRAY_CONCRETE,
+    LIGHT_GRAY_CONCRETE,
+    WHITE_CONCRETE,
+    YELLOW_CONCRETE,
+    POLISHED_BASALT,
+    COBBLESTONE,
+    MOSSY_COBBLESTONE,
+    STONE_BRICKS,
+    CRACKED_STONE_BRICKS,
+    DIRT_PATH,
+    GRAVEL,
+];
+
+/// Vegetação para efeito do gabarito: `Block::is_vegetation` mais os galhos,
+/// que `tree.rs` desenha como cercas de madeira.
+fn is_tree_material(block: Block) -> bool {
+    block.is_vegetation()
+        || block
+            .name_opt()
+            .is_some_and(|n| n.ends_with("_fence") && !n.contains("nether") && !n.contains("iron"))
+}
+
 /// Balde de uma região vizinha ainda não ativa.
 #[derive(Default)]
 struct HaloBucket {
@@ -357,12 +390,78 @@ impl<'a> WorldEditor<'a> {
             && self.get_ground_level(x, z) == absolute_y
     }
 
-    /// Registra quem escreveu na cota da superfície de `(x, z)`.
+    /// `true` se `(x, y, z)` está dentro do gabarito livre de uma via: a coluna
+    /// é leito de via (superfície escrita por `highway=*` com material de pista)
+    /// e `y` está até `ROAD_CLEARANCE_BLOCKS` acima dela.
+    ///
+    /// Medido comparando com o Street View: copas a 2,6 m do asfalto na Avenida
+    /// Contorno e na EPTG, galhos soltos a 1–4 blocos da pista, a câmera do
+    /// carro literalmente dentro de uma copa. A árvore chegava por vários
+    /// caminhos (floresta ambiente e arborização das vias ao lado, com a copa
+    /// de ~5 blocos de raio avançando sobre a pista; tronco cortado pelo
+    /// asfalto com a copa suspensa), então a regra fica no único ponto por
+    /// onde todos passam: a gravação do bloco.
+    fn in_road_clearance(&self, x: i32, absolute_y: i32, z: i32) -> bool {
+        let idx = Self::surface_idx(x, z);
+        let surface_y = if self.replaying_sealed_region {
+            // Região relida do disco: o registro se perdeu; a cota do Ground é a
+            // referência (mesma heurística de `surface_yields_to`).
+            self.get_ground_level(x, z)
+        } else {
+            let sy = self.terrain_surface_y[idx];
+            if sy == i32::MIN || self.surface_writer_priority[idx] != HIGHWAY_WRITE_PRIORITY {
+                return false;
+            }
+            sy
+        };
+        absolute_y > surface_y
+            && absolute_y <= surface_y + ROAD_CLEARANCE_BLOCKS
+            && self
+                .world
+                .get_block(x, surface_y, z)
+                .is_some_and(|b| CARRIAGEWAY_SURFACES.iter().any(|c| c.id() == b.id()))
+    }
+
+    /// `true` se o chão da coluna `(x, z)` (cota do Ground) é leito de pista
+    /// (`CARRIAGEWAY_SURFACES`). Só enxerga a região ativa.
+    pub fn is_carriageway_surface(&self, x: i32, z: i32) -> bool {
+        let y = self.get_ground_level(x, z);
+        self.world
+            .get_block(x, y, z)
+            .is_some_and(|b| CARRIAGEWAY_SURFACES.iter().any(|c| c.id() == b.id()))
+    }
+
+    /// Escrita de vegetação barrada pelo gabarito (ver `in_road_clearance`).
+    #[inline]
+    fn blocked_by_road_clearance(&self, block: Block, x: i32, absolute_y: i32, z: i32) -> bool {
+        is_tree_material(block) && self.in_road_clearance(x, absolute_y, z)
+    }
+
+    /// Registra quem escreveu na cota da superfície de `(x, z)`. Quando é o
+    /// LEITO de uma via, o gabarito acima dele é limpo na hora: a vegetação
+    /// que chegou antes (outra via plantou, ou a copa veio pelo Halo antes do
+    /// asfalto) não fica em pé sobre a pista. O `clear_vegetation_above` de
+    /// `highways.rs` só enxerga a região ativa; o Halo aplica o asfalto de uma
+    /// via ancorada na região anterior por aqui, depois de copas e troncos que
+    /// possam ter sido enfileirados antes dele — era a origem dos troncos no
+    /// asfalto restantes após o gabarito (572 → 253 na v7).
     #[inline]
     fn record_surface_write(&mut self, x: i32, absolute_y: i32, z: i32, writer: u8) {
         let idx = Self::surface_idx(x, z);
         if self.terrain_surface_y[idx] == absolute_y {
             self.surface_writer_priority[idx] = writer;
+            if writer == HIGHWAY_WRITE_PRIORITY
+                && self
+                    .world
+                    .get_block(x, absolute_y, z)
+                    .is_some_and(|b| CARRIAGEWAY_SURFACES.iter().any(|c| c.id() == b.id()))
+            {
+                for y in (absolute_y + 1)..=(absolute_y + ROAD_CLEARANCE_BLOCKS) {
+                    if self.world.get_block(x, y, z).is_some_and(is_tree_material) {
+                        self.world.set_block(x, y, z, AIR);
+                    }
+                }
+            }
         }
     }
 
@@ -395,15 +494,29 @@ impl<'a> WorldEditor<'a> {
         if (x >> 9) != self.active_region_x || (z >> 9) != self.active_region_z {
             return;
         }
+        let clearance = if self
+            .world
+            .get_block(x, from_y, z)
+            .is_some_and(|b| CARRIAGEWAY_SURFACES.iter().any(|c| c.id() == b.id()))
+        {
+            ROAD_CLEARANCE_BLOCKS
+        } else {
+            0
+        };
         let mut gap = 0;
         for y in (from_y + 1)..=(from_y + max_height) {
             match self.world.get_block(x, y, z) {
-                Some(b) if b.is_vegetation() => {
+                Some(b) if is_tree_material(b) => {
                     self.world.set_block(x, y, z, AIR);
                     gap = 0;
                 }
                 Some(_) => break,
-                // copas têm vãos: tolera até 2 blocos de ar antes de desistir
+                // Sobre LEITO de pista, dentro do gabarito (`ROAD_CLEARANCE_BLOCKS`)
+                // um vão de ar não encerra a busca: uma copa que começa 4–6 blocos
+                // acima da pista ainda está na altura de um veículo. Calçada não
+                // entra (a sombra sobre o passeio é real). Acima do gabarito,
+                // copas têm vãos: tolera até 2 blocos de ar antes de desistir.
+                None if y - from_y <= clearance => {}
                 None => {
                     gap += 1;
                     if gap > 2 {
@@ -449,6 +562,9 @@ impl<'a> WorldEditor<'a> {
     }
 
     fn apply_halo_op(&mut self, op: HaloOp) {
+        if self.blocked_by_road_clearance(op.block, op.x, op.y, op.z) {
+            return;
+        }
         let existing = self.existing_for_write(op.x, op.y, op.z, op.priority);
         let should_insert = match (op.mode, existing) {
             (HaloMode::Force, _) => true,
@@ -686,6 +802,9 @@ impl<'a> WorldEditor<'a> {
 
         // Se o bloco pertencer � regi�o ativamente processada, ele vai pro Core.
         if rx == self.active_region_x && rz == self.active_region_z {
+            if self.blocked_by_road_clearance(block, x, absolute_y, z) {
+                return;
+            }
             let should_insert =
                 if let Some(existing_block) = self.existing_for_element_write(x, absolute_y, z) {
                     if let Some(whitelist) = override_whitelist {
@@ -737,6 +856,9 @@ impl<'a> WorldEditor<'a> {
         let rz = z >> 9;
 
         if rx == self.active_region_x && rz == self.active_region_z {
+            if self.blocked_by_road_clearance(block, x, absolute_y, z) {
+                return;
+            }
             if self.existing_for_element_write(x, absolute_y, z).is_none() {
                 self.world.set_block(x, absolute_y, z, block);
                 self.consume_terrain_surface(x, absolute_y, z);
@@ -785,6 +907,9 @@ impl<'a> WorldEditor<'a> {
         let rz = z >> 9;
 
         if rx == self.active_region_x && rz == self.active_region_z {
+            if self.blocked_by_road_clearance(block_with_props.block, x, absolute_y, z) {
+                return;
+            }
             let should_insert =
                 if let Some(existing_block) = self.existing_for_element_write(x, absolute_y, z) {
                     if let Some(whitelist) = override_whitelist {
@@ -1672,5 +1797,94 @@ mod write_mask_tests {
         );
         // Sem máscara, volta ao normal.
         assert_eq!(editor.world.get_block(12, -49, 10), Some(STONE));
+    }
+}
+
+#[cfg(test)]
+mod road_clearance_tests {
+    use super::*;
+    use crate::coordinate_system::geographic::LLBBox;
+
+    fn editor(xzbbox: &XZBBox) -> WorldEditor<'_> {
+        let llbbox = LLBBox::new(-15.83, -47.98, -15.82, -47.97).unwrap();
+        let mut editor = WorldEditor::new(std::env::temp_dir(), xzbbox, llbbox);
+        editor.set_ground(Arc::new(Ground::new_flat(-62)));
+        editor.set_active_region(0, 0);
+        editor
+    }
+
+    /// Via (precedência 2) pinta o asfalto; uma árvore que chega DEPOIS não
+    /// põe folha/tronco nos 6 blocos acima do leito, mas a copa acima do
+    /// gabarito e a vegetação sobre calçada/grama continuam valendo.
+    #[test]
+    fn vegetation_after_road_respects_clearance() {
+        let xzbbox = XZBBox::new(0, 1023, 0, 511);
+        let mut editor = editor(&xzbbox);
+        editor.set_terrain_surface_absolute(GRASS_BLOCK, 10, -62, 10);
+        editor.set_terrain_surface_absolute(GRASS_BLOCK, 11, -62, 10);
+        editor.set_write_priority(HIGHWAY_WRITE_PRIORITY);
+        editor.set_block_absolute(BLACK_CONCRETE, 10, -62, 10, None, None);
+        editor.set_block_absolute(SMOOTH_STONE, 11, -62, 10, None, None); // calçada
+        editor.set_write_priority(10);
+        for y in -61..=-54 {
+            editor.set_block_absolute(OAK_LEAVES, 10, y, 10, None, None);
+            editor.set_block_if_absent_absolute(OAK_LEAVES, 11, y, 10);
+        }
+        editor.reset_write_priority();
+        for y in -61..=-56 {
+            assert_eq!(editor.world.get_block(10, y, 10), None, "gabarito y={y}");
+        }
+        assert_eq!(editor.world.get_block(10, -55, 10), Some(OAK_LEAVES));
+        assert_eq!(editor.world.get_block(11, -61, 10), Some(OAK_LEAVES));
+        // Estrutura (poste, placa) não é barrada.
+        editor.set_block_absolute(STONE_BRICK_WALL, 10, -61, 10, None, None);
+        assert_eq!(editor.world.get_block(10, -61, 10), Some(STONE_BRICK_WALL));
+    }
+
+    /// Tronco que chegou pelo Halo ANTES do asfalto da mesma coluna: ao
+    /// gravar o leito, o gabarito é limpo (o `clear_vegetation_above` da via
+    /// não roda fora da região ativa).
+    #[test]
+    fn carriageway_write_clears_earlier_trunk() {
+        let xzbbox = XZBBox::new(0, 1023, 0, 511);
+        let mut editor = editor(&xzbbox);
+        editor.set_active_region(0, 0);
+        // Região 1 ainda não ativa: tronco (vegetação, 10) e depois o
+        // asfalto (via, 2) entram no Halo nessa ordem.
+        editor.set_write_priority(10);
+        for y in -61..=-57 {
+            editor.set_block_absolute(OAK_LOG, 600, y, 10, None, None);
+        }
+        editor.set_write_priority(HIGHWAY_WRITE_PRIORITY);
+        editor.set_block_absolute(BLACK_CONCRETE, 600, -62, 10, None, None);
+        editor.reset_write_priority();
+        editor.set_active_region(1, 0);
+        editor.set_terrain_surface_absolute(GRASS_BLOCK, 600, -62, 10);
+        editor.load_halo_to_core();
+        assert_eq!(editor.world.get_block(600, -62, 10), Some(BLACK_CONCRETE));
+        for y in -61..=-57 {
+            assert_eq!(editor.world.get_block(600, y, 10), None, "y={y}");
+        }
+    }
+
+    /// Copa que chegou ANTES da via, com vão de ar entre o chão e a folhagem:
+    /// `clear_vegetation_above` sobre leito atravessa o vão dentro do gabarito.
+    #[test]
+    fn clear_vegetation_above_crosses_air_gap_on_carriageway() {
+        let xzbbox = XZBBox::new(0, 1023, 0, 511);
+        let mut editor = editor(&xzbbox);
+        for y in -58..=-55 {
+            editor.set_block_absolute(OAK_LEAVES, 20, y, 10, None, None);
+            editor.set_block_absolute(OAK_LEAVES, 21, y, 10, None, None);
+        }
+        editor.set_block_absolute(BLACK_CONCRETE, 20, -62, 10, None, None);
+        editor.set_block_absolute(GRASS_BLOCK, 21, -62, 10, None, None);
+        editor.clear_vegetation_above(20, -62, 10, 14);
+        editor.clear_vegetation_above(21, -62, 10, 14);
+        for y in -58..=-55 {
+            assert_eq!(editor.world.get_block(20, y, 10), None);
+            // Fora de leito, 3 blocos de ar encerram a busca: copa preservada.
+            assert_eq!(editor.world.get_block(21, y, 10), Some(OAK_LEAVES));
+        }
     }
 }

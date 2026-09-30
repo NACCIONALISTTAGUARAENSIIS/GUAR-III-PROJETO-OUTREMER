@@ -305,6 +305,7 @@ fn dispatch_element(
     xzbbox: &XZBBox,
     rail_index: &stations::RailIndex,
     provenance: &mut crate::provenance::ProvenanceLedger,
+    street_trees: &mut Vec<highways::StreetTreeRequest>,
 ) {
     // 🚨 BESM-6: Auditoria de proveniência — acumula, nesta chamada, TODO
     // módulo que efetivamente tratou o elemento (não só o primeiro branch que
@@ -349,6 +350,7 @@ fn dispatch_element(
                     highway_connectivity,
                     flood_fill_cache,
                     building_footprints,
+                    street_trees,
                 );
                 dispatched_modules.push("highways");
             } else if way.tags.contains_key("landuse") {
@@ -485,6 +487,7 @@ fn dispatch_element(
                     highway_connectivity,
                     flood_fill_cache,
                     building_footprints,
+                    street_trees,
                 );
                 dispatched_modules.push("highways");
             } else if node.tags.contains_key("tourism") {
@@ -701,6 +704,7 @@ pub fn generate_region_from_global(
     let ground_arc = Arc::new(Ground::new_flat(args.ground_level));
     editor.set_ground(ground_arc.clone());
 
+    let mut street_trees = Vec::new();
     for element in osm_elements {
         dispatch_element(
             element,
@@ -713,8 +717,10 @@ pub fn generate_region_from_global(
             &xzbbox,
             &rail_index,
             &mut discarded_provenance,
+            &mut street_trees,
         );
     }
+    highways::plant_street_trees(editor, &mut street_trees, &building_footprints);
 
     for feature in provider_specific_features {
         // `generate_from_provider_feature` (man_made.rs) já sabe rotear internamente
@@ -787,6 +793,13 @@ pub fn generate_world_with_options(
     // delas. Só custa algo quando a floresta está ligada.
     let mapped_areas = if options.ambient_forest {
         Some(flood_fill_cache.collect_mapped_area_coverage(&elements, &xzbbox))
+    } else {
+        None
+    };
+    // Faixa de domínio das vias: ali a floresta ambiente é gramado com árvores
+    // esparsas (ver `FloodFillCache::collect_road_verge_coverage`).
+    let road_verges = if options.ambient_forest {
+        Some(flood_fill_cache.collect_road_verge_coverage(&elements, &xzbbox))
     } else {
         None
     };
@@ -948,6 +961,10 @@ pub fn generate_world_with_options(
             editor.load_halo_to_core();
 
             // 4. PROCESSAMENTO VETORIAL (Prédios, Rios, Estradas desta BBox estrita)
+            // Árvores de via pedidas pelos elementos desta região: plantadas
+            // depois que todas as vias estão no chão (ver
+            // `highways::StreetTreeRequest`).
+            let mut street_trees = Vec::new();
             if let Some(region_elements) = spatial_index.remove(&(rx, rz)) {
                 for element in region_elements {
                     dispatch_element(
@@ -961,6 +978,7 @@ pub fn generate_world_with_options(
                         &xzbbox,
                         &rail_index,
                         provenance,
+                        &mut street_trees,
                     );
                 }
             }
@@ -1093,9 +1111,11 @@ pub fn generate_world_with_options(
                         &xzbbox,
                         &rail_index,
                         provenance,
+                        &mut street_trees,
                     );
                 }
             }
+            highways::plant_street_trees(&mut editor, &mut street_trees, &building_footprints);
 
             // 4.5 FLORESTA AMBIENTE (RECONEXÃO): `tree::generate_chunk` existia pronta
             // — ruído de Perlin, variação de espécie do Cerrado, troncos caídos,
@@ -1115,6 +1135,7 @@ pub fn generate_world_with_options(
                             cz,
                             Some(&building_footprints),
                             mapped_areas.as_ref(),
+                            road_verges.as_ref(),
                             &mut editor,
                         );
                     }

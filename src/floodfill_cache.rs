@@ -319,6 +319,43 @@ impl FloodFillCache {
         coverage
     }
 
+    /// Faixa de domínio das vias motorizadas: o eixo de cada `highway`
+    /// linear, dilatado por `road_verge_radius`. Na faixa, a floresta ambiente
+    /// do Cerrado vira gramado com árvores esparsas (ver
+    /// `tree::generate_chunk`): no DF, as margens de EPTG, EPIA, Contorno e
+    /// vias de quadra são roçadas, com árvores plantadas soltas — o Street View
+    /// do Guará mostra gramado aberto onde o motor punha mata densa colada ao
+    /// acostamento.
+    pub fn collect_road_verge_coverage(
+        &self,
+        elements: &[ProcessedElement],
+        xzbbox: &XZBBox,
+    ) -> CoordinateBitmap {
+        let mut coverage = CoordinateBitmap::new(xzbbox);
+        for element in elements {
+            let ProcessedElement::Way(way) = element else {
+                continue;
+            };
+            let Some(radius) = way
+                .tags
+                .get("highway")
+                .and_then(|h| road_verge_radius(h.as_str()))
+            else {
+                continue;
+            };
+            if way.tags.get("area").is_some_and(|a| a == "yes")
+                || way
+                    .tags
+                    .get("tunnel")
+                    .is_some_and(|t| t != "no" && t != "building_passage")
+            {
+                continue;
+            }
+            stamp_polyline(&mut coverage, &way.nodes, radius);
+        }
+        coverage
+    }
+
     pub fn collect_building_centroids(&self, elements: &[ProcessedElement]) -> Vec<(i32, i32)> {
         let mut centroids = Vec::new();
 
@@ -452,6 +489,58 @@ pub fn rasterize_polygon_into(
 
 /// Chaves de tag cuja presença numa geometria FECHADA significa "este chão já
 /// está descrito por um dado real" — a floresta ambiente não entra aqui.
+/// Raio (blocos, a partir do eixo) da faixa de domínio de uma via, por
+/// classe: meia-pista típica + margem roçada. Caminhos de pedestre/ciclovia
+/// e trilhas não têm faixa — a mata de um parque atravessada por trilha é
+/// real.
+fn road_verge_radius(highway: &str) -> Option<i32> {
+    match highway {
+        "motorway" | "trunk" | "primary" | "motorway_link" | "trunk_link" | "primary_link" => {
+            Some(28)
+        }
+        "secondary" | "tertiary" | "secondary_link" | "tertiary_link" => Some(20),
+        "residential" | "unclassified" | "living_street" | "service" | "road" => Some(10),
+        _ => None,
+    }
+}
+
+/// Carimba discos de raio `radius` ao longo da polilinha. Discos a cada
+/// `radius / 3` blocos de percurso: a borda fica contínua (sobreposição de
+/// mais de 90%) sem pagar um disco por bloco do eixo.
+fn stamp_polyline(
+    coverage: &mut CoordinateBitmap,
+    nodes: &[crate::osm_parser::ProcessedNode],
+    radius: i32,
+) {
+    let step = (radius / 3).max(1) as f64;
+    let r2 = radius * radius;
+    let mut stamp = |cx: i32, cz: i32| {
+        for dz in -radius..=radius {
+            for dx in -radius..=radius {
+                if dx * dx + dz * dz <= r2 {
+                    coverage.set(cx + dx, cz + dz);
+                }
+            }
+        }
+    };
+    for pair in nodes.windows(2) {
+        let (x0, z0) = (pair[0].x as f64, pair[0].z as f64);
+        let (x1, z1) = (pair[1].x as f64, pair[1].z as f64);
+        let len = ((x1 - x0).powi(2) + (z1 - z0).powi(2)).sqrt();
+        let n = (len / step).ceil().max(1.0) as i32;
+        for i in 0..=n {
+            let t = f64::from(i) / f64::from(n);
+            stamp(
+                (x0 + (x1 - x0) * t).round() as i32,
+                (z0 + (z1 - z0) * t).round() as i32,
+            );
+        }
+    }
+    if let [only] = nodes {
+        stamp(only.x, only.z);
+    }
+}
+
 const MAPPED_AREA_KEYS: &[&str] = &[
     "building",
     "building:part",
@@ -562,6 +651,38 @@ mod mapped_area_tests {
         assert!(!is_mapped_area(&road));
         let plaza = way(3, &[("highway", "pedestrian"), ("area", "yes")], SQUARE);
         assert!(is_mapped_area(&plaza));
+    }
+
+    /// Faixa de domínio: raio por classe, contínua ao longo do eixo, e nada para caminho de pedestre, túnel ou
+    /// via-área.
+    #[test]
+    fn road_verges_follow_class_radius_and_skip_paths() {
+        let xzbbox = XZBBox::new(-100, 400, -100, 100);
+        let cache = FloodFillCache::new();
+        let elements = vec![
+            way(1, &[("highway", "trunk")], &[(0, 0), (300, 0)]),
+            way(2, &[("highway", "residential")], &[(0, 60), (300, 60)]),
+            way(3, &[("highway", "footway")], &[(0, -60), (300, -60)]),
+            way(
+                4,
+                &[("highway", "primary"), ("tunnel", "yes")],
+                &[(0, -90), (300, -90)],
+            ),
+        ];
+        let v = cache.collect_road_verge_coverage(&elements, &xzbbox);
+        for x in 0..=300 {
+            // Até raio − 1 contínua (a ondulação entre discos é < 0,4 bloco).
+            assert!(
+                v.contains(x, 27) && v.contains(x, -27),
+                "trunk contínua x={x}"
+            );
+            assert!(v.contains(x, 69) && v.contains(x, 51), "residencial x={x}");
+        }
+        assert!(!v.contains(150, 35));
+        assert!(!v.contains(150, 72));
+        assert!(!v.contains(150, -60), "calçada/trilha não tem faixa");
+        assert!(!v.contains(150, -95), "túnel não tem faixa");
+        assert_eq!(road_verge_radius("path"), None);
     }
 
     #[test]

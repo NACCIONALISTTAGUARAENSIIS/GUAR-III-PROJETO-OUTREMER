@@ -925,6 +925,7 @@ impl BuildingStyle {
         building_type: &str,
         category: BuildingCategory,
         has_multiple_floors: bool,
+        floors: i32,
         footprint_size: usize,
         rng: &mut impl Rng,
     ) -> Self {
@@ -1066,7 +1067,10 @@ impl BuildingStyle {
         } else if let Some(rt) = preset.roof_type {
             let should_generate = preset.generate_roof.unwrap_or(rt != RoofType::Flat);
             (rt, should_generate)
-        } else if qualifies_for_auto_gabled_roof(building_type) {
+        } else if qualifies_for_auto_gabled_roof(building_type) && floors <= 2 {
+            // Só casa/sobrado/loja de até 2 pavimentos: prédio de 3+ pavimentos
+            // no DF é laje plana (no Guará, 30% dos de 5–9 pavimentos saíam com
+            // duas águas).
             const MAX_FOOTPRINT_FOR_GABLED: usize = 800;
             if footprint_size <= MAX_FOOTPRINT_FOR_GABLED && rng.random_bool(0.9) {
                 (RoofType::Gabled, true)
@@ -1254,15 +1258,13 @@ fn calculate_start_y_offset(
     // 🚨 BESM-6 Tweak: Vãos Livres Absolutos (MASP, Catedral)
     // Se o provedor forneceu a cota exata do fundo, nós ignoramos o "min_level" abstrato
     // e cravamos no offset de ar exato, respeitando a escala vertical de 1.15.
-    let explicit_min_height = if let Some(mh) = element.tags.get("min_height") {
+    let explicit_min_height = element.tags.get("min_height").and_then(|mh| {
         mh.trim_end_matches('m')
             .trim()
             .parse::<f64>()
             .ok()
-            .map(|h| (h * 1.15).round() as i32) // Sempre 1.15 na vertical
-    } else {
-        None
-    };
+            .map(height_meters_to_blocks)
+    });
 
     let final_offset = explicit_min_height.unwrap_or(min_level_offset);
 
@@ -1413,77 +1415,140 @@ fn get_wall_block_for_category(category: BuildingCategory, rng: &mut impl Rng) -
     }
 }
 
-/// Determines building height from OSM tags
+/// Pé-direito de roleplay: laje + 3 de ar (o interior usa 2,6 m × 1,15 = 3
+/// blocos livres, `buildings_interior::pe_direito_blocos`), igual ao passo de
+/// `calculate_floor_levels`/`generate_floors_and_ceilings`.
+const FLOOR_PITCH_BLOCKS: i32 = 4;
+/// Térreo alto (pilotis, loja): 2 blocos a mais, só em PRÉDIO — ver
+/// `LOW_RISE_MAX_FLOORS`.
+const GROUND_FLOOR_EXTRA_BLOCKS: i32 = 2;
+/// Casa e sobrado (até 2 pavimentos) têm todos os pavimentos no passo
+/// uniforme de 4. Com o térreo de 6 também neles, a casa térrea do Guará saía
+/// com 5 blocos de ar e 3,05 blocos por metro real, o dobro da escala das
+/// torres (1,5) — a proporção casa × prédio se invertia.
+const LOW_RISE_MAX_FLOORS: i32 = 2;
+/// Metros por pavimento para estimar pavimentos a partir de `height`: mediana
+/// medida no GDF do Guará (`ED_ALT_APROX / ED_NUM_PAV`: 2,9–3,4 m conforme a
+/// faixa). 4 blocos a cada 3 m = 1,33 bloco/m, a mesma escala horizontal.
+const METERS_PER_FLOOR: f64 = 3.0;
+
+/// Altura das paredes, em blocos, de um prédio com `floors` pavimentos.
+fn floors_to_height(floors: i32) -> i32 {
+    let floors = floors.max(1);
+    let extra = if floors > LOW_RISE_MAX_FLOORS {
+        GROUND_FLOOR_EXTRA_BLOCKS
+    } else {
+        0
+    };
+    floors * FLOOR_PITCH_BLOCKS + extra
+}
+
+/// Blocos a mais do térreo para uma parede de `height_blocks`: a mesma
+/// decisão de `floors_to_height`, vista pela altura (vale também para alturas
+/// que não vieram dela, como os padrões por tipo).
+fn ground_floor_extra(height_blocks: i32) -> i32 {
+    if height_blocks > LOW_RISE_MAX_FLOORS * FLOOR_PITCH_BLOCKS {
+        GROUND_FLOOR_EXTRA_BLOCKS
+    } else {
+        0
+    }
+}
+
+/// Cota vertical (em metros, relativa ao chão) → blocos, na MESMA métrica de
+/// pavimentos de `calculate_building_height`: é o que faz a parte de cima
+/// (`min_height`) assentar exatamente no topo da parte de baixo (`height`) de
+/// um prédio em partes. Cotas negativas (galerias da CAESB, subsolo) não têm
+/// pavimento e seguem lineares a 1,15.
+fn height_meters_to_blocks(meters: f64) -> i32 {
+    if meters <= 0.0 {
+        (meters * 1.15).round() as i32
+    } else {
+        floors_to_height(((meters / METERS_PER_FLOOR).round() as i32).max(1))
+    }
+}
+
+/// Deslocamento, em blocos, de uma parte que começa no pavimento `min_level`:
+/// o topo das `min_level` pavimentos de baixo.
+fn min_level_to_offset(min_level: i32) -> i32 {
+    if min_level > 0 {
+        floors_to_height(min_level)
+    } else {
+        0
+    }
+}
+
+/// Inverso aproximado de `floors_to_height`.
+fn height_to_floors(height_blocks: i32) -> i32 {
+    ((height_blocks - ground_floor_extra(height_blocks)) / FLOOR_PITCH_BLOCKS).max(1)
+}
+
+/// Altura das paredes em blocos, POR PAVIMENTO: `building:levels` (no GDF,
+/// `ED_NUM_PAV`) manda; sem ele, os pavimentos são estimados de `height` a 3 m
+/// cada. Antes a altura vinha de `height × 1,15`, e os pavimentos de
+/// `(pav × 4 + 2) × 1,15`: nenhuma das duas casava com as lajes a cada 4
+/// blocos, e a escala variava por tipo — conferindo as 26.189 edificações do
+/// GDF no Guará, casa térrea saía 2,1× o real e torre de 10+ pavimentos 1,07×
+/// (skyline distorcido, prédio de 5 pavimentos com 4 andares de laje). Por
+/// pavimento, a escala de roleplay fica uniforme (~1,2–1,5× o real).
 fn calculate_building_height(
     element: &ProcessedWay,
     min_level: i32,
-    _scale_factor: f64, // Ignorado propositalmente, usamos 1.15 vertical fixo
+    _scale_factor: f64,
     relation_levels: Option<i32>,
 ) -> (i32, bool) {
-    // 🚨 BESM-6 Tweak: Escala Vertical de Governo SEMPRE será 1.15
-    let scale_v = 1.15;
+    let parse_m = |k: &str| {
+        element.tags.get(k).and_then(|v| {
+            v.trim_end_matches('m')
+                .trim()
+                .replace(',', ".")
+                .parse::<f64>()
+                .ok()
+        })
+    };
+    let data_floors = element
+        .tags
+        .get("building:levels")
+        .and_then(|v| v.trim().parse::<i32>().ok())
+        .map(|levels| levels - min_level)
+        .filter(|f| *f >= 1)
+        .or(relation_levels.filter(|f| *f >= 1));
+    let height_floors = parse_m("height").map(|h| {
+        let base = h - parse_m("min_height").unwrap_or(0.0);
+        ((base / METERS_PER_FLOOR).round() as i32).max(1)
+    });
 
-    let default_height = ((6.0 * scale_v) as i32).max(3);
-    let mut building_height = default_height;
-    let mut is_tall_building = false;
-
-    // From height tag (overrides levels) - Maior prioridade no BESM-6 (CityGML / LiDAR)
-    if let Some(height_str) = element.tags.get("height") {
-        if let Ok(height) = height_str.trim_end_matches("m").trim().parse::<f64>() {
-            let mut base_h = height;
-            // Desconta o min_height (vão livre) se existir
-            if let Some(min_h_str) = element.tags.get("min_height") {
-                if let Ok(min_h) = min_h_str.trim_end_matches("m").trim().parse::<f64>() {
-                    base_h = height - min_h;
-                }
-            }
-
-            building_height = (base_h * scale_v).round() as i32;
-            building_height = building_height.max(3);
-            if base_h > 28.0 {
-                is_tall_building = true;
-            }
-        }
+    match data_floors.or(height_floors) {
+        Some(floors) => (floors_to_height(floors), floors > 7),
+        None => (floors_to_height(1), false),
     }
-    // From building:levels tag
-    else if let Some(levels_str) = element.tags.get("building:levels") {
-        if let Ok(levels) = levels_str.parse::<i32>() {
-            let lev = levels - min_level;
-            if lev >= 1 {
-                // 4 blocos base + 1.15 = ~4.6 por andar
-                building_height = multiply_scale(lev * 4 + 2, scale_v).max(3);
-                if levels > 7 {
-                    is_tall_building = true;
-                }
-            }
-        }
-    }
-    // From relation levels (highest priority for multi-parts)
-    else if let Some(levels) = relation_levels {
-        building_height = multiply_scale(levels * 4 + 2, scale_v).max(3);
-        if levels > 7 {
-            is_tall_building = true;
-        }
-    }
-
-    (building_height, is_tall_building)
 }
 
 /// Adjusts building height for specific building types
+///
+/// Os padrões por tipo só valem quando o elemento NÃO traz altura nem
+/// pavimentos (`has_height_data`): antes a detecção era "altura == padrão",
+/// que com a métrica por pavimento confundiria um bloco de 1 pavimento
+/// declarado com um sem dado. Os padrões são em pavimentos (4 para
+/// `apartments`, 6 para `hospital`), iguais aos antigos 15 m / 23 m.
 fn adjust_height_for_building_type(
     building_type: &str,
     building_height: i32,
-    _scale_factor: f64,
+    has_height_data: bool,
 ) -> i32 {
-    let scale_v = 1.15; // BESM-6: Sempre 1.15 vertical
-    let default_height = ((6.0 * scale_v) as i32).max(3);
-
     match building_type {
-        "garage" | "shed" => ((2.0 * scale_v) as i32).max(3),
-        "apartments" if building_height == default_height => ((15.0 * scale_v) as i32).max(3),
-        "hospital" if building_height == default_height => ((23.0 * scale_v) as i32).max(3),
+        "garage" | "shed" => 3,
+        "apartments" if !has_height_data => floors_to_height(4),
+        "hospital" if !has_height_data => floors_to_height(6),
         _ => building_height,
     }
+}
+
+/// `true` se o elemento declara altura ou pavimentos (ver
+/// `calculate_building_height`).
+fn has_height_data(element: &ProcessedWay, relation_levels: Option<i32>) -> bool {
+    relation_levels.is_some()
+        || element.tags.contains_key("height")
+        || element.tags.contains_key("building:levels")
 }
 
 // ============================================================================
@@ -1622,18 +1687,16 @@ fn generate_roof_only_structure(
     // Determine where the roof structure starts vertically.
     // Priority: min_height → building:min_level → layer hint → default.
     let min_level_offset = if let Some(mh) = element.tags.get("min_height") {
-        // min_height is in meters; convert via scale factor.
+        // Mesma métrica de pavimentos do corpo do prédio (ver
+        // `height_meters_to_blocks`): a cobertura assenta no topo dele.
         mh.trim_end_matches('m')
             .trim()
             .parse::<f64>()
             .ok()
-            .map(|h| (h * scale_v) as i32)
+            .map(height_meters_to_blocks)
             .unwrap_or(0)
     } else if let Some(ml) = element.tags.get("building:min_level") {
-        ml.parse::<i32>()
-            .ok()
-            .map(|l| multiply_scale(l * 4, scale_v))
-            .unwrap_or(0)
+        ml.parse::<i32>().ok().map(min_level_to_offset).unwrap_or(0)
     } else if let Some(layer) = element.tags.get("layer") {
         // For building:part=roof elements without explicit height tags, interpret
         // the layer tag as a coarse vertical-placement hint.  Each layer maps to
@@ -1657,7 +1720,7 @@ fn generate_roof_only_structure(
             .trim()
             .parse::<f64>()
             .ok()
-            .map(|v| (v * scale_v) as i32)
+            .map(height_meters_to_blocks)
             .unwrap_or(5);
         // If we already applied a min_height offset, the thickness is just
         // the difference.  Otherwise keep the parsed value.
@@ -1670,7 +1733,7 @@ fn generate_roof_only_structure(
         levels
             .parse::<i32>()
             .ok()
-            .map(|l| multiply_scale(l * 4 + 2, scale_v).max(3))
+            .map(floors_to_height)
             .unwrap_or(5)
     } else {
         5 // Default thickness for thin roof / canopy structures
@@ -2218,6 +2281,37 @@ mod entrance_facing_tests {
 /// Determines which block to place at a specific wall position (wall, window, or accent)
 /// 🚨 BESM-6: Injeção de Detecção de Matriz de Fachada O(1)
 #[inline]
+/// Fileira da parede dentro do seu pavimento: 0 na cota do piso/laje
+/// (`calculate_floor_levels`), 1, 2, … acima. As janelas, faixas e sacadas
+/// seguiam `h % 4` na cota ABSOLUTA — sem relação com onde as lajes estão —,
+/// então a faixa entre andares caía em altura arbitrária e a janela cortava a
+/// laje de um prédio para o outro.
+fn wall_row(config: &BuildingConfig, h: i32) -> i32 {
+    wall_row_at(config.start_y_offset, config.building_height, h)
+}
+
+fn wall_row_at(start_y_offset: i32, building_height: i32, h: i32) -> i32 {
+    let rel = h - start_y_offset;
+    let extra = ground_floor_extra(building_height);
+    if rel < extra + FLOOR_PITCH_BLOCKS {
+        rel
+    } else {
+        (rel - extra) % FLOOR_PITCH_BLOCKS
+    }
+}
+
+/// Janela: da fileira 2 até o teto do pavimento — a fileira 1 é o peitoril
+/// (1 bloco ≈ 0,75 m) e a 0 é a laje. Antes o vidro ia do piso ao teto em
+/// todo prédio "regular", e casa térrea virava vitrine.
+fn is_window_row(config: &BuildingConfig, h: i32) -> bool {
+    wall_row(config, h) >= 2
+}
+
+/// Fileira de laje (faixa entre pavimentos, peitoril externo, sacada).
+fn is_slab_row(config: &BuildingConfig, h: i32) -> bool {
+    h > config.start_y_offset + 1 && wall_row(config, h) == 0
+}
+
 fn determine_wall_block_at_position(bx: i32, h: i32, bz: i32, config: &BuildingConfig) -> Block {
     // ==========================================
     // 1. LOD3 BYPASS: O DITAME DO ARQUITETO
@@ -2278,8 +2372,7 @@ fn determine_wall_block_at_position(bx: i32, h: i32, bz: i32, config: &BuildingC
     }
 
     if !config.has_windows {
-        let above_floor = h > config.start_y_offset + 1;
-        let use_accent_line = config.use_accent_lines && above_floor && h % 4 == 0;
+        let use_accent_line = config.use_accent_lines && is_slab_row(config, h);
         if use_accent_line {
             return config.accent_block;
         }
@@ -2291,7 +2384,7 @@ fn determine_wall_block_at_position(bx: i32, h: i32, bz: i32, config: &BuildingC
     let base_block = if config.use_horizontal_windows {
         // Modern skyscraper pattern: continuous horizontal window bands
         // with stone separation bands at floor levels (every 4th block)
-        if above_floor && h % 4 == 0 {
+        if is_slab_row(config, h) {
             // Floor-level separation band (stone/accent material)
             config.accent_block
         } else if above_floor {
@@ -2309,14 +2402,15 @@ fn determine_wall_block_at_position(bx: i32, h: i32, bz: i32, config: &BuildingC
         }
     } else {
         // Regular building pattern
-        let is_window_position = above_floor && h % 4 != 0 && (bx + bz) % 6 < 3;
+        let is_window_position = is_window_row(config, h) && (bx + bz) % 6 < 3;
 
         if is_window_position {
             config.window_block
         } else {
-            let use_accent_line = config.use_accent_lines && above_floor && h % 4 == 0;
+            let slab_row = is_slab_row(config, h);
+            let use_accent_line = config.use_accent_lines && slab_row;
             let use_vertical_accent_here =
-                config.use_vertical_accent && above_floor && h % 4 == 0 && (bx + bz) % 6 < 3;
+                config.use_vertical_accent && slab_row && (bx + bz) % 6 < 3;
 
             if use_accent_line || use_vertical_accent_here {
                 config.accent_block
@@ -2511,8 +2605,7 @@ fn generate_residential_window_decorations(
                         for h in (config.start_y_offset + 1)
                             ..=(config.start_y_offset + config.building_height)
                         {
-                            let above_floor = h > config.start_y_offset + 1;
-                            if above_floor && h % 4 != 0 {
+                            if is_window_row(config, h) {
                                 editor.set_block_with_properties_absolute(
                                     trapdoor_bwp.clone(),
                                     bx + out_nx,
@@ -2528,7 +2621,7 @@ fn generate_residential_window_decorations(
 
                 // --- Window Sills / Balconies ---
                 // Window columns are mod6 ∈ {0, 1, 2}.
-                // At each floor's h % 4 == 0 row we decide once per window
+                // At each floor's slab row (`is_slab_row`) we decide once per window
                 // whether this floor gets a sill OR a balcony (mutually
                 // exclusive).  The decision is shared across all three
                 // columns via a seed derived from the window centre.
@@ -2538,8 +2631,8 @@ fn generate_residential_window_decorations(
                     // sills at the roof line.
                     let sill_max = config.start_y_offset + config.building_height - 3;
                     for h in (config.start_y_offset + 2)..=sill_max {
-                        if h % 4 == 0 {
-                            let floor_idx = h / 4;
+                        if is_slab_row(config, h) {
+                            let floor_idx = (h - config.start_y_offset) / FLOOR_PITCH_BLOCKS;
 
                             // Shared roll seeded from the window centre.
                             let centre_sum = match mod6 {
@@ -2848,8 +2941,13 @@ fn generate_floors_and_ceilings(
 
         // Set intermediate ceilings with light fixtures
         if config.building_height > 4 {
-            for h in (config.start_y_offset + 2 + 4..config.start_y_offset + config.building_height)
-                .step_by(4)
+            // Lajes no passo de `calculate_floor_levels`; a última deixa ao
+            // menos 3 de ar até o topo da parede.
+            let first = config.start_y_offset
+                + ground_floor_extra(config.building_height)
+                + FLOOR_PITCH_BLOCKS;
+            for h in (first..config.start_y_offset + config.building_height - 2)
+                .step_by(FLOOR_PITCH_BLOCKS as usize)
             {
                 let block = if x % 5 == 0 && z % 5 == 0 {
                     ceiling_light_block
@@ -2891,16 +2989,18 @@ fn generate_floors_and_ceilings(
 }
 
 /// Calculates floor levels for multi-story buildings
+/// Cota do piso de cada pavimento: o térreo em `start_y_offset`, os demais a
+/// cada `FLOOR_PITCH_BLOCKS` depois do térreo (alto só em prédio, ver
+/// `ground_floor_extra`) — as mesmas lajes de `generate_floors_and_ceilings`.
 fn calculate_floor_levels(start_y_offset: i32, building_height: i32) -> Vec<i32> {
+    let extra = ground_floor_extra(building_height);
+    let top = start_y_offset + building_height;
     let mut floor_levels = vec![start_y_offset];
-
-    if building_height > 6 {
-        let num_upper_floors = (building_height / 4).max(1);
-        for floor in 1..num_upper_floors {
-            floor_levels.push(start_y_offset + 2 + (floor * 4));
-        }
+    let mut level = start_y_offset + extra + FLOOR_PITCH_BLOCKS;
+    while level <= top - 3 {
+        floor_levels.push(level);
+        level += FLOOR_PITCH_BLOCKS;
     }
-
     floor_levels
 }
 
@@ -2980,8 +3080,8 @@ pub fn generate_buildings(
     let scale_factor = args.scale;
     let abs_terrain_offset = if !args.terrain { args.ground_level } else { 0 };
 
-    // 🚨 BESM-6: Scale Vertical force
-    let min_level_offset = multiply_scale(min_level * 4, 1.15);
+    // Topo dos pavimentos de baixo, na métrica de `calculate_building_height`.
+    let min_level_offset = min_level_to_offset(min_level);
 
     // Get cached floor area
     let mut cached_floor_area: Vec<(i32, i32)> =
@@ -3111,7 +3211,7 @@ pub fn generate_buildings(
     building_height = adjust_height_for_building_type(
         building_type,
         building_height,
-        scale_factor.unwrap_or(1.0),
+        has_height_data(element, relation_levels),
     );
 
     // Determine building category and get appropriate style preset
@@ -3127,6 +3227,7 @@ pub fn generate_buildings(
         building_type,
         category,
         has_multiple_floors,
+        height_to_floors(building_height),
         cached_footprint_size,
         &mut rng,
     );
@@ -4766,5 +4867,132 @@ fn generate_bridge(
 
     for (x, z) in bridge_area {
         editor.set_block_absolute(floor_block, x, floor_y, z, None, None);
+    }
+}
+
+#[cfg(test)]
+mod height_policy_tests {
+    use super::*;
+
+    fn way(tags: &[(&str, &str)]) -> ProcessedWay {
+        ProcessedWay {
+            id: 1,
+            nodes: Vec::new(),
+            tags: tags
+                .iter()
+                .map(|(k, v)| (k.to_string(), v.to_string()))
+                .collect(),
+        }
+    }
+
+    /// A altura sai por pavimento, no passo das lajes (térreo 6, demais 4),
+    /// e `building:levels` prevalece sobre `height`.
+    #[test]
+    fn height_follows_floor_pitch() {
+        assert_eq!(
+            calculate_building_height(&way(&[]), 0, 1.0, None),
+            (4, false)
+        );
+        let pav = |n: &str| way(&[("building:levels", n)]);
+        assert_eq!(calculate_building_height(&pav("1"), 0, 1.0, None).0, 4);
+        assert_eq!(calculate_building_height(&pav("2"), 0, 1.0, None).0, 8);
+        assert_eq!(calculate_building_height(&pav("3"), 0, 1.0, None).0, 14);
+        assert_eq!(
+            calculate_building_height(&pav("6"), 0, 1.0, None),
+            (26, false)
+        );
+        assert_eq!(
+            calculate_building_height(&pav("8"), 0, 1.0, None),
+            (34, true)
+        );
+        let both = way(&[("building:levels", "3"), ("height", "30")]);
+        assert_eq!(calculate_building_height(&both, 0, 1.0, None).0, 14);
+        // Relação multipolígono: pavimentos herdados.
+        assert_eq!(calculate_building_height(&way(&[]), 0, 1.0, Some(2)).0, 8);
+    }
+
+    /// Só `height`: pavimentos estimados a 3 m (mediana do GDF), então uma
+    /// casa de 3,3 m e uma torre de 33 m têm a MESMA escala por pavimento.
+    #[test]
+    fn height_only_is_estimated_in_floors() {
+        let h = |m: &str| calculate_building_height(&way(&[("height", m)]), 0, 1.0, None);
+        assert_eq!(h("3.3").0, 4);
+        assert_eq!(h("1.2").0, 4, "no mínimo 1 pavimento");
+        assert_eq!(h("6,1 m").0, 8, "vírgula decimal do GDF");
+        assert_eq!(h("33"), (46, true));
+        // Parte com vão livre: conta só o trecho acima de `min_height`.
+        let parte = way(&[("height", "30"), ("min_height", "12")]);
+        assert_eq!(calculate_building_height(&parte, 0, 1.0, None).0, 26);
+    }
+
+    /// Prédio em partes: a parte de cima começa exatamente no topo da de
+    /// baixo, por `min_height` ou por `building:min_level`.
+    #[test]
+    fn stacked_parts_meet_exactly() {
+        let base = calculate_building_height(&way(&[("height", "12")]), 0, 1.0, None).0;
+        assert_eq!(height_meters_to_blocks(12.0), base);
+        let base_pav = calculate_building_height(&way(&[("building:levels", "4")]), 0, 1.0, None).0;
+        assert_eq!(min_level_to_offset(4), base_pav);
+        assert_eq!(min_level_to_offset(0), 0);
+        // Subsolo segue linear.
+        assert_eq!(height_meters_to_blocks(-10.0), -12);
+    }
+
+    /// Padrões por tipo só sem dado; 1 pavimento declarado não vira 4.
+    #[test]
+    fn type_defaults_only_without_data() {
+        assert_eq!(adjust_height_for_building_type("apartments", 4, false), 18);
+        assert_eq!(adjust_height_for_building_type("apartments", 4, true), 4);
+        assert_eq!(adjust_height_for_building_type("hospital", 4, false), 26);
+        assert_eq!(adjust_height_for_building_type("shed", 14, true), 3);
+        for floors in 1..=12 {
+            assert_eq!(height_to_floors(floors_to_height(floors)), floors);
+        }
+        assert_eq!(height_to_floors(3), 1);
+    }
+
+    /// Um nível de piso por pavimento, no passo das lajes, e nenhum pavimento
+    /// com menos de 3 de ar (inclusive alturas que não vieram de
+    /// `floors_to_height`).
+    #[test]
+    fn floor_levels_match_floor_count() {
+        for floors in 1..=12 {
+            let h = floors_to_height(floors);
+            let levels = calculate_floor_levels(100, h);
+            assert_eq!(levels.len() as i32, floors, "{floors} pavimentos");
+        }
+        for h in 3..=60 {
+            let levels = calculate_floor_levels(100, h);
+            let mut tetos: Vec<i32> = levels.iter().skip(1).copied().collect();
+            tetos.push(100 + h + 1);
+            for (piso, teto) in levels.iter().zip(tetos) {
+                let ar = teto - piso - 1;
+                assert!(ar >= 3, "pé-direito em {piso} (h={h})");
+            }
+        }
+        assert_eq!(calculate_floor_levels(0, 8), vec![0, 4]);
+        assert_eq!(calculate_floor_levels(0, 14), vec![0, 6, 10]);
+        assert_eq!(calculate_floor_levels(0, 6), vec![0]);
+    }
+
+    /// A fileira 0 da fachada cai exatamente em cada laje, em qualquer cota
+    /// de partida (antes: `h % 4` absoluto, descasado das lajes).
+    #[test]
+    fn facade_rows_follow_slabs() {
+        for start in [-7, 0, 13, 101] {
+            for floors in 1..=10 {
+                let h = floors_to_height(floors);
+                let levels = calculate_floor_levels(start, h);
+                for y in start..=start + h {
+                    let row = wall_row_at(start, h, y);
+                    // O topo da parede também é linha de laje (a do telhado).
+                    let slab = levels.contains(&y) || y == start + h;
+                    assert_eq!(row == 0, slab, "start={start} h={h} y={y}");
+                }
+            }
+        }
+        // Casa térrea: piso, peitoril, 2 de janela, fileira do topo (laje).
+        let rows: Vec<i32> = (0..=4).map(|y| wall_row_at(0, 4, y)).collect();
+        assert_eq!(rows, vec![0, 1, 2, 3, 0]);
     }
 }

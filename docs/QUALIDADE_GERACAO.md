@@ -847,3 +847,245 @@ a estrutura, §14), mas nada limpava o resto — as vias já chamavam
 `--no-default-features`); `cargo test` (142 e 135). Quatro gerações completas
 do Guará I+II (v1–v4) sobre os mesmos arquivos; o scanner usado está descrito
 no começo desta parte.
+
+---
+
+# Parte V — Street View: o gerado contra a rua real
+
+A Parte IV achou defeitos olhando o mundo de cima e varrendo os `.mca`. Esta
+parte compara o mundo **do ponto de vista de quem anda na rua**: para cada
+ponto, a foto do Google Street View e um render em primeira pessoa do mundo
+gerado, na mesma posição, rumo e campo de visão. Não se espera cópia fiel (os
+dados são OSM + GDF, não LiDAR de fachada, e a escala é de **roleplay**, maior
+que 1:1); espera-se que a **estrutura** esteja certa: onde há pista, canteiro,
+gramado, casa térrea, bloco de 4 pavimentos, pintura ou ausência dela.
+
+## Metodologia
+
+1. **Captura.** Street View pela URL
+   `https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=LAT,LON&heading=H&pitch=0&fov=75`.
+   O Street View "anda" até o panorama mais próximo, então a posição e o rumo
+   finais são lidos de volta da URL da aba (`@lat,lon,…,75y,Hh,90t`) — é essa
+   posição, e não a pedida, que vai para o render.
+2. **Render em primeira pessoa** (`render_view.py`, fora do repositório):
+   lê os `.mca` do mundo, converte lat/lon para blocos com a mesma projeção do
+   motor (ENU a partir do Marco Zero, 1,33 bloco/m, norte = −Z), põe o olho a
+   2,5 blocos do chão e projeta com o mesmo FOV de 75°.
+3. **Conferência de todas as edificações** (`building_check.py`): para cada
+   uma das ~26 mil edificações da camada `edificacao` do GDF no bbox, um ponto
+   interno do polígono; na coluna do mundo, chão (camada terracota → terra
+   grossa da Scanline), topo e lajes internas; comparado com `ED_NUM_PAV` e
+   `ED_ALT_APROX`.
+4. **Varredura de margens** (`verge_scan.py`): em todas as colunas do mundo,
+   leito de pista (asfalto/concreto de via, paralelepípedo, pedra, terra
+   batida, cascalho) com folha/tronco/cerca de madeira nos 6 blocos acima; e,
+   na grama a até 12 blocos de uma pista, a cobertura de copa e de
+   sub-bosque.
+5. **Vista de cima de recortes** (`topdown_crop.py`) para achar a origem do que
+   o render mostra (qual via, qual fileira).
+6. O scanner de defeitos da Parte IV roda de novo em cada geração.
+
+Pontos (posição final do panorama):
+
+| # | lugar | lat, lon, rumo | o que o Street View mostra |
+|---|---|---|---|
+| p01 | Av. Contorno | −15,83284, −47,97458, 4° | avenida aberta, gramado roçado, árvores soltas |
+| p02 | Polo de Moda | −15,85044, −47,97850, 314° | rua de lojas, sem pintura de eixo |
+| p03 | EPTG (DF-085) | −15,81228, −47,98391, 92° | várias pistas, canteiros gramados, árvore isolada no canteiro |
+| p04 | SIA | −15,80362, −47,96079, 278° | via de mão única, 2 faixas, lojas térreas |
+| p05 | QE 20 (residencial) | −15,82205, −47,98183, 339° | casas térreas com gradil × bloco de 4 pavimentos de laje plana; rua sem pintura |
+| p06 | SMPW Q1 | −15,85195, −47,98637, 348° | rua de bloquete, muro de concreto e grade de metal |
+| p07 | EPIA (DF-003) | −15,83926, −47,95298, 17° | canteiro central gramado com fileira de árvores |
+
+## 28. Copa e tronco dentro do gabarito da pista
+
+**Sintoma.** Na EPTG a câmera ficava dentro de uma copa; um "tronco" no meio
+da faixa; na Contorno, a avenida virava túnel de folhas a 2–3 m do asfalto. Em
+todo o mundo, 4,40% das colunas de leito (566 mil) tinham folha, tronco ou
+cerca de madeira nos 6 blocos acima.
+
+**Causa.** Nada impedia vegetação de ser escrita sobre a pista depois dela: a
+regra "vegetação cede a estrutura" (Parte I) só vale quando a estrutura chega
+depois; e `clear_vegetation_above` desistia no primeiro vão de 3 blocos de ar
+— a copa que começa 4–6 blocos acima do asfalto (a altura de um ônibus) ficava.
+
+**Correção (`world_editor/mod.rs`).**
+- `in_road_clearance` / `blocked_by_road_clearance`: escrita de material de
+  árvore (`is_tree_material`: vegetação + cercas de madeira) é descartada se a
+  coluna tem superfície pintada por via (precedência 2) em leito
+  (`CARRIAGEWAY_SURFACES`) e a cota está até `ROAD_CLEARANCE_BLOCKS` = 6 acima
+  dela. Vale nas três escritas in-core e no replay do Halo (e, em região selada
+  relida do disco, pela cota do Ground). Calçada não entra: sombra sobre o
+  passeio é real.
+- `clear_vegetation_above`: sobre leito, vãos de ar dentro do gabarito não
+  encerram a busca.
+- `record_surface_write`: quando o leito é gravado, o gabarito acima dele é
+  limpo na hora. Cobre o caso que sobrava: a via ancorada na região anterior
+  chega pelo Halo **depois** de uma copa enfileirada para a mesma coluna —
+  `clear_vegetation_above` da via não roda fora da região ativa. Era a origem
+  dos 253 troncos no asfalto que restavam na v7.
+
+Testes `road_clearance_tests` (3).
+
+## 29. Mata do Cerrado colada às avenidas
+
+**Sintoma.** Margens de EPTG e Contorno: paredão de mata com sub-bosque e
+tronco caído, onde o Street View mostra gramado roçado com árvores soltas.
+
+**Causa.** A floresta ambiente (`tree::generate_chunk`) preenche todo chão
+não mapeado; `--city-boundaries` (andesito urbano) só cobre o entorno dos
+aglomerados de prédios — as faixas de domínio das vias ficavam de fora.
+
+**Correção.** `FloodFillCache::collect_road_verge_coverage`
+(`floodfill_cache.rs`): o eixo de cada via motorizada dilatado por um raio por
+classe (`road_verge_radius`: 28 blocos para via expressa/arterial, 20 para
+coletora, 10 para local; nada para calçada, ciclovia, trilha, túnel ou
+via-área). Dentro dessa faixa a floresta ambiente não gera sub-bosque nem
+tronco caído e só planta `ROAD_VERGE_TREE_CHANCE` = 2% dos pontos (≈ 1 árvore a
+cada 10 × 10 blocos). Discos a cada raio/3 ao longo do eixo: borda contínua
+com ondulação < 0,4 bloco. Teste `road_verges_follow_class_radius_and_skip_paths`.
+
+## 30. Árvores de via plantadas sobre a pista vizinha
+
+**Sintoma.** Vista de cima da EPTG: fileiras de árvores atravessando as faixas
+de rolamento; ao nível da rua, troncos entre as faixas e canteiros com duas
+fileiras coladas.
+
+**Causa.** A EPTG e a EPIA são mapeadas como várias vias paralelas (pistas
+principais, marginais, faixa de ônibus). `highways.rs` plantava, na hora de
+desenhar cada via, uma fileira de cada lado a partir do **seu** eixo; a semente
+só conferia o chão naquele momento, e a grama onde ela caía era asfaltada
+depois pela pista vizinha. O tronco era limpo pelo asfalto novo, mas a copa
+ficava sobre as faixas; e num canteiro entre duas pistas nasciam duas fileiras.
+
+**Correção (`highways.rs`, `data_processing.rs`).** A via registra
+`StreetTreeRequest` em vez de plantar; `plant_street_trees` roda depois de
+TODOS os elementos da região (e antes da floresta ambiente), contra o chão
+final: tronco nunca a ≤ `STREET_TREE_KERB_CLEARANCE` = 1 bloco de leito
+(`WorldEditor::is_carriageway_surface`), e a ≥ `STREET_TREE_MIN_SPACING` = 6
+blocos de outra árvore viária (fileiras de pistas vizinhas no mesmo canteiro
+viram uma). A fileira ao longo da via (a cada 7 blocos) não muda. Teste
+`deferred_street_tree_skips_later_carriageway`.
+
+## 31. Altura de prédio fora da escala dos pavimentos
+
+**Sintoma.** Conferindo as 26 mil edificações do GDF: a casa térrea saía
+2,1× o real e a torre de 10+ pavimentos 1,07× (skyline achatado); um prédio de
+5 pavimentos com 4 lajes; 30–45% dos prédios de 3 a 9 pavimentos com telhado
+de duas águas automático.
+
+**Causa.** Duas métricas desencontradas em `calculate_building_height`:
+`height × 1,15` (quando há altura) e `(pav × 4 + 2) × 1,15` (quando há
+pavimentos) — nenhuma casava com as lajes a cada 4 blocos de
+`generate_floors_and_ceilings`; o térreo de 6 blocos valia também para casa; e
+o telhado automático só olhava o tipo e a área.
+
+**Correção (`buildings.rs`).** Altura **por pavimento**:
+- `building:levels` (no GDF, `ED_NUM_PAV`) manda; só com `height`, pavimentos
+  = `round(height / 3 m)` (`METERS_PER_FLOOR`: mediana medida no GDF do Guará;
+  4 blocos a cada 3 m = 1,33 bloco/m, a mesma escala horizontal);
+- `floors_to_height`: 4 blocos por pavimento; térreo alto (+2) só em prédio
+  de 3+ pavimentos (`LOW_RISE_MAX_FLOORS` = 2) — casa e sobrado ficam no
+  passo uniforme;
+- `calculate_floor_levels` e as lajes seguem a mesma regra
+  (`ground_floor_extra`), sem pavimento com menos de 3 de ar;
+- partes empilhadas (`min_height`, `building:min_level`, cobertura
+  `building:part=roof`) convertidas pela mesma métrica
+  (`height_meters_to_blocks`, `min_level_to_offset`): a parte de cima assenta
+  exatamente no topo da de baixo; subsolo (cota negativa) segue linear a 1,15;
+- padrões por tipo (`apartments` 4 pav., `hospital` 6) só quando o elemento
+  não traz altura nem pavimentos (`has_height_data`) — antes a detecção era
+  "altura == padrão", que confundiria 1 pavimento declarado com sem dado;
+- telhado automático de duas águas só para até 2 pavimentos
+  (`BuildingStyle::resolve` recebe os pavimentos).
+
+Testes `height_policy_tests` (7).
+
+## 32. Janela atravessando a laje
+
+**Sintoma.** Na QE 20 a casa térrea aparecia como fachada de vidro (4 de 6
+fileiras); nos prédios, a faixa entre andares caía em altura arbitrária.
+
+**Causa.** Janelas, faixas de acento, venezianas, peitoris e sacadas usavam
+`h % 4` na cota **absoluta** — sem relação com onde as lajes estão; e o vidro
+ia do piso ao teto em todo prédio "regular".
+
+**Correção (`buildings.rs`).** `wall_row`: fileira dentro do pavimento (0 =
+laje, na mesma regra de `calculate_floor_levels`); `is_slab_row` para faixa,
+peitoril externo e sacada; `is_window_row` (fileira ≥ 2) para janela e
+veneziana — a fileira 1 é o peitoril (1 bloco ≈ 0,75 m). Faixa contínua de
+vidro de fachada moderna continua contínua, só alinhada à laje. Teste
+`facade_rows_follow_slabs`.
+
+## 33. Rua de conjunto pintada como avenida
+
+**Sintoma.** QE 20 e Polo de Moda: eixo amarelo tracejado e linhas de vaga a
+cada 7 blocos dos dois lados (liam como faixa de pedestre); no Street View,
+nenhuma pintura.
+
+**Causa.** `ViaGuara`/`ViaLocal` (`residential`, `living_street`,
+`tertiary`) ligavam `add_stripe` e `parking_lane` para todas.
+
+**Correção (`highways.rs`).** Eixo e demarcação de vaga só na coletora
+(`tertiary`).
+
+## O que foi verificado e NÃO é defeito
+
+- **Rua de bloquete da SMPW Q1 gerada como asfalto:** o GDF traz só
+  `revestimento = Pavimentado`, sem o tipo; o OSM, `highway=residential` sem
+  `surface`. O motor não tem como saber. Muros de concreto e grade de metal
+  (`cercas_muros`) batem com o Street View.
+- **Câmera ~10 m ao lado na EPIA:** a pista gerada está deslocada alguns
+  metros do panorama; a estrutura (canteiro central gramado com fileira de
+  árvores à esquerda) confere.
+- **Casa de parede colada no passeio (QE 20):** o polígono do GDF vai até a
+  divisa do lote; o gradil e o recuo reais não estão nos dados.
+- **Árvores restantes nos canteiros estreitos da EPTG:** existem no real
+  (p03 mostra árvore no canteiro esquerdo); agora uma fileira por canteiro,
+  fora do leito.
+
+## Resíduos abertos
+
+- **Pavimentos pela coluna amostrada:** `building_check` acerta 96% das casas
+  e ~53% dos prédios de 3+ pavimentos; os erros são quase todos "1 pavimento",
+  quando o ponto amostrado cai numa divisória interna (sem lajes). A altura
+  mediana por nº de pavimentos é a medida robusta (abaixo).
+- **Blocos por metro ainda decrescentes** (2,45 casa → 1,50 torre): o
+  `ED_ALT_APROX` da casa inclui o telhado, e 1 pavimento de 3 m vira 4 blocos
+  de parede mais o telhado. A escala por pavimento é uniforme.
+- **Via em degraus nas encostas** (Street View da Contorno): não avaliado
+  nesta parte.
+- **86 troncos sobre piso (amostra 1/9)** e **0,35% do leito ainda com
+  vegetação acima**: a maioria sobre concreto cinza ao lado de cascalho e
+  andesito — estacionamento e área de pedestre, que não são leito de via
+  (precedência 2) e ficam fora do gabarito. Um caso em borda de região
+  (z local = 0), com hipótese não verificada: replay da 2ª passada do Halo,
+  que usa a cota do Ground, diferente da cota pintada da via em corte/aterro.
+- **Copa na margem quase igual (16,3% → 15,3%)**: a margem de 12 blocos é
+  dominada por ruas de quadra dentro da malha urbana, onde a floresta
+  ambiente já não entrava (chão urbano). O efeito da faixa de domínio aparece
+  onde ela existe — Contorno, EPTG, EPIA — nos renders e nas vistas de cima.
+
+## Medições
+
+Mesmos arquivos de entrada (OSM + GDF + KML + CSV + relevo real) nas duas
+gerações; v4 = commit 886c07c, v8 = esta parte.
+
+| medida | v4 | v8 |
+|---|---|---|
+| leito de pista com vegetação nos 6 blocos acima | 4,40% (566.099) | 0,35% (45.309) |
+| copa na grama a ≤ 12 blocos de pista | 16,3% | 15,3% |
+| sub-bosque na grama a ≤ 12 blocos de pista | 2,7% | 2,4% |
+| tronco sobre leito (amostra 1/9 dos chunks) | 572 | 86 |
+| buraco na cota do chão (idem) | 443 | 440 |
+| prédios de 3+ pavimentos com telhado inclinado | 30–45% | 0% |
+| altura mediana (chão → topo, com telhado), 1/2/3/4 pav. | 8 / 12 / 15 / 18 | 8 / 13 / 15 / 20 |
+| altura mediana, 6/8/10 pav. | 24,5 / 32 / 39 | 28 / 36 / 46 |
+
+## Validação da Parte V
+
+`cargo fmt --check`; `clippy -D warnings` (`--all-targets --all-features` e
+`--no-default-features`); `cargo test` (153 e 146). Gerações completas do
+Guará I+II v5–v8 sobre os mesmos arquivos (≈ 7 min 40 s cada); renders dos 7
+pontos em cada uma. Evolução intermediária dos troncos sobre piso: v4 572 →
+v7 253 (gabarito na escrita) → v8 86 (leito limpa o gabarito ao ser gravado).

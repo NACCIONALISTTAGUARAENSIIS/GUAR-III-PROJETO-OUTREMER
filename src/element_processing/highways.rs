@@ -210,6 +210,7 @@ pub fn generate_highways(
     highway_connectivity: &HighwayConnectivityMap,
     flood_fill_cache: &FloodFillCache,
     building_footprints: &BuildingFootprintBitmap,
+    street_trees: &mut Vec<StreetTreeRequest>,
 ) {
     generate_highways_internal(
         editor,
@@ -218,7 +219,79 @@ pub fn generate_highways(
         highway_connectivity,
         flood_fill_cache,
         building_footprints,
+        street_trees,
     );
+}
+
+/// Árvore de arborização viária pedida por uma via e plantada só depois que
+/// TODAS as vias da região estão no chão (`plant_street_trees`). Plantada na
+/// hora, a árvore só via a própria via: numa avenida mapeada como várias pistas
+/// paralelas (EPTG, EPIA: principais, marginais, faixa de ônibus), cada pista
+/// punha duas fileiras a partir do SEU eixo, que caíam sobre a grama que a
+/// pista vizinha — desenhada depois — asfaltava; o tronco era limpo, mas a
+/// copa ficava sobre as faixas (Street View da EPTG: "floresta" no meio da
+/// via).
+pub struct StreetTreeRequest {
+    pub x: i32,
+    pub z: i32,
+    pub tree_type: TreeType,
+}
+
+/// Distância mínima (blocos) do tronco de uma árvore viária ao leito de
+/// qualquer pista. 1 = o tronco não encosta no asfalto; a copa ainda sombreia
+/// a vaga junto à guia, como nas superquadras.
+const STREET_TREE_KERB_CLEARANCE: i32 = 1;
+
+/// Distância mínima (blocos) entre troncos de árvores viárias. Cada pista
+/// planta uma fileira de cada lado a partir do SEU eixo; num canteiro entre
+/// duas pistas, as duas fileiras caíam a poucos blocos uma da outra e viravam
+/// um paredão (EPTG). A fileira ao longo da via (a cada 7 blocos) não é
+/// afetada.
+const STREET_TREE_MIN_SPACING: i32 = 6;
+
+/// Planta as árvores pedidas pelas vias da região (ver `StreetTreeRequest`),
+/// agora contra o chão final: semente só em solo natural (`Tree`), fora do
+/// leito de todas as pistas, inclusive das desenhadas depois da via que pediu,
+/// e a `STREET_TREE_MIN_SPACING` de outra árvore viária já plantada.
+pub fn plant_street_trees(
+    editor: &mut WorldEditor,
+    requests: &mut Vec<StreetTreeRequest>,
+    building_footprints: &BuildingFootprintBitmap,
+) {
+    let cell = |v: i32| v.div_euclid(STREET_TREE_MIN_SPACING);
+    let mut planted: HashMap<(i32, i32), Vec<(i32, i32)>> = HashMap::new();
+    for request in requests.drain(..) {
+        let (x, z) = (request.x, request.z);
+        let (cx, cz) = (cell(x), cell(z));
+        let crowded = (cx - 1..=cx + 1).any(|gx| {
+            (cz - 1..=cz + 1).any(|gz| {
+                planted.get(&(gx, gz)).is_some_and(|trunks| {
+                    trunks.iter().any(|&(px, pz)| {
+                        let (dx, dz) = (px - x, pz - z);
+                        dx * dx + dz * dz < STREET_TREE_MIN_SPACING * STREET_TREE_MIN_SPACING
+                    })
+                })
+            })
+        });
+        if crowded {
+            continue;
+        }
+        let on_carriageway = (-STREET_TREE_KERB_CLEARANCE..=STREET_TREE_KERB_CLEARANCE).any(|dx| {
+            (-STREET_TREE_KERB_CLEARANCE..=STREET_TREE_KERB_CLEARANCE)
+                .any(|dz| editor.is_carriageway_surface(x + dx, z + dz))
+        });
+        if on_carriageway {
+            continue;
+        }
+        let ground_y = editor.get_ground_level(x, z);
+        Tree::create_of_type(
+            editor,
+            (x, ground_y + 1, z),
+            request.tree_type,
+            Some(building_footprints),
+        );
+        planted.entry((cx, cz)).or_default().push((x, z));
+    }
 }
 
 /// Meia-largura de pista (blocos) a partir de `lanes` — a MESMA fórmula do
@@ -293,6 +366,7 @@ fn generate_highways_internal(
     highway_connectivity: &HashMap<(i32, i32), Vec<i32>>,
     flood_fill_cache: &FloodFillCache,
     building_footprints: &BuildingFootprintBitmap,
+    street_trees: &mut Vec<StreetTreeRequest>,
 ) {
     if let Some(highway_type) = element.tags().get("highway") {
         if highway_type == "street_lamp" {
@@ -579,12 +653,17 @@ fn generate_highways_internal(
                 }
                 DFRoadType::ViaGuara | DFRoadType::ViaLocal => {
                     // Rua local de cidade-satélite: asfalto de 2 faixas (~7 m → 9
-                    // blocos) com estacionamento junto à guia, eixo amarelo tracejado,
-                    // meio-fio e passeio de 2 blocos de cada lado, poste a cada ~25 m.
+                    // blocos), meio-fio e passeio de 2 blocos de cada lado, poste a
+                    // cada ~25 m. Eixo amarelo e demarcação de vaga só na coletora
+                    // (`tertiary`): a rua de conjunto (`residential`/`living_street`)
+                    // do Guará não tem pintura — no Street View da QE 20 o carro
+                    // estaciona na guia sem vaga marcada —, e as linhas de vaga a
+                    // cada 7 blocos, dos dois lados, liam como faixa de pedestre.
+                    let collector = highway_type == "tertiary";
                     block_type = BLACK_CONCRETE;
                     block_range = 4;
-                    parking_lane = true;
-                    add_stripe = true;
+                    parking_lane = collector;
+                    add_stripe = collector;
                     grass_buffer = 3;
                     sidewalk_width = 2;
                     is_detached_sidewalk = false;
@@ -951,13 +1030,11 @@ fn generate_highways_internal(
                                 if tree_rng.random_bool(0.6) {
                                     let tree_type =
                                         street_tree_type_for(&df_road_type, &mut tree_rng);
-                                    let tree_ground_y = editor.get_ground_level(tx, tz);
-                                    Tree::create_of_type(
-                                        editor,
-                                        (tx, tree_ground_y + 1, tz),
+                                    street_trees.push(StreetTreeRequest {
+                                        x: tx,
+                                        z: tz,
                                         tree_type,
-                                        Some(building_footprints),
-                                    );
+                                    });
                                 }
                             }
                         }
@@ -1678,5 +1755,68 @@ pub fn generate_aeroway(editor: &mut WorldEditor, way: &ProcessedWay, args: &Arg
             }
         }
         previous_node = Some((node.x, node.z));
+    }
+}
+
+#[cfg(test)]
+mod street_tree_tests {
+    use super::*;
+    use crate::coordinate_system::cartesian::XZBBox;
+    use crate::coordinate_system::geographic::LLBBox;
+    use crate::ground::Ground;
+    use std::sync::Arc;
+
+    /// Pedido de árvore feito por uma pista sobre grama que OUTRA pista
+    /// asfaltou depois: no plantio adiado, não nasce; o pedido longe do leito
+    /// nasce normalmente, e um segundo a 3 blocos dele (a fileira da pista do
+    /// outro lado do canteiro) não.
+    #[test]
+    fn deferred_street_tree_skips_later_carriageway() {
+        let xzbbox = XZBBox::new(0, 511, 0, 511);
+        let llbbox = LLBBox::new(-15.83, -47.98, -15.82, -47.97).unwrap();
+        let mut editor = WorldEditor::new(std::env::temp_dir(), &xzbbox, llbbox);
+        editor.set_ground(Arc::new(Ground::new_flat(-62)));
+        editor.set_active_region(0, 0);
+        for x in 0..60 {
+            for z in 0..60 {
+                editor.set_terrain_surface_absolute(GRASS_BLOCK, x, -62, z);
+            }
+        }
+        let footprints = BuildingFootprintBitmap::new(&xzbbox);
+        let mut requests = vec![
+            StreetTreeRequest {
+                x: 10,
+                z: 10,
+                tree_type: TreeType::Oak,
+            },
+            StreetTreeRequest {
+                x: 40,
+                z: 40,
+                tree_type: TreeType::Oak,
+            },
+            // Fileira da pista do outro lado do canteiro: 3 blocos da anterior.
+            StreetTreeRequest {
+                x: 43,
+                z: 40,
+                tree_type: TreeType::Oak,
+            },
+        ];
+        // A "pista vizinha" chega depois do pedido, colada ao primeiro tronco.
+        editor.set_write_priority(2);
+        for z in 0..60 {
+            editor.set_block_absolute(BLACK_CONCRETE, 11, -62, z, None, None);
+        }
+        editor.reset_write_priority();
+        plant_street_trees(&mut editor, &mut requests, &footprints);
+        assert!(requests.is_empty());
+        let has_trunk = |e: &WorldEditor, x, z| {
+            (-61..=-55).any(|y| e.check_for_block_absolute(x, y, z, Some(&[OAK_LOG]), None))
+        };
+        assert!(!has_trunk(&editor, 10, 10), "tronco colado à pista");
+        assert!(has_trunk(&editor, 40, 40), "árvore longe do leito");
+        assert!(
+            !has_trunk(&editor, 43, 40),
+            "fileira duplicada no mesmo canteiro"
+        );
     }
 }
