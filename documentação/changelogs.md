@@ -1,5 +1,23 @@
 ATENÇÃO: aqui serão dispostos todos os changelogs, tudo o que foi mudado, por que, razão etc de forma extremamente documentada
 
+## 2026-10-01 — Solo exposto e gramado roçado observados nas áreas mapeadas
+
+Detalhes e medição em `docs/QUALIDADE_GERACAO.md` (Parte IX, §44–§45).
+
+1. **Solo exposto sob áreas mapeadas** (`land_cover.rs`: `mapped_green_ground`;
+   `leisure.rs`, `landuse.rs`, `natural.rs`): parques, lotes e jardins
+   pintavam grama por cima do latossolo que a ortofoto mostra (lote vago,
+   clareira, trilha). Agora a grama de preenchimento vira terra grossa onde a
+   superfície observada é solo exposto. O solo da foto que vira terra no
+   mundo vai de 30,5% para 64,8%, e a terra do mundo que é solo na foto, de
+   65% para 77%.
+2. **Gramado roçado** (`landuse.rs`, `natural.rs`,
+   `land_cover::MOWED_LAWN_TUFT_PERCENT`): `landuse=grass` e
+   `natural=grassland|heath|scrub` desenhavam mato de Cerrado (tufo, arbusto
+   seco, musgo, moita) também onde a foto mostra gramado. Ali agora fica só
+   tufo esparso (12%). Arbusto seco sobre gramado: 6,2–6,7% → 0–0,5%. IoU
+   de copa 41,6% → 42,4%, e a copa do mundo fica igual à da foto.
+
 ## 2026-10-01 — Matas mapeadas seguem a cobertura observada
 
 Detalhes e medição em `docs/QUALIDADE_GERACAO.md` (Parte IX, §43).

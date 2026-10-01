@@ -1575,9 +1575,113 @@ são do tamanho da troca aleatória entre gerações (v16 → v17, sem mexer em
 não mudam (30,5% e 83,8%). No render da EPIA, o canteiro volta a ter chão de
 gramado e troncos espaçados sob a copa, como na foto.
 
-## Validação da Parte IX
+## Validação do §43
 
 `cargo fmt --check`; `clippy -D warnings` (`--all-targets --all-features` e
 `--no-default-features`); `cargo test` (171 e 164). Geração completa v19 do
 Guará I+II. Não há teste unitário de `generate_natural` (exigiria um `Args`
 completo, que não tem `Default`); a regra é validada pela medição acima.
+Varredura de defeitos, v17 × v19 com o mesmo passo (11,7 e 11,9 milhões de
+colunas): `piso_flutuando` 1,041% → 1,040% das colunas, `buraco` 116 → 121
+por milhão (cupinzeiros, ver Parte VIII), `tronco_em_piso` 227 → 150.
+
+## 44. Solo exposto da foto virava gramado sob áreas mapeadas
+
+**Sintoma.** Só 30,5% do solo exposto da ortofoto (latossolo vermelho:
+lote vago, clareira, trilha, pátio de terra) virava terra no mundo; 37%
+virava gramado. Mesmo no núcleo das manchas (erodidas 2 px, longe de
+borda), 44,5% era gramado — não era a suavização da superfície.
+
+**Causa.** A cobertura observada entra no passe de chão, que só escreve
+onde nada foi escrito (`set_terrain_surface_absolute`). Áreas mapeadas
+pintam o próprio chão antes: `leisure=park|garden|nature_reserve` e o
+padrão de `leisure.rs`, todo `landuse` sem piso próprio (`grass`,
+`institutional`, `retail`... caem em `GRASS_BLOCK`) e o chão-base de
+`natural.rs`. Atribuição numa amostra de 3.000 pixels de núcleo de solo
+exposto que viraram gramado: 31% sob `leisure=park`, 30% só sob lotes do GDF
+(`PN_USO` institucional/comercial → `landuse`), o resto sob jardins do GDF
+(`landuse=grass`) e combinações.
+
+**Correção.** `land_cover::mapped_green_ground`: o preenchimento de grama
+(ou serapilheira, `PODZOL`) de uma área mapeada vira `COARSE_DIRT` onde a
+superfície observada — a moda 5 × 5 já usada pelo passe de chão — é solo
+exposto. Aplicado ao preenchimento de `leisure.rs`, de `landuse.rs` e ao
+chão-base de `natural.rs`. Piso explícito (quadra, pista, areia, concreto)
+vem de tag e prevalece; pavimento observado não substitui nada, porque a
+classe cinza ainda confunde capim seco claro com piso (12,6% de vegetação
+sob pavimento). Teste: `mapped_green_ground_follows_observed_bare_soil`.
+
+**Medição** (v19 → v20, só esta mudança):
+
+| | v19 | v20 |
+|---|---|---|
+| solo exposto da foto que vira terra | 30,5% | 60,7% |
+| terra no mundo (foto: 11,0%) | 5,1% | 8,7% |
+| terra do mundo que é solo na foto | 65,0% | 77,0% |
+| gramado da foto virando terra | 2,1% | 2,1% |
+| savana / campo seco da foto virando terra | 3,0% / 4,6% | 3,3% / 6,1% |
+
+Copa, pavimento e vegetação sob pavimento não mudam (IoU de copa 41,6%,
+cinza → pavimento 83,8%).
+
+## 45. Gramado roçado virava mato de Cerrado
+
+**Sintoma.** No Street View do canteiro da EQ 1/2 (Lúcio Costa,
+−15,80938, −47,98694, rumo 20°), gramado roçado com árvores; no mundo, o
+chão era um mosaico de tufos de capim e arbustos secos. Medido sobre o
+gramado da foto (classe `LAWN`, núcleo erodido 2 px, 600 colunas
+sorteadas): dentro dos gramados mapeados, 63,5% das colunas com tufo,
+6,2% com arbusto seco e 3,3% com musgo; fora deles, 6,7% de arbusto seco,
+7,8% de moita de folha de acácia e 4% de terra de enfeite.
+
+**Causa.** Os campos mapeados eram desenhados como Cerrado, sem consultar a
+foto: `landuse=grass` (os 4.741 gramados do Guará são quase todos jardins
+do GDF) como campo sujo — 65% de tufo, 5% de arbusto seco, 15% de musgo — e
+`natural=grassland|heath|scrub` com 40–70% de tufo e 25–55% de arbusto seco
+ou moita. No Guará, vários `natural=scrub` do OSM nos parques (Ezechias
+Heringer, "áreas semidesmatadas") cobrem hoje gramados verdes e lisos na
+ortofoto. Dentro dos gramados mapeados, a foto mostra 29% de gramado, 31%
+de savana, 10% de copa e 8% de solo exposto.
+
+**Correção.** Onde a classe observada é gramado, esses geradores põem só
+tufo esparso (`land_cover::MOWED_LAWN_TUFT_PERCENT`, 12% das colunas), sem
+arbusto seco, musgo ou moita. Em `natural.rs`, solo exposto observado não
+recebe vegetação (o chão já é terra, §44). Onde a foto mostra savana ou
+campo seco, o mato do Cerrado continua; sem observação, nada muda.
+
+**Medição** (v20 → v21 só `landuse=grass`; v21 → v22 também `natural.rs`):
+
+| sobre gramado da foto | v20 | v21 | v22 |
+|---|---|---|---|
+| gramados mapeados: tufo / arbusto seco / musgo | 63,5 / 6,2 / 3,3% | 13,5 / 0,8 / 0% | 12,3 / 0 / 0% |
+| fora deles: arbusto seco / moita de acácia | — | 6,7 / 7,8% | 0,5 / ~0% |
+| sub-bosque (classe do mundo), gramados mapeados | 3,8% | 0,6% | 0,3% |
+| sub-bosque (classe do mundo), resto | 4,3% | 4,3% | 0,8% |
+
+Sem as moitas de folha sobre gramado, a copa do mundo fica igual à da foto
+(copa estendida 36,5% × 36,5%): IoU de copa 41,6% → 42,4%, precisão
+47,7% → 48,8%. O solo exposto da foto que vira terra vai de 60,7% para
+64,8% (chão-base de `natural.rs`, §44). Savana e campo seco da foto não
+mudam (sub-bosque 3,5% e 3,2% nos gramados mapeados). No render do p08, o
+arbusto seco some do primeiro plano. O que sobra de "mosaico" é do
+renderizador de conferência, que desenha tufo de capim como cubo sólido.
+
+## Validação da Parte IX
+
+`cargo fmt --check`; `clippy -D warnings` (`--all-targets --all-features` e
+`--no-default-features`); `cargo test` (172 e 165). Gerações completas
+v19–v22 do Guará I+II, cada uma medida contra a ortofoto (régua da Parte
+VII) e, nos pontos afetados, contra o Street View. Varredura de defeitos
+v19 → v22 (mesmo passo, 11,9 milhões de colunas): `piso_flutuando`
+1,040% → 1,043%, `buraco` 121 → 124 por milhão, `tronco_em_piso` 150 → 149.
+
+## Resíduos abertos da Parte IX
+
+- **Rua de terra não mapeada** (Street View da SMPW Q1, −15,85195,
+  −47,98637): o corredor de ~8 m entre os muros dos lotes é uma rua de
+  terra que não existe no OSM nem no GDF. Na ortofoto ela é uma faixa de 3–4
+  px, só em parte classificada como solo, e a moda 5 × 5 da superfície a
+  apaga. Os muros estão certos (cercas e muros do cadastro do GDF).
+- **Grade de ferro como parede no render** (SIA): os muros com
+  `iron_bars` das cercas do GDF saem sólidos no renderizador de
+  conferência; no jogo são vazados. Não é defeito de geração.

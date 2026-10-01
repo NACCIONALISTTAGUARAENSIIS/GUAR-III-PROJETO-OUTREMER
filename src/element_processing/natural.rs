@@ -417,6 +417,21 @@ pub fn generate_natural(
                         block_type
                     };
 
+                // Classe observada na ortofoto (`None` sem observação).
+                let observed_cover = editor
+                    .get_ground()
+                    .and_then(|g| g.land_cover())
+                    .map(|c| c.get(x, z))
+                    .filter(|&c| c != land_cover::UNKNOWN);
+                // Grama de base segue o solo exposto observado (ver
+                // `land_cover::mapped_green_ground`).
+                let final_block = land_cover::mapped_green_ground(
+                    editor.get_ground().and_then(|g| g.land_cover()),
+                    x,
+                    z,
+                    final_block,
+                );
+
                 editor.set_block_absolute(
                     final_block,
                     x,
@@ -464,6 +479,29 @@ pub fn generate_natural(
 
                 // Noise Macro-Biológico para evitar florestas xadrez
                 let bio_noise = organic_density_noise(x, z, 0.1);
+
+                // Campo mapeado (`grassland`/`heath`/`scrub`) onde a foto mostra
+                // gramado roçado ou solo exposto: não é mato de Cerrado. No
+                // Guará, os `natural=scrub` do OSM nos parques (Ezechias Heringer,
+                // áreas "semidesmatadas") cobrem gramados verdes e lisos na foto,
+                // e viravam arbusto seco em 1 de cada 4 colunas.
+                if matches!(natural_type.as_str(), "grassland" | "heath" | "scrub") {
+                    match observed_cover {
+                        Some(land_cover::LAWN) => {
+                            if rng.random_range(0..100) < land_cover::MOWED_LAWN_TUFT_PERCENT {
+                                editor.set_block_if_absent_absolute(
+                                    SHORT_GRASS,
+                                    x,
+                                    ground_y + 1,
+                                    z,
+                                );
+                            }
+                            continue;
+                        }
+                        Some(land_cover::BARE_SOIL) => continue,
+                        _ => {}
+                    }
+                }
 
                 match natural_type.as_str() {
                     "grassland" | "heath" => {
@@ -597,11 +635,7 @@ pub fn generate_natural(
                         // também somava duas fontes: no canteiro da EPIA, a massa
                         // arbórea do GDF (uma fileira de árvores sobre gramado
                         // roçado) virava mata fechada com sub-bosque.
-                        let observed_cover = editor
-                            .get_ground()
-                            .and_then(|g| g.land_cover())
-                            .map(|c| c.get(x, z));
-                        if let Some(class) = observed_cover.filter(|&c| c != land_cover::UNKNOWN) {
+                        if let Some(class) = observed_cover {
                             if matches!(class, land_cover::SAVANNA | land_cover::DRY_FIELD)
                                 && bio_noise < 0.2
                             {

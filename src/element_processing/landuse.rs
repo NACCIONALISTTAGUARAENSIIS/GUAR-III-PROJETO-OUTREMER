@@ -4,6 +4,7 @@ use crate::bresenham::bresenham_line;
 use crate::deterministic_rng::element_rng;
 use crate::element_processing::tree::{Tree, TreeType};
 use crate::floodfill_cache::{BuildingFootprintBitmap, FloodFillCache};
+use crate::land_cover;
 use crate::osm_parser::{ProcessedMemberRole, ProcessedRelation, ProcessedWay};
 use crate::world_editor::WorldEditor;
 use rand::prelude::IndexedRandom;
@@ -152,6 +153,15 @@ pub fn generate_landuse(
             }
         }
 
+        // Grama/serapilheira de preenchimento segue o solo exposto observado
+        // (lote vago de latossolo): ver `land_cover::mapped_green_ground`.
+        actual_block = land_cover::mapped_green_ground(
+            editor.get_ground().and_then(|g| g.land_cover()),
+            x,
+            z,
+            actual_block,
+        );
+
         // Lógica Restaurada para placement base de Ilhas de Trânsito, Obras e Ferrovias
         if landuse_tag == "residential" {
             // Residencial não pinta chão-base: o bloco era sempre grama (o ramo
@@ -229,8 +239,23 @@ pub fn generate_landuse(
                 }
             }
             "grass" | "greenfield" => {
-                // Ecossistema de Cerrado (Campo Sujo - RP transitável)
-                if editor.check_for_block(x, 0, z, Some(&[GRASS_BLOCK, PODZOL])) {
+                // Onde a ortofoto mostra GRAMADO (verde e liso: canteiro, jardim
+                // roçado), não é campo sujo: só tufos esparsos, sem arbusto seco
+                // nem musgo. Nos 4.741 gramados mapeados do Guará (quase todos
+                // jardins do GDF), a foto mostra 29% de gramado, 31% de savana,
+                // 10% de copa e 8% de solo exposto (que já virou terra acima).
+                let observed_lawn = editor
+                    .get_ground()
+                    .and_then(|g| g.land_cover())
+                    .is_some_and(|c| c.get(x, z) == land_cover::LAWN);
+                if observed_lawn {
+                    if editor.check_for_block(x, 0, z, Some(&[GRASS_BLOCK, PODZOL]))
+                        && rng.random_range(0..100) < land_cover::MOWED_LAWN_TUFT_PERCENT
+                    {
+                        editor.set_block(GRASS, x, 1, z, None, None);
+                    }
+                } else if editor.check_for_block(x, 0, z, Some(&[GRASS_BLOCK, PODZOL])) {
+                    // Ecossistema de Cerrado (Campo Sujo - RP transitável)
                     let random_choice: i32 = rng.random_range(0..100);
                     if random_choice < 5 {
                         editor.set_block(DEAD_BUSH, x, 1, z, None, None);

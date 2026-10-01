@@ -5,6 +5,7 @@ use crate::deterministic_rng::{coord_rng, element_rng};
 use crate::element_processing::sports;
 use crate::element_processing::tree::Tree;
 use crate::floodfill_cache::{BuildingFootprintBitmap, FloodFillCache};
+use crate::land_cover;
 use crate::osm_parser::{ProcessedMemberRole, ProcessedRelation, ProcessedWay};
 use crate::world_editor::WorldEditor;
 use noise::{NoiseFn, OpenSimplex};
@@ -319,8 +320,16 @@ pub fn generate_leisure(
                     continue;
                 }
 
-                editor.set_block_absolute(
+                // Gramado de parque/jardim segue o solo exposto observado
+                // (clareira, trilha de terra): ver `land_cover::mapped_green_ground`.
+                let fill_block = land_cover::mapped_green_ground(
+                    editor.get_ground().and_then(|g| g.land_cover()),
+                    x,
+                    z,
                     block_type,
+                );
+                editor.set_block_absolute(
+                    fill_block,
                     x,
                     ground_y,
                     z,

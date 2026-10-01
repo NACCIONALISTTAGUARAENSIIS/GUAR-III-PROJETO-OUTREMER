@@ -16,6 +16,7 @@
 //! consulta `CoverageGrid::get`; onde a classe é `UNKNOWN` (sombra, fora da
 //! cobertura da foto, `--offline`), vale o comportamento anterior.
 
+use crate::block_definitions::{Block, COARSE_DIRT, GRASS_BLOCK, PODZOL};
 use crate::coordinate_system::cartesian::{XZBBox, XZPoint};
 use crate::coordinate_system::transformation::CoordTransformer;
 
@@ -247,6 +248,35 @@ pub enum ObservedSurface {
     Bare,
     /// Pavimento: andesito.
     Paved,
+}
+
+/// Sobre GRAMADO observado (classe `LAWN`: verde e liso — canteiro, jardim,
+/// área roçada), porcentagem de colunas com tufo de capim. Os geradores de
+/// campo mapeado (`landuse=grass`, `natural=grassland|heath|scrub`) punham ali
+/// o mato do Cerrado: 40–65% de tufo, 5–55% de arbusto seco, musgo.
+pub const MOWED_LAWN_TUFT_PERCENT: i32 = 12;
+
+/// Chão de preenchimento "verde" de uma área mapeada (gramado de parque,
+/// jardim do GDF, lote institucional ou comercial sem piso definido): onde a
+/// ortofoto mostra solo exposto — a superfície já suavizada, `Bare` —, terra
+/// grossa; senão, o bloco proposto.
+///
+/// Esses geradores pintavam grama na área inteira, e o passe de chão (que
+/// aplica a cobertura observada) só escreve onde nada foi escrito: medido no
+/// Guará, 44% do núcleo das manchas de solo exposto da foto (lote vago de
+/// latossolo, clareira e trilha de parque) virava gramado — 31% delas sob
+/// `leisure=park`, 30% sob lotes do GDF. Só grama e serapilheira são
+/// substituídas: piso explícito (quadra, pista, areia, concreto) vem de tag e
+/// prevalece; pavimento observado não substitui nada (a classe cinza ainda
+/// confunde capim seco claro com piso).
+pub fn mapped_green_ground(cover: Option<&CoverageGrid>, x: i32, z: i32, proposed: Block) -> Block {
+    if proposed != GRASS_BLOCK && proposed != PODZOL {
+        return proposed;
+    }
+    match cover.map(|c| c.surface(x, z)) {
+        Some(ObservedSurface::Bare) => COARSE_DIRT,
+        _ => proposed,
+    }
 }
 
 /// Janela (células) do preenchimento de sombra e da moda de superfície:
@@ -581,6 +611,45 @@ mod tests {
         assert_eq!(roof_tone(&[[60, 110, 170]; 20]), Some(RoofTone::Blue));
         assert_eq!(roof_tone(&[[33, 60, 23]; 20]), None, "copa");
         assert_eq!(roof_tone(&[[190, 100, 60]; 3]), None, "pouca amostra");
+    }
+
+    /// Grama de área mapeada vira terra só onde a superfície observada é solo
+    /// exposto; piso explícito e áreas sem observação ficam como propostos.
+    #[test]
+    fn mapped_green_ground_follows_observed_bare_soil() {
+        let (w, h) = (20usize, 10usize);
+        let mut data = vec![LAWN; w * h];
+        for row in 0..h {
+            for col in w / 2..w {
+                data[row * w + col] = BARE_SOIL;
+            }
+        }
+        let grid = CoverageGrid {
+            min_x: 0,
+            min_z: 0,
+            cell: 2,
+            width: w,
+            height: h,
+            surface: smooth_surface(&data, w, h),
+            canopy_depth: vec![0; w * h],
+            rgb: vec![[0, 0, 0]; w * h],
+            data,
+        };
+        let g = Some(&grid);
+        assert_eq!(mapped_green_ground(g, 4, 10, GRASS_BLOCK), GRASS_BLOCK);
+        assert_eq!(mapped_green_ground(g, 34, 10, GRASS_BLOCK), COARSE_DIRT);
+        assert_eq!(mapped_green_ground(g, 34, 10, PODZOL), COARSE_DIRT);
+        assert_eq!(
+            mapped_green_ground(g, 34, 10, crate::block_definitions::SAND),
+            crate::block_definitions::SAND,
+            "piso explícito prevalece"
+        );
+        assert_eq!(
+            mapped_green_ground(g, 500, 10, GRASS_BLOCK),
+            GRASS_BLOCK,
+            "fora da foto"
+        );
+        assert_eq!(mapped_green_ground(None, 34, 10, GRASS_BLOCK), GRASS_BLOCK);
     }
 
     /// Profundidade de xadrez: 1 na borda da mancha, crescendo para dentro.
