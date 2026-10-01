@@ -12,6 +12,10 @@ Detalhes e medição em `docs/QUALIDADE_GERACAO.md` (Parte X, §50).
 2. **Pilares pela distância ao longo da via** (`BRIDGE_PILLAR_STEP`): a fase
    era `(x + z) % 18`, que nas diagonais nunca acerta ou acerta sempre.
    Pontes sem pilar: 13 → 5.
+3. **Aterro adiado** (`DeferredRoadWork`, `finish_deferred_road_work`):
+   construído depois de todas as vias da região, como a arborização viária,
+   para não cobrir a pista de baixo desenhada depois. Pontos sobre pista:
+   54 → 39; pontes sem pilar: 5 → 3.
 
 ## 2026-10-01 — Janelas em fachadas diagonais
 

@@ -210,7 +210,7 @@ pub fn generate_highways(
     highway_connectivity: &HighwayConnectivityMap,
     flood_fill_cache: &FloodFillCache,
     building_footprints: &BuildingFootprintBitmap,
-    street_trees: &mut Vec<StreetTreeRequest>,
+    deferred: &mut DeferredRoadWork,
 ) {
     generate_highways_internal(
         editor,
@@ -219,7 +219,7 @@ pub fn generate_highways(
         highway_connectivity,
         flood_fill_cache,
         building_footprints,
-        street_trees,
+        deferred,
     );
 }
 
@@ -235,6 +235,47 @@ pub struct StreetTreeRequest {
     pub x: i32,
     pub z: i32,
     pub tree_type: TreeType,
+}
+
+/// Aterro (pedra/terra) sob a rampa de uma via elevada, pedido pela via e
+/// construído só depois que TODAS as vias da região estão no chão
+/// (`finish_deferred_road_work`): da cota do chão + 1 até `top_y` − 1
+/// (absolutas). Construído na hora, o aterro só via as vias já desenhadas; a
+/// pista que passa por baixo e é desenhada DEPOIS ficava coberta (rampas da
+/// Estrada Parque Guará: 54 pontos de aterro sobre pista).
+pub struct EmbankmentRequest {
+    pub x: i32,
+    pub z: i32,
+    pub top_y: i32,
+}
+
+/// Obras das vias adiadas até todas as vias da região estarem no chão:
+/// arborização (`StreetTreeRequest`) e aterro de rampa (`EmbankmentRequest`).
+#[derive(Default)]
+pub struct DeferredRoadWork {
+    pub trees: Vec<StreetTreeRequest>,
+    pub embankments: Vec<EmbankmentRequest>,
+}
+
+/// Executa as obras adiadas contra o chão final: primeiro os aterros, pulando
+/// colunas que viraram leito de qualquer via e só preenchendo espaço vazio;
+/// depois as árvores (`plant_street_trees`).
+pub fn finish_deferred_road_work(
+    editor: &mut WorldEditor,
+    work: &mut DeferredRoadWork,
+    building_footprints: &BuildingFootprintBitmap,
+) {
+    for e in work.embankments.drain(..) {
+        if editor.is_carriageway_surface(e.x, e.z) {
+            continue;
+        }
+        let ground_y = editor.get_ground_level(e.x, e.z);
+        for fill_y in (ground_y + 1)..e.top_y {
+            let fill_block = if fill_y % 2 == 0 { STONE } else { COARSE_DIRT };
+            editor.set_block_if_absent_absolute(fill_block, e.x, fill_y, e.z);
+        }
+    }
+    plant_street_trees(editor, &mut work.trees, building_footprints);
 }
 
 /// Distância mínima (blocos) do tronco de uma árvore viária ao leito de
@@ -375,7 +416,7 @@ fn generate_highways_internal(
     highway_connectivity: &HashMap<(i32, i32), Vec<i32>>,
     flood_fill_cache: &FloodFillCache,
     building_footprints: &BuildingFootprintBitmap,
-    street_trees: &mut Vec<StreetTreeRequest>,
+    deferred: &mut DeferredRoadWork,
 ) {
     if let Some(highway_type) = element.tags().get("highway") {
         if highway_type == "street_lamp" {
@@ -1041,7 +1082,7 @@ fn generate_highways_internal(
                                 if tree_rng.random_bool(0.6) {
                                     let tree_type =
                                         street_tree_type_for(&df_road_type, &mut tree_rng);
-                                    street_trees.push(StreetTreeRequest {
+                                    deferred.trees.push(StreetTreeRequest {
                                         x: tx,
                                         z: tz,
                                         tree_type,
@@ -1080,16 +1121,13 @@ fn generate_highways_internal(
                         // `primary` sobre a EPIA fechavam as pistas que cruzam. E
                         // nunca sobre o leito de outra via.
                         let in_span = is_bridge && current_y >= effective_elevation;
-                        if effective_elevation > 0
-                            && !use_absolute_y
-                            && !in_span
-                            && !editor.is_carriageway_surface(*bx, *bz)
-                        {
+                        if effective_elevation > 0 && !use_absolute_y && !in_span {
                             let ground_y = editor.get_ground_level(*bx, *bz);
-                            for fill_y in (ground_y + 1)..(ground_y + current_y) {
-                                let fill_block = if fill_y % 2 == 0 { STONE } else { COARSE_DIRT };
-                                editor.set_block_absolute(fill_block, *bx, fill_y, *bz, None, None);
-                            }
+                            deferred.embankments.push(EmbankmentRequest {
+                                x: *bx,
+                                z: *bz,
+                                top_y: ground_y + current_y,
+                            });
                         }
 
                         let total_brush_range = block_range + grass_buffer;

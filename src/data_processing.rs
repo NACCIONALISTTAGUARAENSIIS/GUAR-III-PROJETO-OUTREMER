@@ -309,7 +309,7 @@ fn dispatch_element(
     xzbbox: &XZBBox,
     rail_index: &stations::RailIndex,
     provenance: &mut crate::provenance::ProvenanceLedger,
-    street_trees: &mut Vec<highways::StreetTreeRequest>,
+    street_trees: &mut highways::DeferredRoadWork,
 ) {
     // 🚨 BESM-6: Auditoria de proveniência — acumula, nesta chamada, TODO
     // módulo que efetivamente tratou o elemento (não só o primeiro branch que
@@ -728,7 +728,7 @@ pub fn generate_region_from_global(
     let ground_arc = Arc::new(Ground::new_flat(args.ground_level));
     editor.set_ground(ground_arc.clone());
 
-    let mut street_trees = Vec::new();
+    let mut street_trees = highways::DeferredRoadWork::default();
     for element in osm_elements {
         dispatch_element(
             element,
@@ -744,7 +744,7 @@ pub fn generate_region_from_global(
             &mut street_trees,
         );
     }
-    highways::plant_street_trees(editor, &mut street_trees, &building_footprints);
+    highways::finish_deferred_road_work(editor, &mut street_trees, &building_footprints);
 
     for feature in provider_specific_features {
         // `generate_from_provider_feature` (man_made.rs) já sabe rotear internamente
@@ -1005,7 +1005,7 @@ pub fn generate_world_with_options(
             // Árvores de via pedidas pelos elementos desta região: plantadas
             // depois que todas as vias estão no chão (ver
             // `highways::StreetTreeRequest`).
-            let mut street_trees = Vec::new();
+            let mut street_trees = highways::DeferredRoadWork::default();
             if let Some(region_elements) = spatial_index.remove(&(rx, rz)) {
                 for element in region_elements {
                     dispatch_element(
@@ -1156,7 +1156,11 @@ pub fn generate_world_with_options(
                     );
                 }
             }
-            highways::plant_street_trees(&mut editor, &mut street_trees, &building_footprints);
+            highways::finish_deferred_road_work(
+                &mut editor,
+                &mut street_trees,
+                &building_footprints,
+            );
 
             // 4.5 FLORESTA AMBIENTE (RECONEXÃO): `tree::generate_chunk` existia pronta
             // — ruído de Perlin, variação de espécie do Cerrado, troncos caídos,

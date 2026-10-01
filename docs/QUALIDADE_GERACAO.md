@@ -1887,11 +1887,24 @@ Guará e Taguatinga e a Via Bernardo Sayão.
 Nas EPTG, os pilares passam de 3,8–4,9% para 5,1–8,3% dos pontos (o
 esperado é 1/18 ≈ 5,6%). As 5 pontes sem pilar restantes estão com o
 tabuleiro no nível do chão ou sobre aterro de rampa. Os 54 pontos de aterro
-sobre pista que sobram ficam nas rampas da Estrada Parque Guará, onde a
+sobre pista que sobravam ficavam nas rampas da Estrada Parque Guará, onde a
 pista de baixo é desenhada DEPOIS da ponte e a verificação de leito ainda
-não a enxerga. Fica como resíduo.
+não a enxergava.
+
+**Aterro adiado (v29).** O aterro passou a ser uma obra ADIADA, como a
+arborização viária (`DeferredRoadWork`, com `trees` e `embankments`). A via
+registra o pedido `(x, z, topo)`, e `finish_deferred_road_work` o constrói
+depois que todas as vias da região estão no chão. Colunas que viraram leito
+de qualquer via são puladas, e o aterro só preenche espaço vazio, sem
+sobrescrever o que outros geradores puseram no meio-tempo. Pontos de aterro
+sobre pista: 54 → 39; aterro no eixo: mediana 3,9% → 2,6%; pontes sem
+pilar: 5 → 3. Os 15 pontos restantes na Estrada Parque Guará ficam onde o
+tabuleiro da rampa está só 2–3 blocos acima da via paralela no chão. É
+sobreposição dos dois traçados do OSM, e a verificação de leito não vê a
+região vizinha. Fica como resíduo.
 
 Varredura de defeitos v25 → v28 (12,2 milhões de colunas): `piso_flutuando`
 1,024% → 1,025%, `buraco` 126 → 127 por milhão, `tronco_em_piso` 86 → 87.
+No v29: `piso_flutuando` 1,024%, `buraco` 126 por milhão, `tronco_em_piso` 87.
 Validação: `cargo fmt --check`, `clippy -D warnings` nos dois modos,
 `cargo test` (175 e 168).
