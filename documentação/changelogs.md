@@ -1,5 +1,27 @@
 ATENÇÃO: aqui serão dispostos todos os changelogs, tudo o que foi mudado, por que, razão etc de forma extremamente documentada
 
+## 2026-10-01 — Árvores e pisos que ignoravam a foto
+
+Detalhes e medição em `docs/QUALIDADE_GERACAO.md` (Parte X, §46–§48).
+
+1. **Cerrado procedural sobre savana observada** (`tree.rs`,
+   `OBSERVED_SAVANNA_TREE_CHANCE`): só 15% dos sítios de árvore recebem a
+   árvore. A copa real, mesmo de arvoreta, já vem da regra da copa
+   observada. O sorteio é por sítio, depois do espaçamento; a primeira
+   versão, por coluna, quase não teve efeito. Savana da foto → copa: 35% → 17%.
+2. **Árvores heurísticas** (`land_cover::allows_heuristic_tree`;
+   `highways.rs`, `leisure.rs`, `landuse.rs`): árvore de rua, paisagismo de
+   parque, cemitério, campo e pomar só nascem sem observação ou perto (≤ 4
+   blocos) de copa observada. `landuse=forest` com observação não sorteia
+   árvore. Moita do `natural=scrub` sobre savana observada: 1 em 4.
+3. **Lotes pavimentados** (`land_cover::mapped_paved_ground`, `landuse.rs`):
+   industrial, comercial, militar, educação e religioso viram grama onde a
+   foto mostra vegetação e terra onde mostra solo. Vegetação da foto virando
+   pavimento: −25%.
+
+Copa, v22 → v25: IoU 42,4% → 51,4%; precisão 48,8% → 64,8%; recall 76,4% →
+71,3% (copa real estreita sem tronco é o resíduo).
+
 ## 2026-10-01 — Solo exposto e gramado roçado observados nas áreas mapeadas
 
 Detalhes e medição em `docs/QUALIDADE_GERACAO.md` (Parte IX, §44–§45).

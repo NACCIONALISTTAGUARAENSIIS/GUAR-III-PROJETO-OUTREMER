@@ -250,6 +250,48 @@ pub enum ObservedSurface {
     Paved,
 }
 
+/// Raio (blocos) em que uma árvore HEURÍSTICA precisa de copa observada.
+/// A copa de uma árvore do motor abre ~5 blocos; uma árvore real ali aparece
+/// na foto como mata a menos de ~3 m do tronco.
+pub const HEURISTIC_TREE_CANOPY_RADIUS: i32 = 4;
+
+/// Uma árvore HEURÍSTICA — sorteada por um gerador (decoração de parque,
+/// árvore de rua, cemitério, campo), não cadastrada nem observada — pode
+/// nascer em `(x, z)`? Sim sem observação (fora da foto, sombra não
+/// resolvida, `--no-land-cover`); com observação, só onde a foto mostra copa
+/// a até `HEURISTIC_TREE_CANOPY_RADIUS` blocos.
+///
+/// Sem isso, sobre a savana e o gramado da foto, longe (> 10 m) de qualquer
+/// copa real, nasciam copas em 1/3 da área — árvores de rua em canteiro sem
+/// árvore, bosques de parque em gramado aberto. Árvore cadastrada
+/// (`natural=tree`, mobiliário urbano) não passa por aqui.
+pub fn allows_heuristic_tree(cover: Option<&CoverageGrid>, x: i32, z: i32) -> bool {
+    let Some(c) = cover else {
+        return true;
+    };
+    if c.get(x, z) == UNKNOWN {
+        return true;
+    }
+    c.canopy_within(x, z, HEURISTIC_TREE_CANOPY_RADIUS)
+}
+
+/// Chão de preenchimento PAVIMENTADO de um lote mapeado (`landuse` industrial,
+/// comercial, militar, educacional, religioso): onde a ortofoto mostra
+/// vegetação, grama; onde mostra solo exposto, terra grossa; senão (pátio
+/// observado ou sem observação), o bloco proposto.
+///
+/// Esses geradores pavimentavam o lote inteiro. Numa amostra de 3.000
+/// pixels de núcleo de vegetação da foto (savana, gramado, campo seco) que
+/// viravam pavimento no mundo, 32% estavam em `landuse=industrial` — os lotes
+/// do SIA e do SOF têm gramado, mato e árvore entre os galpões.
+pub fn mapped_paved_ground(cover: Option<&CoverageGrid>, x: i32, z: i32, proposed: Block) -> Block {
+    match cover.map(|c| c.surface(x, z)) {
+        Some(ObservedSurface::Vegetated) => GRASS_BLOCK,
+        Some(ObservedSurface::Bare) => COARSE_DIRT,
+        _ => proposed,
+    }
+}
+
 /// Sobre GRAMADO observado (classe `LAWN`: verde e liso — canteiro, jardim,
 /// área roçada), porcentagem de colunas com tufo de capim. Os geradores de
 /// campo mapeado (`landuse=grass`, `natural=grassland|heath|scrub`) punham ali
@@ -364,6 +406,32 @@ impl CoverageGrid {
     pub fn canopy_depth(&self, x: i32, z: i32) -> i32 {
         self.index(x, z)
             .map_or(0, |i| i32::from(self.canopy_depth[i]) * self.cell)
+    }
+
+    /// `true` se alguma célula de mata observada está a até `r` blocos (no
+    /// quadrado) de `(x, z)`.
+    pub fn canopy_within(&self, x: i32, z: i32, r: i32) -> bool {
+        let step = self.cell.max(1) as usize;
+        for dz in (-r..=r).step_by(step) {
+            for dx in (-r..=r).step_by(step) {
+                if self.get(x + dx, z + dz) == FOREST {
+                    return true;
+                }
+            }
+        }
+        // As bordas do quadrado, caso o passo não caia nelas.
+        [
+            (-r, -r),
+            (-r, r),
+            (r, -r),
+            (r, r),
+            (0, r),
+            (0, -r),
+            (r, 0),
+            (-r, 0),
+        ]
+        .iter()
+        .any(|&(dx, dz)| self.get(x + dx, z + dz) == FOREST)
     }
 
     #[inline]
@@ -650,6 +718,78 @@ mod tests {
             "fora da foto"
         );
         assert_eq!(mapped_green_ground(None, 34, 10, GRASS_BLOCK), GRASS_BLOCK);
+    }
+
+    /// Árvore heurística: sem observação, sempre; com observação, só perto
+    /// de copa observada.
+    #[test]
+    fn heuristic_trees_need_observed_canopy() {
+        let (w, h) = (40usize, 10usize);
+        let mut data = vec![LAWN; w * h];
+        for row in 0..h {
+            for col in 0..5 {
+                data[row * w + col] = FOREST;
+            }
+            for col in 35..40 {
+                data[row * w + col] = UNKNOWN;
+            }
+        }
+        let grid = CoverageGrid {
+            min_x: 0,
+            min_z: 0,
+            cell: 2,
+            width: w,
+            height: h,
+            surface: smooth_surface(&data, w, h),
+            canopy_depth: vec![0; w * h],
+            rgb: vec![[0, 0, 0]; w * h],
+            data,
+        };
+        let g = Some(&grid);
+        assert!(allows_heuristic_tree(g, 4, 10), "na copa");
+        assert!(allows_heuristic_tree(g, 12, 10), "a 3 blocos da copa");
+        assert!(!allows_heuristic_tree(g, 30, 10), "gramado aberto");
+        assert!(allows_heuristic_tree(g, 74, 10), "sem observação");
+        assert!(allows_heuristic_tree(g, 500, 10), "fora da foto");
+        assert!(allows_heuristic_tree(None, 30, 10));
+    }
+
+    /// Lote pavimentado: vegetação observada vira grama, solo vira terra,
+    /// pátio observado e ausência de observação mantêm o piso proposto.
+    #[test]
+    fn mapped_paved_ground_follows_observed_surface() {
+        let (w, h) = (30usize, 10usize);
+        let mut data = vec![LAWN; w * h];
+        for row in 0..h {
+            for col in 10..20 {
+                data[row * w + col] = BARE_SOIL;
+            }
+            for col in 20..30 {
+                data[row * w + col] = PAVED;
+            }
+        }
+        let grid = CoverageGrid {
+            min_x: 0,
+            min_z: 0,
+            cell: 2,
+            width: w,
+            height: h,
+            surface: smooth_surface(&data, w, h),
+            canopy_depth: vec![0; w * h],
+            rgb: vec![[0, 0, 0]; w * h],
+            data,
+        };
+        let g = Some(&grid);
+        let concrete = crate::block_definitions::GRAY_CONCRETE;
+        assert_eq!(mapped_paved_ground(g, 6, 10, concrete), GRASS_BLOCK);
+        assert_eq!(mapped_paved_ground(g, 30, 10, concrete), COARSE_DIRT);
+        assert_eq!(mapped_paved_ground(g, 50, 10, concrete), concrete, "pátio");
+        assert_eq!(
+            mapped_paved_ground(g, 900, 10, concrete),
+            concrete,
+            "fora da foto"
+        );
+        assert_eq!(mapped_paved_ground(None, 6, 10, concrete), concrete);
     }
 
     /// Profundidade de xadrez: 1 na borda da mancha, crescendo para dentro.

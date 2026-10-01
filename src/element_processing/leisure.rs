@@ -411,6 +411,13 @@ pub fn generate_leisure(
                     let micro_noise = organic_noise_layer(&NOISE_LEISURE_MICRO, x, z, 0.2); // Densidade fina (Flores/Árvores isoladas)
 
                     let mut tile_rng = coord_rng(x, ground_y, z, element.id);
+                    // Árvore de paisagismo é heurística: com ortofoto, só onde
+                    // ela mostra copa (`land_cover::allows_heuristic_tree`).
+                    let tree_ok = land_cover::allows_heuristic_tree(
+                        editor.get_ground().and_then(|g| g.land_cover()),
+                        x,
+                        z,
+                    );
                     let random_roll = tile_rng.random_range(0..1000);
 
                     if is_cristais {
@@ -453,6 +460,7 @@ pub fn generate_leisure(
                         // Campus da UnB: Gramados abertos (Minhocão), terra vermelha, Ipês esparsos
                         if bm_noise > 0.7
                             && micro_noise > 0.8
+                            && tree_ok
                             && !building_footprints.contains(x, z)
                         {
                             Tree::create(editor, (x, ground_y + 1, z), Some(building_footprints));
@@ -470,6 +478,7 @@ pub fn generate_leisure(
                         // Parque da Cidade: Bosques de pinheiros e grandes gramados
                         if bm_noise > 0.6
                             && micro_noise > 0.85
+                            && tree_ok
                             && !building_footprints.contains(x, z)
                         {
                             Tree::create(editor, (x, ground_y + 1, z), Some(building_footprints));
@@ -479,7 +488,7 @@ pub fn generate_leisure(
                         // Substitui o "random_roll < 3" antigo por uma lógica de bosque (Noise)
                         if bm_noise > 0.75 {
                             // Zona densa (Bosque)
-                            if micro_noise > 0.6 && !building_footprints.contains(x, z) {
+                            if micro_noise > 0.6 && tree_ok && !building_footprints.contains(x, z) {
                                 Tree::create(
                                     editor,
                                     (x, ground_y + 1, z),
@@ -505,7 +514,7 @@ pub fn generate_leisure(
                             }
                         } else if bm_noise < 0.3 && micro_noise > 0.9 {
                             // Árvores solitárias no gramado
-                            if !building_footprints.contains(x, z) {
+                            if tree_ok && !building_footprints.contains(x, z) {
                                 Tree::create(
                                     editor,
                                     (x, ground_y + 1, z),

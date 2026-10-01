@@ -1130,6 +1130,14 @@ const OBSERVED_CANOPY_TREE_CHANCE: f64 = 0.5;
 const CANOPY_TRUNK_MIN_DEPTH: i32 = 4;
 /// No campo seco observado, fração das colunas com capim/arbusto seco.
 const DRY_FIELD_TUFT_CHANCE: f64 = 0.06;
+/// Na savana OBSERVADA, fração dos sítios de árvore do Cerrado procedural
+/// que recebem a árvore. Copa real, mesmo de arvoreta (~4,5 m),
+/// aparece na foto como mata e é plantada pela regra da copa observada
+/// (`CANOPY_TRUNK_MIN_DEPTH`); o pixel de savana é o capim e o arbusto entre
+/// as copas. Com todas as árvores procedurais, 34% da savana da foto saía
+/// coberta de copa no mundo, mesmo a mais de 20 m de qualquer copa real. A
+/// fração que resta é a arvoreta esparsa que a foto de 1,5 m não resolve.
+const OBSERVED_SAVANNA_TREE_CHANCE: f64 = 0.15;
 
 /// Chão natural (grama) fora do afastamento de prédio — a parte de
 /// `is_wild_ground` que não depende de a área estar mapeada.
@@ -1377,6 +1385,16 @@ pub fn generate_chunk(chunk_x: i32, chunk_z: i32, ctx: &AmbientContext, editor: 
                 continue;
             }
             tree_positions.push((tx, tz));
+
+            // Savana observada: o sítio fica reservado (o espaçamento continua
+            // valendo para os vizinhos), mas só uma fração recebe a árvore. O
+            // sorteio é por SÍTIO, não por coluna: numa zona densa do ruído
+            // quase toda coluna é candidata, e um sorteio por coluna deixava
+            // o espaçamento mínimo como único limite (a copa sobre savana mal
+            // mudava, 35% → 33%).
+            if class == land_cover::SAVANNA && !rng.random_bool(OBSERVED_SAVANNA_TREE_CHANCE) {
+                continue;
+            }
 
             // O jitter pode ter movido a árvore para uma coluna vizinha: confere
             // de novo no ponto final (e usa a cota real DELE).

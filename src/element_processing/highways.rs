@@ -283,6 +283,15 @@ pub fn plant_street_trees(
         if on_carriageway {
             continue;
         }
+        // Árvore de rua é heurística (`plant_street_trees` da via): com
+        // ortofoto, só onde ela mostra copa (`land_cover::allows_heuristic_tree`).
+        if !crate::land_cover::allows_heuristic_tree(
+            editor.get_ground().and_then(|g| g.land_cover()),
+            x,
+            z,
+        ) {
+            continue;
+        }
         let ground_y = editor.get_ground_level(x, z);
         Tree::create_of_type(
             editor,

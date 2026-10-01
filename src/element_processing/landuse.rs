@@ -153,14 +153,25 @@ pub fn generate_landuse(
             }
         }
 
-        // Grama/serapilheira de preenchimento segue o solo exposto observado
-        // (lote vago de latossolo): ver `land_cover::mapped_green_ground`.
-        actual_block = land_cover::mapped_green_ground(
-            editor.get_ground().and_then(|g| g.land_cover()),
-            x,
-            z,
-            actual_block,
-        );
+        // O chão de preenchimento segue a superfície observada: grama de lote
+        // sobre solo exposto vira terra (`mapped_green_ground`); piso de lote
+        // industrial/comercial/institucional sobre vegetação vira grama, e
+        // sobre solo, terra (`mapped_paved_ground`).
+        let cover = editor.get_ground().and_then(|g| g.land_cover());
+        // Árvores sorteadas aqui são heurísticas: com ortofoto, só perto de
+        // copa observada (`land_cover::allows_heuristic_tree`). Na floresta
+        // mapeada com observação, nenhuma: as árvores são as da foto,
+        // plantadas pela floresta ambiente (como `natural=wood`, §43).
+        let tree_ok = land_cover::allows_heuristic_tree(cover, x, z);
+        let observed = cover.is_some_and(|c| c.get(x, z) != land_cover::UNKNOWN);
+        actual_block = if matches!(
+            landuse_tag.as_str(),
+            "industrial" | "commercial" | "military" | "education" | "religious"
+        ) {
+            land_cover::mapped_paved_ground(cover, x, z, actual_block)
+        } else {
+            land_cover::mapped_green_ground(cover, x, z, actual_block)
+        };
 
         // Lógica Restaurada para placement base de Ilhas de Trânsito, Obras e Ferrovias
         if landuse_tag == "residential" {
@@ -202,7 +213,9 @@ pub fn generate_landuse(
                             editor.set_block(RED_FLOWER, x, 1, z, None, None);
                         }
                     } else if random_choice < 33 {
-                        Tree::create(editor, (x, 1, z), Some(building_footprints));
+                        if tree_ok {
+                            Tree::create(editor, (x, 1, z), Some(building_footprints));
+                        }
                     } else if random_choice < 35 {
                         editor.set_block(OAK_LEAVES, x, 1, z, None, None);
                     } else if random_choice < 37 {
@@ -218,15 +231,17 @@ pub fn generate_landuse(
                 if editor.check_for_block(x, 0, z, Some(&[GRASS_BLOCK, PODZOL])) {
                     let random_choice: i32 = rng.random_range(0..100);
                     if random_choice < 6 {
-                        let tree_type = *trees_ok_to_generate
-                            .choose(&mut rng)
-                            .unwrap_or(&TreeType::Acacia);
-                        Tree::create_of_type(
-                            editor,
-                            (x, 1, z),
-                            tree_type,
-                            Some(building_footprints),
-                        );
+                        if !observed {
+                            let tree_type = *trees_ok_to_generate
+                                .choose(&mut rng)
+                                .unwrap_or(&TreeType::Acacia);
+                            Tree::create_of_type(
+                                editor,
+                                (x, 1, z),
+                                tree_type,
+                                Some(building_footprints),
+                            );
+                        }
                     } else if random_choice < 14 {
                         // 8% chance de galhos (reduzido para não travar RP)
                         editor.set_block(DEAD_BUSH, x, 1, z, None, None);
@@ -272,7 +287,9 @@ pub fn generate_landuse(
                 if editor.check_for_block(x, 0, z, Some(&[GRASS_BLOCK, PODZOL])) {
                     let random_choice: i32 = rng.random_range(0..1001);
                     if random_choice < 5 {
-                        Tree::create(editor, (x, 1, z), Some(building_footprints));
+                        if tree_ok {
+                            Tree::create(editor, (x, 1, z), Some(building_footprints));
+                        }
                     } else if random_choice < 6 {
                         editor.set_block(RED_FLOWER, x, 1, z, None, None);
                     } else if random_choice < 9 {
@@ -289,7 +306,7 @@ pub fn generate_landuse(
             }
             "orchard" => {
                 // Lógica original de pomares restaurada
-                if x % 18 == 0 && z % 10 == 0 {
+                if x % 18 == 0 && z % 10 == 0 && tree_ok {
                     Tree::create(editor, (x, 1, z), Some(building_footprints));
                 } else if editor.check_for_block(x, 0, z, Some(&[GRASS_BLOCK, PODZOL])) {
                     match rng.random_range(0..100) {

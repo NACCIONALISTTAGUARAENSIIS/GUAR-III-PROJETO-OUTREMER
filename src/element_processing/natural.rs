@@ -608,12 +608,20 @@ pub fn generate_natural(
                             } else if rng.random_range(0..100) < 25 {
                                 editor.set_block_if_absent_absolute(DEAD_BUSH, x, ground_y + 1, z);
                             } else if rng.random_range(0..100) < 40 {
-                                editor.set_block_if_absent_absolute(
-                                    ACACIA_LEAVES,
-                                    x,
-                                    ground_y + 1,
-                                    z,
-                                );
+                                // Moita (folha rente ao chão). Sobre savana ou
+                                // campo seco OBSERVADOS, só 1 em 4: com todas,
+                                // ~28% das colunas viravam folha — de cima, um
+                                // dossel onde a foto mostra campo sujo aberto
+                                // (a copa real cai na classe mata e é plantada
+                                // pela floresta ambiente).
+                                if observed_cover.is_none() || rng.random_bool(0.25) {
+                                    editor.set_block_if_absent_absolute(
+                                        ACACIA_LEAVES,
+                                        x,
+                                        ground_y + 1,
+                                        z,
+                                    );
+                                }
                             } else if rng.random_range(0..100) < 70 {
                                 editor.set_block_if_absent_absolute(
                                     SHORT_GRASS,

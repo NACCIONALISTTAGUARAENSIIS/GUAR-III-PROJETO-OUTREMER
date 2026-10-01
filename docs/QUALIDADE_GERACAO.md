@@ -1685,3 +1685,115 @@ v19 → v22 (mesmo passo, 11,9 milhões de colunas): `piso_flutuando`
 - **Grade de ferro como parede no render** (SIA): os muros com
   `iron_bars` das cercas do GDF saem sólidos no renderizador de
   conferência; no jogo são vazados. Não é defeito de geração.
+
+# Parte X — Árvores e pisos que ignoravam a foto
+
+Matriz de confusão foto × mundo no v22 (linhas: classe da ortofoto;
+colunas: o que o mundo tem ali). As maiores discordâncias por área eram a
+savana da foto virando copa (35,3% da savana, ~9,5% da área inteira), o
+gramado virando copa (24,4%) e a vegetação virando pavimento (savana 16,9%,
+campo seco 30,2%). Cada uma foi atribuída a um gerador antes de ser
+corrigida.
+
+## 46. Cerrado procedural fechava dossel sobre a savana observada
+
+**Sintoma.** A copa do mundo cobria ~34% da savana da foto em qualquer
+distância da copa real, inclusive a mais de 20 m dela. Os troncos
+amostrados nessas copas (acácia e carvalho-escuro, espécies de
+`native_species`) estavam sobre pixels de savana, a 12–190 m de qualquer
+copa da foto.
+
+**Causa.** O Cerrado procedural da floresta ambiente planta onde um ruído
+de densidade passa do limiar, com 4 blocos de espaçamento mínimo. Com a copa
+abrindo ~5 blocos, o dossel fecha onde o ruído é alto. Isso faz sentido sem
+ortofoto. Sobre savana observada, porém, conta duas vezes: a copa real,
+mesmo de arvoreta (mancha de 3 × 3 células, ~4,5 m), já está na classe mata
+e é plantada pela regra da copa observada (§VI, `CANOPY_TRUNK_MIN_DEPTH`).
+
+**Correção.** Sobre savana observada, só `OBSERVED_SAVANNA_TREE_CHANCE`
+(15%) dos sítios de árvore recebem a árvore. O sítio rejeitado continua
+reservado: o espaçamento vale para os vizinhos.
+
+**Tentativa errada (v23), corrigida no v25.** O primeiro sorteio era por
+COLUNA, antes do teste de espaçamento. Numa zona densa do ruído quase toda
+coluna é candidata, e 15% delas ainda bastam para ocupar todos os sítios,
+então o espaçamento mínimo continuava sendo o único limite. A savana →
+copa mal mudou (35,3% → 33,5%; IoU de copa 42,4% → 43,3%). Com o sorteio
+por SÍTIO, depois do espaçamento, a savana → copa foi de 29,1% para 17,0%.
+
+## 47. Árvores heurísticas onde a foto não mostra árvore
+
+**Sintoma.** Fora do Cerrado procedural, outras fontes punham copa sobre
+savana e gramado longe de qualquer copa real. Atribuição (3.000 pixels de
+savana → copa a mais de 10 m de copa da foto): `natural=scrub` 26%, jardins
+do GDF ~20% (árvores de rua e de paisagismo), `landuse=forest` 10%,
+`natural=wetland` 5%, `leisure=park` 3–8%.
+
+**Causa.** Vários geradores sorteiam árvore sem consultar a foto: o
+plantio adiado de árvores de rua (`highways::plant_street_trees`), o
+paisagismo de parque (`leisure.rs`: bosques por ruído, árvores solitárias,
+UnB, Parque da Cidade), `landuse.rs` (cemitério, `forest` com 6% das
+colunas, `meadow`, `orchard`) e a moita de folha do `natural=scrub` (~28%
+das colunas viravam folha rente ao chão, que de cima é dossel).
+
+**Correção.**
+- `land_cover::allows_heuristic_tree`: árvore heurística (sorteada por
+  gerador, não cadastrada) só nasce sem observação, ou onde a foto mostra
+  copa a até `HEURISTIC_TREE_CANOPY_RADIUS` (4 blocos, ~3 m). Aplicada a
+  árvores de rua, paisagismo de parque, cemitério, `meadow` e `orchard`.
+  Árvore cadastrada (`natural=tree`, mobiliário urbano) não passa por aqui.
+- `landuse=forest` com observação não sorteia árvore. As árvores são as da
+  foto, plantadas pela floresta ambiente, como `natural=wood` (§43).
+- Moita do `scrub` sobre savana ou campo seco observados: só 1 em 4.
+
+Teste: `heuristic_trees_need_observed_canopy`.
+
+## 48. Lote industrial pavimentado por inteiro
+
+**Sintoma.** Núcleo de vegetação da foto (savana, gramado, campo seco)
+virando pavimento: 32% da amostra estava em `landuse=industrial`. Os lotes
+do SIA e do SOF têm gramado, mato e árvore entre os galpões, e o gerador
+pavimentava o lote inteiro com concreto, brita e pedregulho.
+
+**Correção.** `land_cover::mapped_paved_ground`: no preenchimento de lote
+`industrial`, `commercial`, `military`, `education` e `religious`, a
+vegetação observada (superfície suavizada) vira grama e o solo exposto vira
+terra. Pátio observado e ausência de observação mantêm o piso. Teste:
+`mapped_paved_ground_follows_observed_surface`.
+
+O resto da vegetação → pavimento está em jardins e calçadas. São trilhas e
+calçadas estreitas que a foto (pixel de 1,5 m) mostra como uma linha clara
+de 1 px classificada como gramado, enquanto o mundo as desenha com 3 blocos,
+o mínimo da escala de roleplay. Não foi alterado.
+
+## Medição da Parte X
+
+| | v22 | v23 (§46 por coluna) | v24 (+§47, §48) | v25 (§46 por sítio) |
+|---|---|---|---|---|
+| IoU de copa | 42,4 | 43,3 | 45,5 | **51,4** |
+| precisão / recall da copa | 48,8 / 76,4 | 50,5 / 75,2 | 54,2 / 73,9 | 64,8 / 71,3 |
+| IoU de copa estendida | 41,9 | 41,2 | 41,8 | 43,2 |
+| savana da foto → copa | 35,3% | 33,5% | 29,1% | 17,0% |
+| gramado da foto → copa | 24,4% | 20,8% | 18,0% | 12,2% |
+| vegetação sob pavimento | 12,7% | 12,8% | 11,5% | 11,5% |
+| cinza → pavimento | 83,8% | 84,2% | 86,1% | 86,2% |
+| solo exposto → terra | 64,8% | 66,0% | 68,6% | 70,1% |
+
+Copa do mundo × foto: dentro das matas mapeadas, 53,5% × 56,9%; fora delas,
+19,5% × 16,0% (no v22: 61,8% × 56,9% e 31,3% × 16,4%). Núcleo de vegetação
+virando pavimento: 104.735 → 78.101 pixels (v22 → v24).
+
+**O preço.** O recall da copa cai de 76,4% para 71,3%. Parte das árvores
+heurísticas caía, por acaso, sobre copa real; agora só a regra da copa
+observada a cobre. Copa real estreita (fileira de rua com menos de 4 blocos
+de profundidade) fica sem tronco. É o resíduo principal da copa.
+
+## Validação da Parte X
+
+`cargo fmt --check`; `clippy -D warnings` (`--all-targets --all-features` e
+`--no-default-features`); `cargo test` (174 e 167). Gerações completas
+v23–v25 do Guará I+II, medidas contra a ortofoto e nos 8 pontos de Street
+View. O caso mais visível é a EPTG (p03), onde as fileiras contínuas de
+árvores dos dois lados viraram gramado com árvores esparsas, como na foto.
+Varredura de defeitos v22 → v25 (12,2 milhões de colunas): `piso_flutuando`
+1,043% → 1,024%, `buraco` 124 → 126 por milhão, `tronco_em_piso` 149 → 86.
