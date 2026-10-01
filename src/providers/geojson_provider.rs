@@ -3,9 +3,245 @@ use crate::coordinate_system::geographic::{LLBBox, LLPoint};
 use crate::coordinate_system::transformation::CoordTransformer; // BESM-6: Motor ECEF Oficial
 use crate::providers::{DataProvider, Feature, GeometryType, SemanticGroup};
 use serde_json::Value;
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 use std::fs;
 use std::path::PathBuf;
+
+/// Marca da envoltória de lote substituída pelas projeções de andares
+/// (`pavimento`): ela ainda entra no merge entre provedores, para substituir a
+/// cópia da mesma envoltória que veio pelo OSM (importação do GDF), e é
+/// descartada logo depois (`ProviderManager`, ver `is_replaced_envelope`).
+pub const REPLACED_ENVELOPE_TAG: &str = "gdf:envoltoria_substituida";
+
+/// Diferença máxima (pavimentos) entre o total empilhado das projeções e o
+/// `ed_num_pav` da edificação para a substituição valer. Medido no Guará,
+/// nas 6.919 edificações de geometria exata com projeções, a fórmula
+/// empilhada acerta exatamente 86% (2016) e 85% (2023) dos pavimentos do
+/// cadastro; fora de ±2, as projeções do lote estão incompletas (ex.: torre de
+/// 28 pavimentos com só 104 m² de projeção registrada) e a envoltória fica.
+const PAVIMENTO_MAX_FLOOR_MISMATCH: i32 = 2;
+
+/// (camada empilhada, pavimentos) de uma projeção da camada Pavimento do GDF.
+///
+/// As duas restituições usam os campos com papéis TROCADOS — conferido nos
+/// dados: na de 2023 (`pv_fonte = 9`) `pv_area` = área do polígono × `pv_pav`
+/// (454 de 454 casos com `pv_pav > 1`), ou seja, `pv_pav` conta pavimentos e
+/// `pv_proj` é a camada; na de 2016 (`pv_fonte = 1`) `pv_area` é a área do
+/// polígono (1.037 de 1.037), `pv_pav` é a camada e `pv_proj` os pavimentos.
+pub fn pavimento_layer_floors(pv_pav: i32, pv_proj: i32, pv_fonte: i32) -> (i32, i32) {
+    if pv_fonte == 9 {
+        (pv_proj, pv_pav)
+    } else {
+        (pv_pav, pv_proj)
+    }
+}
+
+/// Empilha as projeções de um lote: o térreo é o pavimento 0; a camada 1
+/// começa no 1º pavimento, e a camada k sobre o maior número de pavimentos da
+/// camada k − 1. Devolve o total de pavimentos e, para cada projeção (na mesma
+/// ordem), `(building:min_level, building:levels)` — a camada 1 vai do chão
+/// (min 0, térreo incluído) até 1 + seus pavimentos.
+pub fn stack_plan(parts: &[(i32, i32)]) -> (i32, Vec<(i32, i32)>) {
+    let mut layers: Vec<i32> = parts.iter().map(|&(l, _)| l).collect();
+    layers.sort_unstable();
+    layers.dedup();
+    let mut start = HashMap::new();
+    let mut next = 1;
+    for l in &layers {
+        start.insert(*l, next);
+        let top = parts
+            .iter()
+            .filter(|&&(pl, _)| pl == *l)
+            .map(|&(_, f)| f.max(1))
+            .max()
+            .unwrap_or(1);
+        next += top;
+    }
+    let total = next;
+    let plan = parts
+        .iter()
+        .map(|&(l, f)| {
+            let s = start[&l];
+            if s == 1 {
+                (0, 1 + f.max(1))
+            } else {
+                (s, s + f.max(1))
+            }
+        })
+        .collect();
+    (total, plan)
+}
+
+fn int_prop(properties: &Value, key: &str) -> Option<i32> {
+    match properties.get(key)? {
+        Value::Number(n) => n.as_f64().map(|v| v.round() as i32),
+        Value::String(s) => s
+            .trim()
+            .replace(',', ".")
+            .parse::<f64>()
+            .ok()
+            .map(|v| v.round() as i32),
+        _ => None,
+    }
+}
+
+fn str_prop<'a>(properties: &'a Value, key: &str) -> Option<&'a str> {
+    properties
+        .get(key)
+        .and_then(Value::as_str)
+        .map(str::trim)
+        .filter(|s| !s.is_empty())
+}
+
+/// Ponto `(lon, lat)` em graus.
+type LonLat = (f64, f64);
+/// Anel externo de polígono em graus.
+type Ring = Vec<LonLat>;
+
+/// Anéis externos `[lon, lat]` de uma geometria GeoJSON (Polygon/MultiPolygon).
+fn outer_rings_lonlat(feat: &Value) -> Vec<Ring> {
+    let Some(g) = feat.get("geometry") else {
+        return Vec::new();
+    };
+    let coords = g.get("coordinates");
+    let polys: Vec<&Value> = match g.get("type").and_then(Value::as_str) {
+        Some("Polygon") => coords.into_iter().collect(),
+        Some("MultiPolygon") => coords
+            .and_then(Value::as_array)
+            .map(|ps| ps.iter().collect())
+            .unwrap_or_default(),
+        _ => Vec::new(),
+    };
+    polys
+        .iter()
+        .filter_map(|p| p.as_array()?.first()?.as_array())
+        .map(|ring| {
+            ring.iter()
+                .filter_map(|c| Some((c.get(0)?.as_f64()?, c.get(1)?.as_f64()?)))
+                .collect()
+        })
+        .collect()
+}
+
+fn ring_contains(ring: &[LonLat], x: f64, y: f64) -> bool {
+    let mut inside = false;
+    let n = ring.len();
+    for i in 0..n {
+        let (xi, yi) = ring[i];
+        let (xj, yj) = ring[(i + n - 1) % n];
+        if (yi > y) != (yj > y) && x < (xj - xi) * (y - yi) / (yj - yi) + xi {
+            inside = !inside;
+        }
+    }
+    inside
+}
+
+fn centroid(rings: &[Ring]) -> Option<LonLat> {
+    let pts: Vec<&LonLat> = rings.first()?.iter().collect();
+    if pts.is_empty() {
+        return None;
+    }
+    let n = pts.len() as f64;
+    Some((
+        pts.iter().map(|p| p.0).sum::<f64>() / n,
+        pts.iter().map(|p| p.1).sum::<f64>() / n,
+    ))
+}
+
+/// Plano de substituição das envoltórias de lote (`ed_geom_apr = 1`) pelas
+/// projeções de andares. O código CIU é do LOTE, não do prédio: um lote pode
+/// ter várias edificações, algumas de geometria exata. Cada projeção é
+/// atribuída ao prédio do mesmo CIU que contém o seu centroide — a de um
+/// prédio exato fica com ele (não é desenhada de novo); as demais vão para a
+/// envoltória aproximada que as contém. Devolve os índices (no arquivo) das
+/// envoltórias substituídas e, para cada projeção usada,
+/// `(building:min_level, building:levels)`.
+fn plan_envelope_replacement(
+    feature_array: &[Value],
+) -> (HashSet<usize>, HashMap<usize, (i32, i32)>) {
+    struct Envelope {
+        idx: usize,
+        floors: i32,
+        rings: Vec<Ring>,
+    }
+    struct Part {
+        idx: usize,
+        layer_floors: (i32, i32),
+        centroid: LonLat,
+    }
+    let mut parts_by_ciu: HashMap<&str, Vec<Part>> = HashMap::new();
+    let mut envelopes: HashMap<&str, Vec<Envelope>> = HashMap::new();
+    let mut exact: HashMap<&str, Vec<Vec<Ring>>> = HashMap::new();
+    for (i, feat) in feature_array.iter().enumerate() {
+        let props = feat.get("properties").unwrap_or(&Value::Null);
+        match str_prop(props, "_gdf_layer") {
+            Some("pavimento") => {
+                if let (Some(ciu), Some(pav), Some(proj), Some(c)) = (
+                    str_prop(props, "pv_ciu"),
+                    int_prop(props, "pv_pav"),
+                    int_prop(props, "pv_proj"),
+                    centroid(&outer_rings_lonlat(feat)),
+                ) {
+                    let fonte = int_prop(props, "pv_fonte").unwrap_or(0);
+                    parts_by_ciu.entry(ciu).or_default().push(Part {
+                        idx: i,
+                        layer_floors: pavimento_layer_floors(pav, proj, fonte),
+                        centroid: c,
+                    });
+                }
+            }
+            Some("edificacao") => {
+                let Some(ciu) = str_prop(props, "ed_ciu") else {
+                    continue;
+                };
+                let rings = outer_rings_lonlat(feat);
+                if int_prop(props, "ed_geom_apr") == Some(1) {
+                    if let Some(floors) = int_prop(props, "ed_num_pav") {
+                        envelopes.entry(ciu).or_default().push(Envelope {
+                            idx: i,
+                            floors,
+                            rings,
+                        });
+                    }
+                } else {
+                    exact.entry(ciu).or_default().push(rings);
+                }
+            }
+            _ => {}
+        }
+    }
+    let inside = |rings: &[Ring], (x, y): LonLat| rings.iter().any(|r| ring_contains(r, x, y));
+    let mut replaced = HashSet::new();
+    let mut part_tags = HashMap::new();
+    for (ciu, envs) in &envelopes {
+        let Some(parts) = parts_by_ciu.get(ciu) else {
+            continue;
+        };
+        let exact_here = exact.get(ciu);
+        for env in envs {
+            let mine: Vec<&Part> = parts
+                .iter()
+                .filter(|p| {
+                    inside(&env.rings, p.centroid)
+                        && !exact_here.is_some_and(|ex| ex.iter().any(|r| inside(r, p.centroid)))
+                })
+                .collect();
+            if mine.is_empty() {
+                continue;
+            }
+            let lf: Vec<(i32, i32)> = mine.iter().map(|p| p.layer_floors).collect();
+            let (total, plan) = stack_plan(&lf);
+            if (total - env.floors).abs() > PAVIMENTO_MAX_FLOOR_MISMATCH {
+                continue;
+            }
+            for (p, tags) in mine.iter().zip(plan) {
+                part_tags.insert(p.idx, tags);
+            }
+            replaced.insert(env.idx);
+        }
+    }
+    (replaced, part_tags)
+}
 
 /// Provedor de Dados Governamentais via GeoJSON.
 /// Lê arquivos locais .geojson, aplica o Rosetta Stone para traduzir atributos do GDF para OSM,
@@ -351,8 +587,28 @@ impl DataProvider for GeoJsonProvider {
         let mut features = Vec::with_capacity(feature_array.len());
         let mut next_id = 3_000_000_000; // Offset dedicado para GeoJSON para evitar colisão (Shapefile=1BI, WFS=2BI)
 
-        for feat in feature_array {
+        // Envoltórias de lote (`ed_geom_apr = 1`) com projeções de andares
+        // completas na camada Pavimento: as projeções viram os prédios (as
+        // torres reais) e a envoltória, um fantasma do merge
+        // (`REPLACED_ENVELOPE_TAG`). No Guará, a envoltória do Park Sul Living
+        // era UM bloco maciço de 12 pavimentos sobre 6,2 ha; as 26 envoltórias
+        // aproximadas de ≥ 1.500 m² e ≥ 5 pavimentos somavam 18% do volume
+        // construído (área × pavimentos) do bairro.
+        let (replaced_envelopes, part_tags) = plan_envelope_replacement(feature_array);
+        let (mut envelopes_replaced, mut parts_emitted) = (0usize, 0usize);
+
+        for (feat_idx, feat) in feature_array.iter().enumerate() {
             let properties = feat.get("properties").unwrap_or(&Value::Null);
+            let layer = str_prop(properties, "_gdf_layer");
+            // Projeção de andares: só entra como prédio de um lote substituído.
+            let part = if layer == Some("pavimento") {
+                match part_tags.get(&feat_idx) {
+                    Some(&t) => Some(t),
+                    None => continue,
+                }
+            } else {
+                None
+            };
             let geometry_json = feat.get("geometry");
 
             if geometry_json.is_none() || geometry_json.unwrap().is_null() {
@@ -366,7 +622,19 @@ impl DataProvider for GeoJsonProvider {
 
             let coords = geom_obj.get("coordinates").unwrap_or(&Value::Null);
 
-            let tags = Self::translate_attributes(properties);
+            let mut tags = Self::translate_attributes(properties);
+            if let Some((min_level, levels)) = part {
+                tags.insert("building".to_string(), "yes".to_string());
+                tags.insert("building:levels".to_string(), levels.to_string());
+                if min_level > 0 {
+                    tags.insert("building:min_level".to_string(), min_level.to_string());
+                }
+                tags.insert("gdf:geometria".to_string(), "pavimento".to_string());
+            } else if replaced_envelopes.contains(&feat_idx) {
+                tags.insert(REPLACED_ENVELOPE_TAG.to_string(), "sim".to_string());
+            }
+            let is_part = part.is_some();
+            let is_ghost = tags.contains_key(REPLACED_ENVELOPE_TAG);
 
             let semantic_group = self
                 .semantic_override
@@ -481,9 +749,17 @@ impl DataProvider for GeoJsonProvider {
 
             features.push(feature);
             next_id += 1;
+            parts_emitted += usize::from(is_part);
+            envelopes_replaced += usize::from(is_ghost);
         }
 
         features.shrink_to_fit();
+        if envelopes_replaced > 0 {
+            println!(
+                "[INFO] {} envoltória(s) de lote substituída(s) por {} projeção(ões) de andares (camada Pavimento).",
+                envelopes_replaced, parts_emitted
+            );
+        }
         println!(
             "[INFO] ✅ GeoJSON processado com sucesso: {} geometrias extraídas.",
             features.len()
@@ -560,6 +836,102 @@ mod tests {
         assert!(kinds.contains(&(1, 1)), "calçada com furo: {kinds:?}");
         assert!(kinds.contains(&(2, 0)), "jardim em duas partes: {kinds:?}");
         assert!(kinds.contains(&(1, 0)), "prédio simples: {kinds:?}");
+    }
+
+    /// As duas restituições trocam os papéis de `pv_pav` e `pv_proj`.
+    #[test]
+    fn pavimento_fields_follow_the_restitution_convention() {
+        assert_eq!(
+            pavimento_layer_floors(1, 10, 1),
+            (1, 10),
+            "2016: camada, pavimentos"
+        );
+        assert_eq!(
+            pavimento_layer_floors(24, 1, 9),
+            (1, 24),
+            "2023: pavimentos, camada"
+        );
+    }
+
+    /// Park Sul: torres de 10 pavimentos na camada 1 e casas de máquinas de 1
+    /// pavimento na camada 2 → 12 pavimentos, como o cadastro.
+    #[test]
+    fn projections_stack_over_the_ground_floor() {
+        let (total, plan) = stack_plan(&[(1, 10), (1, 10), (2, 1), (1, 7)]);
+        assert_eq!(total, 12);
+        assert_eq!(plan, vec![(0, 11), (0, 11), (11, 12), (0, 8)]);
+        let (total, plan) = stack_plan(&[(1, 1), (2, 1)]);
+        assert_eq!((total, plan), (3, vec![(0, 2), (2, 3)]), "sobrado + 1");
+    }
+
+    /// Envoltória de lote com projeções completas: as projeções viram os
+    /// prédios e a envoltória vira fantasma do merge. Com projeções que não
+    /// fecham o número de pavimentos, nada muda.
+    #[test]
+    fn lot_envelope_is_replaced_by_complete_projections() {
+        let ring = |w: f64, s: f64, e: f64, n: f64| json!([[w, s], [e, s], [e, n], [w, n], [w, s]]);
+        let poly = |r: Value| json!({"type": "Polygon", "coordinates": [r]});
+        let fc = json!({"type": "FeatureCollection", "features": [
+            {"type": "Feature", "geometry": poly(ring(-47.9800, -15.8200, -47.9780, -15.8180)),
+             "properties": {"_gdf_layer": "edificacao", "ed_geom_apr": 1, "ed_ciu": "A", "ed_num_pav": 12}},
+            {"type": "Feature", "geometry": poly(ring(-47.9798, -15.8198, -47.9795, -15.8195)),
+             "properties": {"_gdf_layer": "pavimento", "pv_ciu": "A", "pv_pav": 1, "pv_proj": 10, "pv_fonte": 1}},
+            {"type": "Feature", "geometry": poly(ring(-47.9790, -15.8190, -47.9787, -15.8187)),
+             "properties": {"_gdf_layer": "pavimento", "pv_ciu": "A", "pv_pav": 2, "pv_proj": 1, "pv_fonte": 1}},
+            {"type": "Feature", "geometry": poly(ring(-47.9784, -15.8184, -47.9782, -15.8182)),
+             "properties": {"_gdf_layer": "edificacao", "ed_geom_apr": 0, "ed_ciu": "A", "ed_num_pav": 3}},
+            {"type": "Feature", "geometry": poly(ring(-47.97835, -15.81835, -47.97825, -15.81825)),
+             "properties": {"_gdf_layer": "pavimento", "pv_ciu": "A", "pv_pav": 1, "pv_proj": 2, "pv_fonte": 1}},
+            {"type": "Feature", "geometry": poly(ring(-47.9770, -15.8200, -47.9760, -15.8190)),
+             "properties": {"_gdf_layer": "edificacao", "ed_geom_apr": 1, "ed_ciu": "B", "ed_num_pav": 28}},
+            {"type": "Feature", "geometry": poly(ring(-47.9768, -15.8198, -47.9767, -15.8197)),
+             "properties": {"_gdf_layer": "pavimento", "pv_ciu": "B", "pv_pav": 1, "pv_proj": 1, "pv_fonte": 9}}
+        ]});
+        let path = std::env::temp_dir().join(format!("gj_pav_{}.geojson", std::process::id()));
+        std::fs::write(&path, fc.to_string()).unwrap();
+        let provider = GeoJsonProvider::new(path.clone(), 1.33, 5, None);
+        let bbox = LLBBox::new(-15.8210, -47.9810, -15.8150, -47.9750).unwrap();
+        let features = provider.fetch_features(&bbox).unwrap();
+        let _ = std::fs::remove_file(&path);
+        let tag = |f: &Feature, k: &str| f.attributes.get(k).cloned();
+        // O CIU é do lote: o prédio exato do lote A continua prédio, e a
+        // projeção DELE não é desenhada de novo nem entra na conta da envoltória.
+        assert_eq!(
+            features.len(),
+            5,
+            "envoltória A + 2 projeções + prédio exato de A + envoltória B"
+        );
+        assert_eq!(
+            features
+                .iter()
+                .filter(|f| tag(f, "gdf:geometria").as_deref() == Some("pavimento")
+                    && tag(f, "building:levels").as_deref() == Some("3"))
+                .count(),
+            0,
+            "a projeção do prédio exato não vira prédio de 3 pavimentos"
+        );
+        let ghosts: Vec<_> = features
+            .iter()
+            .filter(|f| tag(f, REPLACED_ENVELOPE_TAG).is_some())
+            .collect();
+        assert_eq!(
+            ghosts.len(),
+            1,
+            "só A é substituída (B: 2 de 28 pavimentos)"
+        );
+        let mut parts: Vec<(Option<String>, Option<String>)> = features
+            .iter()
+            .filter(|f| tag(f, "gdf:geometria").as_deref() == Some("pavimento"))
+            .map(|f| (tag(f, "building:min_level"), tag(f, "building:levels")))
+            .collect();
+        parts.sort();
+        assert_eq!(
+            parts,
+            vec![
+                (None, Some("11".into())),
+                (Some("11".into()), Some("12".into()))
+            ]
+        );
     }
 
     /// A camada de edificações continua gerando prédio mesmo sem pavimentos.

@@ -1,5 +1,24 @@
 ATENÇÃO: aqui serão dispostos todos os changelogs, tudo o que foi mudado, por que, razão etc de forma extremamente documentada
 
+## 2026-10-01 — Torres reais (camada Pavimento) e polígonos de borda
+
+Detalhes e medição em `docs/QUALIDADE_GERACAO.md` (Parte XI, §51–§52).
+
+1. **Projeções de andares do GDF** (`scripts/fetch_gdf_layers.py` novo;
+   `providers/geojson_provider.rs`, `providers/mod.rs`): envoltórias de lote
+   (`ed_geom_apr = 1`) com projeções completas na camada Pavimento viram as
+   torres reais, empilhadas por camada. A semântica de `pv_pav`/`pv_proj`
+   troca entre as restituições de 2016 e 2023. A envoltória vira um fantasma
+   do merge, que substitui a cópia dela importada no OSM. Foram 375
+   envoltórias, entre elas o Park Sul Living, um bloco maciço de 12
+   pavimentos sobre 6,2 ha. Área construída fora das torres: 99% → 2,7%.
+2. **Recorte que fecha o anel** (`clipping.rs`): o polígono do OSM cortado
+   pela borda do mundo virava linha e escapava da deduplicação com o GDF.
+   O merge passa a substituir 241 feições a mais.
+3. **Investigado e não implementado**: superfície da via pela ortofoto
+   (asfalto empoeirado e terra batida se confundem) e a rua de terra da
+   SMPW (fora das fontes). O Google Earth/Maps travou a captura do navegador.
+
 ## 2026-10-01 — Pontes sem aterro no vão e pilares nas diagonais
 
 Detalhes e medição em `docs/QUALIDADE_GERACAO.md` (Parte X, §50).

@@ -64,7 +64,22 @@ pub fn clip_way_to_bbox(nodes: &[ProcessedNode], xzbbox: &XZBBox) -> Vec<Process
         return Vec::new();
     }
 
-    assign_node_ids_preserving_endpoints(nodes, polygon, way_id)
+    let mut ring = assign_node_ids_preserving_endpoints(nodes, polygon, way_id);
+    // O anel recortado continua FECHADO. Sutherland-Hodgman devolve os vértices
+    // sem repetir o primeiro no fim; sem o fechamento, todo polígono do OSM
+    // cortado pela borda do mundo deixava de ser área: o provedor o lia como
+    // linha (`osm_provider::is_nearly_closed`, tolerância de 2 blocos), a
+    // deduplicação com o GDF não o via (no Guará, a cópia importada da
+    // envoltória do Assaí Atacadista e a do hotel The Union, na borda leste,
+    // eram desenhadas por cima do GDF) e o prédio perdia a parede da aresta
+    // de fechamento.
+    if let (Some(first), Some(last)) = (ring.first(), ring.last()) {
+        if (first.x, first.z) != (last.x, last.z) {
+            let closing = first.clone();
+            ring.push(closing);
+        }
+    }
+    ring
 }
 
 /// Clips a water polygon ring to bbox using Sutherland-Hodgman (post-ring-merge).
@@ -735,4 +750,49 @@ fn assign_node_ids_preserving_endpoints(
             }
         })
         .collect()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn node(id: u64, x: i32, z: i32) -> ProcessedNode {
+        ProcessedNode {
+            id,
+            tags: HashMap::new(),
+            x,
+            z,
+        }
+    }
+
+    /// Polígono fechado cortado pela borda do bbox sai FECHADO (primeiro ponto
+    /// repetido no fim) e dentro do bbox.
+    #[test]
+    fn clipped_closed_way_stays_closed() {
+        let bbox = XZBBox::explicit(0, 100, 0, 100);
+        let square = vec![
+            node(1, 80, 20),
+            node(2, 140, 20),
+            node(3, 140, 60),
+            node(4, 80, 60),
+            node(1, 80, 20),
+        ];
+        let out = clip_way_to_bbox(&square, &bbox);
+        assert!(out.len() >= 5, "{out:?}");
+        let (first, last) = (out.first().unwrap(), out.last().unwrap());
+        assert_eq!((first.x, first.z), (last.x, last.z), "anel fechado");
+        assert!(out
+            .iter()
+            .all(|n| (0..=100).contains(&n.x) && (0..=100).contains(&n.z)));
+    }
+
+    /// Linha aberta continua aberta.
+    #[test]
+    fn clipped_open_way_stays_open() {
+        let bbox = XZBBox::explicit(0, 100, 0, 100);
+        let line = vec![node(1, 50, 50), node(2, 150, 50)];
+        let out = clip_way_to_bbox(&line, &bbox);
+        let (first, last) = (out.first().unwrap(), out.last().unwrap());
+        assert_ne!((first.x, first.z), (last.x, last.z));
+    }
 }

@@ -457,7 +457,11 @@ impl ProviderManager {
         println!(
             "[INFO] Merge Intelligence: Resolvendo colisões espaciais (Tier Governamental)..."
         );
-        let merged_features = self.resolve_collisions(all_features);
+        let mut merged_features = self.resolve_collisions(all_features);
+        // A envoltória de lote substituída pelas projeções de andares já
+        // cumpriu seu papel no merge (substituir a cópia dela vinda do OSM) e
+        // não é desenhada (ver `geojson_provider::REPLACED_ENVELOPE_TAG`).
+        merged_features.retain(|f| !is_replaced_envelope(f));
         println!(
             "[INFO] Dados governamentais e públicos fundidos com sucesso. Total: {} features.",
             merged_features.len()
@@ -911,6 +915,13 @@ fn should_supersede(accepted: &Feature, candidate: &Feature) -> bool {
         }
         _ => false,
     }
+}
+
+/// Envoltória de lote substituída pelas projeções de andares (ver
+/// `geojson_provider::REPLACED_ENVELOPE_TAG`).
+pub fn is_replaced_envelope(f: &Feature) -> bool {
+    f.get_tag(crate::providers::geojson_provider::REPLACED_ENVELOPE_TAG)
+        .is_some_and(|v| v == "sim")
 }
 
 fn is_area(geometry: &GeometryType) -> bool {

@@ -1908,3 +1908,128 @@ Varredura de defeitos v25 → v28 (12,2 milhões de colunas): `piso_flutuando`
 No v29: `piso_flutuando` 1,024%, `buraco` 126 por milhão, `tronco_em_piso` 87.
 Validação: `cargo fmt --check`, `clippy -D warnings` nos dois modos,
 `cargo test` (175 e 168).
+
+# Parte XI — Torres reais no lugar das envoltórias de lote
+
+## Investigado e NÃO implementado nesta rodada
+
+- **Superfície da via pela ortofoto.** Das 1.530 vias veiculares do OSM,
+  198 têm ≥ 50% do eixo classificado como solo exposto na foto. Na
+  conferência visual, há de tudo: ruas de terra reais, vias planejadas que
+  não existem (cruzando lote vago), traçados deslocados ao lado do asfalto
+  real e muito asfalto claro ou empoeirado (uma rotatória de asfalto bege
+  dava 68% de "solo"). Uma faixa de ±6 m em torno do eixo não separa os
+  casos. O classificador não distingue asfalto empoeirado de terra batida
+  na escala de uma via, e trocar asfalto por terra erraria muito.
+- **Rua de terra da SMPW Q1.** Não existe no OSM nem no GDF (que tem 125
+  trechos de arruamento sem pavimento, já traduzidos). Na foto, é uma faixa
+  de 3–4 px misturando solo, campo seco e sombra.
+- **Google Earth / Google Maps.** A captura de tela da extensão do navegador
+  trava no WebGL dos dois, em três tentativas cada. A rodada usou a
+  ortofoto do GDF, as camadas do geoportal e os Street View já capturados.
+
+## 51. Envoltória de lote no lugar das torres
+
+**Sintoma.** Vista de cima, o condomínio Park Sul Living (SMAS Trecho 1) é
+um conjunto de torres em L com pátios, piscina e quadras. No mundo, era UM
+bloco maciço de 12 pavimentos sobre 6,2 ha. A edificação do GDF ali
+(`ed_ciu 0136IV5C0001`, 61.765 m², `ed_geom_apr = 1`) é a envoltória do
+lote. As 26 envoltórias aproximadas com ≥ 1.500 m² e ≥ 5 pavimentos somam
+350 ha·pav, 18% do volume construído (área × pavimentos) do Guará, com
+blocos maciços de 1,8 ha × 28 pavimentos e 1,5 ha × 24.
+
+**Fonte.** O geoportal tem, em `CADASTRO_TERRITORIAL/MapServer/4`
+("Pavimento"), as PROJEÇÕES dos andares acima do térreo, com geometria
+exata (9.555 no Guará; restituições de 2016 e 2023). Sobre a ortofoto, os
+contornos batem com as torres uma a uma. A semântica dos campos não é
+documentada no serviço e foi inferida dos dados:
+- `pv_ciu` é o código do LOTE, não do prédio;
+- as duas restituições usam os campos com papéis TROCADOS. Na de 2023
+  (`pv_fonte = 9`), `pv_area` = área do polígono × `pv_pav` (454 de 454
+  casos com `pv_pav > 1`), então `pv_pav` conta pavimentos e `pv_proj` é a
+  camada. Na de 2016 (`pv_fonte = 1`), `pv_area` é a área do polígono
+  (1.037 de 1.037), `pv_pav` é a camada e `pv_proj` são os pavimentos;
+- total de pavimentos = 1 (térreo) + soma, por camada, do maior número de
+  pavimentos da camada. Contra o `ed_num_pav` de 6.919 edificações de
+  geometria exata, acerta exatamente 86,7% (2016) e 85,1% (2023). As
+  alternativas testadas acertam 69–84%. Park Sul: 1 + 10 + 1 (casas de
+  máquinas) = 12.
+
+**Correção.**
+- `scripts/fetch_gdf_layers.py` (novo no repositório; a documentação já o
+  citava): a curadoria das camadas, com paginação pela contagem total, a
+  camada `pavimento` e um modo de acrescentar a um GeoJSON existente.
+- `geojson_provider.rs`:
+  - `pavimento_layer_floors` normaliza as duas convenções;
+  - `stack_plan` empilha as camadas: a camada 1 vai do chão até 1 +
+    pavimentos, e a camada k começa sobre o maior topo da camada k − 1;
+  - `plan_envelope_replacement` atribui cada projeção ao prédio do mesmo
+    lote que contém o seu centroide. A projeção de um prédio EXATO fica com
+    ele e não é redesenhada; as demais vão para a envoltória aproximada que
+    as contém.
+  - Uma envoltória só é substituída quando o total empilhado fica a até 2
+    pavimentos do `ed_num_pav`. Fora disso, as projeções do lote estão
+    incompletas (ex.: torre de 28 pavimentos com só 104 m² de projeção) e
+    a envoltória fica.
+  - As projeções viram prédios (`building:levels`, `building:min_level`,
+    `gdf:geometria=pavimento`). A envoltória vira um FANTASMA
+    (`gdf:envoltoria_substituida`): entra no merge entre provedores, para
+    substituir a cópia dela importada no OSM, e é descartada logo depois
+    (`ProviderManager::fetch_all`).
+- Testes: `pavimento_fields_follow_the_restitution_convention`,
+  `projections_stack_over_the_ground_floor` e
+  `lot_envelope_is_replaced_by_complete_projections`, este com prédio exato
+  no mesmo lote e envoltória de projeções incompletas.
+
+**Tentativa errada, corrigida antes do commit.** A primeira versão decidia
+por LOTE: marcava como fantasma toda edificação do CIU, inclusive as
+exatas, e somava projeções de prédios diferentes (o log dizia "908
+envoltórias substituídas"; o esperado eram 375). A atribuição por
+centroide resolveu.
+
+**Medição** (25 envoltórias substituídas de ≥ 1.500 m²; colunas fora do
+mundo descontadas):
+
+| | v29 | v32 |
+|---|---|---|
+| área das envoltórias construída | 99,4% | 46% (as projeções ocupam 43,4%) |
+| dentro dos contornos das torres | 99,8% | 99,4% |
+| fora dos contornos das torres | 99,1% | 2,7% (cercas, muros, prédios exatos vizinhos) |
+
+No total, 375 envoltórias substituídas por 620 projeções. Na vista oblíqua
+do Park Sul, a laje maciça de 6,2 ha virou o conjunto de torres na mesma
+disposição da ortofoto.
+
+## 52. Polígono do OSM cortado pela borda do mundo virava linha
+
+Achado ao conferir a medição acima: em duas envoltórias substituídas
+(Assaí Atacadista e hotel The Union, na borda leste do bbox), o bloco
+maciço continuava lá, desenhado pela cópia da envoltória importada no OSM
+(`ref:GDF_CIU`, 100% de sobreposição).
+
+**Causa.** `clip_way_to_bbox` recorta um polígono fechado por
+Sutherland-Hodgman e devolvia o anel SEM repetir o primeiro ponto no fim. O
+provedor OSM decide área × linha pela distância entre o primeiro e o
+último ponto (tolerância de 2 blocos), então todo polígono cortado pela
+borda do mundo virava `LineString`. Como linha, ia para a conflação de
+linhas do merge e nunca era comparado aos polígonos do GDF. Prédios,
+lotes e estacionamentos importados do GDF ficavam em dobro na borda, e o
+prédio cortado perdia a parede da aresta de fechamento.
+
+**Correção.** O anel recortado sai fechado (primeiro nó repetido no fim).
+Testes novos em `clipping.rs` (o módulo não tinha nenhum):
+`clipped_closed_way_stays_closed` (falha sem a correção, conferido) e
+`clipped_open_way_stays_open`.
+
+**Medição.** O merge passa a substituir 241 feições a mais (28.407 →
+28.648), as cortadas pela borda. As cópias do Assaí e do The Union somem
+da proveniência.
+
+## Validação da Parte XI
+
+`cargo fmt --check`; `clippy -D warnings` nos dois modos; `cargo test`
+(180 e 173). Gerações v30 (descartada, versão por lote), v31 e v32.
+Cobertura do solo v29 → v32: IoU de copa 51,4% → 51,5%, solo 70,1% → 70,1%,
+cinza → pavimento 86,2% → 86,3%. Varredura de defeitos: `piso_flutuando`
+1,024% → 1,030% das colunas (+795: tabuleiros e lajes dos prédios agora
+separados), `buraco` 126 → 126 por milhão, `tronco_em_piso` 87 → 86.
