@@ -1898,10 +1898,24 @@ depois que todas as vias da região estão no chão. Colunas que viraram leito
 de qualquer via são puladas, e o aterro só preenche espaço vazio, sem
 sobrescrever o que outros geradores puseram no meio-tempo. Pontos de aterro
 sobre pista: 54 → 39; aterro no eixo: mediana 3,9% → 2,6%; pontes sem
-pilar: 5 → 3. Os 15 pontos restantes na Estrada Parque Guará ficam onde o
-tabuleiro da rampa está só 2–3 blocos acima da via paralela no chão. É
-sobreposição dos dois traçados do OSM, e a verificação de leito não vê a
-região vizinha. Fica como resíduo.
+pilar: 5 → 3.
+
+**Aterro levado à região de destino (v35).** A explicação dada para os
+15 pontos restantes na Estrada Parque Guará ("borda de região") estava
+errada no detalhe: o ponto fica a ~50 blocos da borda. O mecanismo real é
+que cada elemento é processado na região do seu CANTO MÍNIMO, e o que ele
+escreve além dela vira escrita de halo, que a região de destino carrega
+ANTES das próprias vias. A ponte, ancorada numa região anterior, aterrava
+colunas da região seguinte sem enxergar a pista que essa região ainda ia
+desenhar. Basta a ponte cruzar uma borda. `highways::split_by_region`
+separa as obras adiadas (aterro e arborização) que caem numa região
+posterior, e `data_processing` as entrega a ela, que as executa depois das
+suas vias (a varredura é linha a linha, e um elemento nunca escreve antes
+do seu canto mínimo). Uma obra que caísse numa região já selada é feita na
+hora, como antes. Teste: `deferred_work_is_carried_to_later_regions`.
+Pontos de aterro sobre pista: 39 → **0**; aterro no eixo: mediana 2,6% →
+1,3%. Varredura de defeitos estável (`tronco_em_piso` 81 → 79; árvores de
+rua da borda agora também são plantadas na região certa).
 
 Varredura de defeitos v25 → v28 (12,2 milhões de colunas): `piso_flutuando`
 1,024% → 1,025%, `buraco` 126 → 127 por milhão, `tronco_em_piso` 86 → 87.

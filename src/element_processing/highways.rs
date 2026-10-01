@@ -257,6 +257,47 @@ pub struct DeferredRoadWork {
     pub embankments: Vec<EmbankmentRequest>,
 }
 
+/// Separa as obras adiadas que caem numa região LATER (`is_later`, ainda não
+/// processada), agrupadas por região de destino; o resto fica em `work`.
+///
+/// Cada elemento é processado na região do seu canto mínimo, e o que ele
+/// escreve além dela vira escrita de halo, carregada pela região de destino
+/// ANTES das vias dela. Uma ponte ancorada numa região anterior aterrava
+/// colunas desta sem enxergar a pista que ela ainda ia desenhar (rampas da
+/// Estrada Parque Guará: aterro sobre a via de baixo, longe de qualquer
+/// borda — basta a ponte cruzar uma). Levada à região de destino, a obra é
+/// feita lá, depois das vias dela.
+pub fn split_by_region(
+    work: &mut DeferredRoadWork,
+    rx: i32,
+    rz: i32,
+    is_later: impl Fn((i32, i32)) -> bool,
+) -> HashMap<(i32, i32), DeferredRoadWork> {
+    let region_of = |x: i32, z: i32| (x >> 9, z >> 9);
+    let mut out: HashMap<(i32, i32), DeferredRoadWork> = HashMap::new();
+    let goes = |r: (i32, i32)| r != (rx, rz) && is_later(r);
+    let (keep, carry): (Vec<_>, Vec<_>) = work
+        .trees
+        .drain(..)
+        .partition(|t| !goes(region_of(t.x, t.z)));
+    work.trees = keep;
+    for t in carry {
+        out.entry(region_of(t.x, t.z)).or_default().trees.push(t);
+    }
+    let (keep, carry): (Vec<_>, Vec<_>) = work
+        .embankments
+        .drain(..)
+        .partition(|e| !goes(region_of(e.x, e.z)));
+    work.embankments = keep;
+    for e in carry {
+        out.entry(region_of(e.x, e.z))
+            .or_default()
+            .embankments
+            .push(e);
+    }
+    out
+}
+
 /// Executa as obras adiadas contra o chão final: primeiro os aterros, pulando
 /// colunas que viraram leito de qualquer via e só preenchendo espaço vazio;
 /// depois as árvores (`plant_street_trees`).
@@ -1830,6 +1871,31 @@ pub fn generate_aeroway(editor: &mut WorldEditor, way: &ProcessedWay, args: &Arg
 #[cfg(test)]
 mod street_tree_tests {
     use super::*;
+
+    /// Obra que cai numa região posterior vai para ela; na região ativa ou
+    /// numa já selada, fica (é feita agora).
+    #[test]
+    fn deferred_work_is_carried_to_later_regions() {
+        let mut work = DeferredRoadWork::default();
+        for (x, z) in [(10, 10), (600, 10), (-600, 10), (10, 700)] {
+            work.embankments.push(EmbankmentRequest { x, z, top_y: 5 });
+            work.trees.push(StreetTreeRequest {
+                x,
+                z,
+                tree_type: TreeType::Oak,
+            });
+        }
+        // Região ativa (0, 0); posterior = z maior, ou mesmo z e x maior.
+        let carried = split_by_region(&mut work, 0, 0, |(ox, oz)| oz > 0 || (oz == 0 && ox > 0));
+        let mut targets: Vec<_> = carried.keys().copied().collect();
+        targets.sort();
+        assert_eq!(targets, vec![(0, 1), (1, 0)]);
+        assert!(carried
+            .values()
+            .all(|w| w.trees.len() == 1 && w.embankments.len() == 1));
+        let kept: Vec<_> = work.embankments.iter().map(|e| (e.x, e.z)).collect();
+        assert_eq!(kept, vec![(10, 10), (-600, 10)], "ativa e selada ficam");
+    }
     use crate::coordinate_system::cartesian::XZBBox;
     use crate::coordinate_system::geographic::LLBBox;
     use crate::ground::Ground;

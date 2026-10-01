@@ -907,6 +907,9 @@ pub fn generate_world_with_options(
     editor.set_ground(Arc::clone(&options.ground));
 
     // 🚨 O MOTOR DE VARREDURA (SCANLINE) 🚨
+    // Obras adiadas das vias (aterro, arborização) que caem numa região
+    // posterior: executadas lá, depois das vias dela (`highways::split_by_region`).
+    let mut carried_road_work: HashMap<(i32, i32), highways::DeferredRoadWork> = HashMap::new();
     for rz in min_rz..=max_rz {
         for rx in min_rx..=max_rx {
             // Sinaliza a GUI (Barra de progresso clássica)
@@ -1005,7 +1008,7 @@ pub fn generate_world_with_options(
             // Árvores de via pedidas pelos elementos desta região: plantadas
             // depois que todas as vias estão no chão (ver
             // `highways::StreetTreeRequest`).
-            let mut street_trees = highways::DeferredRoadWork::default();
+            let mut street_trees = carried_road_work.remove(&(rx, rz)).unwrap_or_default();
             if let Some(region_elements) = spatial_index.remove(&(rx, rz)) {
                 for element in region_elements {
                     dispatch_element(
@@ -1155,6 +1158,17 @@ pub fn generate_world_with_options(
                         &mut street_trees,
                     );
                 }
+            }
+            // Regiões são varridas linha a linha (z por fora, x por dentro).
+            let is_later = |(ox, oz): (i32, i32)| {
+                (oz > rz || (oz == rz && ox > rx))
+                    && (min_rx..=max_rx).contains(&ox)
+                    && (min_rz..=max_rz).contains(&oz)
+            };
+            for (region, work) in highways::split_by_region(&mut street_trees, rx, rz, is_later) {
+                let slot = carried_road_work.entry(region).or_default();
+                slot.trees.extend(work.trees);
+                slot.embankments.extend(work.embankments);
             }
             highways::finish_deferred_road_work(
                 &mut editor,

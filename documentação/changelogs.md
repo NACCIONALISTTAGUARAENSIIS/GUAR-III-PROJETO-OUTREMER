@@ -1,5 +1,15 @@
 ATENÇÃO: aqui serão dispostos todos os changelogs, tudo o que foi mudado, por que, razão etc de forma extremamente documentada
 
+## 2026-10-02 — Obras adiadas das vias levadas à região de destino
+
+Detalhes em `docs/QUALIDADE_GERACAO.md` (§50, "Aterro levado à região de
+destino").
+
+1. `highways::split_by_region` e `data_processing`: aterro e arborização
+   pedidos por uma via para uma região posterior são feitos lá, depois das
+   vias dela. Antes, viravam escrita de halo e cobriam a pista que a região
+   de destino ainda ia desenhar. Aterro sobre pista: 39 → 0 pontos.
+
 ## 2026-10-02 — Andares de cima reais nos prédios exatos; feições repetidas do GDF
 
 Detalhes e medição em `docs/QUALIDADE_GERACAO.md` (Parte XI, §53–§54).
