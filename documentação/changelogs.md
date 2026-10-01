@@ -1,5 +1,20 @@
 ATENÇÃO: aqui serão dispostos todos os changelogs, tudo o que foi mudado, por que, razão etc de forma extremamente documentada
 
+## 2026-10-01 — Relevo pelas curvas de nível oficiais do GDF
+
+Detalhes e validação em `docs/QUALIDADE_GERACAO.md` (Parte VIII, §42).
+
+1. **Curvas de nível de 1 m (2016)** (`providers/curvas_nivel_provider.rs`
+   novo, `elevation_data.rs`, `main.rs`, `args.rs`): baixadas do geoportal do
+   GDF (paginação conferida, cache em `--cache-dir`) e interpoladas pela
+   solução harmônica entre as curvas (multigrade). Ligadas com `--terrain`;
+   `--no-gdf-contours` desliga; LiDAR local tem precedência. Chão do Guará
+   contra as curvas: RMSE 2,93 m (SRTM) → 0,34 m; validação com curvas
+   retiradas: 0,56 m.
+2. **Investigado e não implementado**: refino das edificações de geometria
+   aproximada pela ortofoto — apagaria ou partiria prédios reais em 3 de 8
+   casos aceitos.
+
 ## 2026-10-01 — Telhados observados e ortofoto bem registrada
 
 Detalhes, validação e medições em `docs/QUALIDADE_GERACAO.md` (Parte VII,

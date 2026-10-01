@@ -1440,3 +1440,82 @@ observado dos telhados planos térreos (§40).
 `--no-default-features`); `cargo test` (167 e 160). Gerações completas
 v13–v16 do Guará I+II (~10 min cada; a v14 foi refeita depois de um corte de
 energia que encheu o disco no meio da escrita).
+
+---
+
+# Parte VIII — Relevo pelas curvas de nível oficiais do GDF
+
+## 42. O SRTM errava ~3 m no relevo urbano
+
+**Sintoma.** Com o chão do mundo comparado às curvas de nível de 1 m do GDF
+(levantamento de 2016, `Publico/CURVAS_NIVEL/MapServer`, camada 2) em 4.453
+vértices sorteados: RMSE 2,93 m, mediana 1,6 m, p90 4,7 m, máximo 13 m —
+na escala vertical de 1,15, ~3,4 blocos de erro típico: grota do córrego rasa
+demais, prédio assentado alto ou baixo, via com degrau onde a rua real é
+contínua.
+
+**Causa.** O relevo vinha do SRTM (tiles Terrarium, pixel de ~30 m,
+suavizado com σ = 6 blocos), sem fonte mais fina no motor além de LiDAR local.
+
+**Correção.**
+- `providers/curvas_nivel_provider.rs` (novo): baixa as curvas que cruzam o
+  bbox com paginação conferida contra a contagem total (o servidor corta
+  respostas pesadas antes de `resultRecordCount`: a primeira página trazia 485
+  de 2.704), generalizadas no servidor a ~1 m (`maxAllowableOffset`), e
+  guarda em cache (`<cache_dir>/gdf_curvas/`; `--offline` usa o cache). No
+  Guará: 2.704 feições, ~1 milhão de vértices, cotas 1.009–1.121 m.
+- `elevation_data::contour_surface`: rasteriza as curvas numa grade de 2
+  blocos (1,5 m) com a cota fixa e interpola entre elas pela solução
+  **harmônica** (equação de Laplace, as curvas como contorno — a superfície
+  mais lisa que passa exatamente por elas, sem os "terraços" de uma
+  interpolação pela curva mais próxima). Resolvida em multigrade: nível mais
+  grosso até convergir, ampliação bilinear e 80 varreduras de Jacobi por
+  nível. Mistura com o SRTM só longe de qualquer curva (peso 1 até 150 m,
+  zero a partir de 300 m; no Guará, 100% das colunas usam as curvas).
+  Suavização final σ = 1,5 (a do LiDAR).
+- `main.rs`/`args.rs`: ligado com `--terrain`; `--no-gdf-contours` desliga;
+  `--local-lidar` tem precedência.
+
+**Validação independente** (`holdout_contours_error`, manual, sobre o arquivo
+baixado): retirando 1 de cada 5 cotas e interpolando com as outras, o erro
+nos vértices das retiradas é RMSE 0,56 m, mediana 0,28 m, p90 0,92 m. No
+mundo gerado, contra todas as curvas: RMSE 2,93 m (v16, SRTM) → **0,34 m**
+(v17), o resíduo sendo essencialmente a quantização de 1 bloco (0,87 m).
+
+Testes: `harmonic_fill_reproduces_a_ramp`, `chamfer_distance_is_near_euclidean`,
+`parses_line_and_multiline_contours`, `offline_without_cache_fails_cleanly`.
+
+**Varreduras de regressão (v16 → v17).** Prédios: pavimentos e alturas
+estáveis (altura mediana por pavimento igual ±1 bloco); acerto de pavimentos
+pelas lajes subiu (1 pav. 96% → 99%, 5–9 pav. 54% → 61%), porque o terreno
+mais plano sob o prédio deixa o ponto amostrado sobre o piso real. Telhados:
+84% / 97% contra os rótulos, iguais. Asfalto/eixo suspenso a céu aberto sem
+nada embaixo: 9.796 → 8.066 colunas (os exemplos, a 5–9 blocos, são viadutos
+e pontes). "Piso a céu aberto" do varredor geral 30,1 mil → 56,9 mil: são
+lajes de casas térreas — com o terreno sob a casa mais plano, o piso fica na
+cota do chão e o vão entre piso e laje fica vazio para o varredor (exemplo
+conferido: piso de andesito na cota 0, laje na +5). Leito com vegetação acima
+0,62% → 0,65%. Geração 10 min 13 s → 11 min 20 s, memória de pico igual
+(8,0 GB).
+
+## Validação da Parte VIII
+
+`cargo fmt --check`; `clippy -D warnings` (`--all-targets --all-features` e
+`--no-default-features`); `cargo test` (171 e 164, mais a validação manual
+`holdout_contours_error`). Geração completa v17 do Guará I+II.
+
+## O que foi investigado e NÃO foi implementado
+
+**Refino das edificações de geometria aproximada pela ortofoto.** As 1.995
+edificações `ed_geom_apr = 1` do Guará são, em 92%, casas de 1–2 pavimentos
+com polígono razoável; o problema das "caixas do tamanho do lote" está em
+~58 envoltórias ≥ 1.500 m². Protótipo: máscara de telhado (claro e pouco
+saturado, ou cerâmica) dentro da envoltória, abertura morfológica,
+componentes ≥ 150 m², retângulo orientado mínimo, aceito só com máscara entre
+30% e 85% da envoltória, 2–4 componentes e cada um preenchendo ≥ 60% do seu
+retângulo. Oito envoltórias passaram; em três o bloco longo e um bloco
+quadrado foram separados corretamente, mas um terceiro bloco de telhado mais
+escuro seria APAGADO; um galpão único virou três; um conjunto perdeu partes.
+Com pixel de 1,5 m, sombra de prédio alto e telhados escuros, o sinal não é
+confiável — trocar uma envoltória por prédios faltando ou partidos é pior que
+mantê-la. Fica registrado como resíduo aberto.

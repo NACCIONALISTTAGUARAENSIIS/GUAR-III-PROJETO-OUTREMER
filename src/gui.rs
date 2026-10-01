@@ -467,6 +467,7 @@ fn gui_start_generation(
         dem_pixel_size_deg: None,
         no_ambient_forest: false,
         no_land_cover: false,
+        no_gdf_contours: false,
         ground_level,
         terrain: terrain_enabled,
         interior: interior_enabled,

@@ -1,5 +1,6 @@
 pub mod citygml_provider;
 pub mod csv_provider;
+pub mod curvas_nivel_provider;
 pub mod dem_provider;
 pub mod dsm_provider;
 pub mod gdf_provider;

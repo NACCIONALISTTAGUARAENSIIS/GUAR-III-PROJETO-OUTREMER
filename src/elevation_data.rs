@@ -42,6 +42,7 @@ use crate::coordinate_system::transformation::CoordTransformer;
 use crate::ground::TERRAIN_MAX_Y;
 #[cfg(feature = "gui")]
 use crate::progress::emit_gui_progress_update;
+use crate::providers::curvas_nivel_provider::ContourLine;
 #[cfg(feature = "gui")]
 use crate::telemetry::{send_log, LogLevel};
 use image::Rgb;
@@ -514,6 +515,7 @@ pub fn fetch_elevation_data(
     scale_v: f64,
     ground_level: i32,
     local_lidar: Option<&PathBuf>,
+    contours: Option<&[ContourLine]>,
 ) -> Result<ElevationData, Box<dyn std::error::Error>> {
     let (transformer, _) = CoordTransformer::llbbox_to_xzbbox(bbox, 1.0)?;
 
@@ -612,7 +614,35 @@ pub fn fetch_elevation_data(
             });
     }
 
-    let sigma = if lidar_success {
+    // 3. CURVAS DE NÍVEL OFICIAIS (GDF, 1 m): onde há curva por perto, a
+    // superfície interpolada entre elas substitui o SRTM/LiDAR; longe de
+    // qualquer curva (fora do DF), a fonte anterior continua.
+    let contours_used = match contours.filter(|c| !c.is_empty()) {
+        Some(lines) if !lidar_success => {
+            let (surface, weight) = contour_surface(lines, &transformer, xzbbox);
+            let used = weight.iter().filter(|&&w| w > 0.0).count();
+            raw.par_iter_mut()
+                .zip(surface.par_iter().zip(weight.par_iter()))
+                .for_each(|(cell, (&c, &w))| {
+                    if w <= 0.0 || !c.is_finite() {
+                        return;
+                    }
+                    *cell = if cell.is_finite() {
+                        w * c + (1.0 - w) * *cell
+                    } else {
+                        c
+                    };
+                });
+            println!(
+                "[INFO] Relevo pelas curvas de nível do GDF: {:.1}% das colunas",
+                100.0 * used as f64 / raw.len().max(1) as f64
+            );
+            used > 0
+        }
+        _ => false,
+    };
+
+    let sigma = if lidar_success || contours_used {
         BLUR_SIGMA_LIDAR
     } else {
         BLUR_SIGMA_SRTM
@@ -625,6 +655,252 @@ pub fn fetch_elevation_data(
         width: grid_width,
         height: grid_height,
     })
+}
+
+/// Distância (blocos) até a curva mais próxima em que a superfície das curvas
+/// vale integralmente; daí até `CONTOUR_BLEND_END_BLOCKS` ela se mistura com o
+/// SRTM, e além disso o SRTM fica sozinho. Com equidistância de 1 m, no Guará
+/// nenhuma coluna fica a mais de ~100 m de uma curva.
+const CONTOUR_FULL_WEIGHT_BLOCKS: f32 = 200.0;
+const CONTOUR_BLEND_END_BLOCKS: f32 = 400.0;
+/// Lado da célula (blocos) em que a superfície das curvas é resolvida: 2
+/// blocos = 1,5 m, bem mais fino que o espaçamento horizontal das curvas de
+/// 1 m em relevo urbano (dezenas de metros), e 4× menos memória.
+const CONTOUR_CELL: i32 = 2;
+/// Varreduras de Jacobi por nível da multigrade.
+const HARMONIC_SWEEPS: usize = 80;
+
+/// Superfície (metros) e peso de mistura por coluna do `XZBBox`, a partir das
+/// curvas de nível: as curvas são rasterizadas na grade de `CONTOUR_CELL`
+/// blocos com a sua cota fixa, e o resto é a interpolação HARMÔNICA entre
+/// elas (cada célula = média das vizinhas; a solução de Laplace com as curvas
+/// como contorno) — a superfície mais lisa que passa exatamente pelas curvas,
+/// sem os degraus de "terraço" de uma interpolação pela curva mais próxima.
+pub fn contour_surface(
+    contours: &[ContourLine],
+    transformer: &CoordTransformer,
+    xzbbox: &XZBBox,
+) -> (Vec<f32>, Vec<f32>) {
+    let width = (xzbbox.max_x() as i64 - xzbbox.min_x() as i64 + 1).max(1) as usize;
+    let height = (xzbbox.max_z() as i64 - xzbbox.min_z() as i64 + 1).max(1) as usize;
+    let cw = width.div_ceil(CONTOUR_CELL as usize);
+    let ch = height.div_ceil(CONTOUR_CELL as usize);
+    let mut fixed = vec![f32::NAN; cw * ch];
+    for line in contours {
+        let cells: Vec<(i64, i64)> = line
+            .points
+            .iter()
+            .filter_map(|&(lat, lon)| LLPoint::new(lat, lon).ok())
+            .map(|ll| {
+                let p = transformer.transform_point(ll);
+                (
+                    (p.x - xzbbox.min_x()).div_euclid(CONTOUR_CELL) as i64,
+                    (p.z - xzbbox.min_z()).div_euclid(CONTOUR_CELL) as i64,
+                )
+            })
+            .collect();
+        for pair in cells.windows(2) {
+            let ((x0, z0), (x1, z1)) = (pair[0], pair[1]);
+            let n = (x1 - x0).abs().max((z1 - z0).abs()).max(1);
+            for i in 0..=n {
+                let x = x0 + (x1 - x0) * i / n;
+                let z = z0 + (z1 - z0) * i / n;
+                if x >= 0 && z >= 0 && (x as usize) < cw && (z as usize) < ch {
+                    fixed[z as usize * cw + x as usize] = line.elevation_m as f32;
+                }
+            }
+        }
+    }
+    let solved = harmonic_fill(&fixed, cw, ch);
+    let dist = chamfer_distance(&fixed, cw, ch);
+
+    let mut surface = vec![f32::NAN; width * height];
+    let mut weight = vec![0.0f32; width * height];
+    let cell = CONTOUR_CELL as f32;
+    surface
+        .par_chunks_mut(width)
+        .zip(weight.par_chunks_mut(width))
+        .enumerate()
+        .for_each(|(row, (srow, wrow))| {
+            // Centro do bloco em coordenadas de célula (bilinear).
+            let fz = ((row as f32 + 0.5) / cell - 0.5).clamp(0.0, (ch - 1) as f32);
+            let z0 = fz.floor() as usize;
+            let z1 = (z0 + 1).min(ch - 1);
+            let tz = fz - z0 as f32;
+            for col in 0..width {
+                let fx = ((col as f32 + 0.5) / cell - 0.5).clamp(0.0, (cw - 1) as f32);
+                let x0 = fx.floor() as usize;
+                let x1 = (x0 + 1).min(cw - 1);
+                let tx = fx - x0 as f32;
+                let at = |z: usize, x: usize| solved[z * cw + x];
+                let v = (at(z0, x0) * (1.0 - tx) + at(z0, x1) * tx) * (1.0 - tz)
+                    + (at(z1, x0) * (1.0 - tx) + at(z1, x1) * tx) * tz;
+                srow[col] = v;
+                let d = dist[(row / CONTOUR_CELL as usize).min(ch - 1) * cw
+                    + (col / CONTOUR_CELL as usize).min(cw - 1)]
+                    * cell;
+                wrow[col] = if d <= CONTOUR_FULL_WEIGHT_BLOCKS {
+                    1.0
+                } else if d >= CONTOUR_BLEND_END_BLOCKS {
+                    0.0
+                } else {
+                    1.0 - (d - CONTOUR_FULL_WEIGHT_BLOCKS)
+                        / (CONTOUR_BLEND_END_BLOCKS - CONTOUR_FULL_WEIGHT_BLOCKS)
+                };
+            }
+        });
+    (surface, weight)
+}
+
+/// Interpolação harmônica das células `NaN` de `fixed` (as demais ficam
+/// fixas), em multigrade: resolve a grade reduzida à metade (média das
+/// células fixas de cada bloco 2 × 2), amplia como chute inicial e alisa com
+/// `HARMONIC_SWEEPS` varreduras de Jacobi. Borda de Neumann (só os vizinhos
+/// existentes). Sem nenhuma célula fixa, devolve `NaN`.
+fn harmonic_fill(fixed: &[f32], w: usize, h: usize) -> Vec<f32> {
+    let known: Vec<f32> = fixed.iter().copied().filter(|v| v.is_finite()).collect();
+    if known.is_empty() {
+        return vec![f32::NAN; w * h];
+    }
+    let mut u: Vec<f32> = if w <= 32 || h <= 32 {
+        let mean = known.iter().sum::<f32>() / known.len() as f32;
+        fixed
+            .iter()
+            .map(|&v| if v.is_finite() { v } else { mean })
+            .collect()
+    } else {
+        let (cw, ch) = (w.div_ceil(2), h.div_ceil(2));
+        let mut coarse = vec![f32::NAN; cw * ch];
+        for (i, c) in coarse.iter_mut().enumerate() {
+            let (cx, cz) = (i % cw, i / cw);
+            let (mut s, mut n) = (0.0f32, 0u32);
+            for dz in 0..2 {
+                for dx in 0..2 {
+                    let (x, z) = (cx * 2 + dx, cz * 2 + dz);
+                    if x < w && z < h && fixed[z * w + x].is_finite() {
+                        s += fixed[z * w + x];
+                        n += 1;
+                    }
+                }
+            }
+            if n > 0 {
+                *c = s / n as f32;
+            }
+        }
+        let cs = harmonic_fill(&coarse, cw, ch);
+        // Ampliação bilinear (centro da célula fina em coordenadas da grossa):
+        // o chute inicial já contínuo deixa às varreduras só o resíduo fino.
+        let coarse_at = |fx: f32, fz: f32| {
+            let fx = fx.clamp(0.0, (cw - 1) as f32);
+            let fz = fz.clamp(0.0, (ch - 1) as f32);
+            let (x0, z0) = (fx.floor() as usize, fz.floor() as usize);
+            let (x1, z1) = ((x0 + 1).min(cw - 1), (z0 + 1).min(ch - 1));
+            let (tx, tz) = (fx - x0 as f32, fz - z0 as f32);
+            let at = |z: usize, x: usize| cs[z * cw + x];
+            (at(z0, x0) * (1.0 - tx) + at(z0, x1) * tx) * (1.0 - tz)
+                + (at(z1, x0) * (1.0 - tx) + at(z1, x1) * tx) * tz
+        };
+        (0..w * h)
+            .map(|i| {
+                if fixed[i].is_finite() {
+                    fixed[i]
+                } else {
+                    let (x, z) = ((i % w) as f32, (i / w) as f32);
+                    coarse_at((x + 0.5) / 2.0 - 0.5, (z + 0.5) / 2.0 - 0.5)
+                }
+            })
+            .collect()
+    };
+    // Nível mais grosso (pequeno): itera até convergir; Jacobi precisa de
+    // ~n² varreduras numa grade de lado n. Níveis finos: o chute vindo da
+    // grade grossa já está perto, `HARMONIC_SWEEPS` alisam o resíduo.
+    let coarsest = w <= 32 || h <= 32;
+    let max_sweeps = if coarsest { 20_000 } else { HARMONIC_SWEEPS };
+    let mut next = u.clone();
+    for _ in 0..max_sweeps {
+        next.par_chunks_mut(w).enumerate().for_each(|(z, row)| {
+            for (x, cell) in row.iter_mut().enumerate() {
+                let i = z * w + x;
+                if fixed[i].is_finite() {
+                    *cell = fixed[i];
+                    continue;
+                }
+                let (mut s, mut n) = (0.0f32, 0.0f32);
+                if x > 0 {
+                    s += u[i - 1];
+                    n += 1.0;
+                }
+                if x + 1 < w {
+                    s += u[i + 1];
+                    n += 1.0;
+                }
+                if z > 0 {
+                    s += u[i - w];
+                    n += 1.0;
+                }
+                if z + 1 < h {
+                    s += u[i + w];
+                    n += 1.0;
+                }
+                *cell = s / n;
+            }
+        });
+        std::mem::swap(&mut u, &mut next);
+        if coarsest && u.iter().zip(next.iter()).all(|(a, b)| (a - b).abs() < 1e-4) {
+            break;
+        }
+    }
+    u
+}
+
+/// Distância de chanfro 3-4 (≈ euclidiana, em células) até a célula fixa
+/// (curva) mais próxima.
+fn chamfer_distance(fixed: &[f32], w: usize, h: usize) -> Vec<f32> {
+    let inf = f32::MAX / 4.0;
+    let mut d: Vec<f32> = fixed
+        .iter()
+        .map(|v| if v.is_finite() { 0.0 } else { inf })
+        .collect();
+    let (a, b) = (1.0f32, std::f32::consts::SQRT_2);
+    for z in 0..h {
+        for x in 0..w {
+            let i = z * w + x;
+            let mut m = d[i];
+            if x > 0 {
+                m = m.min(d[i - 1] + a);
+            }
+            if z > 0 {
+                m = m.min(d[i - w] + a);
+                if x > 0 {
+                    m = m.min(d[i - w - 1] + b);
+                }
+                if x + 1 < w {
+                    m = m.min(d[i - w + 1] + b);
+                }
+            }
+            d[i] = m;
+        }
+    }
+    for z in (0..h).rev() {
+        for x in (0..w).rev() {
+            let i = z * w + x;
+            let mut m = d[i];
+            if x + 1 < w {
+                m = m.min(d[i + 1] + a);
+            }
+            if z + 1 < h {
+                m = m.min(d[i + w] + a);
+                if x + 1 < w {
+                    m = m.min(d[i + w + 1] + b);
+                }
+                if x > 0 {
+                    m = m.min(d[i + w - 1] + b);
+                }
+            }
+            d[i] = m;
+        }
+    }
+    d
 }
 
 /// Etapas puras (testáveis sem rede) depois da amostragem: saneamento,
@@ -1033,5 +1309,84 @@ mod tests {
         assert_eq!(e.get_clamped(7, 0), 2);
         assert_eq!(e.get_clamped(0, 9), 3);
         assert_eq!(e.get_clamped(9, 9), 4);
+    }
+}
+
+#[cfg(test)]
+mod contour_tests {
+    use super::*;
+
+    /// Entre duas "curvas" (colunas fixas nas bordas), a solução harmônica é
+    /// a rampa linear — também quando passa pela multigrade (grade > 32).
+    /// Rampa de 10 m em 100 células (150 m, 6,7% — encosta forte do Guará);
+    /// o resíduo da multigrade é proporcional à inclinação.
+    #[test]
+    fn harmonic_fill_reproduces_a_ramp() {
+        let (w, h) = (101usize, 77usize);
+        let mut fixed = vec![f32::NAN; w * h];
+        for z in 0..h {
+            fixed[z * w] = 1000.0;
+            fixed[z * w + w - 1] = 1010.0;
+        }
+        let u = harmonic_fill(&fixed, w, h);
+        let worst = (0..w * h)
+            .map(|i| (u[i] - (1000.0 + 10.0 * (i % w) as f32 / (w - 1) as f32)).abs())
+            .fold(0.0f32, f32::max);
+        assert!(worst < 0.25, "erro máximo {worst} m");
+    }
+
+    #[test]
+    fn chamfer_distance_is_near_euclidean() {
+        let (w, h) = (9usize, 9usize);
+        let mut fixed = vec![f32::NAN; w * h];
+        fixed[4 * w + 4] = 1.0;
+        let d = chamfer_distance(&fixed, w, h);
+        assert_eq!(d[4 * w + 4], 0.0);
+        assert!((d[4 * w + 8] - 4.0).abs() < 1e-4);
+        assert!((d[0] - 4.0 * std::f32::consts::SQRT_2).abs() < 1e-3);
+    }
+
+    /// Validação com o dado real (manual): retira 1 de cada 5 cotas,
+    /// interpola com as outras e mede o erro nos vértices das retiradas.
+    /// `CURVAS_GEOJSON=<arquivo baixado do GDF> cargo test -- --ignored
+    /// holdout --nocapture`.
+    #[test]
+    #[ignore]
+    fn holdout_contours_error() {
+        let Ok(path) = std::env::var("CURVAS_GEOJSON") else {
+            return;
+        };
+        let text = std::fs::read_to_string(path).unwrap();
+        let lines = crate::providers::curvas_nivel_provider::parse_geojson(&text).unwrap();
+        let bbox = LLBBox::new(-15.84, -47.985, -15.82, -47.965).unwrap();
+        let (t, xz) = CoordTransformer::llbbox_to_xzbbox(&bbox, 1.33).unwrap();
+        let (kept, held): (Vec<_>, Vec<_>) = lines
+            .into_iter()
+            .partition(|l| (l.elevation_m as i64).rem_euclid(5) != 0);
+        let (surface, weight) = contour_surface(&kept, &t, &xz);
+        let width = (xz.max_x() - xz.min_x() + 1) as usize;
+        let mut errs = Vec::new();
+        for l in &held {
+            for &(lat, lon) in l.points.iter().step_by(5) {
+                let p = t.transform_point(LLPoint::new(lat, lon).unwrap());
+                if !xz.contains(&p) {
+                    continue;
+                }
+                let i = (p.z - xz.min_z()) as usize * width + (p.x - xz.min_x()) as usize;
+                if weight[i] > 0.0 {
+                    errs.push((surface[i] - l.elevation_m as f32).abs());
+                }
+            }
+        }
+        errs.sort_by(|a, b| a.total_cmp(b));
+        let rmse = (errs.iter().map(|e| e * e).sum::<f32>() / errs.len() as f32).sqrt();
+        eprintln!(
+            "curvas retiradas: {} vértices; RMSE {rmse:.2} m, p50 {:.2}, p90 {:.2}, máx {:.2}",
+            errs.len(),
+            errs[errs.len() / 2],
+            errs[errs.len() * 9 / 10],
+            errs[errs.len() - 1]
+        );
+        assert!(rmse < 1.5);
     }
 }

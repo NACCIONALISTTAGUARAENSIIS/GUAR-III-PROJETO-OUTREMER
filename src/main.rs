@@ -286,12 +286,41 @@ pub fn run_generation_pipeline(
                 "{} Fetching real elevation data (SRTM/LiDAR)...",
                 "[3.5/7]".bold()
             );
+            // Curvas de nível oficiais do GDF (1 m, 2016): relevo muito mais
+            // fino que o SRTM onde houver cobertura — ver
+            // `providers::curvas_nivel_provider`. LiDAR local tem precedência.
+            let contours = if args.no_gdf_contours || args.local_lidar.is_some() {
+                None
+            } else {
+                match providers::curvas_nivel_provider::CurvasNivelProvider::new(
+                    args.cache_dir.clone(),
+                    args.offline,
+                )
+                .fetch(&args.bbox)
+                {
+                    Ok(lines) => {
+                        println!(
+                            "[INFO] Curvas de nível do GDF: {} linhas (equidistância 1 m)",
+                            lines.len()
+                        );
+                        Some(lines)
+                    }
+                    Err(e) => {
+                        eprintln!(
+                            "{} Curvas de nível indisponíveis ({e}); relevo pelo SRTM.",
+                            "Aviso:".yellow().bold()
+                        );
+                        None
+                    }
+                }
+            };
             match elevation_data::fetch_elevation_data(
                 &args.bbox,
                 &xzbbox,
                 args.scale_v,
                 args.ground_level,
                 args.local_lidar.as_ref(),
+                contours.as_deref(),
             ) {
                 Ok(data) => Some(data),
                 Err(e) => {

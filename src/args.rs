@@ -316,6 +316,13 @@ pub struct Args {
     #[arg(long, default_value_t = false)]
     pub no_land_cover: bool,
 
+    /// Disable the official GDF 1 m contour lines (2016) as the relief source.
+    /// Enabled by default with --terrain (cached in --cache-dir); without them,
+    /// or outside their coverage, relief comes from SRTM. --local-lidar takes
+    /// precedence.
+    #[arg(long, default_value_t = false)]
+    pub no_gdf_contours: bool,
+
     /// Enable debug mode (optional)
     #[arg(long)]
     pub debug: bool,
