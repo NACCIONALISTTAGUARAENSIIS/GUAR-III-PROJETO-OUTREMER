@@ -1841,3 +1841,57 @@ do SIA e do Polo de Moda, as faixas azul-claras viraram grade de janelas.
 A cobertura do solo não muda (é a mesma geração em tudo o mais).
 Validação: `cargo fmt --check`, `clippy -D warnings` nos dois modos,
 `cargo test` (175 e 168).
+
+## 50. Pontes: aterro maciço sob o vão e pilares sumindo nas diagonais
+
+Achado ao procurar, nos outros geradores, o mesmo padrão degenerado do §49
+(fase calculada por `x + z`).
+
+**Sintoma.** Medido no eixo das 27 vias `bridge=*` do OSM
+(`bridge_pillars.py`): em 13 pontes não havia nenhum pilar, e em 47% dos
+pontos do eixo (mediana) havia aterro de pedra e terra do chão até o
+tabuleiro. Em 524 desses pontos, o aterro estava sobre a pista de outra via.
+Corte transversal da passarela 234707657 sobre a EPTG: pista
+(`black_concrete`) na cota 33 e, por cima dela, pedra e terra alternadas até
+o piso da passarela na cota 38. A passarela era um muro atravessando a via.
+O mesmo valia para o viaduto da `primary` 265101701, as Estradas Parque
+Guará e Taguatinga e a Via Bernardo Sayão.
+
+**Causas.**
+1. *Aterro.* Para via elevada que não é ponte de vale, `highways.rs`
+   preenchia com pedra e terra, do chão ao tabuleiro, cada ponto do eixo ao
+   longo de toda a via, inclusive no vão da ponte. Resultado: uma parede de
+   1 bloco ao longo do eixo, cortando o que passa por baixo.
+2. *Pilares.* O pilar nascia onde `(x + z) % 18 == 0` no eixo. Numa ponte
+   na direção (1, 1), `x + z` anda de 2 em 2 e, com soma ímpar, nunca é
+   múltipla de 18: nenhum pilar. Na direção (1, −1), a soma é constante:
+   pilar em todo ponto ou em nenhum.
+
+**Correção.**
+1. Aterro só nas rampas: numa ponte, onde o tabuleiro já está na altura
+   cheia (`current_y >= effective_elevation`), não há aterro. E nunca há
+   aterro sobre leito de outra via já desenhado
+   (`is_carriageway_surface`).
+2. Pilar a cada `BRIDGE_PILLAR_STEP` (18) pontos pela distância
+   percorrida ao longo da via (`distance_accumulator`), em vez de `x + z`.
+
+**Medição** (eixo das 27 pontes):
+
+| | v26 | v27 (pilares) | v28 (+ aterro) |
+|---|---|---|---|
+| pontes sem pilar | 12 | 13 | 5 |
+| pilares no eixo (mediana) | 0,8% | 0,6% | 3,9% |
+| aterro no eixo (mediana) | — | 47,4% | 3,9% |
+| pontos de aterro sobre pista de outra via | — | 524 | 54 |
+
+Nas EPTG, os pilares passam de 3,8–4,9% para 5,1–8,3% dos pontos (o
+esperado é 1/18 ≈ 5,6%). As 5 pontes sem pilar restantes estão com o
+tabuleiro no nível do chão ou sobre aterro de rampa. Os 54 pontos de aterro
+sobre pista que sobram ficam nas rampas da Estrada Parque Guará, onde a
+pista de baixo é desenhada DEPOIS da ponte e a verificação de leito ainda
+não a enxerga. Fica como resíduo.
+
+Varredura de defeitos v25 → v28 (12,2 milhões de colunas): `piso_flutuando`
+1,024% → 1,025%, `buraco` 126 → 127 por milhão, `tronco_em_piso` 86 → 87.
+Validação: `cargo fmt --check`, `clippy -D warnings` nos dois modos,
+`cargo test` (175 e 168).

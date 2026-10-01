@@ -1072,7 +1072,19 @@ fn generate_highways_internal(
                         // preenchido e descartada; onde o terreno é negativo ela
                         // flutuava na cota 0. `paint_y_at` resolve a cota de pintura
                         // de cada coluna de forma consistente para todos os pincéis.
-                        if effective_elevation > 0 && !use_absolute_y {
+                        // Aterro (pedra/terra) sob a via elevada: só nas RAMPAS. No
+                        // vão de uma ponte (tabuleiro já na altura cheia) quem
+                        // sustenta são os pilares; o aterro ali era uma parede de 1
+                        // bloco ao longo do eixo, do chão ao tabuleiro, atravessando a
+                        // via de baixo — no Guará, as passarelas e o viaduto da
+                        // `primary` sobre a EPIA fechavam as pistas que cruzam. E
+                        // nunca sobre o leito de outra via.
+                        let in_span = is_bridge && current_y >= effective_elevation;
+                        if effective_elevation > 0
+                            && !use_absolute_y
+                            && !in_span
+                            && !editor.is_carriageway_surface(*bx, *bz)
+                        {
                             let ground_y = editor.get_ground_level(*bx, *bz);
                             for fill_y in (ground_y + 1)..(ground_y + current_y) {
                                 let fill_block = if fill_y % 2 == 0 { STONE } else { COARSE_DIRT };
@@ -1262,7 +1274,7 @@ fn generate_highways_internal(
                                         set_z,
                                         w,
                                         0,
-                                        block_range,
+                                        distance_accumulator,
                                     );
                                 }
                             }
@@ -1676,6 +1688,14 @@ fn calculate_point_elevation(
     base_elevation
 }
 
+/// Passo (pontos do traço da via) entre pilares de viaduto.
+const BRIDGE_PILLAR_STEP: usize = 18;
+
+/// Pilar sob o eixo do tabuleiro a cada `BRIDGE_PILLAR_STEP` pontos da via.
+/// A fase vem da distância percorrida ao longo dela (`along`). Antes era
+/// `(x + z) % 18`: num viaduto na direção (1, −1) essa soma é constante, e
+/// saía pilar em todo ponto (uma parede maciça sob a ponte) ou em nenhum; na
+/// direção (1, 1), a cada 9 pontos. O traçado do Guará é girado ~45°.
 fn add_highway_support_pillar_absolute(
     editor: &mut WorldEditor,
     x: i32,
@@ -1683,9 +1703,9 @@ fn add_highway_support_pillar_absolute(
     z: i32,
     dx: i32,
     dz: i32,
-    _block_range: i32,
+    along: usize,
 ) {
-    if dx == 0 && dz == 0 && (x + z) % 18 == 0 {
+    if dx == 0 && dz == 0 && along.is_multiple_of(BRIDGE_PILLAR_STEP) {
         let ground_y = editor.get_ground_level(x, z);
 
         // TWEAK: Previne o pilar de nascer na água e afundar até o fundo do rio/lago

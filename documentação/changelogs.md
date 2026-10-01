@@ -1,5 +1,18 @@
 ATENÇÃO: aqui serão dispostos todos os changelogs, tudo o que foi mudado, por que, razão etc de forma extremamente documentada
 
+## 2026-10-01 — Pontes sem aterro no vão e pilares nas diagonais
+
+Detalhes e medição em `docs/QUALIDADE_GERACAO.md` (Parte X, §50).
+
+1. **Aterro só nas rampas** (`highways.rs`): no vão das pontes (tabuleiro
+   na altura cheia), não há mais aterro de pedra e terra do chão ao
+   tabuleiro, e nunca sobre o leito de outra via. As passarelas e os
+   viadutos sobre a EPTG e a EPIA eram muros atravessando a pista de baixo.
+   Aterro no eixo: 47% → 4%; pontos sobre pista: 524 → 54.
+2. **Pilares pela distância ao longo da via** (`BRIDGE_PILLAR_STEP`): a fase
+   era `(x + z) % 18`, que nas diagonais nunca acerta ou acerta sempre.
+   Pontes sem pilar: 13 → 5.
+
 ## 2026-10-01 — Janelas em fachadas diagonais
 
 Detalhes e medição em `docs/QUALIDADE_GERACAO.md` (Parte X, §49).
