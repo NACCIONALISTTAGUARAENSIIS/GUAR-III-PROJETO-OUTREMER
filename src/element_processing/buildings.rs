@@ -1418,6 +1418,10 @@ fn get_wall_block_for_category(category: BuildingCategory, rng: &mut impl Rng) -
     }
 }
 
+/// Semente do estilo (material, janelas, acabamento) compartilhada pelas
+/// partes de um mesmo prédio — ver `geojson_provider::plan_projections`.
+pub const STYLE_SEED_TAG: &str = "pincelism:style_seed";
+
 /// Prédio alto sem uso comercial declarado: `building` residencial ou
 /// genérico (`yes`, o caso de todo prédio do GDF) e nenhuma tag de loja,
 /// escritório, hotel ou equipamento. No Guará, os prédios de 8+ pavimentos
@@ -3318,8 +3322,16 @@ pub fn generate_buildings(
         preset.use_vertical_windows = Some(false);
     }
 
-    // Resolve style with deterministic RNG
-    let mut rng = element_rng(element.id);
+    // Resolve style with deterministic RNG. Partes de um mesmo prédio (o
+    // térreo e as projeções de andares da camada Pavimento do GDF) trazem a
+    // mesma `pincelism:style_seed`: sorteado pelo id de cada parte, o
+    // material da fachada mudava de um pavimento para o outro.
+    let style_seed = element
+        .tags
+        .get(STYLE_SEED_TAG)
+        .and_then(|v| v.parse::<u64>().ok())
+        .unwrap_or(element.id);
+    let mut rng = element_rng(style_seed);
     let has_multiple_floors = building_height > 6;
     let style = BuildingStyle::resolve(
         &preset,

@@ -2033,3 +2033,74 @@ Cobertura do solo v29 → v32: IoU de copa 51,4% → 51,5%, solo 70,1% → 70,1%
 cinza → pavimento 86,2% → 86,3%. Varredura de defeitos: `piso_flutuando`
 1,024% → 1,030% das colunas (+795: tabuleiros e lajes dos prédios agora
 separados), `buraco` 126 → 126 por milhão, `tronco_em_piso` 87 → 86.
+
+## 53. Prédio exato repetia o térreo em todos os andares
+
+**Sintoma.** Nas 6.722 edificações de geometria exata com 2 ou mais
+pavimentos e projeções de andares coerentes (total a ±1 do `ed_num_pav`),
+o andar de cima tem, na mediana, 72% da área do térreo, e em 3.195 delas,
+menos de 70%. O mundo extrudava a planta do térreo em todos os pavimentos:
+sobrado sem recuo, sem terraço, prédio de laje sem casa de máquinas. Numa
+amostra de 400 delas, 98,5% da planta subia acima do térreo, enquanto as
+projeções reais cobrem 62,5%.
+
+**Correção** (`geojson_provider::plan_projections`, que generaliza o §51):
+- cada projeção vai para UMA edificação do lote, a que contém o seu
+  centroide; a exata tem precedência sobre a envoltória;
+- uma edificação exata com projeções coerentes (mesma tolerância de ±2
+  pavimentos) vira o TÉRREO (`building:levels = 1`, `roof:shape = flat`,
+  `gdf:geometria = terreo`). As projeções dela são os andares de cima, a
+  partir do 1º pavimento (`building:min_level ≥ 1`);
+- cada projeção herda as tags traduzidas do prédio dono (uso, categoria,
+  nome), menos altura e pavimentos;
+- o estilo (material da fachada, janelas, acabamento) é sorteado com uma
+  semente compartilhada (`pincelism:style_seed`, lida em `buildings.rs`).
+  Sorteado pelo id de cada parte, o material mudava de um pavimento para o
+  outro. As torres de um mesmo condomínio ficam com o mesmo estilo.
+
+O teste `lot_envelope_is_replaced_by_complete_projections` cobre o prédio
+exato com a projeção dele: térreo plano, projeção do 1º ao 3º pavimento e
+mesma semente de estilo.
+
+**Medição** (amostra de 400 prédios exatos com projeções coerentes):
+
+| | v32 | v34 |
+|---|---|---|
+| planta que sobe acima do térreo (≥ 8 blocos) | 98,5% | 63,7% |
+| planta coberta pelas projeções da camada 1 | 62,5% | 61,4% |
+
+No total, 8.882 projeções de andares: 367 envoltórias substituídas e 6.677
+edificações exatas reduzidas ao térreo.
+
+## 54. O serviço do GDF devolve feições em dobro
+
+Achado ao conferir o §53: um sobrado continuava inteiro ao lado do térreo
+em que se transformara. A mesma edificação (`objectid 1154431`) estava
+DUAS vezes no GeoJSON curado.
+
+**Causa.** O próprio serviço devolve algumas feições em dobro: mesmo
+`objectid`, mesma geometria e mesmos atributos, e a contagem
+(`returnCountOnly`) as inclui. Refazendo a curadoria com paginação
+ordenada, o resultado é o mesmo: 591 edificações, 219 lotes e 1.217 cercas
+repetidos (2.027 cópias). Não falta nenhuma feição: as contagens do
+servidor (26.564 edificações etc.) são as únicas mais as cópias. Antes,
+cada cópia era um prédio desenhado duas vezes no mesmo lugar, o que não se
+via. Com o §53, a cópia ficava inteira ao lado do térreo.
+
+**Correção.** `scripts/fetch_gdf_layers.py` descarta a repetição de
+`objectid` na curadoria. O provedor GeoJSON também ignora a feição repetida
+(mesma camada e `objectid`) antes de planejar as projeções, como defesa
+para arquivos curados antes da correção. Teste:
+`repeated_service_features_are_emitted_once`.
+
+## Validação dos §53–§54
+
+`cargo fmt --check`; `clippy -D warnings` nos dois modos; `cargo test`
+(181 e 174). Geração v34 com a curadoria refeita (sem cópias). Cobertura do
+solo igual ao v32 (IoU de copa 51,5%, solo 70,1%, cinza → pavimento
+86,2%). Varredura de defeitos: `buraco` 126 por milhão, `tronco_em_piso`
+81. `piso_flutuando` sobe de 125.863 para 203.108 colunas, mas é a laje dos
+terraços: numa amostra de 1/37 das ocorrências, 98,3% (v32) e 98,9% (v34)
+estão DENTRO de planta de edificação (laje sobre o vão do pavimento, com céu
+em cima, que a regra da varredura não distingue de um piso suspenso). Fora
+das plantas, a estimativa é a mesma nos dois (~2.180 colunas).

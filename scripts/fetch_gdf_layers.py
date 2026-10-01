@@ -92,7 +92,17 @@ def fetch_all(layer_path, bbox):
         time.sleep(0.2)
     if len(feats) < total:
         raise RuntimeError(f"{layer_path}: {len(feats)} de {total} feições")
-    return feats
+    # O serviço devolve algumas feições EM DOBRO (mesmo `objectid`, mesma
+    # geometria e atributos — conferido no Guará: 591 edificações, 219 lotes e
+    # 1.217 cercas), e a contagem as inclui. A cópia sai.
+    seen, unique = set(), []
+    for f in feats:
+        oid = (f.get("properties") or {}).get("objectid")
+        if oid is not None and oid in seen:
+            continue
+        seen.add(oid)
+        unique.append(f)
+    return unique
 
 
 def resolve_domains(props):

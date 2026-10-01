@@ -1,5 +1,19 @@
 ATENÇÃO: aqui serão dispostos todos os changelogs, tudo o que foi mudado, por que, razão etc de forma extremamente documentada
 
+## 2026-10-02 — Andares de cima reais nos prédios exatos; feições repetidas do GDF
+
+Detalhes e medição em `docs/QUALIDADE_GERACAO.md` (Parte XI, §53–§54).
+
+1. **Térreo + projeções nos prédios exatos** (`geojson_provider::plan_projections`,
+   `buildings.rs`: `STYLE_SEED_TAG`): a edificação exata com projeções
+   coerentes vira o térreo (laje plana) e as projeções, os andares de cima,
+   com as tags e o estilo do prédio dono. São 6.677 prédios. Planta acima do
+   térreo: 98,5% → 63,7% (projeções reais: 61,4%).
+2. **Feições repetidas pelo serviço** (`scripts/fetch_gdf_layers.py`,
+   `geojson_provider::duplicate_features`): o serviço do GDF devolve 591
+   edificações, 219 lotes e 1.217 cercas em dobro (cópias idênticas). A
+   cópia sai na curadoria e é ignorada no provedor.
+
 ## 2026-10-01 — Torres reais (camada Pavimento) e polígonos de borda
 
 Detalhes e medição em `docs/QUALIDADE_GERACAO.md` (Parte XI, §51–§52).
