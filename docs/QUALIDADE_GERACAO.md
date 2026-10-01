@@ -1797,3 +1797,47 @@ View. O caso mais visível é a EPTG (p03), onde as fileiras contínuas de
 árvores dos dois lados viraram gramado com árvores esparsas, como na foto.
 Varredura de defeitos v22 → v25 (12,2 milhões de colunas): `piso_flutuando`
 1,043% → 1,024%, `buraco` 124 → 126 por milhão, `tronco_em_piso` 149 → 86.
+
+## 49. Faixas contínuas de vidro nas fachadas diagonais
+
+**Sintoma.** No Street View, o Guará é quase todo reboco pintado com
+janelas (Polo de Moda, blocos da QE 20, lojas do SIA). No mundo, as
+fachadas saíam com faixas contínuas de vidro azul-claro. Medido no contorno
+de 500 edificações do GDF sorteadas (`facade_glass.py`, `glass_runs.py`):
+36–49% dos blocos de fachada eram vidro, e 82,8% das paredes com 12 blocos
+ou mais tinham vidro em ≥ 80% do comprimento, sem interrupção. A
+sequência mediana de colunas com vidro era de 14 blocos, onde uma janela tem 3.
+
+**Causa.** A fase das colunas de janela (e de pilar, vitrine, veneziana,
+floreira e sacada) era `(bx + bz) mod 6`. Numa parede diagonal na direção
+(1, −1), `bx + bz` é constante, e a parede inteira vira janela ou nenhuma
+coluna vira. Na direção (1, 1), a soma anda de 2 em 2 e 2/3 das colunas
+viram vidro. O traçado do Guará é girado ~45° em relação ao norte, então a
+maior parte das paredes é diagonal no espaço de blocos.
+
+**Correção.** `along_wall`: a fase é a coordenada do eixo dominante do
+segmento (`bx` se a parede é mais horizontal, `bz` se mais vertical). O
+traço de Bresenham avança um bloco por passo nesse eixo, então a alternância
+janela/parede vale em qualquer direção. A coordenada é absoluta: uma parede
+reta partida em vários segmentos mantém a fase. A decoração da fachada
+(venezianas, floreiras, sacadas) usa a mesma fase, então continua alinhada
+às janelas. Teste: `window_columns_alternate_on_diagonal_walls`, metade das
+colunas em janela nas direções (1, 0), (0, 1), (1, 1), (1, −1) e (60, −25).
+
+**Medição** (v25 → v26):
+
+| | v25 | v26 |
+|---|---|---|
+| paredes com vidro contínuo em ≥ 80% do comprimento | 82,8% | 0,4% |
+| sequência mediana / p90 de colunas com vidro | 14 / 22 | 3 / 3 |
+| vidro na fachada, 1 pav. | 35,7% | 18,2% |
+| vidro na fachada, 2 pav. | 40,2% | 20,6% |
+| vidro na fachada, 3–4 pav. | 48,5% | 25,2% |
+| vidro na fachada, 5+ pav. | 49,3% | 26,6% |
+| prédios com > 40% de vidro | 6,6–100% | 0% |
+
+Fachada de reboco com janela costuma ter 15–30% de abertura. Nos renders
+do SIA e do Polo de Moda, as faixas azul-claras viraram grade de janelas.
+A cobertura do solo não muda (é a mesma geração em tudo o mais).
+Validação: `cargo fmt --check`, `clippy -D warnings` nos dois modos,
+`cargo test` (175 e 168).

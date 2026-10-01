@@ -1991,7 +1991,8 @@ fn build_wall_ring(
                 for h in
                     (config.start_y_offset + 1)..=(config.start_y_offset + config.building_height)
                 {
-                    let mut block = determine_wall_block_at_position(bx, h, bz, config);
+                    let s = along_wall(bx, bz, x - prev.0, z - prev.1);
+                    let mut block = determine_wall_block_at_position(bx, h, bz, s, config);
 
                     // 🚨 INJEÇÃO DO WEATHERING (Sujeira/Mofo) NA PAREDE
                     // Evita manchar vidros (LOD3 Bypass não é sujado)
@@ -2363,6 +2364,27 @@ fn wall_row_at(start_y_offset: i32, building_height: i32, h: i32) -> i32 {
     }
 }
 
+/// Coordenada de um ponto de parede AO LONGO dela: o eixo dominante do
+/// segmento (`bx` se a parede é mais horizontal, `bz` se mais vertical). É o
+/// que dá a fase das colunas de janela, pilar e veneziana.
+///
+/// Antes a fase era `bx + bz`. Numa parede diagonal na direção (1, −1) essa
+/// soma é CONSTANTE: a parede inteira virava vidro, ou nenhuma janela; na
+/// direção (1, 1), ela anda de 2 em 2, e 2/3 das colunas viravam vidro. O
+/// traçado do Guará é girado ~45°, e as faixas contínuas de vidro azul nas
+/// fachadas vinham daí. O traço de Bresenham avança um bloco por passo no
+/// eixo dominante, então a coordenada dele alterna janela e parede em
+/// qualquer direção, e é absoluta: uma parede reta em vários segmentos
+/// mantém a fase.
+#[inline]
+fn along_wall(bx: i32, bz: i32, seg_dx: i32, seg_dz: i32) -> i32 {
+    if seg_dx.abs() >= seg_dz.abs() {
+        bx
+    } else {
+        bz
+    }
+}
+
 /// Janela: da fileira 2 até o teto do pavimento — a fileira 1 é o peitoril
 /// (1 bloco ≈ 0,75 m) e a 0 é a laje. Antes o vidro ia do piso ao teto em
 /// todo prédio "regular", e casa térrea virava vitrine.
@@ -2375,7 +2397,13 @@ fn is_slab_row(config: &BuildingConfig, h: i32) -> bool {
     h > config.start_y_offset + 1 && wall_row(config, h) == 0
 }
 
-fn determine_wall_block_at_position(bx: i32, h: i32, bz: i32, config: &BuildingConfig) -> Block {
+fn determine_wall_block_at_position(
+    bx: i32,
+    h: i32,
+    bz: i32,
+    s: i32,
+    config: &BuildingConfig,
+) -> Block {
     // ==========================================
     // 1. LOD3 BYPASS: O DITAME DO ARQUITETO
     // ==========================================
@@ -2409,7 +2437,7 @@ fn determine_wall_block_at_position(bx: i32, h: i32, bz: i32, config: &BuildingC
     // de Governo fica aberto sobre pilares espaçados em vez de parede cheia, deixando
     // o volume "flutuar" — só se aplica ao primeiro pavimento (abaixo do 1º piso real).
     if config.category == BuildingCategory::Government && h <= config.start_y_offset + 3 {
-        let is_pilotis_pillar = (bx + bz) % 6 == 0;
+        let is_pilotis_pillar = s.rem_euclid(6) == 0;
         return if is_pilotis_pillar {
             config.wall_block
         } else {
@@ -2425,7 +2453,7 @@ fn determine_wall_block_at_position(bx: i32, h: i32, bz: i32, config: &BuildingC
     if config.category == BuildingCategory::Commercial && !config.is_tall_building {
         let rel_h = h - config.start_y_offset;
         if (1..=3).contains(&rel_h) {
-            let is_pier = (bx + bz).rem_euclid(5) == 0;
+            let is_pier = s.rem_euclid(5) == 0;
             return if is_pier { config.wall_block } else { GLASS };
         }
         if rel_h == 4 {
@@ -2458,14 +2486,14 @@ fn determine_wall_block_at_position(bx: i32, h: i32, bz: i32, config: &BuildingC
         }
     } else if config.is_tall_building && config.use_vertical_windows {
         // Tall building pattern, vertical window strips alternating with wall columns
-        if above_floor && (bx + bz) % 2 == 0 {
+        if above_floor && s.rem_euclid(2) == 0 {
             config.window_block
         } else {
             config.wall_block
         }
     } else {
         // Regular building pattern
-        let is_window_position = is_window_row(config, h) && (bx + bz) % 6 < 3;
+        let is_window_position = is_window_row(config, h) && s.rem_euclid(6) < 3;
 
         if is_window_position {
             config.window_block
@@ -2473,7 +2501,7 @@ fn determine_wall_block_at_position(bx: i32, h: i32, bz: i32, config: &BuildingC
             let slab_row = is_slab_row(config, h);
             let use_accent_line = config.use_accent_lines && slab_row;
             let use_vertical_accent_here =
-                config.use_vertical_accent && slab_row && (bx + bz) % 6 < 3;
+                config.use_vertical_accent && slab_row && s.rem_euclid(6) < 3;
 
             if use_accent_line || use_vertical_accent_here {
                 config.accent_block
@@ -2654,13 +2682,15 @@ fn generate_residential_window_decorations(
                 let bx = *bx;
                 let bz = *bz;
 
-                let mod6 = ((bx + bz) % 6 + 6) % 6; // always 0..5
+                // Mesma fase das janelas (`along_wall`).
+                let s = along_wall(bx, bz, seg_dx, seg_dz);
+                let mod6 = s.rem_euclid(6); // always 0..5
 
                 // --- Shutters ---
                 // mod6 == 3 or 5 are the wall blocks flanking a window strip.
                 // Both sides share the same roll (seeded on window centre).
                 if mod6 == 3 || mod6 == 5 {
-                    let centre_sum = if mod6 == 3 { bx + bz - 2 } else { bx + bz + 2 };
+                    let centre_sum = if mod6 == 3 { s - 2 } else { s + 2 };
                     let shutter_roll =
                         coord_rng(centre_sum, config.start_y_offset, centre_sum, element.id)
                             .random_range(0u32..100);
@@ -2699,9 +2729,9 @@ fn generate_residential_window_decorations(
 
                             // Shared roll seeded from the window centre.
                             let centre_sum = match mod6 {
-                                0 => bx + bz + 1,
-                                1 => bx + bz,
-                                _ => bx + bz - 1,
+                                0 => s + 1,
+                                1 => s,
+                                _ => s - 1,
                             };
                             let decoration_roll = coord_rng(
                                 centre_sum.wrapping_add(floor_idx * 3),
@@ -5092,5 +5122,31 @@ mod height_policy_tests {
         // Casa térrea: piso, peitoril, 2 de janela, fileira do topo (laje).
         let rows: Vec<i32> = (0..=4).map(|y| wall_row_at(0, 4, y)).collect();
         assert_eq!(rows, vec![0, 1, 2, 3, 0]);
+    }
+}
+
+#[cfg(test)]
+mod window_phase_tests {
+    use super::*;
+
+    /// Fração das colunas de uma parede que caem em janela (`s mod 6 < 3`),
+    /// percorrendo o traço de Bresenham do segmento.
+    fn window_column_fraction(x1: i32, z1: i32, x2: i32, z2: i32) -> f64 {
+        let points = bresenham_line(x1, 0, z1, x2, 0, z2);
+        let windows = points
+            .iter()
+            .filter(|&&(bx, _, bz)| along_wall(bx, bz, x2 - x1, z2 - z1).rem_euclid(6) < 3)
+            .count();
+        windows as f64 / points.len() as f64
+    }
+
+    /// Em qualquer direção, metade das colunas é janela. Com a fase antiga
+    /// (`bx + bz`), a diagonal (1, −1) dava 0% ou 100% e a (1, 1), 67%.
+    #[test]
+    fn window_columns_alternate_on_diagonal_walls() {
+        for (x2, z2) in [(60, 0), (0, 60), (60, 60), (60, -60), (60, -25)] {
+            let f = window_column_fraction(0, 0, x2, z2);
+            assert!((f - 0.5).abs() < 0.06, "direção ({x2}, {z2}): {f}");
+        }
     }
 }

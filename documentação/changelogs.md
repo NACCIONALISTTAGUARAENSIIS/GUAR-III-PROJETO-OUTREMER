@@ -1,5 +1,16 @@
 ATENÇÃO: aqui serão dispostos todos os changelogs, tudo o que foi mudado, por que, razão etc de forma extremamente documentada
 
+## 2026-10-01 — Janelas em fachadas diagonais
+
+Detalhes e medição em `docs/QUALIDADE_GERACAO.md` (Parte X, §49).
+
+1. **Fase das janelas ao longo da parede** (`buildings.rs`, `along_wall`):
+   a coluna de janela, pilar, vitrine, veneziana, floreira e sacada era
+   decidida por `(bx + bz) mod 6`, que é constante numa parede diagonal. Com
+   o traçado do Guará girado ~45°, a parede inteira virava vidro. Agora a
+   fase é o eixo dominante do segmento. Paredes com vidro contínuo: 82,8% →
+   0,4%. Vidro na fachada: 36–49% → 18–27%.
+
 ## 2026-10-01 — Árvores e pisos que ignoravam a foto
 
 Detalhes e medição em `docs/QUALIDADE_GERACAO.md` (Parte X, §46–§48).
