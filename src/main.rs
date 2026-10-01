@@ -503,18 +503,21 @@ pub fn run_generation_pipeline(
     // 🚨 Terreno definitivo (uma única montagem para o mundo inteiro): funde
     // SRTM/LiDAR, DEM local (re-baseado), DSM e bioma — ver `Ground::assemble`.
     // Sem `--terrain`, é o chão plano em `ground_level`.
-    let world_ground = std::sync::Arc::new(if args.terrain {
-        ground::Ground::assemble(
-            args.ground_level,
-            &xzbbox,
-            elevation_data.as_ref(),
-            dem_override.as_ref(),
-            surface_data.map(std::sync::Arc::new),
-            biome_grid.map(std::sync::Arc::new),
-        )
-    } else {
-        ground::Ground::new_flat(args.ground_level)
-    });
+    let world_ground = std::sync::Arc::new(
+        if args.terrain {
+            ground::Ground::assemble(
+                args.ground_level,
+                &xzbbox,
+                elevation_data.as_ref(),
+                dem_override.as_ref(),
+                surface_data.map(std::sync::Arc::new),
+                biome_grid.map(std::sync::Arc::new),
+            )
+        } else {
+            ground::Ground::new_flat(args.ground_level)
+        }
+        .with_land_cover(land_cover.clone()),
+    );
     if args.terrain && !world_ground.elevation_enabled {
         eprintln!(
             "{} --terrain ativo, mas nenhuma fonte de elevação foi obtida: o mundo será plano.",

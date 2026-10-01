@@ -1159,6 +1159,9 @@ struct BuildingConfig {
     window_block: Block,
     accent_block: Block,
     roof_block: Option<Block>,
+    /// Bloco do topo de prédio SEM telhado gerado (telhado plano = última
+    /// laje): o telhado observado na ortofoto, se houver; senão o de piso.
+    flat_top_block: Block,
     use_vertical_windows: bool,
     use_horizontal_windows: bool,
     use_accent_roof_line: bool,
@@ -1413,6 +1416,66 @@ fn get_wall_block_for_category(category: BuildingCategory, rng: &mut impl Rng) -
         }
         BuildingCategory::Default => get_fallback_building_block(),
     }
+}
+
+/// Prédio alto sem uso comercial declarado: `building` residencial ou
+/// genérico (`yes`, o caso de todo prédio do GDF) e nenhuma tag de loja,
+/// escritório, hotel ou equipamento. No Guará, os prédios de 8+ pavimentos
+/// são quase todos blocos de apartamento.
+fn is_residential_tower(element: &ProcessedWay) -> bool {
+    let building = element
+        .tags
+        .get("building")
+        .map(String::as_str)
+        .unwrap_or("yes");
+    matches!(building, "yes" | "apartments" | "residential" | "dormitory")
+        && !["shop", "office", "tourism", "amenity", "healthcare"]
+            .iter()
+            .any(|k| element.tags.contains_key(*k))
+}
+
+/// Material de telhado pela cor OBSERVADA sobre o prédio: pixels da ortofoto
+/// no miolo do piso (até ~400 amostras), classificados em
+/// `land_cover::RoofTone` (ver lá a validação). Antes a cor era sorteada por
+/// tipo de prédio (`resolve_roof_color`), sem relação com o telhado real.
+/// `None` sem cobertura observada ou com copa sobre o telhado.
+fn observed_roof_block(editor: &WorldEditor, floor_area: &[(i32, i32)]) -> Option<Block> {
+    use crate::land_cover::{roof_tone, RoofTone};
+    let cover = editor.get_ground()?.land_cover()?;
+    // Só o miolo do piso (a 2+ blocos da borda): na borda, calçada, sombra e o
+    // desalinhamento foto × polígono contaminam a cor (medido: o tom do
+    // polígono inteiro difere do do miolo em 17% dos prédios do Guará).
+    let area: std::collections::HashSet<(i32, i32)> = floor_area.iter().copied().collect();
+    let interior: Vec<(i32, i32)> = floor_area
+        .iter()
+        .copied()
+        .filter(|&(x, z)| {
+            [(2, 0), (-2, 0), (0, 2), (0, -2)]
+                .iter()
+                .all(|&(dx, dz)| area.contains(&(x + dx, z + dz)))
+        })
+        .collect();
+    let points: &[(i32, i32)] = if interior.len() >= 4 {
+        &interior
+    } else {
+        floor_area
+    };
+    let step = (points.len() / 400).max(1);
+    let samples: Vec<[u8; 3]> = points
+        .iter()
+        .step_by(step)
+        .filter_map(|&(x, z)| cover.color(x, z))
+        .collect();
+    let tone = roof_tone(&samples)?;
+    Some(match tone {
+        RoofTone::CeramicLight => ACACIA_PLANKS,
+        RoofTone::CeramicDark => BRICK,
+        RoofTone::White => WHITE_CONCRETE,
+        RoofTone::LightGray => LIGHT_GRAY_CONCRETE,
+        RoofTone::MidGray => POLISHED_ANDESITE,
+        RoofTone::DarkGray => GRAY_CONCRETE,
+        RoofTone::Blue => LIGHT_BLUE_TERRACOTTA,
+    })
 }
 
 /// Pé-direito de roleplay: laje + 3 de ar (o interior usa 2,6 m × 1,15 = 3
@@ -2975,7 +3038,7 @@ fn generate_floors_and_ceilings(
 
         if has_flat_roof {
             editor.set_block_absolute(
-                config.floor_block,
+                config.flat_top_block,
                 x,
                 config.start_y_offset + config.building_height + config.abs_terrain_offset + 1,
                 z,
@@ -3216,7 +3279,14 @@ pub fn generate_buildings(
 
     // Determine building category and get appropriate style preset
     let category = BuildingCategory::from_element(element, is_tall_building, building_height);
-    let preset = BuildingStylePreset::for_category(category);
+    let mut preset = BuildingStylePreset::for_category(category);
+    // Bloco residencial alto (8+ pavimentos): grade de janelas com peitoril,
+    // não as faixas verticais de vidro de torre de escritório — no Guará, os
+    // blocos de apartamento saíam com metade da fachada em vidro azul do chão
+    // ao topo, e no 3D do Google Earth são alvenaria pintada com janelas.
+    if category == BuildingCategory::TallBuilding && is_residential_tower(element) {
+        preset.use_vertical_windows = Some(false);
+    }
 
     // Resolve style with deterministic RNG
     let mut rng = element_rng(element.id);
@@ -3239,6 +3309,18 @@ pub fn generate_buildings(
         .is_some_and(|value| value == "yes")
         || element.tags.contains_key("abandoned:building");
 
+    // Telhado da cor OBSERVADA na ortofoto (ver `observed_roof_block`) quando
+    // nem o dado (`roof:colour`/`roof:material`) nem o preset do tipo
+    // (garagem, galpão, estufa) fixam o material.
+    let observed_roof = if preset.roof_block.is_none()
+        && !element.tags.contains_key("roof:colour")
+        && !element.tags.contains_key("roof:material")
+    {
+        observed_roof_block(editor, &cached_floor_area)
+    } else {
+        None
+    };
+
     // 🚨 BESM-6: Extração da Matriz LOD3 de Fachada
     let facade_map = Lod3FacadeMap::from_tags(&element.tags);
 
@@ -3253,7 +3335,8 @@ pub fn generate_buildings(
         floor_block: style.floor_block,
         window_block: style.window_block,
         accent_block: style.accent_block,
-        roof_block: style.roof_block,
+        roof_block: observed_roof.or(style.roof_block),
+        flat_top_block: observed_roof.unwrap_or(style.floor_block),
         use_vertical_windows: style.use_vertical_windows,
         use_horizontal_windows: style.use_horizontal_windows,
         use_accent_roof_line: style.use_accent_roof_line,
@@ -4936,6 +5019,21 @@ mod height_policy_tests {
         assert_eq!(min_level_to_offset(0), 0);
         // Subsolo segue linear.
         assert_eq!(height_meters_to_blocks(-10.0), -12);
+    }
+
+    /// Bloco de apartamento alto é residencial; torre com escritório não.
+    #[test]
+    fn residential_tower_detection() {
+        assert!(is_residential_tower(&way(&[
+            ("building", "yes"),
+            ("building:levels", "12")
+        ])));
+        assert!(is_residential_tower(&way(&[("building", "apartments")])));
+        assert!(!is_residential_tower(&way(&[
+            ("building", "yes"),
+            ("office", "company")
+        ])));
+        assert!(!is_residential_tower(&way(&[("building", "commercial")])));
     }
 
     /// Padrões por tipo só sem dado; 1 pavimento declarado não vira 4.

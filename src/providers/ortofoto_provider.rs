@@ -49,6 +49,25 @@ fn meters_per_degree(lat: f64) -> (f64, f64) {
     (m_lat, m_lon)
 }
 
+/// Tamanho do pixel pedido ao servidor, em graus (latitude, longitude).
+///
+/// SEMPRE quadrado em graus. Medido no serviço do GDF (`f=json` devolve a
+/// extensão realmente servida): quando a razão largura/altura pedida não bate
+/// com a do bbox em graus, o ImageServer EXPANDE a extensão em latitude, em
+/// torno do centro, até os pixels ficarem quadrados em graus. Com pixels de
+/// 1,5 m nos dois eixos (1,400e-5° × 1,356e-5° em −15,8°), um ladrilho de
+/// 2.048 linhas pedido para −15,82776…−15,80000 voltava cobrindo
+/// −15,82822…−15,79954 — 0,00046° (~51 m) a mais em cada ponta —, e a
+/// cobertura observada saía desregistrada em até ~51 m nas bordas de cada
+/// ladrilho (zero no centro). Quadrado em graus, o servidor serve exatamente o
+/// bbox pedido; o pixel fica com `pixel_m` no sentido norte-sul e
+/// `pixel_m × cos(lat)` (≈ 1,45 m) no leste-oeste.
+fn pixel_degrees(pixel_m: f64, lat: f64) -> (f64, f64) {
+    let (m_lat, _) = meters_per_degree(lat);
+    let d = pixel_m / m_lat;
+    (d, d)
+}
+
 impl OrtofotoProvider {
     pub fn new(cache_dir: PathBuf, offline: bool) -> Self {
         Self {
@@ -63,12 +82,11 @@ impl OrtofotoProvider {
     pub fn fetch_raster(&self, bbox: &LLBBox) -> Result<PixelRaster, String> {
         let (south, west) = (bbox.min().lat(), bbox.min().lng());
         let (north, east) = (bbox.max().lat(), bbox.max().lng());
-        let (m_lat, m_lon) = meters_per_degree((south + north) / 2.0);
-        let dlat = self.pixel_m / m_lat;
-        let dlon = self.pixel_m / m_lon;
+        let (dlat, dlon) = pixel_degrees(self.pixel_m, (south + north) / 2.0);
         let width = ((east - west) / dlon).ceil().max(1.0) as usize;
         let height = ((north - south) / dlat).ceil().max(1.0) as usize;
         let mut classes = vec![UNKNOWN; width * height];
+        let mut rgb = vec![[0u8; 3]; width * height];
 
         let tile_dir = self.cache_dir.join("gdf_ortofoto").join(&self.service);
         let client = if self.offline {
@@ -106,9 +124,8 @@ impl OrtofotoProvider {
                     let url = format!("{BASE_URL}/{}/ImageServer/exportImage", self.service);
                     let bbox_param = format!("{t_west},{t_south},{t_east},{t_north}");
                     let size = format!("{tw},{th}");
-                    let resp = client
-                        .get(&url)
-                        .query(&[
+                    let request = |f: &'static str| {
+                        client.get(&url).query(&[
                             ("bbox", bbox_param.as_str()),
                             ("bboxSR", "4326"),
                             ("imageSR", "4326"),
@@ -116,8 +133,33 @@ impl OrtofotoProvider {
                             // PNG: o serviço 2021 recusa JPEG ("General function
                             // failure"), e o alfa marca o que está fora da foto.
                             ("format", "png"),
-                            ("f", "image"),
+                            ("f", f),
                         ])
+                    };
+                    // A extensão que o servidor de fato serve tem de ser a pedida
+                    // (ver `pixel_degrees`): se ele a ajustasse, a cobertura
+                    // sairia desregistrada em silêncio. Divergência maior que
+                    // meio pixel recusa a ortofoto (o motor cai nas heurísticas).
+                    let served: serde_json::Value =
+                        request("json")
+                            .send()
+                            .and_then(|r| r.json())
+                            .map_err(|e| format!("ortofoto GDF (extensão): {e}"))?;
+                    let ext = &served["extent"];
+                    let get = |k: &str| ext[k].as_f64().unwrap_or(f64::NAN);
+                    let off = [
+                        (get("xmin") - t_west).abs(),
+                        (get("xmax") - t_east).abs(),
+                        (get("ymin") - t_south).abs(),
+                        (get("ymax") - t_north).abs(),
+                    ];
+                    if off.iter().any(|d| d.is_nan() || *d >= 0.5 * dlat) {
+                        return Err(format!(
+                            "ortofoto GDF serviu extensão diferente da pedida ({}): {ext}",
+                            bbox_param
+                        ));
+                    }
+                    let resp = request("image")
                         .send()
                         .map_err(|e| format!("ortofoto GDF: {e}"))?;
                     let body = resp.bytes().map_err(|e| format!("ortofoto GDF: {e}"))?;
@@ -148,6 +190,7 @@ impl OrtofotoProvider {
                         known += 1;
                     }
                     classes[(ty + py) * width + tx + px] = class;
+                    rgb[(ty + py) * width + tx + px] = [p[0], p[1], p[2]];
                 }
             }
         }
@@ -162,6 +205,7 @@ impl OrtofotoProvider {
             width,
             height,
             classes,
+            rgb,
         })
     }
 
@@ -182,6 +226,15 @@ impl OrtofotoProvider {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// Pixels quadrados em graus: é o que faz o servidor servir exatamente o
+    /// bbox pedido (ver `pixel_degrees`).
+    #[test]
+    fn requested_pixels_are_square_in_degrees() {
+        let (dlat, dlon) = pixel_degrees(DEFAULT_PIXEL_M, -15.83);
+        assert_eq!(dlat, dlon);
+        assert!((dlat * 110_630.0 - DEFAULT_PIXEL_M).abs() < 0.01);
+    }
 
     #[test]
     fn meters_per_degree_at_brasilia() {

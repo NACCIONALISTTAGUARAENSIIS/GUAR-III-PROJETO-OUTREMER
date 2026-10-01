@@ -1,5 +1,26 @@
 ATENÇÃO: aqui serão dispostos todos os changelogs, tudo o que foi mudado, por que, razão etc de forma extremamente documentada
 
+## 2026-10-01 — Telhados observados e ortofoto bem registrada
+
+Detalhes, validação e medições em `docs/QUALIDADE_GERACAO.md` (Parte VII,
+§38–§41).
+
+1. **Registro da ortofoto** (`providers/ortofoto_provider.rs`): o ImageServer
+   do GDF expandia a extensão em latitude quando os pixels pedidos não eram
+   quadrados em graus — a cobertura observada saía deslocada em até ~51 m.
+   Pixels agora quadrados em graus, e a extensão servida é conferida antes de
+   cada ladrilho (divergência > meio pixel recusa a ortofoto). Copa: IoU
+   34,5% → 39,4%; solo exposto reproduzido 21% → 30%.
+2. **Cor de telhado observada** (`land_cover.rs`, `ground.rs`,
+   `buildings.rs`, `block_definitions.rs`): pela fração de pixels cerâmicos no
+   miolo do telhado — cerâmica (acácia/tijolo), branco, cinza-claro,
+   fibrocimento, cinza-escuro, azul. Validado em 40 casas rotuladas: 84% (3
+   classes), 97% (cerâmica × não). Bloco novo `acacia_stairs`.
+3. **Telhado plano** (`buildings.rs`): o topo da última laje usa o telhado
+   observado.
+4. **Bloco residencial alto** (`buildings.rs`): grade de janelas com
+   peitoril em vez de faixas de vidro de torre de escritório.
+
 ## 2026-09-30 — Vista de cima: cobertura do solo observada na ortofoto do GDF
 
 Detalhes, calibração e medições em `docs/QUALIDADE_GERACAO.md` (Parte VI,

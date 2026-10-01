@@ -230,3 +230,29 @@ pub fn lat_lon_to_minecraft_coords(
 
     (x, z)
 }
+
+#[cfg(test)]
+mod roundtrip_tests {
+    use super::*;
+
+    /// `inverse_transform` desfaz `transform_point` com erro de arredondamento
+    /// de bloco (< 1 m) em todo o bbox do Guará: a grade de cobertura
+    /// observada (`land_cover::CoverageGrid`), amostrada pela inversa, fica
+    /// alinhada aos prédios e vias, posicionados pela direta.
+    #[test]
+    fn inverse_undoes_forward_within_a_meter() {
+        let bbox = LLBBox::new(-15.86, -47.99, -15.80, -47.95).unwrap();
+        let (t, _) = CoordTransformer::llbbox_to_xzbbox(&bbox, 1.33).unwrap();
+        for (lat, lon) in [(-15.80, -47.99), (-15.83, -47.97), (-15.86, -47.95)] {
+            let back = t
+                .inverse_transform(t.transform_point(LLPoint::new(lat, lon).unwrap()))
+                .unwrap();
+            let dn = (back.lat() - lat) * 110_600.0;
+            let de = (back.lng() - lon) * 107_100.0;
+            assert!(
+                dn.abs() < 1.0 && de.abs() < 1.0,
+                "({lat},{lon}): {dn:.2} m N, {de:.2} m L"
+            );
+        }
+    }
+}

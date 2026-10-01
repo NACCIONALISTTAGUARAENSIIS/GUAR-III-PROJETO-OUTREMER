@@ -89,6 +89,109 @@ pub fn classify_rgb(r: u8, g: u8, b: u8) -> u8 {
     class
 }
 
+/// Tom de telhado observado (ver `roof_tone`).
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+pub enum RoofTone {
+    /// Telha cerâmica clara (laranja).
+    CeramicLight,
+    /// Telha cerâmica escura/envelhecida (vermelho-tijolo, marrom).
+    CeramicDark,
+    /// Laje ou telha branca (impermeabilização, concreto pintado).
+    White,
+    /// Laje de concreto, telha metálica clara.
+    LightGray,
+    /// Fibrocimento — o telhado cinza que domina as casas do Guará.
+    MidGray,
+    /// Cinza escuro (manta asfáltica, concreto sujo).
+    DarkGray,
+    /// Telha metálica pintada de azul.
+    Blue,
+}
+
+/// Matiz (°), saturação e brilho de um pixel.
+fn hsv([r, g, b]: [u8; 3]) -> (f32, f32, f32) {
+    let (rf, gf, bf) = (f32::from(r), f32::from(g), f32::from(b));
+    let max = rf.max(gf).max(bf);
+    let min = rf.min(gf).min(bf);
+    let delta = max - min;
+    let s = if max > 0.0 { delta / max } else { 0.0 };
+    let h = if delta <= f32::EPSILON {
+        0.0
+    } else if max == rf {
+        (60.0 * ((gf - bf) / delta)).rem_euclid(360.0)
+    } else if max == gf {
+        60.0 * ((bf - rf) / delta) + 120.0
+    } else {
+        60.0 * ((rf - gf) / delta) + 240.0
+    };
+    (h, s, max / 255.0)
+}
+
+/// Fração mínima de pixels com cor de telha cerâmica para o telhado ser de
+/// cerâmica (ver `roof_tone`).
+const CERAMIC_PIXEL_FRACTION: f32 = 0.35;
+/// Brilho mediano a partir do qual um telhado não cerâmico é claro.
+const LIGHT_ROOF_MIN_V: f32 = 0.60;
+
+/// Tom de telhado a partir dos pixels observados sobre o prédio.
+///
+/// Telha cerâmica, mesmo suja, tem PIXELS laranja (matiz abaixo de 30°,
+/// saturação acima de 0,35); o fibrocimento sujo tem a mesma cor MÉDIA
+/// (bege-acinzentada) mas
+/// nenhum pixel laranja. Por isso a regra é a fração de pixels cerâmicos, não a
+/// cor mediana. Validado em 40 casas sorteadas do Guará, rotuladas na
+/// ortofoto de 0,5 m (11 cerâmica, 11 claro, 16 cinza, 2 cobertas por copa),
+/// amostradas a 1,5 m como no motor: a mediana acertava 50% (3 classes) e
+/// 61% (cerâmica × não-cerâmica) — chamava fibrocimento de cerâmica; esta
+/// regra, 82% e 97%, num platô estável para fração 0,35–0,40 e brilho
+/// 0,55–0,65. `None` sem amostra ou com copa cobrindo o telhado.
+pub fn roof_tone(samples: &[[u8; 3]]) -> Option<RoofTone> {
+    if samples.len() < 4 {
+        return None;
+    }
+    let n = samples.len() as f32;
+    let px: Vec<(f32, f32, f32)> = samples
+        .iter()
+        .filter(|c| c.iter().any(|&v| v > 0))
+        .map(|&c| hsv(c))
+        .collect();
+    if px.len() < 4 {
+        return None;
+    }
+    let frac =
+        |pred: &dyn Fn(&(f32, f32, f32)) -> bool| px.iter().filter(|p| pred(p)).count() as f32 / n;
+    if frac(&|&(h, s, _)| (60.0..=170.0).contains(&h) && s > 0.15) > 0.5 {
+        return None;
+    }
+    let ceramic = |&(h, s, v): &(f32, f32, f32)| (h < 30.0 || h >= 345.0) && s > 0.35 && v > 0.30;
+    let median_v = |sel: &mut Vec<f32>| {
+        sel.sort_by(|a, b| a.total_cmp(b));
+        sel[sel.len() / 2]
+    };
+    if frac(&ceramic) >= CERAMIC_PIXEL_FRACTION {
+        let mut vs: Vec<f32> = px.iter().filter(|p| ceramic(p)).map(|p| p.2).collect();
+        return Some(if median_v(&mut vs) >= 0.55 {
+            RoofTone::CeramicLight
+        } else {
+            RoofTone::CeramicDark
+        });
+    }
+    if frac(&|&(h, s, _)| (190.0..=260.0).contains(&h) && s > 0.18) >= CERAMIC_PIXEL_FRACTION {
+        return Some(RoofTone::Blue);
+    }
+    let mut vs: Vec<f32> = px.iter().map(|p| p.2).collect();
+    let v = median_v(&mut vs);
+    Some(if v >= 0.75 {
+        RoofTone::White
+    } else if v >= LIGHT_ROOF_MIN_V {
+        RoofTone::LightGray
+    } else if v >= 0.40 {
+        RoofTone::MidGray
+    } else {
+        RoofTone::DarkGray
+    })
+}
+
 /// Raster de classes em graus (plate carrée), linha 0 no norte.
 pub struct PixelRaster {
     /// Longitude da borda oeste e latitude da borda norte do pixel (0, 0).
@@ -100,21 +203,35 @@ pub struct PixelRaster {
     pub width: usize,
     pub height: usize,
     pub classes: Vec<u8>,
+    /// Cor RGB de cada pixel (a mesma ordem de `classes`); usada para a cor
+    /// observada de telhado (`CoverageGrid::color`).
+    pub rgb: Vec<[u8; 3]>,
 }
 
 impl PixelRaster {
-    /// Classe no ponto (lat, lon); `UNKNOWN` fora do raster.
-    pub fn sample(&self, lat: f64, lon: f64) -> u8 {
+    fn index(&self, lat: f64, lon: f64) -> Option<usize> {
         let col = ((lon - self.west) / self.dlon).floor();
         let row = ((self.north - lat) / self.dlat).floor();
         if col < 0.0 || row < 0.0 {
-            return UNKNOWN;
+            return None;
         }
         let (col, row) = (col as usize, row as usize);
         if col >= self.width || row >= self.height {
-            return UNKNOWN;
+            return None;
         }
-        self.classes[row * self.width + col]
+        Some(row * self.width + col)
+    }
+
+    /// Classe no ponto (lat, lon); `UNKNOWN` fora do raster.
+    pub fn sample(&self, lat: f64, lon: f64) -> u8 {
+        self.index(lat, lon).map_or(UNKNOWN, |i| self.classes[i])
+    }
+
+    /// Cor no ponto (lat, lon); preto fora do raster.
+    pub fn sample_rgb(&self, lat: f64, lon: f64) -> [u8; 3] {
+        self.index(lat, lon)
+            .and_then(|i| self.rgb.get(i).copied())
+            .unwrap_or([0, 0, 0])
     }
 }
 
@@ -152,6 +269,8 @@ pub struct CoverageGrid {
     /// Distância (em células, métrica de xadrez) de cada célula de mata até a
     /// célula não-mata mais próxima; 0 fora da mata. Ver `canopy_depth`.
     canopy_depth: Vec<u8>,
+    /// Cor observada no centro de cada célula (ver `color`).
+    rgb: Vec<[u8; 3]>,
 }
 
 impl CoverageGrid {
@@ -170,12 +289,14 @@ impl CoverageGrid {
         let width = ((xzbbox.max_x() - xzbbox.min_x()) / cell + 1) as usize;
         let height = ((xzbbox.max_z() - xzbbox.min_z()) / cell + 1) as usize;
         let mut data = vec![UNKNOWN; width * height];
+        let mut rgb = vec![[0u8; 3]; width * height];
         for row in 0..height {
             for col in 0..width {
                 let x = xzbbox.min_x() + col as i32 * cell + cell / 2;
                 let z = xzbbox.min_z() + row as i32 * cell + cell / 2;
                 if let Ok(ll) = transformer.inverse_transform(XZPoint::new(x, z)) {
                     data[row * width + col] = raster.sample(ll.lat(), ll.lng());
+                    rgb[row * width + col] = raster.sample_rgb(ll.lat(), ll.lng());
                 }
             }
         }
@@ -191,7 +312,16 @@ impl CoverageGrid {
             data,
             surface,
             canopy_depth,
+            rgb,
         }
+    }
+
+    /// Cor observada no bloco `(x, z)`; `None` fora da foto.
+    #[inline]
+    pub fn color(&self, x: i32, z: i32) -> Option<[u8; 3]> {
+        self.index(x, z)
+            .map(|i| self.rgb[i])
+            .filter(|c| *c != [0, 0, 0])
     }
 
     /// Profundidade da mancha de mata no bloco `(x, z)`, em BLOCOS: a
@@ -417,6 +547,7 @@ mod tests {
             dlat: 0.01 / h as f64,
             width: w,
             height: h,
+            rgb: vec![[90, 90, 90]; w * h],
             classes,
         };
         let grid = CoverageGrid::from_raster(&xzbbox, &transformer, &raster, 2);
@@ -431,6 +562,25 @@ mod tests {
         assert!((f[FOREST as usize] - 0.5).abs() < 0.05, "{f:?}");
         assert_eq!(grid.surface(mid_lon.x - 20, z), ObservedSurface::Vegetated);
         assert_eq!(grid.surface(mid_lon.x + 20, z), ObservedSurface::Paved);
+    }
+
+    /// Telha cerâmica suja (bege com pixels laranja) é cerâmica; fibrocimento
+    /// da mesma cor média, sem pixel laranja, é cinza.
+    #[test]
+    fn roof_tones_from_pixel_samples() {
+        let tile = vec![[190, 100, 60]; 50];
+        let dirt = vec![[120, 112, 100]; 50];
+        let mut dirty_tile = tile.clone();
+        dirty_tile.extend(dirt.iter().take(40));
+        assert_eq!(roof_tone(&dirty_tile), Some(RoofTone::CeramicLight));
+        assert_eq!(roof_tone(&dirt), Some(RoofTone::MidGray), "fibrocimento");
+        assert_eq!(roof_tone(&[[230, 228, 222]; 20]), Some(RoofTone::White));
+        assert_eq!(roof_tone(&[[165, 165, 160]; 20]), Some(RoofTone::LightGray));
+        assert_eq!(roof_tone(&[[60, 60, 62]; 20]), Some(RoofTone::DarkGray));
+        assert_eq!(roof_tone(&[[120, 60, 40]; 20]), Some(RoofTone::CeramicDark));
+        assert_eq!(roof_tone(&[[60, 110, 170]; 20]), Some(RoofTone::Blue));
+        assert_eq!(roof_tone(&[[33, 60, 23]; 20]), None, "copa");
+        assert_eq!(roof_tone(&[[190, 100, 60]; 3]), None, "pouca amostra");
     }
 
     /// Profundidade de xadrez: 1 na borda da mancha, crescendo para dentro.

@@ -378,6 +378,7 @@ impl Block {
             276 => Some("cyan_terracotta"),
             277 => Some("acacia_fence"),
             278 => Some("jungle_fence"),
+            279 => Some("acacia_stairs"),
             _ => None,
         }
     }
@@ -1032,6 +1033,9 @@ pub const DARK_OAK_SLAB: Block = Block::new(275);
 pub const CYAN_TERRACOTTA: Block = Block::new(276);
 pub const ACACIA_FENCE: Block = Block::new(277);
 pub const JUNGLE_FENCE: Block = Block::new(278);
+/// Escada de acácia: o laranja da telha cerâmica ("colonial") que domina os
+/// telhados do Guará — ver `buildings::observed_roof_block`.
+pub const ACACIA_STAIRS: Block = Block::new(279);
 
 #[inline]
 pub fn get_stair_block_for_material(material: Block) -> Block {
@@ -1060,6 +1064,8 @@ pub fn get_stair_block_for_material(material: Block) -> Block {
         SMOOTH_SANDSTONE => SMOOTH_SANDSTONE_STAIRS,
         WHITE_CONCRETE => QUARTZ_STAIRS,
         WHITE_TERRACOTTA => MUD_BRICK_STAIRS,
+        ACACIA_PLANKS => ACACIA_STAIRS,
+        LIGHT_GRAY_CONCRETE => POLISHED_ANDESITE_STAIRS,
         _ => STONE_BRICK_STAIRS,
     }
 }

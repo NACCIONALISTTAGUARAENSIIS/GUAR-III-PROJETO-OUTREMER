@@ -1308,3 +1308,135 @@ vale para o leito das vias, não para esses pisos.
 `--no-default-features`); `cargo test` (163 e 156). Gerações completas
 v9–v12 com a ortofoto em cache (27 MB de ladrilhos para o Guará);
 v12 em 9 min 54 s (v8: 7 min 38 s).
+
+---
+
+# Parte VII — Telhados observados e a ortofoto bem registrada
+
+Continuação da Parte VI. Duas frentes: a cor de telhado passa a vir da
+ortofoto e, ao validá-la, apareceu um defeito de registro que afetava TODA a
+cobertura observada.
+
+## 38. A ortofoto vinha desregistrada em até ~51 m
+
+**Sintoma.** Ao validar a cor de telhado, a mesma regra de classificação dava
+82% de acerto nos recortes de validação e 49% no mundo; o motor concordava
+com ela, aplicada em Python à população inteira, em só 57% dos prédios. Na
+mesma lat/lon, a cor dos ladrilhos em cache do motor diferia da referência
+em 27,9 níveis em média, com o melhor ajuste deslocado ~3 m.
+
+**Causa.** Medido no próprio serviço (`exportImage` com `f=json` devolve a
+extensão realmente servida): quando a razão largura/altura pedida não bate
+com a do bbox em graus, o ImageServer do GDF **expande a extensão em
+latitude**, em torno do centro, até os pixels ficarem quadrados em graus. O
+provider pedia pixels de 1,5 m nos dois eixos (1,400e-5° × 1,356e-5° em
+−15,8°): um ladrilho de 2.048 linhas pedido para −15,82776…−15,80000 voltou
+cobrindo −15,82822…−15,79954 — 0,00046° (~51 m) a mais em cada ponta. A
+cobertura observada (mata, chão, cor) ficava deslocada em até ~51 m nas
+bordas de cada ladrilho de 3 km, zero no centro. A referência em Python da
+Parte VI tinha o mesmo erro (até ~53 m).
+
+**Correção (`providers/ortofoto_provider.rs`).** Pixels sempre quadrados em
+graus (`pixel_degrees`: 1,5 m norte-sul, ≈ 1,45 m leste-oeste); e, antes de
+baixar cada ladrilho, a extensão servida é conferida (`f=json`) — divergência
+maior que meio pixel recusa a ortofoto com erro explícito, em vez de
+registrar errado em silêncio. Os ladrilhos antigos ficam órfãos no cache (o
+nome inclui bbox e tamanho). Teste `requested_pixels_are_square_in_degrees`;
+`inverse_undoes_forward_within_a_meter` confirma que a projeção inversa usada
+pela grade (`CoordTransformer::inverse_transform`) não contribui (erro de ida
+e volta < 0,4 m no Guará).
+
+**Remedição.** A referência foi refeita com pixels quadrados (extensão
+conferida: erro 0 px nas três faixas) e o mundo passou a ser reamostrado
+para a grade da foto pela projeção do motor, em vez de supor que mapa e foto
+têm a mesma geometria. Números da Parte VI na régua corrigida:
+
+| medida (fora dos prédios)                 | v8 (sem foto) | v12 (foto desregistrada) | v16 (registrada) |
+|-------------------------------------------|------|------|------|
+| copa: recall (mundo ∣ mata da foto)       | 46,2% | 71,8% | 81,1% |
+| copa: precisão                            | 44,0% | 39,9% | 43,4% |
+| copa: IoU                                 | 29,1% | 34,5% | 39,4% |
+| copa estendida (mata ou verde texturizado): IoU | 30,6% | 39,8% | 43,4% |
+| copa estendida: foto × mundo              | 35,9% × 24,4% | 35,5% × 41,1% | 35,3% × 41,7% |
+| solo exposto da foto que é solo no mundo  | 6,1%  | 21,4% | 30,3% |
+| cinza da foto que é pavimento no mundo    | 73,6% | 77,1% | 83,3% |
+| vegetação da foto sob pavimento           | 16,9% | 13,5% | 12,4% |
+
+## 39. Cor de telhado sorteada
+
+**Sintoma.** No 3D do Google Earth o Guará II mistura telha cerâmica laranja e
+telhado cinza (fibrocimento, laje); o gerado saía de cores sorteadas, sem
+relação com o telhado de cada casa — 14,6% de concordância de tom com a foto.
+
+**Correção.**
+- `land_cover.rs`: a grade guarda também a cor observada de cada célula
+  (`CoverageGrid::color`); `roof_tone` classifica os pixels do telhado em
+  cerâmica clara/escura, branco, cinza-claro, cinza médio (fibrocimento),
+  cinza-escuro e azul.
+- A regra é a **fração de pixels cerâmicos** (matiz < 30°, saturação > 0,35):
+  telha suja tem pixels laranja; fibrocimento sujo tem a mesma cor média e
+  nenhum. Validação em 40 casas sorteadas, rotuladas visualmente na
+  ortofoto de 0,5 m (11 cerâmica, 11 claro, 16 cinza, 2 cobertas por copa),
+  amostradas a 1,5 m: a cor mediana acertava 50% (3 classes) / 61%
+  (cerâmica × não-cerâmica); a fração, 82% / 97%, num platô estável para
+  fração 0,35–0,40 e brilho 0,55–0,65 (escolhidos 0,35 e 0,60).
+- `ground.rs`: o `Ground` carrega a cobertura observada (`with_land_cover`,
+  `land_cover()`), acessível a qualquer gerador pelo `WorldEditor`.
+- `buildings.rs` (`observed_roof_block`): amostra o MIOLO do piso (a 2+
+  blocos da borda; o tom do polígono inteiro difere do do miolo em 17% dos
+  prédios), até 400 pontos; vale quando nem `roof:colour`/`roof:material` nem
+  o preset do tipo (garagem, galpão, estufa) fixam o material. Cerâmica clara
+  → acácia (escada de acácia, `ACACIA_STAIRS`, bloco novo), escura → tijolo,
+  branco → concreto branco, cinza-claro → concreto cinza-claro, fibrocimento
+  → andesito polido, cinza-escuro → concreto cinza, azul → terracota
+  azul-clara.
+
+## 40. Telhado plano ignorava a observação
+
+**Causa.** Prédio de telhado plano não gera telhado (`generate_roof` falso):
+o topo é a última laje, escrita com o bloco de PISO sorteado
+(`FLOOR_BLOCK_OPTIONS`). **Correção:** `BuildingConfig::flat_top_block` = o
+telhado observado, ou o piso de sempre sem observação. Medido: "outro" no
+topo dos prédios caiu de 7–14% para 2%.
+
+## 41. Bloco residencial alto com fachada de vidro
+
+**Causa.** Prédio de 8+ pavimentos é `TallBuilding`, cujo preset força
+faixas verticais de vidro em colunas alternadas (metade da fachada, do chão
+ao topo) — padrão de torre de escritório. **Correção:** sem uso comercial
+declarado (`is_residential_tower`: `building` = yes/apartments/residential/
+dormitory, sem shop/office/tourism/amenity/healthcare), a grade de janelas
+com peitoril (Parte V, §32). Teste `residential_tower_detection`.
+
+## Medições de telhado
+
+| telhado × referência                                | v12   | v14 (mediana) | v15 (fração) | v16 (registrada) |
+|-----------------------------------------------------|-------|------|------|------|
+| 40 rótulos visuais: 3 classes                       | 19%   | 41%  | 49%  | **84%** |
+| 40 rótulos visuais: cerâmica × não-cerâmica          | 54%   | 49%  | 73%  | **97%** |
+| mesma regra em Python, população (24,7 mil prédios) | —     | —    | 57%  | **93%** |
+
+Na régua corrigida, os telhados do Guará são 42% cinza (fibrocimento/laje),
+32% cerâmica, 25% claros; 938 prédios (4%) com copa cobrindo o telhado
+(eram 2.551 na foto desregistrada — a árvore do vizinho).
+
+## Resíduos abertos
+
+- **Edificações de geometria aproximada** (`ed_geom_apr = 1`, 1.995): os
+  blocos residenciais do Guará II seguem como caixas do tamanho do lote.
+
+## Varreduras de regressão (v12 → v16)
+
+Prédios idênticos (alturas e pavimentos). "Leito com vegetação acima" 0,59% →
+0,62% e "tronco sobre piso" 109 → 121: copa observada sobre estacionamentos e
+praças, agora no lugar certo (ver a Parte VI). "Buraco na cota do chão" 567 →
+571 (cupinzeiros). "Piso a céu aberto sem nada embaixo" 28,2 mil → 30,1 mil:
+o varredor conta como piso o andesito e o concreto que agora formam o topo
+observado dos telhados planos térreos (§40).
+
+## Validação da Parte VII
+
+`cargo fmt --check`; `clippy -D warnings` (`--all-targets --all-features` e
+`--no-default-features`); `cargo test` (167 e 160). Gerações completas
+v13–v16 do Guará I+II (~10 min cada; a v14 foi refeita depois de um corte de
+energia que encheu o disco no meio da escrita).

@@ -84,6 +84,12 @@ pub struct Ground {
     /// 🚨 BESM-6: Cache O(1) para a Verdade Biológica do MapBiomas/SICAR,
     /// chaves ABSOLUTAS `(x, z)`.
     biome_cache: Arc<FxHashMap<(i32, i32), u16>>,
+
+    /// Cobertura do solo observada na ortofoto (ver `land_cover.rs`),
+    /// coordenadas ABSOLUTAS. Viaja com o terreno para que qualquer gerador
+    /// com acesso ao `WorldEditor` a consulte (ex.: a cor de telhado em
+    /// `buildings.rs`).
+    land_cover: Option<Arc<crate::land_cover::CoverageGrid>>,
 }
 
 /// Cotas de topografia nunca ultrapassam este teto: o escritor de chunks
@@ -104,7 +110,19 @@ impl Ground {
             bare_earth: None,
             canopy_surface_cache: Arc::new(FxHashMap::default()),
             biome_cache: Arc::new(FxHashMap::default()),
+            land_cover: None,
         }
+    }
+
+    /// Anexa a cobertura do solo observada (ver `land_cover`).
+    pub fn with_land_cover(mut self, cover: Option<Arc<crate::land_cover::CoverageGrid>>) -> Self {
+        self.land_cover = cover;
+        self
+    }
+
+    /// Cobertura do solo observada na ortofoto, se houver.
+    pub fn land_cover(&self) -> Option<&crate::land_cover::CoverageGrid> {
+        self.land_cover.as_deref()
     }
 
     /// Monta o `Ground` definitivo do mundo a partir de todas as fontes reais
@@ -253,6 +271,7 @@ impl Ground {
             bare_earth: base,
             canopy_surface_cache,
             biome_cache: biome.unwrap_or_else(|| Arc::new(FxHashMap::default())),
+            land_cover: None,
         }
     }
 
