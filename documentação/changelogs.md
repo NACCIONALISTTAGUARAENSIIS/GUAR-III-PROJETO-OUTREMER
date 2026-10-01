@@ -1,5 +1,20 @@
 ATENÇÃO: aqui serão dispostos todos os changelogs, tudo o que foi mudado, por que, razão etc de forma extremamente documentada
 
+## 2026-10-01 — Matas mapeadas seguem a cobertura observada
+
+Detalhes e medição em `docs/QUALIDADE_GERACAO.md` (Parte IX, §43).
+
+1. **Mata mapeada sobre cobertura observada** (`element_processing/natural.rs`):
+   com ortofoto no ponto, `natural=wood`/`tree_row` (inclusive as 3.145
+   massas arbóreas do GDF) não sorteia mais árvores. As árvores são as da
+   foto, plantadas pela floresta ambiente, e sobre savana ou campo seco fica
+   só capim esparso. Antes, o gramado dentro das matas virava mata fechada
+   (o canteiro da EPIA). Dentro das matas, a IoU de copa vai de 57,9 para
+   64,8 e o gramado virando copa cai de 90% para 26%. No Guará inteiro, a
+   IoU vai de 39,4% para 41,6%. Sem ortofoto, nada muda.
+2. **Investigado e descartado**: plantar só no eixo das faixas estreitas de
+   copa (IoU de copa 39,4% → 36,8%, e não era a causa da EPIA).
+
 ## 2026-10-01 — Relevo pelas curvas de nível oficiais do GDF
 
 Detalhes e validação em `docs/QUALIDADE_GERACAO.md` (Parte VIII, §42).

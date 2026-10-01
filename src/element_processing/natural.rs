@@ -3,6 +3,7 @@ use crate::block_definitions::*;
 use crate::deterministic_rng::element_rng;
 use crate::element_processing::tree::{Tree, TreeType}; // Atualizado para chamar o seu trees.rs governamental
 use crate::floodfill_cache::{BuildingFootprintBitmap, FloodFillCache};
+use crate::land_cover;
 use crate::osm_parser::{ProcessedElement, ProcessedMemberRole, ProcessedRelation, ProcessedWay};
 use crate::world_editor::WorldEditor;
 use noise::{NoiseFn, OpenSimplex};
@@ -589,8 +590,25 @@ pub fn generate_natural(
                         // Zonas legalmente protegidas (APP) recebem dossel mais cerrado
                         let app_density_bonus: u32 = if is_app { 2 } else { 1 };
 
-                        // Campo Limpo real não tem árvores: é a fisionomia mais aberta do Cerrado
-                        if biome_class == "campo_limpo" {
+                        // Com cobertura OBSERVADA (ortofoto), as árvores da mata
+                        // mapeada são as da foto — plantadas pela floresta ambiente
+                        // onde há copa (`tree::generate_chunk`, regra de copa
+                        // observada; mata mapeada é verde "brando"). Sortear aqui
+                        // também somava duas fontes: no canteiro da EPIA, a massa
+                        // arbórea do GDF (uma fileira de árvores sobre gramado
+                        // roçado) virava mata fechada com sub-bosque.
+                        let observed_cover = editor
+                            .get_ground()
+                            .and_then(|g| g.land_cover())
+                            .map(|c| c.get(x, z));
+                        if let Some(class) = observed_cover.filter(|&c| c != land_cover::UNKNOWN) {
+                            if matches!(class, land_cover::SAVANNA | land_cover::DRY_FIELD)
+                                && bio_noise < 0.2
+                            {
+                                editor.set_block_if_absent_absolute(TALL_GRASS, x, ground_y + 1, z);
+                            }
+                        } else if biome_class == "campo_limpo" {
+                            // Campo Limpo real não tem árvores: é a fisionomia mais aberta do Cerrado
                             if bio_noise < 0.2 {
                                 editor.set_block_if_absent_absolute(
                                     SHORT_GRASS,

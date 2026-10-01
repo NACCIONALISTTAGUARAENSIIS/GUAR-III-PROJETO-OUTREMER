@@ -1519,3 +1519,65 @@ escuro seria APAGADO; um galpão único virou três; um conjunto perdeu partes.
 Com pixel de 1,5 m, sombra de prédio alto e telhados escuros, o sinal não é
 confiável — trocar uma envoltória por prédios faltando ou partidos é pior que
 mantê-la. Fica registrado como resíduo aberto.
+
+# Parte IX — Matas mapeadas sobre a cobertura observada
+
+## 43. Canteiro da EPIA virava mata fechada
+
+**Sintoma.** No Street View da DF-003 (EPIA) junto ao Guará
+(−15,83926, −47,95298, rumo 17°), o canteiro central é gramado roçado com
+uma fileira de árvores altas, de tronco limpo. No mundo (v17), era um
+paredão de troncos e arbustos: mata com sub-bosque, sem chão visível.
+
+**Causa.** O ponto está dentro de uma massa arbórea do GDF (`massa_arborea`,
+objectid 2419, 2.878 m², `geometriaaproximada = Sim`), que o provedor
+GeoJSON traduz para `natural=wood`. O ramo `"wood" | "tree_row"` de
+`natural.rs` sorteava árvores em todo o polígono (`base_tree_chance` × 2 a 4,
+com capim alto de sub-bosque), sem olhar a foto. Desde a Parte VI, a floresta
+ambiente (`tree::generate_chunk`) já planta as árvores onde a ortofoto mostra
+copa — mapeada ou não — e o Cerrado procedural onde mostra savana dentro de
+verde brando (mata mapeada inclusive). Eram duas fontes no mesmo lugar, e a
+de `natural.rs` ignorava o gramado. As 3.160 matas mapeadas do Guará (3.145
+do GDF, 15 do OSM; 11,3% da área) são, na foto, 55% copa, 12% savana e 23%
+gramado; no mundo, 90% do gramado delas virava copa.
+
+Antes, uma tentativa errada foi descartada (v18): restringir o tronco ao
+EIXO das faixas estreitas de copa (máximo local de `canopy_depth`, faixas com
+menos de 16 blocos de profundidade), supondo que a fileira da EPIA vinha da
+copa observada. A IoU de copa caiu de 39,4% para 36,8% (recall de 81,1% para
+73,8%, sem ganho de precisão), e a EPIA ficou igual, porque as árvores dela
+não vinham dali.
+
+**Correção.** Em `natural.rs`, quando há cobertura observada (classe ≠
+UNKNOWN) no ponto, a mata mapeada não sorteia árvores: as árvores são as da
+foto, plantadas pela floresta ambiente. Sobre savana ou campo seco
+observados, o ramo põe só capim alto esparso (`bio_noise < 0,2`). Sem
+observação (fora da ortofoto, sombra não resolvida, `--no-land-cover`), o
+comportamento anterior continua igual, com as fisionomias do Cerrado.
+
+**Medição** (mundo × ortofoto, régua da Parte VII; v17 tem o mesmo relevo da
+v19 e difere só por esta correção):
+
+| | dentro das matas, v17 | dentro, v19 | fora, v17 | fora, v19 |
+|---|---|---|---|---|
+| copa na foto | 57,6% | 56,9% | 16,4% | 16,4% |
+| copa no mundo | 88,8% | 61,9% | 33,7% | 32,6% |
+| recall / precisão | 93,3 / 60,4 | 82,0 / 75,5 | 73,9 / 35,9 | 72,8 / 36,7 |
+| IoU de copa | 57,9 | 64,8 | 31,8 | 32,3 |
+| gramado da foto virando copa | 90,0% | 26,0% | 26,1% | 25,0% |
+
+No Guará inteiro, a IoU de copa vai de 39,4% para 41,6%, e a copa do mundo,
+de 41,7% para 37,6% (foto: 36,5%). A "copa estendida" (copa mais gramado
+texturizado, isto é, árvore isolada) cai de 43,5 para 41,9: dentro das matas,
+cobrir tudo pontuava bem nela. Fora das matas, as variações (± 0,5–1 ponto)
+são do tamanho da troca aleatória entre gerações (v16 → v17, sem mexer em
+árvore: ~610 mil pixels de copa trocados em cada sentido). Solo e pavimento
+não mudam (30,5% e 83,8%). No render da EPIA, o canteiro volta a ter chão de
+gramado e troncos espaçados sob a copa, como na foto.
+
+## Validação da Parte IX
+
+`cargo fmt --check`; `clippy -D warnings` (`--all-targets --all-features` e
+`--no-default-features`); `cargo test` (171 e 164). Geração completa v19 do
+Guará I+II. Não há teste unitário de `generate_natural` (exigiria um `Args`
+completo, que não tem `Default`); a regra é validada pela medição acima.
