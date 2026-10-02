@@ -2274,3 +2274,32 @@ também classifica como solo. Fica o cadastro.
 (185 e 178). Gerações v37 e v38. Cobertura do solo: IoU de copa 51,5%,
 cinza → pavimento 86,7%, vegetação sob pavimento 11,4%. Varredura: `buraco`
 126 por milhão, `tronco_em_piso` 79, `piso_flutuando` 213.542 (igual ao v36).
+
+## 58. Frente dos lotes: rua de muros e portões × corredor de paredes (investigado)
+
+**Fonte nova.** Com o Google Maps em modo leve e o Street View pelo
+navegador (que agora respondem), foi visto um ponto novo: SRIA II QE 28
+Conjunto E (−15,83698, −47,98394; foto de 04/2019).
+
+**Diferença.** Na rua real, cada lote tem na frente um muro ou portão de
+~2–2,5 m (portões metálicos basculantes), e as casas térreas ficam logo
+atrás, com o telhado aparecendo por cima. No mundo, a rua é um corredor de
+paredes de casa com janelas encostadas na calçada.
+
+**O que os dados dizem.** As plantas das edificações do GDF vêm da
+restituição fotogramétrica (projeção da cobertura). Numa amostra de 1.498
+edificações exatas com o lote do mesmo CIU, 92% saem do lote, com mediana
+de 15,8% da planta fora, numa faixa de ~1,3 m (p75: 2,0 m). A parte fora
+fica sobretudo do lado da rua (octantes NE e SO, as frentes de um traçado
+diagonal NO–SE; 335 e 216 de 1.391), não numa direção única. Não é,
+portanto, deslocamento entre camadas: é a ocupação da frente (garagem
+coberta, acréscimos sobre o recuo e a área pública), que o próprio GDF
+registra na camada "Ocupações Identificadas". As plantas estão certas; o
+que falta é o MODELO da frente. Na realidade, essa faixa é garagem coberta
+atrás de um portão; no mundo, ela vira cômodo fechado com parede e janela
+na calçada.
+
+**Não implementado.** Nenhuma fonte diz onde fica a garagem de cada lote.
+Fica como próximo candidato: frente de lote com portão + cobertura,
+possivelmente usando a camada de ocupações e a linha do lote voltada para
+a rua.
