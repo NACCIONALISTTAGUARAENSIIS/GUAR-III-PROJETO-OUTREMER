@@ -835,6 +835,34 @@ pub fn generate_world_with_options(
         None
     };
     let land_cover = options.land_cover.clone();
+    // Mata de galeria: a copa observada contínua com um córrego (ver
+    // `land_cover::GalleryForest`) — a floresta ambiente planta ali as
+    // espécies da mata, não a mistura do Cerrado.
+    let gallery = match (&land_cover, options.ambient_forest) {
+        (Some(grid), true) => {
+            let streams: Vec<Vec<(i32, i32)>> = elements
+                .iter()
+                .filter_map(|e| match e {
+                    ProcessedElement::Way(w)
+                        if w.tags
+                            .get("waterway")
+                            .is_some_and(|v| v == "stream" || v == "river") =>
+                    {
+                        Some(w.nodes.iter().map(|n| (n.x, n.z)).collect())
+                    }
+                    _ => None,
+                })
+                .collect();
+            let g = crate::land_cover::GalleryForest::from_streams(grid, &streams);
+            println!(
+                "[INFO] Mata de galeria: {} córrego(s), {:.2}% da área com copa contínua a eles.",
+                streams.len(),
+                100.0 * g.fraction()
+            );
+            Some(g)
+        }
+        _ => None,
+    };
 
     let building_centroids = if args.city_boundaries {
         flood_fill_cache.collect_building_centroids(&elements)
@@ -1193,6 +1221,7 @@ pub fn generate_world_with_options(
                     road_verges: road_verges.as_ref(),
                     soft_green: soft_green.as_ref(),
                     land_cover: land_cover.as_deref(),
+                    gallery: gallery.as_ref(),
                 };
                 for cx in chunk_min_x..=chunk_max_x {
                     for cz in chunk_min_z..=chunk_max_z {

@@ -2403,3 +2403,148 @@ eram 10.138 casas, 11.457 coberturas e 15.482 trechos.
 - **Vista de rua** (p10, QE 28, rumo 340): a fachada com janelas rente à
   calçada dá lugar à grade baixa, com a cobertura de telha logo atrás e a
   fachada recuada.
+
+# Parte XIII — Mata de galeria e árvores de praça
+
+## 60. Mata de galeria: espécie da mata, não do Cerrado
+
+**Diferença.** No satélite do Google, o Parque Ecológico do Guará
+(−15,8330, −47,9640) é dossel fechado e contínuo, de copas largas e
+arredondadas (10–20 m) em vários tons de verde: mata de galeria do Córrego
+Guará. No mundo, o topo era 41% folha de acácia (copa achatada de savana),
+42% carvalho e 6% carvalho escuro, e de cima era um tapete verde-oliva.
+
+**Causa.** Sob copa observada (`FOREST`), a floresta ambiente
+(`tree::generate_chunk`) sorteava a espécie em `native_species`, a mistura
+do Cerrado (pequi, baru, sucupira, acácia), pela "umidade" de um ruído
+(`NOISE_TERRAIN`), e não pelo córrego. O bioma real
+(`vegetation_provider`: MapBiomas, IBGE, SICAR) só existe com os arquivos
+na linha de comando, que a geração do Guará não tem.
+
+**Mata de galeria pelos dados que temos** (`land_cover::GalleryForest`):
+
+- semente: células de copa observada a até ~15 m (20 blocos) do eixo de um
+  córrego do OSM (`waterway=stream|river`; no Guará, Guará, Vereda Grande,
+  Vicente Pires e Arniqueiras);
+- expansão só pela copa contínua (8-vizinhança, saltando clareira ou sombra
+  de uma célula), até ~100 m (133 blocos) do eixo, medidos pela copa;
+- o limite segue a descrição da fitofisionomia (Ribeiro & Walter, Embrapa
+  Cerrados): faixa florestal que acompanha córregos de pequeno porte, com
+  transição brusca para a vegetação aberta, raramente acima de ~100 m por
+  margem. A expansão pára onde a copa pára.
+
+No protótipo sobre a ortofoto, a zona segue as matas do Guará, Vicente
+Pires e Arniqueiras. O ponto do satélite fica a 0–9 m da semente.
+
+**Espécies** (`tree::gallery_species`): copaíba 35%, jatobá 30%, gameleira
+10% e carvalho escuro/claro 25% (as demais folhosas do dossel, sem modelo
+próprio). Copaíba, jatobá-da-mata e gameleiras estão entre as espécies
+características das matas de galeria do DF. O buriti fica de fora: é da
+vereda, e nada localiza vereda dentro da galeria.
+
+**Tronco furando a copa** (`Tree::create_of_type_with_height`). A copaíba
+e o jatobá têm tronco de 10 (×1,15, ±2) e copa até 10. Uma altura medida
+(`height`) pode dar ainda mais. O tronco e os galhos furavam o topo e, de
+cima, a mata nova saía salpicada de madeira (8,7% do topo, contra 4,9% no
+v41). Agora a copa sobe junto com o tronco (`crown_lift`), e galho e
+graveto ficam abaixo do topo dela. Madeira no topo: 8,7% → 4,6% (o resto é
+ponta de galho na borda da copa).
+
+**Recorte do Córrego Guará** (raio de 60 blocos em −15,8330, −47,9640),
+blocos no topo:
+
+| | v41 | Galeria + copa erguida |
+|---|---|---|
+| Folha de acácia | 41,1% | 0% |
+| Folha de carvalho | 42,2% | 40,5% |
+| Folha de carvalho escuro | 5,7% | 28,9% |
+| Folha de selva (gameleira) | 0% | 16,9% |
+| Folha (total) | 89,0% | 86,3% |
+| Madeira (tronco e galho) | 4,9% | 4,6% |
+
+**Mundo inteiro (v42).** 16 trechos de córrego; mata de galeria em 5,52%
+da área. Na galeria do Vicente Pires (−15,8053, −47,9811), a folha de
+acácia no topo cai de 43,0% para 0%. No Arniqueiras, de 14,7% para 0%.
+
+**Correção da medição de cobertura** (`audit/world_classes.py`). O
+script acha o chão pelo par "terracota vermelha + terra grossa" da
+Scanline. As raízes das árvores velhas (tronco acima de 10 blocos: raio 2,
+até 2 blocos abaixo do chão) trocam essa terra por tronco ou basalto, e a
+coluna caía na classe "outro", fora da conta. As espécies da galeria são
+altas, então o v42 parecia perder copa (IoU 51,5% → 50,4%; na galeria,
+pixels válidos −50 mil). Com o marcador aceitando tronco e basalto:
+
+| | v41 | v42 |
+|---|---|---|
+| Copa: recall / precisão / IoU | 74,3 / 67,3 / 54,6% | 74,3 / 67,3 / 54,6% |
+| Na zona de galeria (IoU) | 76,9% | 76,8% |
+| Fora dela (IoU) | 43,0% | 43,2% |
+
+A cobertura de copa não muda; muda a espécie. Os números de cobertura
+anteriores (51,5%) subestimavam a copa porque descartavam essas colunas;
+de agora em diante vale a medida corrigida.
+
+Varredura de defeitos do v42: `buraco` 1.502, `tronco_em_piso` 79,
+`piso_flutuando` 234.863 (v41: 234.695).
+
+## 61. Praça careca: árvore no chão de terra, não só em canteiro
+
+**Diferença.** Praça da Bandeira (Guará I, SRIA I QI 7). Na ortofoto e no
+satélite, quase toda a praça está sob copas largas e escuras, com areais
+(vôlei e parquinho) entre elas. No Street View (06/2024), as árvores de
+sombra têm copa de 10–15 m e tronco limpo alto, plantadas em terra batida
+com folhiço e manchas de grama; só os caminhos são de concreto. No mundo,
+a praça era piso cinza com um quadrado de grama e duas árvores pequenas:
+7% de folha no topo.
+
+**Causa.** O GDF desenha a praça inteira como um polígono da camada
+Calçadas (objectid 65413, "placa de concreto", 5.748 m²), com furo só nos
+areais e em alguns canteiros. A copa observada fica sobre o piso, e a
+floresta ambiente só planta tronco em chão natural.
+
+**Regra** (`tree::tree_pit_ok`): sob copa observada profunda
+(`CANOPY_TRUNK_MIN_DEPTH`), o tronco pode sair de piso de pedestre (placa
+de concreto, andesito, pedra lisa). Condições:
+
+- afastamento de prédio (`BUILDING_CLEARANCE`);
+- nenhum leito de via ou de estacionamento (concreto preto, cinza, amarelo
+  ou branco) a até 2 blocos;
+- o chão em volta do tronco (raio de Manhattan 2) vira terra grossa com
+  folhiço (podzol). Só o piso de pedestre é trocado; caminhos fora desse
+  raio continuam de concreto;
+- a espécie é a da arborização urbana (`urban_species`), e não a mistura do
+  Cerrado: árvore em cova é plantio, mesmo em praça mapeada como parque. A
+  mistura urbana inclui angico e sucupira, que no motor têm folha de
+  acácia, então o topo da praça continua com ~12% dessa folha (14,5% com a
+  mistura do Cerrado). As espécies plantadas na praça não estão em fonte
+  nenhuma que tenhamos; o Street View só mostra copas largas de sombra.
+
+As calçadas do GDF entram como `highway=footway` + `area=yes`, então o
+critério de §59 (superfície escrita por via) não as separa do quintal. O
+critério aqui é o bloco e a distância do leito.
+
+**Recorte da praça** (raio de 28 blocos), folhas no topo: 8% (v42) → 29%
+(v43). A ortofoto mostra ~60%. O espaçamento mínimo entre troncos e a profundidade
+de copa exigida limitam o resto, e não os afrouxei sem medir a cidade toda.
+
+**Mundo inteiro (v43)**, cobertura de copa com a medida corrigida do §60:
+
+| | v42 | v43 |
+|---|---|---|
+| Recall | 74,3% | 75,3% |
+| Precisão | 67,3% | 67,3% |
+| IoU | 54,6% | 55,2% |
+| Vegetação sob pavimento | 10,9% | 10,6% |
+
+A copa cresce onde a foto tem copa, sem perder precisão.
+Varredura de defeitos do v43: `buraco` 1.500, `tronco_em_piso` 78,
+`piso_flutuando` 234.866.
+
+## Validação da Parte XIII
+
+`cargo fmt --check`; `clippy -D warnings` nos dois modos; `cargo test`
+(189 e 182, mais 1 ignorado; teste novo
+`gallery_forest_follows_canopy_from_the_stream`). Gerações v42 (galeria e
+copa erguida) e v43 (+ covas de praça). A troca para a espécie urbana nas
+covas foi conferida só no recorte da praça, porque não muda cobertura nem
+defeitos.

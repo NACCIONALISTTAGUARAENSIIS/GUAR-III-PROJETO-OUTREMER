@@ -644,6 +644,130 @@ fn smooth_surface(data: &[u8], width: usize, height: usize) -> Vec<ObservedSurfa
     out
 }
 
+/// Raio (blocos, ~15 m) em volta do eixo do córrego onde a copa observada é
+/// semente da mata de galeria: o leito corre sob a copa, e o eixo do OSM tem
+/// desvio de alguns metros.
+const GALLERY_SEED_RADIUS: i32 = 20;
+/// Alcance máximo (blocos, ~100 m) da mata de galeria, medido do eixo do
+/// córrego PELA COPA: a faixa florestal que acompanha córregos de pequeno
+/// porte raramente passa de ~100 m por margem (fitofisionomias do Cerrado,
+/// Ribeiro & Walter / Embrapa Cerrados).
+const GALLERY_MAX_REACH: i32 = 133;
+/// Salto máximo (células) entre manchas de copa: atravessa a clareira ou a
+/// sombra de uma célula sem deixar a copa "vazar" pelo gramado.
+const GALLERY_GAP_CELLS: i32 = 2;
+
+/// Mata de galeria: a copa observada (`FOREST`) contínua com um córrego,
+/// até `GALLERY_MAX_REACH` blocos medidos pela copa. A grade de cobertura só
+/// diz que há mata; esta máscara diz QUAL: a de galeria é sempre-verde, de
+/// copas largas e arredondadas, e não o Cerrado de copa rala (ver
+/// `tree::gallery_species`). Transição brusca para a vegetação aberta: o
+/// alcance pára onde a copa pára.
+pub struct GalleryForest {
+    min_x: i32,
+    min_z: i32,
+    cell: i32,
+    width: usize,
+    height: usize,
+    mask: Vec<bool>,
+}
+
+impl GalleryForest {
+    /// `streams`: eixos dos córregos em blocos (`(x, z)` por vértice).
+    pub fn from_streams(grid: &CoverageGrid, streams: &[Vec<(i32, i32)>]) -> Self {
+        let (w, h, cell) = (grid.width, grid.height, grid.cell);
+        let max_cells = (GALLERY_MAX_REACH / cell).max(1) as usize;
+        let mut dist = vec![usize::MAX; w * h];
+        // Fila por distância (Dial): passos de custo 1 ou 2 células.
+        let mut buckets: Vec<Vec<usize>> = vec![Vec::new(); max_cells + 1];
+        let r_cells = GALLERY_SEED_RADIUS / cell;
+        for line in streams {
+            for seg in line.windows(2) {
+                let ((x0, z0), (x1, z1)) = (seg[0], seg[1]);
+                let steps = (x1 - x0).abs().max((z1 - z0).abs()).max(1);
+                for t in (0..=steps).step_by(cell.max(1) as usize) {
+                    let x = x0 + (x1 - x0) * t / steps;
+                    let z = z0 + (z1 - z0) * t / steps;
+                    let c0 = (x - grid.min_x).div_euclid(cell);
+                    let r0 = (z - grid.min_z).div_euclid(cell);
+                    for dr in -r_cells..=r_cells {
+                        for dc in -r_cells..=r_cells {
+                            if dr * dr + dc * dc > r_cells * r_cells {
+                                continue;
+                            }
+                            let (r, c) = (r0 + dr, c0 + dc);
+                            if r < 0 || c < 0 || r as usize >= h || c as usize >= w {
+                                continue;
+                            }
+                            let i = r as usize * w + c as usize;
+                            // A semente já conta a distância até o eixo: o
+                            // alcance é medido a partir do córrego.
+                            let d0 = f64::from(dr * dr + dc * dc).sqrt().round() as usize;
+                            if grid.data[i] == FOREST && d0 < dist[i] {
+                                dist[i] = d0;
+                                buckets[d0].push(i);
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        for d in 0..=max_cells {
+            while let Some(i) = buckets[d].pop() {
+                if dist[i] != d {
+                    continue;
+                }
+                let (r, c) = ((i / w) as i32, (i % w) as i32);
+                for dr in -GALLERY_GAP_CELLS..=GALLERY_GAP_CELLS {
+                    for dc in -GALLERY_GAP_CELLS..=GALLERY_GAP_CELLS {
+                        let step = dr.abs().max(dc.abs()) as usize;
+                        let (nr, nc) = (r + dr, c + dc);
+                        if step == 0
+                            || d + step > max_cells
+                            || nr < 0
+                            || nc < 0
+                            || nr as usize >= h
+                            || nc as usize >= w
+                        {
+                            continue;
+                        }
+                        let j = nr as usize * w + nc as usize;
+                        if grid.data[j] == FOREST && d + step < dist[j] {
+                            dist[j] = d + step;
+                            buckets[d + step].push(j);
+                        }
+                    }
+                }
+            }
+        }
+        Self {
+            min_x: grid.min_x,
+            min_z: grid.min_z,
+            cell,
+            width: w,
+            height: h,
+            mask: dist.iter().map(|&d| d != usize::MAX).collect(),
+        }
+    }
+
+    /// `true` se `(x, z)` é copa de mata de galeria.
+    #[inline]
+    pub fn contains(&self, x: i32, z: i32) -> bool {
+        let col = (x - self.min_x).div_euclid(self.cell);
+        let row = (z - self.min_z).div_euclid(self.cell);
+        col >= 0
+            && row >= 0
+            && (col as usize) < self.width
+            && (row as usize) < self.height
+            && self.mask[row as usize * self.width + col as usize]
+    }
+
+    /// Fração das células da grade que são mata de galeria (para o log).
+    pub fn fraction(&self) -> f64 {
+        self.mask.iter().filter(|&&m| m).count() as f64 / self.mask.len().max(1) as f64
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -897,5 +1021,47 @@ mod tests {
         let mut sparse = vec![UNKNOWN; w * h];
         sparse[0] = FOREST;
         assert_eq!(fill_shadows(&sparse, w, h)[4 * w + 4], UNKNOWN);
+    }
+
+    /// A mata de galeria nasce no córrego, atravessa uma clareira de uma
+    /// célula, pára no gramado e não passa do alcance máximo.
+    #[test]
+    fn gallery_forest_follows_canopy_from_the_stream() {
+        let (w, h) = (100usize, 6usize);
+        let grid_with = |lawn: std::ops::Range<usize>| {
+            let mut data = vec![FOREST; w * h];
+            for row in 0..h {
+                data[row * w + 20] = LAWN; // clareira de 1 célula
+                for col in lawn.clone() {
+                    data[row * w + col] = LAWN;
+                }
+            }
+            CoverageGrid {
+                min_x: 0,
+                min_z: 0,
+                cell: 2,
+                width: w,
+                height: h,
+                surface: smooth_surface(&data, w, h),
+                canopy_depth: vec![0; w * h],
+                rgb: vec![[0, 0, 0]; w * h],
+                data,
+            }
+        };
+        let stream = vec![vec![(0, 0), (0, 11)]];
+        // Gramado largo (células 50..55): a copa do outro lado não é galeria.
+        let g = GalleryForest::from_streams(&grid_with(50..55), &stream);
+        assert!(g.contains(2, 4), "copa no córrego");
+        assert!(g.contains(60, 4), "depois da clareira de uma célula");
+        assert!(!g.contains(40, 4), "a clareira não vira mata");
+        assert!(!g.contains(120, 4), "do outro lado do gramado");
+        // Copa contínua: pára no alcance (133 blocos).
+        let g = GalleryForest::from_streams(&grid_with(0..0), &stream);
+        assert!(g.contains(126, 4));
+        assert!(!g.contains(140, 4), "além de ~100 m");
+        // Sem córrego, nada.
+        let g = GalleryForest::from_streams(&grid_with(0..0), &[]);
+        assert!(!g.contains(2, 4));
+        assert_eq!(g.fraction(), 0.0);
     }
 }

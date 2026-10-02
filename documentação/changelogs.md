@@ -1,5 +1,26 @@
 ATENÇÃO: aqui serão dispostos todos os changelogs, tudo o que foi mudado, por que, razão etc de forma extremamente documentada
 
+## 2026-10-02 — Mata de galeria e árvores de praça
+
+Detalhes em `docs/QUALIDADE_GERACAO.md` (Parte XIII, §60–§61).
+
+1. **Mata de galeria** (`land_cover::GalleryForest`, `tree::gallery_species`):
+   a copa observada contínua com um córrego do OSM, até ~100 m do eixo
+   medidos pela copa, recebe espécies de mata (copaíba, jatobá, gameleira,
+   carvalhos), e não a mistura do Cerrado. A folha de acácia no topo do
+   Córrego Guará cai de 41% para 0%. A cobertura de copa não muda.
+2. **Copa acompanha o tronco** (`Tree::create_of_type_with_height`): tronco
+   mais alto que a copa (copaíba, jatobá, altura medida) levanta a copa; galho
+   e graveto não passam do topo. Madeira no topo da galeria: 8,7% → 4,6%.
+3. **Árvores de praça em chão de terra** (`tree::tree_pit_ok`): sob copa
+   observada profunda, o tronco pode sair de piso de pedestre (praça que o
+   GDF desenha toda como calçada), com chão de terra e folhiço em volta e
+   espécie de arborização urbana. Praça da Bandeira: folhas no topo 8% →
+   29%. Copa no Guará: IoU 54,6% → 55,2%, mesma precisão.
+4. **Medição corrigida** (`audit/world_classes.py`, fora do repositório):
+   a raiz das árvores altas apagava o marcador de chão, e a coluna saía da
+   conta. A IoU de copa do v41 é 54,6%, não 51,5%.
+
 ## 2026-10-02 — Frente dos lotes: garagem coberta atrás da grade
 
 Detalhes em `docs/QUALIDADE_GERACAO.md` (§59).

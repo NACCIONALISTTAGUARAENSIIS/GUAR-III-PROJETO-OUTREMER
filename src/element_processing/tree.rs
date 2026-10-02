@@ -3,7 +3,7 @@
 use crate::block_definitions::*;
 use crate::deterministic_rng::coord_rng;
 use crate::floodfill_cache::BuildingFootprintBitmap;
-use crate::land_cover::{self, CoverageGrid};
+use crate::land_cover::{self, CoverageGrid, GalleryForest};
 use crate::world_editor::WorldEditor;
 use noise::{NoiseFn, OpenSimplex};
 use once_cell::sync::Lazy;
@@ -402,6 +402,25 @@ impl Tree<'_> {
             return;
         }
 
+        // Topo da copa (acima do chão, já na escala vertical). O tronco sobe
+        // até `log_height - 1`; quando passa da copa — a copaíba e o jatobá
+        // têm tronco de 10 (×1,15, ±2) e copa até 10, e uma altura medida
+        // (`height`) pode dar mais —, o tronco e os galhos furavam o topo e,
+        // de cima, a mata saía salpicada de madeira (8,7% do topo na galeria
+        // do Córrego Guará). A copa sobe junto com o tronco, e galho e graveto
+        // ficam abaixo do topo dela.
+        let crown_top = tree
+            .round_ranges
+            .iter()
+            .flatten()
+            .copied()
+            .chain(tree.leaves_fill.iter().map(|(_, (_, j2, _))| *j2))
+            .map(|o| (o as f64 * GOV_V_SCALE).round() as i32)
+            .max()
+            .unwrap_or(0);
+        let crown_lift = (tree.log_height + 1 - crown_top).max(0);
+        let wood_ceiling = ground_y + crown_top + crown_lift - 1;
+
         // 🚨 BESM-6 TWEAK: Center of Mass Shift (Simulação Rápida de Fototropismo O(1))
         // Verifica se há paredes nos eixos cardeais num raio de 4 blocos na altura H=2.
         // Se houver, a árvore tomba todo o seu esqueleto pro lado oposto, tirando
@@ -579,6 +598,9 @@ impl Tree<'_> {
                         current_x + (angle.cos() * step as f64 * GOV_H_SCALE).round() as i32;
                     let next_bz = current_z + (angle.sin() * step as f64).round() as i32;
                     let next_by = branch_y + (step / 2);
+                    if next_by > wood_ceiling {
+                        break;
+                    }
 
                     // Raycast O(1): O galho vai bater na parede?
                     if editor.check_for_block_absolute(
@@ -609,6 +631,9 @@ impl Tree<'_> {
                                 + (rng.random_range(30..60) as f64 * PI / 180.0)
                                     * if rng.random_bool(0.5) { 1.0 } else { -1.0 };
                             for sub_step in 1i32..=2i32 {
+                                if by + sub_step > wood_ceiling {
+                                    break;
+                                }
                                 let sbx = bx
                                     + (sub_angle.cos() * sub_step as f64 * GOV_H_SCALE).round()
                                         as i32;
@@ -674,7 +699,7 @@ impl Tree<'_> {
                 if leaf_b != AIR {
                     let dist_x = (*i1 as f64 * GOV_H_SCALE).round() as i32;
                     let px = current_x + dist_x;
-                    let py = ground_y + ly;
+                    let py = ground_y + ly + crown_lift;
                     let pz = current_z + k1;
 
                     if !editor.check_for_block_absolute(px, py, pz, Some(&blacklist), None) {
@@ -702,7 +727,7 @@ impl Tree<'_> {
                     round(
                         editor,
                         leaf_b,
-                        (current_x, ground_y + y_scaled, current_z),
+                        (current_x, ground_y + y_scaled + crown_lift, current_z),
                         round_pattern,
                         &blacklist,
                     );
@@ -1110,6 +1135,8 @@ pub struct AmbientContext<'a> {
     pub soft_green: Option<&'a BuildingFootprintBitmap>,
     /// Cobertura do solo observada (ortofoto do GDF).
     pub land_cover: Option<&'a CoverageGrid>,
+    /// Copa observada contínua com um córrego (`land_cover::GalleryForest`).
+    pub gallery: Option<&'a GalleryForest>,
 }
 
 /// Espaçamento mínimo (blocos²) entre árvores ambientes do mesmo chunk.
@@ -1151,6 +1178,53 @@ fn is_natural_green(
     is_wild_ground(editor, x, ground_y, z, None, building_footprints)
 }
 
+/// Piso de pedestre (calçada, praça) onde a copa observada pode ter o tronco
+/// numa cova: o GDF desenha a praça inteira como calçada ("placa de
+/// concreto"), com furo só nos areais e em alguns canteiros, e as árvores de
+/// copa larga saem de covas no próprio piso — a Praça da Bandeira (Guará I),
+/// sob copa fechada na ortofoto e no satélite, saía careca.
+const PEDESTRIAN_PAVING: &[Block] = &[LIGHT_GRAY_CONCRETE, POLISHED_ANDESITE, SMOOTH_STONE];
+/// Leito de via e de estacionamento: a cova fica a mais de
+/// `TREE_PIT_ROAD_CLEARANCE` blocos dele.
+const ROADBED: &[Block] = &[
+    BLACK_CONCRETE,
+    GRAY_CONCRETE,
+    YELLOW_CONCRETE,
+    WHITE_CONCRETE,
+];
+const TREE_PIT_ROAD_CLEARANCE: i32 = 2;
+/// Raio (blocos, distância de Manhattan) do chão de terra em volta do tronco.
+const TREE_PIT_RADIUS: i32 = 2;
+
+/// Cova de árvore possível em `(x, z)`: piso de pedestre, sem leito de via
+/// por perto e fora do afastamento de prédio.
+fn tree_pit_ok(
+    editor: &WorldEditor,
+    x: i32,
+    ground_y: i32,
+    z: i32,
+    building_footprints: Option<&BuildingFootprintBitmap>,
+) -> bool {
+    if !editor.check_for_block_absolute(x, ground_y, z, Some(PEDESTRIAN_PAVING), None) {
+        return false;
+    }
+    if let Some(footprints) = building_footprints {
+        for dx in -BUILDING_CLEARANCE..=BUILDING_CLEARANCE {
+            for dz in -BUILDING_CLEARANCE..=BUILDING_CLEARANCE {
+                if footprints.contains(x + dx, z + dz) {
+                    return false;
+                }
+            }
+        }
+    }
+    let r = TREE_PIT_ROAD_CLEARANCE;
+    !(-r..=r).any(|dx| {
+        (-r..=r).any(|dz| {
+            editor.check_for_block_absolute(x + dx, ground_y, z + dz, Some(ROADBED), None)
+        })
+    })
+}
+
 /// Já há tronco (de `natural.rs`, da árvore de via, de um nó do OSM) a até
 /// `radius` blocos: a copa observada é a mesma árvore, não se planta outra.
 fn trunk_nearby(editor: &WorldEditor, x: i32, ground_y: i32, z: i32, radius: i32) -> bool {
@@ -1189,6 +1263,24 @@ fn native_species(moisture: f64, species_roll: f64) -> TreeType {
         TreeType::Sucupira
     } else {
         TreeType::Aroeira
+    }
+}
+
+/// Espécie da mata de galeria: sempre-verde, de copa larga e arredondada e
+/// tronco alto. Entre as espécies características das matas de galeria do
+/// DF estão a copaíba (*Copaifera langsdorffii*), o jatobá-da-mata
+/// (*Hymenaea courbaril*) e as gameleiras (*Ficus*); o carvalho (claro e
+/// escuro) faz as demais folhosas do dossel (pau-pombo, landi, breu), sem
+/// modelo próprio. Antes a galeria recebia a mistura do Cerrado
+/// (`native_species`): 41% da copa do Córrego Guará saía com folha de
+/// acácia, a copa achatada da savana.
+fn gallery_species(rng: &mut SmallRng) -> TreeType {
+    match rng.random_range(0..20) {
+        0..=6 => TreeType::Copaiba,
+        7..=12 => TreeType::Jatoba,
+        13..=14 => TreeType::Gameleira,
+        15..=17 => TreeType::DarkOak,
+        _ => TreeType::Oak,
     }
 }
 
@@ -1293,25 +1385,61 @@ pub fn generate_chunk(chunk_x: i32, chunk_z: i32, ctx: &AmbientContext, editor: 
             match class {
                 // Copa observada: a árvore está lá, mapeado ou não.
                 land_cover::FOREST => {
-                    if !is_natural_green(editor, wx, base_height, wz, building_footprints) {
-                        continue;
-                    }
-                    let wild = !mapped(wx, wz);
                     let deep = ctx
                         .land_cover
                         .is_some_and(|c| c.canopy_depth(wx, wz) >= CANOPY_TRUNK_MIN_DEPTH);
+                    let green = is_natural_green(editor, wx, base_height, wz, building_footprints);
+                    let pit = !green
+                        && deep
+                        && tree_pit_ok(editor, wx, base_height, wz, building_footprints);
+                    if !green && !pit {
+                        continue;
+                    }
+                    let wild = !mapped(wx, wz);
                     if !deep
                         || !rng.random_bool(OBSERVED_CANOPY_TREE_CHANCE)
                         || too_close_by(&tree_positions, wx, wz, OBSERVED_CANOPY_MIN_DIST2)
                         || trunk_nearby(editor, wx, base_height, wz, 2)
                     {
-                        if wild && rng.random_bool(0.3) {
+                        if green && wild && rng.random_bool(0.3) {
                             generate_undergrowth(wx, base_height, wz, moisture, editor);
                         }
                         continue;
                     }
                     tree_positions.push((wx, wz));
-                    let tree_type = if wild || soft(wx, wz) {
+                    if pit {
+                        // Chão de terra em volta do tronco: na praça, as árvores
+                        // ficam em terra batida com folhiço (Street View da
+                        // Praça da Bandeira, 06/2024); só os caminhos são de
+                        // concreto.
+                        for dx in -TREE_PIT_RADIUS..=TREE_PIT_RADIUS {
+                            for dz in -TREE_PIT_RADIUS..=TREE_PIT_RADIUS {
+                                if dx.abs() + dz.abs() > TREE_PIT_RADIUS {
+                                    continue;
+                                }
+                                let (px, pz) = (wx + dx, wz + dz);
+                                let soil = if (dx, dz) != (0, 0) && rng.random_bool(0.3) {
+                                    PODZOL
+                                } else {
+                                    COARSE_DIRT
+                                };
+                                editor.set_block_absolute(
+                                    soil,
+                                    px,
+                                    editor.get_ground_level(px, pz),
+                                    pz,
+                                    Some(PEDESTRIAN_PAVING),
+                                    None,
+                                );
+                            }
+                        }
+                    }
+                    let tree_type = if ctx.gallery.is_some_and(|g| g.contains(wx, wz)) {
+                        gallery_species(&mut rng)
+                    } else if !pit && (wild || soft(wx, wz)) {
+                        // Árvore em cova no piso é plantio (arborização), não
+                        // Cerrado nativo, mesmo dentro de praça mapeada como
+                        // parque.
                         native_species(moisture, NOISE_SPECIES.get([sx * 1.5, sz * 1.5]))
                     } else {
                         urban_species(&mut rng)
