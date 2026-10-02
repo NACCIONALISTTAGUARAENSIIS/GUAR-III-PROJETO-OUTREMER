@@ -2183,3 +2183,87 @@ Nos Street View de comércio (Polo de Moda, SIA, QE 20), nenhuma regressão.
 **Google Earth / Maps, de novo.** Numa aba nova, a captura de tela voltou a
 travar no WebGL do mapa (renderizador sem resposta em 30 s). A rodada seguiu
 com a ortofoto e as camadas do GDF.
+
+# Parte XII — Pisos em manchas e vias de terra observadas
+
+## 56. Pátio industrial salpicado bloco a bloco
+
+**Sintoma.** Vista de cima, os pátios do SIA aparecem salpicados de
+concreto, brita e pedregulho em blocos alternados, onde a ortofoto mostra
+superfícies contínuas com manchas grandes. O mesmo vale para a serapilheira
+(`podzol`) em pontos soltos sobre a grama. Índice de salpicado (fração de
+pares de colunas vizinhas com material diferente, só entre blocos da
+mistura daquele uso, em 25 polígonos de cada uso do OSM): industrial 41,1%,
+grama 19,2%, comercial 4,5%.
+
+**Causa.** `landuse.rs` sorteava o material de cada coluna de forma
+independente (industrial 60/30/10, comercial 70/30, educação 45/25/30,
+serapilheira 15%).
+
+**Correção.** `patch_roll`: o mesmo sorteio uniforme (proporções iguais em
+média), mas um valor por célula de `PATCH_CELL` (7) blocos, com as bordas
+deformadas por um ruído suave (`PATCH_WARP`, 4 blocos) para não ficarem
+quadradas. Teste `patches_keep_proportions_and_are_coherent`: proporções a
+±3 pontos e < 20% de vizinhos diferentes.
+
+**Medição** (v36 → v37): industrial 41,1% → 7,0%; grama 19,2% → 3,5%;
+comercial 4,5% → 1,2%.
+
+## 57. Via de terra desenhada como asfalto
+
+**Sintoma.** Ruas das chácaras do Park Way, acessos em lote vago, trilhas
+de borda de campo e pátios de chão batido apareciam como asfalto preto.
+
+**Tentativa anterior rejeitada (§XI).** Só a foto não serve: asfalto claro
+ou empoeirado também sai como "solo" na faixa de uma via (uma rotatória de
+asfalto bege dava 68%).
+
+**Critério.** O arruamento do GDF é o inventário das vias oficiais, as
+pavimentadas e as de leito natural. No merge, a via do OSM que corre junto
+de um eixo dele é fundida a ele e sobrevive com `source=GDF_GeoJSON`. Via
+local (`residential`, `service`, `unclassified`, `living_street`) **sem**
+`surface` declarado e **sem** essa fonte, cuja faixa observada (±6 blocos,
+`CoverageGrid::band_fractions`) tem:
+- piso visível (solo + pavimento) ≥ 20%,
+- solo ≥ 85% do piso visível e
+- pavimento < 8%,
+
+é desenhada como terra batida (`DIRT_PATH`, sem faixas, borda nem vaga),
+como `surface=unpaved`. O piso VISÍVEL (e não a faixa inteira) é o que
+importa: sob a copa e no gramado da margem a foto não mostra a via. A
+primeira versão, com solo ≥ 35% da faixa inteira, deixava de fora a rua de
+terra arborizada da Quadra 1 do Park Way (32% de solo, 1% de pavimento, o
+resto copa).
+
+**Validação visual** (fora do motor, mesma regra, vias sem eixo do GDF em
+≥ 80% do traçado): das 86 vias pelo critério antigo, 12 sorteadas eram
+todas de terra na foto. O critério do piso visível acrescenta 35 vias; de
+12 sorteadas, 9 são claramente de terra e 3 ambíguas (uma rua clara num
+bairro denso, a via em volta de um campo e o pátio de uma garagem de
+ônibus). Teste: `band_fractions_along_a_line`.
+
+**Medição** (superfície no eixo, amostrada a cada 3 blocos):
+
+| | v36 | v37 (solo ≥ 35%) | v38 (piso visível) |
+|---|---|---|---|
+| 120 vias candidatas: terra | 6% | 70% | 87% |
+| 80 vias de controle (com eixo do GDF): terra | 4% | 7% | ~4% |
+| solo exposto da foto → terra (cobertura geral) | 70,1% | 72,3% | 72,6% |
+
+As vias do controle que viraram terra no v37 (5) eram, na foto, de terra
+(acesso de serviço em chão batido, pátio de transportadora, ligação curta
+entre lotes, via particular de terra junto a um campo). Entraram no
+controle só porque o critério da análise exigia 80% do traçado longe de um
+eixo do GDF.
+
+**Resíduo.** A diagonal da Quadra 1 do Park Way (ponto 5 da vista de cima)
+continua asfalto: o traçado do OSM (way 142117204) corre ao lado da rua
+visível, sobre as copas (1,3% de solo na faixa). Deslocamento de traçado,
+não regra.
+
+## Validação da Parte XII
+
+`cargo fmt --check`; `clippy -D warnings` nos dois modos; `cargo test`
+(185 e 178). Gerações v37 e v38. Cobertura do solo: IoU de copa 51,5%,
+cinza → pavimento 86,7%, vegetação sob pavimento 11,4%. Varredura: `buraco`
+126 por milhão, `tronco_em_piso` 79, `piso_flutuando` 213.542 (igual ao v36).

@@ -434,6 +434,45 @@ impl CoverageGrid {
         .any(|&(dx, dz)| self.get(x + dx, z + dz) == FOREST)
     }
 
+    /// Frações (solo exposto, pavimento) observadas numa faixa de
+    /// `half_width` blocos de cada lado de uma polilinha, entre as amostras
+    /// com classe conhecida (a cada 2 blocos ao longo e através). `None` sem
+    /// amostra observada.
+    pub fn band_fractions(&self, pts: &[(i32, i32)], half_width: i32) -> Option<(f64, f64)> {
+        let (mut bare, mut paved, mut known) = (0usize, 0usize, 0usize);
+        for w in pts.windows(2) {
+            let ((x0, z0), (x1, z1)) = (w[0], w[1]);
+            let (dx, dz) = ((x1 - x0) as f64, (z1 - z0) as f64);
+            let len = dx.hypot(dz);
+            if len < 1.0 {
+                continue;
+            }
+            let (nx, nz) = (-dz / len, dx / len);
+            let steps = (len / 2.0).ceil() as i32;
+            for s in 0..=steps {
+                let t = s as f64 / steps as f64;
+                let (cx, cz) = (x0 as f64 + t * dx, z0 as f64 + t * dz);
+                for k in (-half_width..=half_width).step_by(2) {
+                    let x = (cx + nx * k as f64).round() as i32;
+                    let z = (cz + nz * k as f64).round() as i32;
+                    match self.get(x, z) {
+                        UNKNOWN => {}
+                        BARE_SOIL => {
+                            bare += 1;
+                            known += 1;
+                        }
+                        PAVED => {
+                            paved += 1;
+                            known += 1;
+                        }
+                        _ => known += 1,
+                    }
+                }
+            }
+        }
+        (known > 0).then(|| (bare as f64 / known as f64, paved as f64 / known as f64))
+    }
+
     #[inline]
     fn index(&self, x: i32, z: i32) -> Option<usize> {
         let col = (x - self.min_x).div_euclid(self.cell);
@@ -752,6 +791,39 @@ mod tests {
         assert!(allows_heuristic_tree(g, 74, 10), "sem observação");
         assert!(allows_heuristic_tree(g, 500, 10), "fora da foto");
         assert!(allows_heuristic_tree(None, 30, 10));
+    }
+
+    /// Faixa em volta de uma linha: frações de solo e pavimento observados.
+    #[test]
+    fn band_fractions_along_a_line() {
+        let (w, h) = (40usize, 40usize);
+        let mut data = vec![LAWN; w * h];
+        for row in 0..h {
+            for col in 0..w {
+                if (8..12).contains(&row) {
+                    data[row * w + col] = BARE_SOIL; // faixa de terra em z ∈ [16, 24)
+                }
+                if (28..32).contains(&row) {
+                    data[row * w + col] = PAVED; // faixa de asfalto em z ∈ [56, 64)
+                }
+            }
+        }
+        let grid = CoverageGrid {
+            min_x: 0,
+            min_z: 0,
+            cell: 2,
+            width: w,
+            height: h,
+            surface: smooth_surface(&data, w, h),
+            canopy_depth: vec![0; w * h],
+            rgb: vec![[0, 0, 0]; w * h],
+            data,
+        };
+        let (bare, paved) = grid.band_fractions(&[(4, 20), (70, 20)], 3).unwrap();
+        assert!(bare > 0.9 && paved == 0.0, "{bare} {paved}");
+        let (bare, paved) = grid.band_fractions(&[(4, 60), (70, 60)], 3).unwrap();
+        assert!(paved > 0.9 && bare == 0.0, "{bare} {paved}");
+        assert!(grid.band_fractions(&[(500, 20), (600, 20)], 3).is_none());
     }
 
     /// Lote pavimentado: vegetação observada vira grama, solo vira terra,

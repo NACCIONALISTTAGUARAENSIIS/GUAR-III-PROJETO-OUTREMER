@@ -1,5 +1,18 @@
 ATENÇÃO: aqui serão dispostos todos os changelogs, tudo o que foi mudado, por que, razão etc de forma extremamente documentada
 
+## 2026-10-02 — Pisos em manchas e vias de terra observadas
+
+Detalhes em `docs/QUALIDADE_GERACAO.md` (Parte XII, §56–§57).
+
+1. **Pisos em manchas** (`landuse.rs`, `patch_roll`): os pisos industrial,
+   comercial e educacional e a serapilheira da grama passam de sorteio por
+   coluna (ruído branco) a manchas de ~7 blocos com bordas deformadas, nas
+   mesmas proporções. Vizinhos diferentes no pátio industrial: 41% → 7%.
+2. **Vias de terra** (`highways.rs`, `land_cover::band_fractions`): via
+   local sem `surface`, sem eixo oficial do GDF e com o piso visível na
+   ortofoto ≥ 85% solo é desenhada como terra batida. Nas 120 vias assim, o
+   eixo em terra vai de 6% para 87%; o controle não muda.
+
 ## 2026-10-02 — Coberturas, marquises, quadras e piscinas do cadastro do GDF
 
 Detalhes em `docs/QUALIDADE_GERACAO.md` (§55).

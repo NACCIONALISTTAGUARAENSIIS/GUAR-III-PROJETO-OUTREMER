@@ -257,6 +257,62 @@ pub struct DeferredRoadWork {
     pub embankments: Vec<EmbankmentRequest>,
 }
 
+/// Faixa observada (±blocos) para decidir se uma via local é de terra.
+const UNPAVED_BAND_HALF_WIDTH: i32 = 6;
+/// Fração mínima de PISO VISÍVEL (solo + pavimento) na faixa. Sob a copa e
+/// no gramado da margem a foto não mostra o piso da via; exigir solo sobre a
+/// faixa inteira deixava de fora a rua de terra arborizada (Quadra 1 do
+/// Park Way: 32% de solo, 1% de pavimento, o resto copa).
+const UNPAVED_MIN_VISIBLE: f64 = 0.20;
+/// Fração mínima de solo exposto no piso visível.
+const UNPAVED_MIN_BARE_SHARE: f64 = 0.85;
+/// Fração máxima de pavimento na faixa para a via local ser de terra.
+const UNPAVED_MAX_PAVED: f64 = 0.08;
+
+/// Via local SEM pavimento declarado e SEM eixo do arruamento oficial do GDF
+/// que, na ortofoto, corre sobre solo exposto: é de terra.
+///
+/// O arruamento do GDF é o inventário das vias oficiais, pavimentadas e de
+/// leito natural. No merge, a via do OSM que corre junto de um eixo dele é
+/// fundida a ele e sobrevive com `source=GDF_GeoJSON`; a que chega aqui sem
+/// essa fonte não tem eixo oficial. Só a foto não basta: asfalto claro ou
+/// empoeirado (com eixo oficial) também sai como "solo" na faixa de uma via.
+/// Com os dois critérios, numa amostra de 12 das 86 vias assim no Guará,
+/// todas eram de terra na foto: trilha na borda de campo, acesso em lote
+/// vago, ruas das chácaras do Park Way, rua de ocupação nova, pátio
+/// industrial de chão batido.
+fn observed_unpaved_local_road(
+    editor: &WorldEditor,
+    element: &ProcessedElement,
+    highway_type: &str,
+) -> bool {
+    if !matches!(
+        highway_type,
+        "residential" | "service" | "unclassified" | "living_street"
+    ) || element
+        .tags()
+        .get("source")
+        .is_some_and(|s| s == "GDF_GeoJSON")
+    {
+        return false;
+    }
+    let ProcessedElement::Way(way) = element else {
+        return false;
+    };
+    let Some(cover) = editor.get_ground().and_then(|g| g.land_cover()) else {
+        return false;
+    };
+    let pts: Vec<(i32, i32)> = way.nodes.iter().map(|n| (n.x, n.z)).collect();
+    cover
+        .band_fractions(&pts, UNPAVED_BAND_HALF_WIDTH)
+        .is_some_and(|(bare, paved)| {
+            let visible = bare + paved;
+            visible >= UNPAVED_MIN_VISIBLE
+                && bare / visible >= UNPAVED_MIN_BARE_SHARE
+                && paved < UNPAVED_MAX_PAVED
+        })
+}
+
 /// Separa as obras adiadas que caem numa região LATER (`is_later`, ainda não
 /// processada), agrupadas por região de destino; o resto fica em `work`.
 ///
@@ -933,6 +989,12 @@ fn generate_highways_internal(
                         }
                         _ => {}
                     }
+                } else if observed_unpaved_local_road(editor, element, highway_type) {
+                    // Via de terra observada (ver `observed_unpaved_local_road`).
+                    block_type = DIRT_PATH;
+                    add_stripe = false;
+                    add_outline = false;
+                    parking_lane = false;
                 }
 
                 if is_oneway {

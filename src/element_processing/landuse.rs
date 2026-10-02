@@ -1,14 +1,43 @@
 use crate::args::Args;
 use crate::block_definitions::*;
 use crate::bresenham::bresenham_line;
-use crate::deterministic_rng::element_rng;
+use crate::deterministic_rng::{coord_rng, element_rng};
 use crate::element_processing::tree::{Tree, TreeType};
 use crate::floodfill_cache::{BuildingFootprintBitmap, FloodFillCache};
 use crate::land_cover;
 use crate::osm_parser::{ProcessedMemberRole, ProcessedRelation, ProcessedWay};
 use crate::world_editor::WorldEditor;
+use noise::{NoiseFn, OpenSimplex};
+use once_cell::sync::Lazy;
 use rand::prelude::IndexedRandom;
 use rand::Rng;
+
+static NOISE_PATCH_WARP: Lazy<OpenSimplex> = Lazy::new(|| OpenSimplex::new(4417));
+
+/// Lado (blocos) das manchas de piso de `patch_roll`.
+const PATCH_CELL: i32 = 7;
+/// Deformação máxima (blocos) das bordas das manchas.
+const PATCH_WARP: f64 = 4.0;
+
+/// Sorteio 0..100 em MANCHAS: o mesmo valor numa célula de `PATCH_CELL`
+/// blocos, com as bordas deformadas por um ruído suave (não ficam
+/// quadradas). A proporção de cada material é a do sorteio uniforme, mas o
+/// desenho é de pátio, não de ruído branco: sorteado por coluna, o piso
+/// industrial (concreto/brita/pedregulho) e a serapilheira da grama saíam
+/// salpicados bloco a bloco — de cima, 41% dos vizinhos no pátio industrial
+/// tinham material diferente, onde a foto mostra superfícies contínuas.
+fn patch_roll(x: i32, z: i32, salt: u64) -> i32 {
+    let (fx, fz) = (x as f64 * 0.08, z as f64 * 0.08);
+    let wx = x + (NOISE_PATCH_WARP.get([fx, fz]) * PATCH_WARP).round() as i32;
+    let wz = z + (NOISE_PATCH_WARP.get([fz + 37.0, fx - 11.0]) * PATCH_WARP).round() as i32;
+    coord_rng(
+        wx.div_euclid(PATCH_CELL),
+        0,
+        wz.div_euclid(PATCH_CELL),
+        salt,
+    )
+    .random_range(0..100)
+}
 
 pub fn generate_landuse(
     editor: &mut WorldEditor,
@@ -110,16 +139,16 @@ pub fn generate_landuse(
                 COARSE_DIRT // Terra dura exposta (Latossolo)
             };
         } else if landuse_tag == "commercial" {
-            // Calçamento Comercial (Sólido e transitável)
-            let random_value = rng.random_range(0..100);
+            // Calçamento Comercial (Sólido e transitável), em manchas
+            let random_value = patch_roll(x, z, 0xC0);
             actual_block = if random_value < 70 {
                 POLISHED_ANDESITE
             } else {
                 STONE_BRICKS
             };
         } else if landuse_tag == "industrial" {
-            // Chão de Fábrica sujo / Pátio de manobras
-            let random_value = rng.random_range(0..100);
+            // Chão de Fábrica sujo / Pátio de manobras, em manchas
+            let random_value = patch_roll(x, z, 0x1D);
             actual_block = if random_value < 60 {
                 GRAY_CONCRETE
             } else if random_value < 90 {
@@ -128,8 +157,8 @@ pub fn generate_landuse(
                 COBBLESTONE // Pedregulho sujo
             };
         } else if landuse_tag == "education" || landuse_tag == "religious" {
-            // Identidade Institucional Brutalista Monumental
-            let random_value = rng.random_range(0..100);
+            // Identidade Institucional Brutalista Monumental, em manchas
+            let random_value = patch_roll(x, z, 0xED);
             actual_block = if random_value < 45 {
                 SMOOTH_QUARTZ
             } else if random_value < 70 {
@@ -147,8 +176,9 @@ pub fn generate_landuse(
                 };
             }
         } else if ["forest", "grass", "meadow", "greenfield"].contains(&landuse_tag.as_str()) {
-            // Injeção de base de Cerrado Seco (Serapilheira) direto no solo
-            if rng.random_range(0..100) < 15 {
+            // Injeção de base de Cerrado Seco (Serapilheira) direto no solo, em
+            // manchas (folhiço sob as copas), não em pontos soltos
+            if patch_roll(x, z, 0x5E) < 15 {
                 actual_block = PODZOL;
             }
         }
@@ -498,5 +528,45 @@ pub fn generate_place(
         flood_fill_cache.get_or_compute(element, args.timeout.as_ref());
     for (x, z) in floor_area {
         editor.set_block(block_type, x, 0, z, None, None);
+    }
+}
+
+#[cfg(test)]
+mod patch_tests {
+    use super::*;
+
+    /// Manchas: a proporção é a do sorteio uniforme (±3 pontos) e vizinhos
+    /// quase sempre têm o mesmo valor (o sorteio por coluna dava ~54% de
+    /// vizinhos diferentes no piso 60/30/10).
+    #[test]
+    fn patches_keep_proportions_and_are_coherent() {
+        let class = |v: i32| {
+            if v < 60 {
+                0
+            } else if v < 90 {
+                1
+            } else {
+                2
+            }
+        };
+        let (mut counts, mut diff, mut pairs) = ([0usize; 3], 0usize, 0usize);
+        for x in -300..300 {
+            for z in -300..300 {
+                let c = class(patch_roll(x, z, 0x1D));
+                counts[c] += 1;
+                if class(patch_roll(x + 1, z, 0x1D)) != c {
+                    diff += 1;
+                }
+                pairs += 1;
+            }
+        }
+        let n = pairs as f64;
+        assert!((counts[0] as f64 / n - 0.60).abs() < 0.03, "{counts:?}");
+        assert!((counts[1] as f64 / n - 0.30).abs() < 0.03, "{counts:?}");
+        assert!(
+            (diff as f64 / n) < 0.20,
+            "vizinhos diferentes: {}",
+            diff as f64 / n
+        );
     }
 }
