@@ -1,5 +1,17 @@
 ATENÇÃO: aqui serão dispostos todos os changelogs, tudo o que foi mudado, por que, razão etc de forma extremamente documentada
 
+## 2026-10-02 — Via de largura variável
+
+Detalhes em `docs/QUALIDADE_GERACAO.md` (§64).
+
+- O motor aceita largura única (padrão) e também perfil de leito: a largura
+  de cada lado varia ao longo da via (`highways::RoadProfile`, tag
+  `pincelism:perfil_leito`). O perfil vem das calçadas do cadastro
+  (`geojson_provider::road_profile`), em 501 eixos com bolsões ou
+  estreitamentos.
+- Nos pontos de bolsão, o erro da largura do asfalto cai de 4,3 m para
+  1,7 m (mediana), e o descentramento de 1,40 m para 0,74 m.
+
 ## 2026-10-02 — Eixo recentrado entre as calçadas
 
 Detalhes em `docs/QUALIDADE_GERACAO.md` (§63).

@@ -464,6 +464,58 @@ pub fn urban_lanes_to_half_width(lanes: f64) -> i32 {
     ((lanes * URBAN_LANE_M * 1.33 - 1.0) / 2.0).round() as i32
 }
 
+/// Tag do perfil do leito (`geojson_provider::road_profile`): amostras
+/// `t,esquerda,direita` separadas por `;` — a fração do comprimento da via e
+/// a distância (m) do eixo à borda do leito de cada lado.
+pub const ROAD_PROFILE_TAG: &str = "pincelism:perfil_leito";
+
+/// Perfil do leito ao longo da via: a largura não precisa ser única.
+struct RoadProfile(Vec<(f64, f64, f64)>);
+
+impl RoadProfile {
+    fn parse(tag: &str) -> Option<Self> {
+        let mut pts: Vec<(f64, f64, f64)> = tag
+            .split(';')
+            .filter_map(|s| {
+                let mut it = s.split(',').map(|v| v.trim().parse::<f64>().ok());
+                Some((it.next()??, it.next()??, it.next()??))
+            })
+            .collect();
+        pts.sort_by(|a, b| a.0.total_cmp(&b.0));
+        (!pts.is_empty()).then_some(Self(pts))
+    }
+
+    /// Distâncias (m) do eixo à borda de cada lado em `t`, por interpolação
+    /// linear entre as amostras (constante antes da primeira e depois da
+    /// última).
+    fn at(&self, t: f64) -> (f64, f64) {
+        let p = &self.0;
+        if t <= p[0].0 {
+            return (p[0].1, p[0].2);
+        }
+        for w in p.windows(2) {
+            let (a, b) = (w[0], w[1]);
+            if t <= b.0 {
+                let f = if b.0 > a.0 {
+                    (t - a.0) / (b.0 - a.0)
+                } else {
+                    0.0
+                };
+                return (a.1 + (b.1 - a.1) * f, a.2 + (b.2 - a.2) * f);
+            }
+        }
+        let last = p[p.len() - 1];
+        (last.1, last.2)
+    }
+}
+
+/// Meia-largura (blocos) de UM lado do leito a partir da distância (m) do
+/// eixo à borda: as duas metades somam `w × 1,33` blocos, como a largura
+/// única (`2r + 1`).
+fn side_half_blocks(m: f64) -> i32 {
+    ((m * 1.33 - 0.5).round() as i32).clamp(1, 14)
+}
+
 /// Abrigo de ponto de ônibus (padrão DF: dois pilares, cobertura de laje,
 /// painel de vidro e banco) — usado por `highway=bus_stop` e por nós
 /// `public_transport=platform` de ônibus.
@@ -1141,6 +1193,16 @@ fn generate_highways_internal(
             let slope_length = (total_way_length as f32 * 0.35).clamp(15.0, 50.0) as usize;
 
             let mut distance_accumulator = 0;
+            // Perfil do leito (largura variável, um valor por lado); sem ele, a
+            // largura única `block_range` dos dois lados.
+            let road_profile = if is_motor_road && physical_median_radius == 0 {
+                element
+                    .tags()
+                    .get(ROAD_PROFILE_TAG)
+                    .and_then(|t| RoadProfile::parse(t))
+            } else {
+                None
+            };
 
             for node_idx in 0..way.nodes.len() {
                 let node = &way.nodes[node_idx];
@@ -1180,6 +1242,19 @@ fn generate_highways_internal(
                     for (bx, _, bz) in bresenham_points.iter() {
                         distance_accumulator += 1;
 
+                        // Meia-largura de cada lado neste ponto. O `norm` do
+                        // pincel aponta para a DIREITA do sentido da via (x leste,
+                        // z sul): `w > 0` é o lado direito do perfil.
+                        let (half_left, half_right) = match &road_profile {
+                            Some(p) => {
+                                let t =
+                                    distance_accumulator as f64 / (total_way_length.max(1)) as f64;
+                                let (l, r) = p.at(t);
+                                (side_half_blocks(l), side_half_blocks(r))
+                            }
+                            None => (block_range, block_range),
+                        };
+
                         // 🚨 Pinta a faixa de pedestre quando o ponto central bate com um nó
                         // de travessia marcada. Só em vias reais (não calçadas/trilhas).
                         if block_range >= 2 && crossing_points.contains(&(*bx, *bz)) {
@@ -1205,8 +1280,9 @@ fn generate_highways_internal(
                             && grass_buffer > 0
                             && distance_accumulator % 7 == 0
                         {
-                            let tree_offset = block_range + (grass_buffer / 2).max(1);
                             for side in [1.0_f64, -1.0_f64] {
+                                let tree_offset = if side > 0.0 { half_right } else { half_left }
+                                    + (grass_buffer / 2).max(1);
                                 let tx = (*bx as f64 + tree_offset as f64 * norm_x * side).round()
                                     as i32;
                                 let tz = (*bz as f64 + tree_offset as f64 * norm_z * side).round()
@@ -1324,9 +1400,13 @@ fn generate_highways_internal(
                         } else {
                             &[(0.0, 0.0)]
                         };
-                        for (w, &(dw, da)) in (-total_brush_range..=total_brush_range)
+                        for (w, &(dw, da)) in (-(half_left + grass_buffer)
+                            ..=(half_right + grass_buffer))
                             .flat_map(|w| sub_steps.iter().map(move |s| (w, s)))
                         {
+                            // As zonas abaixo usam a meia-largura do lado do ponto.
+                            let block_range = if w >= 0 { half_right } else { half_left };
+                            let total_brush_range = block_range + grass_buffer;
                             if w == total_brush_range && dw > 0.0 {
                                 continue; // não alarga a borda externa
                             }
@@ -1560,10 +1640,11 @@ fn generate_highways_internal(
                             } else {
                                 -1.0_f64
                             };
+                            let side_range = if side > 0.0 { half_right } else { half_left };
                             let post_off = if is_detached_sidewalk {
-                                (block_range + 1) as f64
+                                (side_range + 1) as f64
                             } else {
-                                (block_range + 2) as f64
+                                (side_range + 2) as f64
                             };
                             let lx = (*bx as f64 + post_off * norm_x * side).round() as i32;
                             let lz = (*bz as f64 + post_off * norm_z * side).round() as i32;
@@ -1588,11 +1669,10 @@ fn generate_highways_internal(
 
                         // --- PINTURA VIÁRIA: BORDAS E FAIXAS ---
                         if add_outline {
-                            let outline_w = block_range;
-                            let out_x1 = (*bx as f64 + outline_w as f64 * norm_x).round() as i32;
-                            let out_z1 = (*bz as f64 + outline_w as f64 * norm_z).round() as i32;
-                            let out_x2 = (*bx as f64 - outline_w as f64 * norm_x).round() as i32;
-                            let out_z2 = (*bz as f64 - outline_w as f64 * norm_z).round() as i32;
+                            let out_x1 = (*bx as f64 + half_right as f64 * norm_x).round() as i32;
+                            let out_z1 = (*bz as f64 + half_right as f64 * norm_z).round() as i32;
+                            let out_x2 = (*bx as f64 - half_left as f64 * norm_x).round() as i32;
+                            let out_z2 = (*bz as f64 - half_left as f64 * norm_z).round() as i32;
 
                             let y1 = paint_y_at(editor, out_x1, out_z1, current_y, use_absolute_y);
                             let y2 = paint_y_at(editor, out_x2, out_z2, current_y, use_absolute_y);
@@ -1963,6 +2043,21 @@ pub fn generate_aeroway(editor: &mut WorldEditor, way: &ProcessedWay, args: &Arg
 
 #[cfg(test)]
 mod street_tree_tests {
+    /// Perfil do leito: leitura da tag, interpolação entre amostras e meia-
+    /// largura por lado (as duas metades somam a largura em blocos).
+    #[test]
+    fn road_profile_interpolates_each_side() {
+        let p = RoadProfile::parse("0.5,3.4,8.2; 0.0,3.4,3.4 ;1.0,8.4,3.6;lixo").unwrap();
+        assert_eq!(p.at(-1.0), (3.4, 3.4));
+        let (l, r) = p.at(0.25);
+        assert!((l - 3.4).abs() < 1e-9 && (r - 5.8).abs() < 1e-9);
+        assert_eq!(p.at(2.0), (8.4, 3.6));
+        // Rua de 7,1 m simétrica: 4 + 1 + 4 = 9 blocos ≈ 7,1 × 1,33.
+        assert_eq!(side_half_blocks(3.55) * 2 + 1, 9);
+        assert_eq!(side_half_blocks(0.1), 1);
+        assert!(RoadProfile::parse("").is_none());
+    }
+
     /// Rua urbana: pista só com as faixas de 3,5 m (sem acostamento).
     #[test]
     fn urban_street_width_is_only_the_lanes() {

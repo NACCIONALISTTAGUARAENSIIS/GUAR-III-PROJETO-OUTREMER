@@ -2664,3 +2664,58 @@ trecho, e o pincel da via (`highways.rs`) só desenha largura constante.
 `cargo fmt --check`; `clippy -D warnings` nos dois modos; `cargo test`
 (191 e 184, mais 1 ignorado; `road_width_is_measured_between_sidewalks`
 agora cobre o recentramento). Geração v46.
+
+## 64. Via de largura variável
+
+**Diferença.** O limite do §63: a rua de conjunto do Guará não tem largura
+única. O eixo 78184 (SRIA II QE 17) tem 3,4 m até a calçada dos dois lados
+no meio e 8,2–8,5 m de um lado nas pontas, um lado de cada vez (bolsões de
+estacionamento junto à guia). Com largura e eixo únicos, a pista ficava
+estreita no bolsão (sobrava calçada da via atrás do portão) e o asfalto não
+seguia o desenho do cadastro.
+
+**Modelo.** Largura única continua sendo o caso comum, e o motor agora
+também aceita variação ao longo da via e entre os lados:
+
+- `geojson_provider::road_profile`: as amostras de `measured_road_widths`
+  (a cada 10 m) viram um perfil `(t, esquerda, direita)`, com `t` = fração
+  do comprimento do eixo e a distância (m) do eixo à borda da calçada de
+  cada lado, já descontado o recentramento do §63. A mediana de 3 amostras
+  vizinhas tira o dente da boca de uma transversal. Só entra quando um dos
+  lados varia 1 m ou mais (`ROAD_PROFILE_MIN_VARIATION_M`); sem isso, vale
+  a largura única. Tag `pincelism:perfil_leito` (`t,esq,dir;…`), só em eixo
+  de uma linha.
+- `highways.rs` (`RoadProfile`, `side_half_blocks`): em cada ponto do eixo,
+  a meia-largura de cada lado é interpolada linearmente no perfil, e as duas
+  metades somam `w × 1,33` blocos, como a largura única. O pincel vai de
+  `−(esquerda + faixa)` a `+(direita + faixa)`. Asfalto, vaga, guia, passeio,
+  faixa de grama, borda pintada, poste e árvore de calçada usam a
+  meia-largura do lado em que estão. A pintura central fica no eixo: o
+  bolsão alarga um lado, as faixas de rolamento não mudam. O `norm` do
+  pincel aponta para a direita do sentido da via (x leste, z sul), então
+  `w > 0` é o lado direito do perfil.
+- Via com canteiro central (`physical_median_radius > 0`) e rotatória ficam
+  sem perfil.
+
+No Guará, 501 dos 1.750 eixos medidos ganharam perfil.
+
+**Medida** (`road_bay_check.py`: pontos em que o vão local difere da
+mediana do próprio eixo em 1,5 m ou mais, ruas de 2 faixas, n = 138):
+
+| | v46 (largura única) | v47 (perfil) |
+|---|---|---|
+| Asfalto no mundo (mediana) | 7,5 m | 10,5 m |
+| Erro absoluto da largura (mediana) | 4,3 m | 1,7 m |
+| Descentramento (mediana / p90) | 1,40 / 3,20 m | 0,74 / 2,64 m |
+
+O vão do GDF nesses pontos tem mediana de 9,9 m. Na amostra geral
+(`road_width_check.py`, n = 186) o erro mediano não muda (0,9 m), e o
+descentramento vai de 0,45 / 2,17 m para 0,40 / 1,87 m (mediana / p90).
+Muros do cadastro com barreira: 90,5% → 91,3%. Defeitos: `buraco` 1.490,
+`tronco_em_piso` 77, `piso_flutuando` 234.569.
+
+## Validação do §64
+
+`cargo fmt --check`; `clippy -D warnings` nos dois modos; `cargo test`
+(193 e 186, mais 1 ignorado; testes novos `road_profile_interpolates_each_side`
+e `road_profile_only_when_the_width_varies`). Geração v47.

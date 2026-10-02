@@ -640,6 +640,55 @@ struct RoadFit {
     width: f64,
     /// Geometria do eixo deslocada para o meio do vão, quando estava fora.
     recentered: Option<Value>,
+    /// Perfil do leito ao longo do eixo (`road_profile`), quando a largura
+    /// varia.
+    profile: Option<Vec<(f64, f64, f64)>>,
+}
+
+/// Variação mínima (m) da distância do eixo à calçada, de um dos lados, para
+/// o leito ganhar perfil em vez de largura única.
+const ROAD_PROFILE_MIN_VARIATION_M: f64 = 1.0;
+
+/// Perfil do leito: para cada amostra, `(t, esquerda, direita)` — a fração
+/// do comprimento do eixo e a distância (m) do eixo à borda da calçada de
+/// cada lado, já com o eixo recentrado (`shift`, positivo para a esquerda).
+/// Suavizado pela mediana de 3 amostras vizinhas (uma amostra que passou
+/// pela boca de uma transversal não abre um dente no asfalto). `None` se
+/// nenhum lado varia `ROAD_PROFILE_MIN_VARIATION_M`: largura única.
+///
+/// A rua de conjunto do Guará tem bolsões de estacionamento junto à guia,
+/// ora de um lado, ora do outro: o eixo 78184 (SRIA II QE 17) tem 3,4 m até
+/// a calçada dos dois lados no meio, e 8,2 m de um lado nas pontas.
+fn road_profile(sides: &[(f64, f64, f64)], total: f64, shift: f64) -> Option<Vec<(f64, f64, f64)>> {
+    if sides.len() < 3 || total <= 0.0 {
+        return None;
+    }
+    let med3 = |k: usize, f: &dyn Fn(&(f64, f64, f64)) -> f64| {
+        let lo = k.saturating_sub(1);
+        let hi = (k + 1).min(sides.len() - 1);
+        let mut v: Vec<f64> = sides[lo..=hi].iter().map(f).collect();
+        v.sort_by(f64::total_cmp);
+        v[v.len() / 2]
+    };
+    let profile: Vec<(f64, f64, f64)> = (0..sides.len())
+        .map(|k| {
+            (
+                (sides[k].0 / total).clamp(0.0, 1.0),
+                med3(k, &|s| s.1) - shift,
+                med3(k, &|s| s.2) + shift,
+            )
+        })
+        .collect();
+    let spread = |f: fn(&(f64, f64, f64)) -> f64| {
+        let (mn, mx) = profile
+            .iter()
+            .map(f)
+            .fold((f64::MAX, f64::MIN), |(a, b), v| (a.min(v), b.max(v)));
+        mx - mn
+    };
+    (spread(|p| p.1) >= ROAD_PROFILE_MIN_VARIATION_M
+        || spread(|p| p.2) >= ROAD_PROFILE_MIN_VARIATION_M)
+        .then_some(profile)
 }
 
 /// Largura do leito de cada eixo de arruamento do GDF, medida entre as
@@ -761,6 +810,10 @@ fn measured_road_widths(feature_array: &[Value], skip: &HashSet<usize>) -> HashM
         };
         let mut samples = Vec::new();
         let mut offsets = Vec::new();
+        // (distância ao longo do eixo, esquerda, direita), em metros — só para
+        // eixo de uma linha (o perfil é indexado pela fração do comprimento).
+        let mut sides: Vec<(f64, f64, f64)> = Vec::new();
+        let mut along_total = 0.0;
         for line in &lines {
             let pts: Vec<[f64; 2]> = line
                 .as_array()
@@ -771,6 +824,8 @@ fn measured_road_widths(feature_array: &[Value], skip: &HashSet<usize>) -> HashM
             for w in pts.windows(2) {
                 let (a, b) = (w[0], w[1]);
                 let len = (b[0] - a[0]).hypot(b[1] - a[1]);
+                let along0 = along_total;
+                along_total += len;
                 if len < 1.0 {
                     continue;
                 }
@@ -785,6 +840,7 @@ fn measured_road_widths(feature_array: &[Value], skip: &HashSet<usize>) -> HashM
                             samples.push(width);
                             // Positivo: o meio do vão fica à esquerda do eixo.
                             offsets.push((l - r) / 2.0);
+                            sides.push((along0 + t, l, r));
                         }
                     }
                 }
@@ -843,11 +899,16 @@ fn measured_road_widths(feature_array: &[Value], skip: &HashSet<usize>) -> HashM
                         _ => serde_json::json!({"type": "MultiLineString", "coordinates": shifted}),
                     }
                 });
+            let shift = if recentered.is_some() { off } else { 0.0 };
+            let profile = (lines.len() == 1)
+                .then(|| road_profile(&sides, along_total, shift))
+                .flatten();
             out.insert(
                 i,
                 RoadFit {
                     width: samples[samples.len() / 2],
                     recentered,
+                    profile,
                 },
             );
         }
@@ -1234,9 +1295,10 @@ impl DataProvider for GeoJsonProvider {
         let road_widths = measured_road_widths(feature_array, &duplicates);
         if !road_widths.is_empty() {
             println!(
-                "[INFO] Leito medido entre as calçadas do cadastro: {} eixo(s) de arruamento ({} recentrado(s) no vão).",
+                "[INFO] Leito medido entre as calçadas do cadastro: {} eixo(s) de arruamento ({} recentrado(s) no vão, {} com largura variável).",
                 road_widths.len(),
-                road_widths.values().filter(|f| f.recentered.is_some()).count()
+                road_widths.values().filter(|f| f.recentered.is_some()).count(),
+                road_widths.values().filter(|f| f.profile.is_some()).count()
             );
         }
         let (mut envelopes_replaced, mut parts_emitted, mut bases_emitted) =
@@ -1287,11 +1349,22 @@ impl DataProvider for GeoJsonProvider {
             let coords = geom_obj.get("coordinates").unwrap_or(&Value::Null);
 
             let mut tags = Self::translate_attributes(properties);
-            if let Some(w) = road_widths.get(&feat_idx).map(|f| f.width) {
+            if let Some(fit) = road_widths.get(&feat_idx) {
                 // Leito medido entre as calçadas do cadastro
                 // (`measured_road_widths`): vale mais que o número de faixas.
+                let w = fit.width;
                 tags.insert("width".to_string(), format!("{w:.1}"));
                 tags.insert("gdf:largura_entre_calcadas".to_string(), format!("{w:.1}"));
+                if let Some(profile) = &fit.profile {
+                    tags.insert(
+                        crate::element_processing::highways::ROAD_PROFILE_TAG.to_string(),
+                        profile
+                            .iter()
+                            .map(|(t, l, r)| format!("{t:.3},{l:.2},{r:.2}"))
+                            .collect::<Vec<_>>()
+                            .join(";"),
+                    );
+                }
             }
             if let Some((min_level, levels)) = part {
                 // A projeção é um pedaço do prédio dono: herda as tags dele
@@ -1912,6 +1985,28 @@ mod tests {
             .map(|c| (c[1].as_f64().unwrap() - lat0) / my)
             .collect();
         assert!(ys.iter().all(|y| (y - 3.65).abs() < 0.05), "{ys:?}");
+    }
+
+    /// Perfil do leito: só quando um lado varia ≥ 1 m; suavizado pela mediana
+    /// de 3 (um dente isolado some) e com o recentramento descontado.
+    #[test]
+    fn road_profile_only_when_the_width_varies() {
+        let flat: Vec<(f64, f64, f64)> = (0..10).map(|k| (k as f64 * 10.0, 3.5, 3.6)).collect();
+        assert!(road_profile(&flat, 100.0, 0.0).is_none(), "largura única");
+        // Um dente isolado (boca de transversal) não vira perfil.
+        let mut tooth = flat.clone();
+        tooth[5].2 = 9.0;
+        assert!(road_profile(&tooth, 100.0, 0.0).is_none());
+        // Bolsão de 3 amostras à direita no começo.
+        let mut bay = flat.clone();
+        for s in bay.iter_mut().take(3) {
+            s.2 = 8.2;
+        }
+        let p = road_profile(&bay, 100.0, 0.5).expect("perfil");
+        assert_eq!(p.len(), 10);
+        assert!((p[0].0 - 0.0).abs() < 1e-9 && (p[9].0 - 0.9).abs() < 1e-9);
+        assert!((p[1].2 - 8.7).abs() < 1e-9, "direita + recentramento");
+        assert!((p[8].1 - 3.0).abs() < 1e-9, "esquerda − recentramento");
     }
 
     /// O serviço do GDF devolve algumas feições em dobro: a cópia (mesma
