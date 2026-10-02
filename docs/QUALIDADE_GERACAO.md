@@ -2118,3 +2118,61 @@ terraços: numa amostra de 1/37 das ocorrências, 98,3% (v32) e 98,9% (v34)
 estão DENTRO de planta de edificação (laje sobre o vão do pavimento, com céu
 em cima, que a regra da varredura não distingue de um piso suspenso). Fora
 das plantas, a estimativa é a mesma nos dois (~2.180 colunas).
+
+## 55. Coberturas, marquises, quadras e piscinas do cadastro
+
+**Fontes.** `CADASTRO_TERRITORIAL` tem, além de Edificação e Pavimento,
+camadas que o motor não usava. No Guará: 969 telheiros (coberturas sem
+paredes: garagem, abrigo, área de serviço), 309 marquises de fachada, 293
+campos e quadras e 922 piscinas. O OSM do Guará tem 37 coberturas, nenhuma
+marquise, 89 quadras e 871 piscinas.
+
+**Integração** (`scripts/fetch_gdf_layers.py`, `geojson_provider.rs`):
+- telheiro e marquise → `building=roof`, a laje sobre pilares de
+  `buildings::generate_roof_only_structure`, que passa a usar o tom de
+  telhado observado na ortofoto (`observed_roof_block`) em vez de sempre
+  `stone_brick_slab`;
+- piscina → `leisure=swimming_pool`;
+- campo/quadra → `leisure=pitch`. O código `cq_tipo` não tem domínio
+  publicado no serviço; o esporte (`cq_sport`) foi inferido cruzando as
+  quadras com as do OSM que têm `sport=*` sobre elas: 5 → futebol (16 de
+  17), 7 → poliesportiva (basquete/multi, 20 de 26), 9 → tênis (4 de 4), 10
+  → vôlei de areia (2 de 3). Os códigos 0, 2 e 12 (9 quadras) ficam sem
+  esporte; a modalidade sai do tamanho (`sports::classify`).
+
+Teste: `roofs_pools_and_pitches_from_cadastre`.
+
+**Piscina de quintal não virava água.** Ao medir, só 14% da área das
+piscinas virava água no mundo (v35, com as 871 do OSM). O preenchimento de
+`leisure.rs` pulava colunas de `POLISHED_ANDESITE`, o chão urbano dos
+quintais, exatamente onde a piscina fica (o azul da piscina não cai em
+nenhuma classe da foto, e a heurística urbana pavimenta a célula). Agora a
+piscina só cede ao leito de via (asfalto, basalto, faixa amarela) e à
+planta de prédio.
+
+**Medição** (amostras de 100–150 feições por camada, v35 → v36):
+
+| | v35 | v36 |
+|---|---|---|
+| telheiros: laje a 4–7 blocos com vão livre embaixo | 2,2% | 77,7% |
+| marquises: idem (parte encostada na parede do prédio) | 0,9% | 58,6% |
+| piscinas: água na cota do chão | 14,3% | 66,0% |
+| quadras: piso de quadra (`green_concrete`) | 3% | 24% (o resto é sobretudo campo de futebol, de grama) |
+
+Do que falta nas piscinas, 55% é a BORDA, desenhada de propósito em pedra
+(acabamento), e ~25% fica sob uma casa que se sobrepõe ao polígono, onde a
+planta do prédio prevalece. O merge passa a substituir 487 feições a mais
+(piscinas e quadras do OSM pelas do cadastro).
+
+Validação: `cargo fmt --check`, `clippy -D warnings` nos dois modos,
+`cargo test` (183 e 176). Cobertura do solo estável (IoU de copa 51,5%,
+cinza → pavimento 86,7%, vegetação sob pavimento 11,6%). Varredura:
+`buraco` 125 por milhão, `tronco_em_piso` 79; `piso_flutuando` 203.253 →
+213.700, com 94,1% das ocorrências (amostra 1/37) em plantas de
+edificação e 4,5% em telheiros/marquises (laje sobre pilares). Fora dos
+dois, ~3.030 colunas (eram ~2.180): borda das lajes novas além do polígono.
+Nos Street View de comércio (Polo de Moda, SIA, QE 20), nenhuma regressão.
+
+**Google Earth / Maps, de novo.** Numa aba nova, a captura de tela voltou a
+travar no WebGL do mapa (renderizador sem resposta em 30 s). A rodada seguiu
+com a ortofoto e as camadas do GDF.

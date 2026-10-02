@@ -37,6 +37,12 @@ LAYERS = {
     # pavimentos ela tem, `pv_ciu` o lote/edificação. É o contorno REAL das
     # torres onde a edificação é só a envoltória do lote (`ed_geom_apr = 1`).
     "pavimento": "CADASTRO_TERRITORIAL/MapServer/4",
+    # Coberturas sem paredes (abrigo, garagem coberta) e marquises de fachada.
+    "telheiro": "CADASTRO_TERRITORIAL/MapServer/7",
+    "marquises": "CADASTRO_TERRITORIAL/MapServer/3",
+    "piscinas": "CADASTRO_TERRITORIAL/MapServer/6",
+    # Campos e quadras; `cq_tipo` sem domínio publicado (ver o provedor).
+    "campos_quadras": "CADASTRO_TERRITORIAL/MapServer/1",
     "arruamento": "SISTEMA_VIARIO/MapServer/8",
     "calcadas": "SISTEMA_VIARIO/MapServer/11",
     "estacionamentos": "SISTEMA_VIARIO/MapServer/13",

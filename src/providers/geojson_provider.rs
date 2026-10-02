@@ -7,6 +7,22 @@ use std::collections::{HashMap, HashSet};
 use std::fs;
 use std::path::PathBuf;
 
+/// Esporte de um campo/quadra do GDF pelo código `cq_tipo`, que o serviço
+/// publica sem domínio. Inferido cruzando as 293 quadras do Guará com as do
+/// OSM que têm `sport=*` e caem sobre elas: 5 → 16 de 17 futebol; 7 →
+/// basquete/multiesporte (20 de 26); 9 → tênis (4 de 4); 10 → vôlei de areia
+/// (2 de 3). Os demais códigos (0, 2, 12: 9 quadras) ficam sem esporte, e a
+/// modalidade sai do tamanho (`sports::classify`).
+pub fn cq_sport(code: i64) -> Option<&'static str> {
+    match code {
+        5 => Some("soccer"),
+        7 => Some("multi"),
+        9 => Some("tennis"),
+        10 => Some("beachvolleyball"),
+        _ => None,
+    }
+}
+
 /// Marca da envoltória de lote substituída pelas projeções de andares
 /// (`pavimento`): ela ainda entra no merge entre provedores, para substituir a
 /// cópia da mesma envoltória que veio pelo OSM (importação do GDF), e é
@@ -369,6 +385,28 @@ impl GeoJsonProvider {
                 }
                 "massa_arborea" => {
                     tags.insert("natural".to_string(), "wood".to_string());
+                }
+                // Cobertura sem paredes (abrigo, garagem coberta, área de serviço)
+                // e marquise de fachada: laje sobre pilares
+                // (`buildings::generate_roof_only_structure`). No OSM do Guará há
+                // 37 coberturas; no cadastro, 969 telheiros e 309 marquises.
+                "telheiro" | "marquises" => {
+                    tags.insert("building".to_string(), "roof".to_string());
+                }
+                "piscinas" => {
+                    tags.insert("leisure".to_string(), "swimming_pool".to_string());
+                }
+                // Campos e quadras (293 no Guará; 89 no OSM). `cq_tipo` não tem
+                // domínio publicado no serviço; o esporte vem de `cq_sport`.
+                "campos_quadras" => {
+                    tags.insert("leisure".to_string(), "pitch".to_string());
+                    if let Some(sport) = properties
+                        .get("cq_tipo")
+                        .and_then(Value::as_i64)
+                        .and_then(cq_sport)
+                    {
+                        tags.insert("sport".to_string(), sport.to_string());
+                    }
                 }
                 "cercas_muros" => {
                     tags.insert("barrier".to_string(), "fence".to_string());
@@ -1084,6 +1122,35 @@ mod tests {
         let features = provider.fetch_features(&bbox).unwrap();
         let _ = std::fs::remove_file(&path);
         assert_eq!(features.len(), 2, "uma edificação + um lote");
+    }
+
+    /// Telheiro e marquise são coberturas sem paredes; quadra leva o esporte
+    /// do código inferido; código sem evidência fica sem esporte.
+    #[test]
+    fn roofs_pools_and_pitches_from_cadastre() {
+        let t = |v: Value| GeoJsonProvider::translate_attributes(&v);
+        assert_eq!(
+            t(json!({"_gdf_layer": "telheiro"}))
+                .get("building")
+                .map(String::as_str),
+            Some("roof")
+        );
+        assert_eq!(
+            t(json!({"_gdf_layer": "marquises"}))
+                .get("building")
+                .map(String::as_str),
+            Some("roof")
+        );
+        assert_eq!(
+            t(json!({"_gdf_layer": "piscinas"}))
+                .get("leisure")
+                .map(String::as_str),
+            Some("swimming_pool")
+        );
+        let q = t(json!({"_gdf_layer": "campos_quadras", "cq_tipo": 9}));
+        assert_eq!(q.get("leisure").map(String::as_str), Some("pitch"));
+        assert_eq!(q.get("sport").map(String::as_str), Some("tennis"));
+        assert!(!t(json!({"_gdf_layer": "campos_quadras", "cq_tipo": 12})).contains_key("sport"));
     }
 
     /// A camada de edificações continua gerando prédio mesmo sem pavimentos.

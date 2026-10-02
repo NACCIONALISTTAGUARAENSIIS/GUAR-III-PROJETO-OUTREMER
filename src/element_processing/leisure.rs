@@ -302,21 +302,27 @@ pub fn generate_leisure(
                     0
                 };
 
-                // Bloqueio de colisão com asfalto monumental, rodovias e passeios reais
-                if editor.check_for_block_absolute(
-                    x,
-                    ground_y,
-                    z,
-                    Some(&[
+                // Bloqueio de colisão com asfalto monumental, rodovias e passeios
+                // reais. Piscina só cede ao LEITO de via e à planta de prédio: o
+                // piso de quintal (`POLISHED_ANDESITE` do chão urbano, a laje de
+                // concreto em volta) é justamente onde ela fica. Com o bloqueio
+                // completo, só 14% da área das piscinas do cadastro do Guará
+                // virava água no mundo (o OSM tem 871 delas).
+                let blockers: &[Block] = if block_type == WATER {
+                    &[BLACK_CONCRETE, POLISHED_BASALT, YELLOW_CONCRETE]
+                } else {
+                    &[
                         BLACK_CONCRETE,
                         POLISHED_BASALT,
                         YELLOW_CONCRETE,
                         WHITE_CONCRETE,
                         POLISHED_ANDESITE,
                         SMOOTH_STONE_SLAB,
-                    ]),
-                    None,
-                ) {
+                    ]
+                };
+                if editor.check_for_block_absolute(x, ground_y, z, Some(blockers), None)
+                    || (block_type == WATER && building_footprints.contains(x, z))
+                {
                     continue;
                 }
 

@@ -1,5 +1,17 @@
 ATENÇÃO: aqui serão dispostos todos os changelogs, tudo o que foi mudado, por que, razão etc de forma extremamente documentada
 
+## 2026-10-02 — Coberturas, marquises, quadras e piscinas do cadastro do GDF
+
+Detalhes em `docs/QUALIDADE_GERACAO.md` (§55).
+
+1. **Camadas novas** (`scripts/fetch_gdf_layers.py`, `geojson_provider.rs`):
+   telheiros e marquises viram coberturas sobre pilares com a telha
+   observada na ortofoto; piscinas; campos e quadras com o esporte inferido
+   do código `cq_tipo`. Telheiros cobertos: 2% → 78%.
+2. **Piscina de quintal** (`leisure.rs`): o piso do quintal não bloqueia mais
+   a água. Piscinas com água: 14% → 66% da área (o resto é a borda de pedra
+   e trechos sob casas).
+
 ## 2026-10-02 — Obras adiadas das vias levadas à região de destino
 
 Detalhes em `docs/QUALIDADE_GERACAO.md` (§50, "Aterro levado à região de

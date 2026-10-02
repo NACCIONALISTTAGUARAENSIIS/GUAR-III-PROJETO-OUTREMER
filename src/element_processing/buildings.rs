@@ -1824,7 +1824,9 @@ fn generate_roof_only_structure(
     {
         SMOOTH_QUARTZ
     } else {
-        STONE_BRICK_SLAB
+        // Telha observada na ortofoto (telheiro de cerâmica, fibrocimento),
+        // como no telhado dos prédios (`observed_roof_block`).
+        observed_roof_block(editor, cached_floor_area).unwrap_or(STONE_BRICK_SLAB)
     };
 
     // Determine the roof shape from tags.
