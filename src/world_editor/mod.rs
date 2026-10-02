@@ -422,6 +422,23 @@ impl<'a> WorldEditor<'a> {
                 .is_some_and(|b| CARRIAGEWAY_SURFACES.iter().any(|c| c.id() == b.id()))
     }
 
+    /// `true` se a superfície da coluna `(x, z)` foi escrita por uma VIA
+    /// (leito, passeio, calçada mapeada) — e não pelo passe de chão nem por
+    /// um lote. Fora da região ativa (ou em região relida do disco) o
+    /// registro não existe, e a resposta é `true` (conservadora: trata como
+    /// via).
+    pub fn is_road_written_surface(&self, x: i32, z: i32) -> bool {
+        if self.replaying_sealed_region
+            || (x >> 9) != self.active_region_x
+            || (z >> 9) != self.active_region_z
+        {
+            return true;
+        }
+        let idx = Self::surface_idx(x, z);
+        self.terrain_surface_y[idx] == i32::MIN
+            || self.surface_writer_priority[idx] == HIGHWAY_WRITE_PRIORITY
+    }
+
     /// `true` se o chão da coluna `(x, z)` (cota do Ground) é leito de pista
     /// (`CARRIAGEWAY_SURFACES`). Só enxerga a região ativa.
     pub fn is_carriageway_surface(&self, x: i32, z: i32) -> bool {
@@ -1839,6 +1856,30 @@ mod road_clearance_tests {
         // Estrutura (poste, placa) não é barrada.
         editor.set_block_absolute(STONE_BRICK_WALL, 10, -61, 10, None, None);
         assert_eq!(editor.world.get_block(10, -61, 10), Some(STONE_BRICK_WALL));
+    }
+
+    /// Andesito de calçada (escrito por via) × de quintal (passe de chão ou
+    /// lote): só o primeiro conta como superfície de via. Fora da região
+    /// ativa a resposta é conservadora (via).
+    #[test]
+    fn road_written_surface_tells_sidewalk_from_yard() {
+        let xzbbox = XZBBox::new(0, 1023, 0, 511);
+        let mut editor = editor(&xzbbox);
+        editor.set_terrain_surface_absolute(POLISHED_ANDESITE, 10, -62, 10); // quintal
+        editor.set_terrain_surface_absolute(GRASS_BLOCK, 11, -62, 10);
+        editor.set_terrain_surface_absolute(GRASS_BLOCK, 12, -62, 10);
+        editor.set_write_priority(HIGHWAY_WRITE_PRIORITY);
+        editor.set_block_absolute(POLISHED_ANDESITE, 11, -62, 10, None, None); // calçada
+        editor.set_write_priority(30);
+        editor.set_block_absolute(POLISHED_ANDESITE, 12, -62, 10, None, None); // piso de lote
+        editor.reset_write_priority();
+        assert!(!editor.is_road_written_surface(10, 10));
+        assert!(editor.is_road_written_surface(11, 10));
+        assert!(!editor.is_road_written_surface(12, 10));
+        assert!(
+            editor.is_road_written_surface(700, 10),
+            "fora da região ativa"
+        );
     }
 
     /// Tronco que chegou pelo Halo ANTES do asfalto da mesma coluna: ao

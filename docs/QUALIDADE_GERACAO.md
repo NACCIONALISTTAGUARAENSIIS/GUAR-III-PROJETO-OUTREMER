@@ -2303,3 +2303,103 @@ na calçada.
 Fica como próximo candidato: frente de lote com portão + cobertura,
 possivelmente usando a camada de ocupações e a linha do lote voltada para
 a rua.
+
+## 59. Frente dos lotes: garagem coberta atrás da grade
+
+Implementação do modelo proposto no §58 (`geojson_provider::plan_front_splits`).
+
+**Modelo.** A frente é modelada só para casas e sobrados de geometria exata
+(`ed_num_pav` 1–2), com um único lote no CIU, polígono simples e faixa fora
+do lote entre 5% e 45% da planta. Nesses casos:
+
+- o prédio fica com a parte dentro do lote;
+- cada pedaço da faixa com pelo menos 4 m² vira cobertura sobre pilares
+  (`building=roof`, `gdf:geometria=frente`, com a semente de estilo da casa,
+  para a telha combinar);
+- as arestas da faixa a mais de 0,5 m da linha do lote viram grade
+  (`barrier=fence`, `fence_type=railing`, `gdf:geometria=portao`): mureta de
+  pedra lisa, barras de ferro e mourão a cada 5 blocos.
+
+**A frente é área pública.** Na primeira versão, toda a parte fora do lote
+virava frente. A sobreposição com o mapa mostrou grades correndo no meio da
+quadra, ao longo das divisas laterais e dos fundos. Entre os 11.472 pedaços
+de faixa do Guará:
+
+| Parte do pedaço em lote alheio | Pedaços |
+|---|---|
+| até 5% | 2.873 |
+| de 5% a 50% | 4.625 |
+| de 50% a 95% | 1.244 |
+| mais de 95% | 2.730 |
+
+O lote alheio é quase sempre residencial (3.914 dos 3.974 pedaços com mais
+de 50% em lote alheio caem em lote de menos de 1.000 m²). Não é a calçada
+nem a via. É desalinhamento entre as camadas edificação × lote, ou casa
+construída sobre dois lotes. Agora:
+
+- a frente é a faixa menos todos os lotes de outro CIU (índice em grade dos
+  lotes, célula de 0,0005°), e o que cai em lote alheio continua no prédio;
+- uma aresta só vira grade se também estiver a mais de 0,5 m de lote alheio.
+
+**Espigões no anel do núcleo.** Mesmo com a frente certa, 54% das colunas
+de portão do recorte da QE 28 caíam sobre parede de casa. O caso da casa
+00152I2B0472:
+
+- a diferença booleana do `geo` deixou no núcleo um espigão de área zero,
+  `(0,0) → (−3,4; 9,4) → (0,0)`, exatamente na antiga linha da frente;
+- o rasterizador desenha parede ao longo do espigão, e a casa ganhava de
+  novo a fachada (com janelas, no estilo da casa) rente ao asfalto, com a
+  cobertura entre as duas paredes;
+- a fachada-fantasma ocupava justamente as colunas do portão.
+
+Não era o prédio duplicado do OSM: a conflação o substitui (cobertura de
+0,89). `clean_ring` agora tira dos anéis do núcleo e das coberturas os
+vértices repetidos (< 1 cm) e os espigões (ida e volta com altura < 2 cm).
+
+**Muros do cadastro em quintal pavimentado** (`barriers.rs`). O andesito
+polido barrava toda barreira, por ser calçada de via. Mas é também o piso
+do quintal (chão urbano, piso de lote), onde ficam os muros e portões.
+Agora ele só barra quando a superfície foi escrita por uma via
+(`WorldEditor::is_road_written_surface`). O portão da frente fica sobre a
+calçada de 2 blocos da via (escala de roleplay), e só o leito o barra
+(asfalto, basalto, faixa amarela, água).
+
+**Medidas.** Colunas de portão no recorte da QE 28
+(−15,8395, −47,9865, −15,8345, −47,9815), contadas pelo próprio motor com
+diagnóstico temporário; fora do mundo gerado não conta:
+
+| Versão | Colunas | Com grade |
+|---|---|---|
+| Faixa inteira como frente¹ | 10.783 | 41% |
+| Só área pública | 5.965 | 46% |
+| + `clean_ring` | 5.479 | 71% |
+
+¹ Contagem bruta: com repetições e com as 2.014 colunas barradas pelo leito
+da via. As outras linhas contam colunas distintas.
+
+Do que ainda falha (1.572 colunas), o maior bloco (578) é muro do cadastro
+já na linha da frente. Aí o muro real prevalece, como deve.
+
+No Guará inteiro (v41): 8.107 casas com frente, 8.379 coberturas e 12.656
+trechos de grade. No v40, sem o filtro de área pública e sem `clean_ring`,
+eram 10.138 casas, 11.457 coberturas e 15.482 trechos.
+
+## Validação do §59
+
+- **Gates.** `cargo fmt --check`; `clippy -D warnings` nos dois modos;
+  `cargo test` com 188 e 181 testes, mais 1 ignorado. Testes novos: casa que
+  passa da frente e da divisa lateral; espigão real da casa 0472.
+- **Muros e cercas do cadastro** (`walls_check`, 300 traçados): 86,4% (v40)
+  → 86,6% (v41). Sobre andesito: 57,7% → 64,7%.
+- **Cobertura do solo:** igual ao v38 (IoU de copa 51,5%, cinza → pavimento
+  86,7%).
+- **Varredura de defeitos:** `buraco` 1.554, `tronco_em_piso` 79.
+- **`piso_flutuando`:** 213.542 (v38) → 243.768 (v39) → 234.695 (v41). Na
+  amostra (1 a cada 37), o aumento sobre o v36/v38 é de +568 pontos; +480
+  deles (85%) ficam dentro de edificação e fora de qualquer lote, isto é, nas
+  faixas da frente. É a laje da cobertura sobre pilares, que o detector
+  conta como piso suspenso por construção (céu aberto em cima, ar até o
+  chão), e não defeito.
+- **Vista de rua** (p10, QE 28, rumo 340): a fachada com janelas rente à
+  calçada dá lugar à grade baixa, com a cobertura de telha logo atrás e a
+  fachada recuada.

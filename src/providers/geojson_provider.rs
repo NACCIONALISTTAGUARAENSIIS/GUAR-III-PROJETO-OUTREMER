@@ -333,6 +333,293 @@ fn plan_projections(feature_array: &[Value], skip: &HashSet<usize>) -> Projectio
     plan
 }
 
+/// Faixa mínima/máxima da planta FORA do lote para a frente virar garagem
+/// coberta. Abaixo, é só desalinhamento entre as camadas; acima, a planta e
+/// o lote não descrevem o mesmo terreno.
+const FRONT_MIN_FRACTION: f64 = 0.05;
+const FRONT_MAX_FRACTION: f64 = 0.45;
+/// Área mínima (m²) de cada pedaço da faixa.
+const FRONT_MIN_PIECE_M2: f64 = 4.0;
+/// Distância (m) até a linha do lote a partir da qual uma aresta da faixa é
+/// a FRENTE (portão), e não a divisa com o miolo da casa.
+const FRONT_GATE_MIN_DIST_M: f64 = 0.5;
+/// Célula (graus) do índice espacial dos lotes.
+const FRONT_LOT_CELL_DEG: f64 = 0.0005;
+
+/// Frente do lote (garagem coberta atrás do portão), ver `plan_front_splits`.
+struct FrontSplit {
+    /// Anel `[lon, lat]` da casa dentro do lote.
+    core: Vec<[f64; 2]>,
+    /// Anéis da faixa fora do lote (cobertura sobre pilares).
+    covers: Vec<Vec<[f64; 2]>>,
+    /// Linhas do portão/grade (arestas da faixa fora da linha do lote).
+    gates: Vec<Vec<[f64; 2]>>,
+}
+
+/// Anel fechado sem vértices repetidos nem espigões (ida e volta de área
+/// nula). As operações booleanas do `geo` deixam esses resíduos onde a faixa
+/// toca a planta num vértice só, por exemplo `(0,0) → (−3,4; 9,4) → (0,0)`: o
+/// anel continua com a área certa, mas o rasterizador desenha parede ao longo
+/// do espigão, e a casa ganhava de novo a fachada na linha antiga da frente,
+/// por cima do portão. Coordenadas em metros.
+fn clean_ring(ring: &[geo::Coord<f64>]) -> Vec<geo::Coord<f64>> {
+    const EPS_M: f64 = 0.01;
+    let mut pts: Vec<geo::Coord<f64>> = ring.to_vec();
+    if pts.len() > 1 && pts.first() == pts.last() {
+        pts.pop();
+    }
+    loop {
+        let n = pts.len();
+        if n < 3 {
+            break;
+        }
+        let mut removed = false;
+        for i in 0..n {
+            let (a, b, c) = (pts[(i + n - 1) % n], pts[i], pts[(i + 1) % n]);
+            let (ux, uy) = (b.x - a.x, b.y - a.y);
+            let (vx, vy) = (c.x - b.x, c.y - b.y);
+            let dup = ux.hypot(uy) < EPS_M;
+            // Espigão: volta pela mesma reta (área desprezível, sentido oposto).
+            let spike = (ux * vy - uy * vx).abs() / 2.0 < EPS_M * ux.hypot(uy).max(vx.hypot(vy))
+                && ux * vx + uy * vy < 0.0;
+            if dup || spike {
+                pts.remove(i);
+                removed = true;
+                break;
+            }
+        }
+        if !removed {
+            break;
+        }
+    }
+    if let Some(&first) = pts.first() {
+        pts.push(first);
+    }
+    pts
+}
+
+/// Frente dos lotes residenciais: a planta do GDF (restituição: projeção da
+/// cobertura) passa da linha do lote do mesmo CIU em 92% das edificações
+/// exatas do Guará, numa faixa de ~1,3 m voltada para a rua (frentes NE/SO
+/// do traçado diagonal) — a garagem coberta e os acréscimos sobre o recuo,
+/// que o satélite mostra como telhado até a calçada e o Street View como
+/// portão de ~2 m com o telhado logo atrás. Desenhada como prédio, essa
+/// faixa virava cômodo com parede e janela na calçada (a rua da QE 28 era um
+/// corredor de paredes). Aqui ela vira cobertura sobre pilares, com grade no
+/// lado da rua, e a casa fica com a parte dentro do lote.
+///
+/// Só casas e sobrados (`ed_num_pav ≤ 2`) de geometria exata, com um único
+/// lote no CIU, polígono simples e a faixa entre `FRONT_MIN_FRACTION` e
+/// `FRONT_MAX_FRACTION` da planta.
+fn plan_front_splits(feature_array: &[Value], skip: &HashSet<usize>) -> HashMap<usize, FrontSplit> {
+    use geo::{Area, BooleanOps, Coord, LineString as GLine, Polygon as GPoly};
+    let ring_of = |feat: &Value| -> Option<Vec<[f64; 2]>> {
+        let g = feat.get("geometry")?;
+        if g.get("type")?.as_str()? != "Polygon" {
+            return None;
+        }
+        let rings = g.get("coordinates")?.as_array()?;
+        if rings.len() != 1 {
+            return None; // com furo: fica como está
+        }
+        rings[0]
+            .as_array()?
+            .iter()
+            .map(|c| Some([c.get(0)?.as_f64()?, c.get(1)?.as_f64()?]))
+            .collect()
+    };
+    let mut lots: HashMap<&str, Vec<Vec<[f64; 2]>>> = HashMap::new();
+    // Todos os lotes (CIU, anel) e um índice em grade pelo bbox de cada um.
+    let mut all_lots: Vec<(&str, Vec<[f64; 2]>)> = Vec::new();
+    for (i, feat) in feature_array.iter().enumerate() {
+        if skip.contains(&i) {
+            continue;
+        }
+        let props = feat.get("properties").unwrap_or(&Value::Null);
+        if str_prop(props, "_gdf_layer") == Some("lotes") {
+            if let (Some(ciu), Some(r)) = (str_prop(props, "pu_ciu"), ring_of(feat)) {
+                lots.entry(ciu).or_default().push(r.clone());
+                all_lots.push((ciu, r));
+            }
+        }
+    }
+    let cell_of = |v: f64| (v / FRONT_LOT_CELL_DEG).floor() as i64;
+    let cells_of = |r: &[[f64; 2]]| {
+        let (mut x0, mut y0, mut x1, mut y1) = (f64::MAX, f64::MAX, f64::MIN, f64::MIN);
+        for p in r {
+            x0 = x0.min(p[0]);
+            y0 = y0.min(p[1]);
+            x1 = x1.max(p[0]);
+            y1 = y1.max(p[1]);
+        }
+        (cell_of(x0)..=cell_of(x1))
+            .flat_map(move |cx| (cell_of(y0)..=cell_of(y1)).map(move |cy| (cx, cy)))
+    };
+    let mut lot_grid: HashMap<(i64, i64), Vec<usize>> = HashMap::new();
+    for (k, (_, r)) in all_lots.iter().enumerate() {
+        for c in cells_of(r) {
+            lot_grid.entry(c).or_default().push(k);
+        }
+    }
+    let mut out = HashMap::new();
+    for (i, feat) in feature_array.iter().enumerate() {
+        if skip.contains(&i) {
+            continue;
+        }
+        let props = feat.get("properties").unwrap_or(&Value::Null);
+        if str_prop(props, "_gdf_layer") != Some("edificacao")
+            || int_prop(props, "ed_geom_apr") == Some(1)
+            || !int_prop(props, "ed_num_pav").is_some_and(|n| (1..=2).contains(&n))
+        {
+            continue;
+        }
+        let (Some(ciu), Some(bring)) = (str_prop(props, "ed_ciu"), ring_of(feat)) else {
+            continue;
+        };
+        let Some([lot_ring]) = lots.get(ciu).map(Vec::as_slice) else {
+            continue;
+        };
+        // Metros locais em torno do 1º vértice (área e distâncias reais).
+        let [lon0, lat0] = bring[0];
+        let kx = 111_320.0 * lat0.to_radians().cos();
+        let ky = 110_574.0;
+        let to_m = |r: &[[f64; 2]]| -> GPoly<f64> {
+            GPoly::new(
+                GLine::from(
+                    r.iter()
+                        .map(|p| Coord {
+                            x: (p[0] - lon0) * kx,
+                            y: (p[1] - lat0) * ky,
+                        })
+                        .collect::<Vec<_>>(),
+                ),
+                vec![],
+            )
+        };
+        let back = |c: &Coord<f64>| [c.x / kx + lon0, c.y / ky + lat0];
+        let b = to_m(&bring);
+        let l = to_m(lot_ring);
+        let area = b.unsigned_area();
+        if area < 10.0 {
+            continue;
+        }
+        let strip = b.difference(&l);
+        let frac = strip.unsigned_area() / area;
+        if !(FRONT_MIN_FRACTION..=FRONT_MAX_FRACTION).contains(&frac) {
+            continue;
+        }
+        let core = b.intersection(&l);
+        let Some(main) = core
+            .0
+            .iter()
+            .max_by(|a, b| a.unsigned_area().total_cmp(&b.unsigned_area()))
+        else {
+            continue;
+        };
+        if main.unsigned_area() < 0.5 * area || !main.interiors().is_empty() {
+            continue;
+        }
+        // Distância de um ponto à borda de um anel.
+        let dist_to_ring = |ring: &[Coord<f64>], p: Coord<f64>| {
+            ring.windows(2)
+                .map(|w| {
+                    let (a, c) = (w[0], w[1]);
+                    let (dx, dy) = (c.x - a.x, c.y - a.y);
+                    let len2 = (dx * dx + dy * dy).max(1e-12);
+                    let t = (((p.x - a.x) * dx + (p.y - a.y) * dy) / len2).clamp(0.0, 1.0);
+                    ((p.x - a.x - t * dx).powi(2) + (p.y - a.y - t * dy).powi(2)).sqrt()
+                })
+                .fold(f64::INFINITY, f64::min)
+        };
+        // A frente ocupa área PÚBLICA (calçada, recuo), que não tem lote. A
+        // parte da faixa que cai no lote do vizinho ou do fundo é
+        // desalinhamento entre as camadas edificação × lote (ou casa sobre
+        // dois lotes) e continua no prédio: 35% dos pedaços da faixa caem
+        // mais da metade em lote alheio, quase sempre lote residencial
+        // (< 1.000 m²), e os filetes ao longo das divisas laterais viravam
+        // grade entre vizinhos.
+        let mut near: Vec<usize> = cells_of(&bring)
+            .filter_map(|c| lot_grid.get(&c))
+            .flatten()
+            .copied()
+            .filter(|&k| all_lots[k].0 != ciu)
+            .collect();
+        near.sort_unstable();
+        near.dedup();
+        let foreign: Vec<GPoly<f64>> = near.iter().map(|&k| to_m(&all_lots[k].1)).collect();
+        let public = foreign.iter().fold(strip, |acc, f| acc.difference(f));
+        let mut covers = Vec::new();
+        let mut gates = Vec::new();
+        let mut kept: Vec<GPoly<f64>> = Vec::new();
+        for piece in &public.0 {
+            let piece = &GPoly::new(GLine::from(clean_ring(&piece.exterior().0)), vec![]);
+            if piece.unsigned_area() < FRONT_MIN_PIECE_M2 {
+                continue;
+            }
+            kept.push(piece.clone());
+            covers.push(piece.exterior().0.iter().map(back).collect::<Vec<_>>());
+            // Arestas da faixa longe da linha do lote e de lote alheio: o
+            // lado da rua.
+            let is_front = |p: Coord<f64>| {
+                dist_to_ring(&l.exterior().0, p) > FRONT_GATE_MIN_DIST_M
+                    && foreign
+                        .iter()
+                        .all(|f| dist_to_ring(&f.exterior().0, p) > FRONT_GATE_MIN_DIST_M)
+            };
+            let mut run: Vec<[f64; 2]> = Vec::new();
+            for w in piece.exterior().0.windows(2) {
+                let mid = Coord {
+                    x: (w[0].x + w[1].x) / 2.0,
+                    y: (w[0].y + w[1].y) / 2.0,
+                };
+                if is_front(mid) {
+                    if run.is_empty() {
+                        run.push(back(&w[0]));
+                    }
+                    run.push(back(&w[1]));
+                } else if run.len() >= 2 {
+                    gates.push(std::mem::take(&mut run));
+                } else {
+                    run.clear();
+                }
+            }
+            if run.len() >= 2 {
+                gates.push(run);
+            }
+        }
+        if covers.is_empty() {
+            continue;
+        }
+        // O prédio é a planta menos os pedaços que viraram frente (os que
+        // caíam em lote alheio continuam nele).
+        let core = kept
+            .iter()
+            .fold(geo::MultiPolygon::new(vec![b.clone()]), |acc, k| {
+                acc.difference(k)
+            });
+        let Some(main) = core
+            .0
+            .iter()
+            .max_by(|a, b| a.unsigned_area().total_cmp(&b.unsigned_area()))
+        else {
+            continue;
+        };
+        if main.unsigned_area() < 0.5 * area || !main.interiors().is_empty() {
+            continue;
+        }
+        let core_ring = clean_ring(&main.exterior().0).iter().map(back).collect();
+        out.insert(
+            i,
+            FrontSplit {
+                core: core_ring,
+                covers,
+                gates,
+            },
+        );
+    }
+    out
+}
+
 /// Provedor de Dados Governamentais via GeoJSON.
 /// Lê arquivos locais .geojson, aplica o Rosetta Stone para traduzir atributos do GDF para OSM,
 /// e projeta as geometrias (WGS84) para a malha Voxel do Minecraft com escala controlada.
@@ -708,6 +995,7 @@ impl DataProvider for GeoJsonProvider {
         // construído (área × pavimentos) do bairro.
         let duplicates = duplicate_features(feature_array);
         let plan = plan_projections(feature_array, &duplicates);
+        let fronts = plan_front_splits(feature_array, &duplicates);
         let (mut envelopes_replaced, mut parts_emitted, mut bases_emitted) =
             (0usize, 0usize, 0usize);
 
@@ -732,7 +1020,16 @@ impl DataProvider for GeoJsonProvider {
                 continue;
             }
 
-            let geom_obj = geometry_json.unwrap();
+            // Casa com frente de lote (`plan_front_splits`): o prédio é a parte
+            // dentro do lote; a faixa da frente sai depois, como cobertura.
+            let core_geom;
+            let geom_obj = match fronts.get(&feat_idx) {
+                Some(f) => {
+                    core_geom = serde_json::json!({"type": "Polygon", "coordinates": [f.core]});
+                    &core_geom
+                }
+                None => geometry_json.unwrap(),
+            };
 
             // 🚨 CORREÇÃO CRÍTICA: Extração pura de valor JSON para str sem tipagem forçada em inferência de closure.
             let geom_type = geom_obj.get("type").and_then(|t| t.as_str()).unwrap_or("");
@@ -896,6 +1193,79 @@ impl DataProvider for GeoJsonProvider {
             parts_emitted += usize::from(is_part);
             envelopes_replaced += usize::from(is_ghost);
             bases_emitted += usize::from(is_base);
+        }
+
+        // Frentes de lote: cobertura sobre pilares + grade no lado da rua.
+        let (mut covers_emitted, mut gates_emitted) = (0usize, 0usize);
+        let mut fronts_sorted: Vec<(&usize, &FrontSplit)> = fronts.iter().collect();
+        fronts_sorted.sort_by_key(|(i, _)| **i);
+        for (&owner, f) in fronts_sorted {
+            let seed = style_seed_for(owner);
+            let shapes = f
+                .covers
+                .iter()
+                .map(|r| (true, r))
+                .chain(f.gates.iter().map(|r| (false, r)));
+            for (is_cover, pts_ll) in shapes {
+                let mut is_completely_outside = true;
+                let mut pts: Vec<XZPoint> = pts_ll
+                    .iter()
+                    .filter_map(|p| {
+                        Self::parse_coord(
+                            &serde_json::json!(p),
+                            bbox,
+                            &transformer,
+                            &mut is_completely_outside,
+                        )
+                    })
+                    .collect();
+                if is_completely_outside || pts.len() < 2 {
+                    continue;
+                }
+                let mut tags: HashMap<String, String> = HashMap::new();
+                tags.insert("source".to_string(), "GDF_GeoJSON".to_string());
+                let geometry = if is_cover {
+                    if pts.first() != pts.last() {
+                        let first = pts[0];
+                        pts.push(first);
+                    }
+                    if pts.len() < 4 {
+                        continue;
+                    }
+                    tags.insert("building".to_string(), "roof".to_string());
+                    tags.insert("gdf:geometria".to_string(), "frente".to_string());
+                    tags.insert(
+                        crate::element_processing::buildings::STYLE_SEED_TAG.to_string(),
+                        seed.clone(),
+                    );
+                    covers_emitted += 1;
+                    GeometryType::Polygon(pts)
+                } else {
+                    tags.insert("barrier".to_string(), "fence".to_string());
+                    tags.insert("fence_type".to_string(), "railing".to_string());
+                    tags.insert("gdf:geometria".to_string(), "portao".to_string());
+                    gates_emitted += 1;
+                    GeometryType::LineString(pts)
+                };
+                let group = crate::providers::semantic_group_from_tags(&tags);
+                features.push(Feature::new(
+                    next_id,
+                    group,
+                    tags,
+                    geometry,
+                    "GDF_GeoJSON".to_string(),
+                    self.priority,
+                ));
+                next_id += 1;
+            }
+        }
+        if !fronts.is_empty() {
+            println!(
+                "[INFO] Frente de lote: {} casa(s) com garagem coberta na frente ({} cobertura(s), {} trecho(s) de portão/grade).",
+                fronts.len(),
+                covers_emitted,
+                gates_emitted
+            );
         }
 
         features.shrink_to_fit();
@@ -1094,6 +1464,146 @@ mod tests {
                 (Some("1".into()), Some("3".into())),
                 (Some("11".into()), Some("12".into()))
             ]
+        );
+    }
+
+    /// Casa que passa 2 m da frente do lote (10 × 20 m): a casa fica com a
+    /// parte dentro do lote, a faixa vira cobertura e a aresta externa da
+    /// faixa, grade. Sobrado de 3+ pavimentos e lote ausente não mudam.
+    #[test]
+    fn front_strip_becomes_cover_and_gate() {
+        // graus por metro perto de −15,83°
+        let (mx, my) = (
+            1.0 / (111_320.0 * 15.83f64.to_radians().cos()),
+            1.0 / 110_574.0,
+        );
+        let (lon0, lat0) = (-47.98, -15.83);
+        let rect = |x0: f64, y0: f64, x1: f64, y1: f64| {
+            json!([[
+                [lon0 + x0 * mx, lat0 + y0 * my],
+                [lon0 + x1 * mx, lat0 + y0 * my],
+                [lon0 + x1 * mx, lat0 + y1 * my],
+                [lon0 + x0 * mx, lat0 + y1 * my],
+                [lon0 + x0 * mx, lat0 + y0 * my]
+            ]])
+        };
+        let feat = |props: Value, coords: Value| {
+            json!({"type": "Feature", "properties": props,
+            "geometry": {"type": "Polygon", "coordinates": coords}})
+        };
+        let arr = vec![
+            feat(
+                json!({"_gdf_layer": "lotes", "pu_ciu": "L"}),
+                rect(0.0, 0.0, 10.0, 20.0),
+            ),
+            feat(
+                json!({"_gdf_layer": "edificacao", "ed_ciu": "L", "ed_num_pav": 1}),
+                rect(1.0, 8.0, 9.0, 22.0),
+            ),
+            feat(
+                json!({"_gdf_layer": "edificacao", "ed_ciu": "L", "ed_num_pav": 4}),
+                rect(1.0, 8.0, 9.0, 22.0),
+            ),
+            feat(
+                json!({"_gdf_layer": "edificacao", "ed_ciu": "X", "ed_num_pav": 1}),
+                rect(1.0, 8.0, 9.0, 22.0),
+            ),
+        ];
+        let plan = plan_front_splits(&arr, &HashSet::new());
+        assert_eq!(plan.len(), 1, "só a casa térrea do lote L");
+        let f = &plan[&1];
+        assert_eq!(f.covers.len(), 1);
+        let ys: Vec<f64> = f.core.iter().map(|p| (p[1] - lat0) / my).collect();
+        assert!(
+            ys.iter().all(|&y| y <= 20.0 + 1e-6),
+            "casa dentro do lote: {ys:?}"
+        );
+        // A grade corre na aresta externa (y = 22), não na linha do lote (y = 20).
+        assert!(!f.gates.is_empty());
+        assert!(f
+            .gates
+            .iter()
+            .flatten()
+            .any(|p| ((p[1] - lat0) / my - 22.0).abs() < 1e-3));
+
+        // Casa que passa também da divisa lateral (x = 10) para o lote do
+        // vizinho: o filete lateral é desalinhamento e fica na casa; só a
+        // frente sobre área pública vira cobertura, sem grade na divisa.
+        let arr = vec![
+            feat(
+                json!({"_gdf_layer": "lotes", "pu_ciu": "L"}),
+                rect(0.0, 0.0, 10.0, 20.0),
+            ),
+            feat(
+                json!({"_gdf_layer": "lotes", "pu_ciu": "N"}),
+                rect(10.0, 0.0, 20.0, 20.0),
+            ),
+            feat(
+                json!({"_gdf_layer": "edificacao", "ed_ciu": "L", "ed_num_pav": 1}),
+                rect(1.0, 8.0, 11.0, 22.0),
+            ),
+        ];
+        let plan = plan_front_splits(&arr, &HashSet::new());
+        let f = &plan[&2];
+        let core_x: Vec<f64> = f.core.iter().map(|p| (p[0] - lon0) / mx).collect();
+        assert!(
+            core_x.iter().any(|&x| (x - 11.0).abs() < 1e-3),
+            "o filete no lote vizinho fica na casa: {core_x:?}"
+        );
+        let cover_y: Vec<f64> = f
+            .covers
+            .iter()
+            .flatten()
+            .map(|p| (p[1] - lat0) / my)
+            .collect();
+        assert!(
+            cover_y.iter().all(|&y| y >= 20.0 - 1e-6),
+            "cobertura só na frente: {cover_y:?}"
+        );
+        assert!(f
+            .gates
+            .iter()
+            .flatten()
+            .all(|p| (p[1] - lat0) / my >= 20.0 - 1e-6));
+    }
+
+    /// O espigão `(0,0) → (−3,4; 9,4) → (0,0)` que a diferença booleana deixou
+    /// no núcleo da casa 00152I2B0472 (QE 28) sai, e a lasca de 1 cm junto ao
+    /// canto também; a área quase não muda.
+    #[test]
+    fn clean_ring_drops_spikes_and_repeats() {
+        let c = |x: f64, y: f64| geo::Coord { x, y };
+        let ring = vec![
+            c(-0.0, 0.0),
+            c(-3.4, 9.4),
+            c(0.0, -0.0),
+            c(0.1, 0.0),
+            c(10.3, 3.5),
+            c(9.0, 12.0),
+            c(-1.1, 10.2),
+            c(1.9, 1.4),
+            c(2.1, 0.7),
+            c(0.1, 0.0),
+            c(-0.0, 0.0),
+        ];
+        let out = clean_ring(&ring);
+        assert_eq!(out.first(), out.last(), "anel fechado");
+        assert!(
+            out.iter().all(|p| p.x > -1.2),
+            "o espigão até x = −3,4 sai: {out:?}"
+        );
+        let area = |r: &[geo::Coord<f64>]| {
+            r.windows(2)
+                .map(|w| w[0].x * w[1].y - w[1].x * w[0].y)
+                .sum::<f64>()
+                .abs()
+                / 2.0
+        };
+        assert!(
+            (area(&out) - area(&ring)).abs() < 0.1,
+            "{} × {}: {out:?}",
+            area(&out),
+            area(&ring)
         );
     }
 

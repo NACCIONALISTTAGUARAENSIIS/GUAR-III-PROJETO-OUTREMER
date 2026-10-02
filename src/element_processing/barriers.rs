@@ -29,6 +29,10 @@ const URBAN_CLASH_BLACKLIST: &[Block] = &[
 
 pub fn generate_barriers(editor: &mut WorldEditor, element: &ProcessedElement) {
     let mut barrier_material: Block = COBBLESTONE_WALL;
+    let is_front_gate = element
+        .tags()
+        .get("gdf:geometria")
+        .is_some_and(|v| v == "portao");
     let mut barrier_height: f64 = 2.0;
 
     // Flags de Tipologia Arquitet�nica do DF
@@ -259,13 +263,39 @@ pub fn generate_barriers(editor: &mut WorldEditor, element: &ProcessedElement) {
                 let avg_ground_y = (local_y_sum as f64 / count as f64).round() as i32;
 
                 // Culling de Intersec��o: Se bateu num asfalto monumental ou �gua, pula.
-                if editor.check_for_block_absolute(
+                // O andesito só barra o muro quando é calçada de VIA: o mesmo
+                // bloco é o piso do quintal (chão urbano, piso de lote), onde
+                // ficam justamente os muros e portões. Barrando sempre, 64%
+                // do traçado das cercas/muros do cadastro sobre andesito sumia
+                // (e todas as grades das garagens da frente dos lotes).
+                let yard_paving = editor.check_for_block_absolute(
                     bx,
                     exact_ground_y,
                     bz,
-                    Some(URBAN_CLASH_BLACKLIST),
+                    Some(&[POLISHED_ANDESITE]),
                     None,
-                ) {
+                ) && !editor.is_road_written_surface(bx, bz);
+                // Portão da frente de lote (`geojson_provider::plan_front_splits`):
+                // fica na frente da ocupação, que a calçada de 2 blocos da via
+                // (escala de roleplay) cobre; só o leito da via o barra.
+                let front_gate = is_front_gate
+                    && !editor.check_for_block_absolute(
+                        bx,
+                        exact_ground_y,
+                        bz,
+                        Some(&[BLACK_CONCRETE, POLISHED_BASALT, YELLOW_CONCRETE, WATER]),
+                        None,
+                    );
+                if !yard_paving
+                    && !front_gate
+                    && editor.check_for_block_absolute(
+                        bx,
+                        exact_ground_y,
+                        bz,
+                        Some(URBAN_CLASH_BLACKLIST),
+                        None,
+                    )
+                {
                     continue;
                 }
 

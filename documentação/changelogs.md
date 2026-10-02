@@ -1,5 +1,27 @@
 ATENÇÃO: aqui serão dispostos todos os changelogs, tudo o que foi mudado, por que, razão etc de forma extremamente documentada
 
+## 2026-10-02 — Frente dos lotes: garagem coberta atrás da grade
+
+Detalhes em `docs/QUALIDADE_GERACAO.md` (§59).
+
+1. **Frente de lote** (`geojson_provider.rs`, `plan_front_splits`): nas casas
+   e sobrados exatos do GDF cuja planta passa do lote, a faixa sobre área
+   pública (calçada, recuo) deixa de ser cômodo com parede e janela na
+   calçada. Vira cobertura sobre pilares (telha da casa) com grade de ferro
+   na aresta da rua; a casa fica com a parte dentro do lote. O que cai em
+   lote de outro CIU (35% dos pedaços da faixa: desalinhamento ou casa sobre
+   dois lotes) continua no prédio, e aresta junto a lote alheio não vira
+   grade. No Guará: 8.107 casas, 8.379 coberturas, 12.656 trechos de grade.
+2. **Anéis limpos** (`clean_ring`): a diferença booleana deixava espigões
+   de área zero no núcleo da casa, e o rasterizador desenhava a fachada
+   antiga de novo, rente ao asfalto, por cima do portão. Colunas de portão
+   com grade no recorte da QE 28: 46% → 71%; o maior resíduo é muro do
+   cadastro já na mesma linha.
+3. **Muros em quintal pavimentado** (`barriers.rs`,
+   `WorldEditor::is_road_written_surface`): o andesito polido só barra
+   cerca e muro quando é calçada de via, não piso de quintal. O portão da
+   frente só é barrado pelo leito da via.
+
 ## 2026-10-02 — Pisos em manchas e vias de terra observadas
 
 Detalhes em `docs/QUALIDADE_GERACAO.md` (Parte XII, §56–§57).
