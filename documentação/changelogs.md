@@ -1,5 +1,17 @@
 ATENÇÃO: aqui serão dispostos todos os changelogs, tudo o que foi mudado, por que, razão etc de forma extremamente documentada
 
+## 2026-10-02 — Eixo recentrado entre as calçadas
+
+Detalhes em `docs/QUALIDADE_GERACAO.md` (§63).
+
+- `geojson_provider::measured_road_widths` também mede o desvio do eixo em
+  relação ao meio do vão entre as calçadas do cadastro. Entre 0,5 e 3 m, o
+  eixo é deslocado para o meio (369 eixos). Descentramento do asfalto no
+  mundo: mediana 0,50 → 0,45 m, p90 2,40 → 2,17 m; muros do cadastro com
+  barreira 89,5% → 90,5%.
+- Limite: via com bolsões alternados (largura variável) continua com
+  largura e eixo únicos.
+
 ## 2026-10-02 — Largura das ruas medida no cadastro; muros do cadastro sobre a calçada
 
 Detalhes em `docs/QUALIDADE_GERACAO.md` (§62).

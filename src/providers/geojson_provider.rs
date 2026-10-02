@@ -629,6 +629,18 @@ const ROAD_WIDTH_STEP_M: f64 = 10.0;
 const ROAD_WIDTH_RANGE_M: (f64, f64) = (3.0, 20.0);
 /// Amostras válidas mínimas por eixo.
 const ROAD_WIDTH_MIN_SAMPLES: usize = 2;
+/// Desvio (m) do eixo em relação ao meio do vão entre as calçadas a partir do
+/// qual o eixo é recentrado, e o máximo aceito (acima disso, a medida não é
+/// confiável: rua sem calçada de um lado, praça).
+const ROAD_RECENTER_RANGE_M: (f64, f64) = (0.5, 3.0);
+
+/// Leito medido de um eixo de arruamento (`measured_road_widths`).
+struct RoadFit {
+    /// Largura (m) do vão entre as calçadas.
+    width: f64,
+    /// Geometria do eixo deslocada para o meio do vão, quando estava fora.
+    recentered: Option<Value>,
+}
 
 /// Largura do leito de cada eixo de arruamento do GDF, medida entre as
 /// calçadas do próprio cadastro (camada Calçadas com `calcada = Sim`): em
@@ -639,7 +651,14 @@ const ROAD_WIDTH_MIN_SAMPLES: usize = 2;
 /// mas p25 de 7,0 m e p75 de 11,1 m (a rua da SRIA II QE 17 tem ~9 m, com
 /// estacionamento junto à guia). Pista dupla (`nrpistas = 2`) fica de fora:
 /// o vão entre as calçadas inclui o canteiro.
-fn measured_road_widths(feature_array: &[Value], skip: &HashSet<usize>) -> HashMap<usize, f64> {
+///
+/// O mesmo raio dá o desvio do eixo em relação ao meio do vão: em 14,5% dos
+/// eixos medidos ele passa de 1,5 m (mediana 0,11 m). Na SRIA II QE 17 a
+/// pista saía 2 blocos para um lado, a calçada do cadastro caía sobre o
+/// asfalto, e a guia e o passeio da via ficavam atrás dos portões. O eixo
+/// desviado entre `ROAD_RECENTER_RANGE_M` é deslocado, por inteiro, para o
+/// meio do vão.
+fn measured_road_widths(feature_array: &[Value], skip: &HashSet<usize>) -> HashMap<usize, RoadFit> {
     type Seg = ([f64; 2], [f64; 2]);
     let (lon0, lat0) = (-47.97, -15.83);
     let kx = 111_320.0 * f64::to_radians(lat0).cos();
@@ -650,6 +669,7 @@ fn measured_road_widths(feature_array: &[Value], skip: &HashSet<usize>) -> HashM
             (c.get(1)?.as_f64()? - lat0) * ky,
         ])
     };
+    let to_ll = |p: [f64; 2]| serde_json::json!([p[0] / kx + lon0, p[1] / ky + lat0]);
     const CELL: f64 = 30.0;
     let cell = |p: [f64; 2]| ((p[0] / CELL).floor() as i64, (p[1] / CELL).floor() as i64);
     let mut grid: HashMap<(i64, i64), Vec<Seg>> = HashMap::new();
@@ -740,6 +760,7 @@ fn measured_road_widths(feature_array: &[Value], skip: &HashSet<usize>) -> HashM
             _ => continue,
         };
         let mut samples = Vec::new();
+        let mut offsets = Vec::new();
         for line in &lines {
             let pts: Vec<[f64; 2]> = line
                 .as_array()
@@ -762,6 +783,8 @@ fn measured_road_widths(feature_array: &[Value], skip: &HashSet<usize>) -> HashM
                         let width = l + r;
                         if (ROAD_WIDTH_RANGE_M.0..=ROAD_WIDTH_RANGE_M.1).contains(&width) {
                             samples.push(width);
+                            // Positivo: o meio do vão fica à esquerda do eixo.
+                            offsets.push((l - r) / 2.0);
                         }
                     }
                 }
@@ -769,7 +792,64 @@ fn measured_road_widths(feature_array: &[Value], skip: &HashSet<usize>) -> HashM
         }
         if samples.len() >= ROAD_WIDTH_MIN_SAMPLES {
             samples.sort_by(f64::total_cmp);
-            out.insert(i, samples[samples.len() / 2]);
+            offsets.sort_by(f64::total_cmp);
+            let off = offsets[offsets.len() / 2];
+            let recentered = (ROAD_RECENTER_RANGE_M.0..=ROAD_RECENTER_RANGE_M.1)
+                .contains(&off.abs())
+                .then(|| {
+                    let shifted: Vec<Value> = lines
+                        .iter()
+                        .map(|line| {
+                            let pts: Vec<[f64; 2]> = line
+                                .as_array()
+                                .into_iter()
+                                .flatten()
+                                .filter_map(to_m)
+                                .collect();
+                            let normal = |a: [f64; 2], b: [f64; 2]| {
+                                let len = (b[0] - a[0]).hypot(b[1] - a[1]).max(1e-9);
+                                [-(b[1] - a[1]) / len, (b[0] - a[0]) / len]
+                            };
+                            let n = pts.len();
+                            Value::Array(
+                                (0..n)
+                                    .map(|k| {
+                                        // Normal do vértice: média das normais
+                                        // dos segmentos vizinhos.
+                                        let mut nv = [0.0, 0.0];
+                                        if k > 0 {
+                                            let m = normal(pts[k - 1], pts[k]);
+                                            nv = [nv[0] + m[0], nv[1] + m[1]];
+                                        }
+                                        if k + 1 < n {
+                                            let m = normal(pts[k], pts[k + 1]);
+                                            nv = [nv[0] + m[0], nv[1] + m[1]];
+                                        }
+                                        let len = nv[0].hypot(nv[1]).max(1e-9);
+                                        to_ll([
+                                            pts[k][0] + nv[0] / len * off,
+                                            pts[k][1] + nv[1] / len * off,
+                                        ])
+                                    })
+                                    .collect(),
+                            )
+                        })
+                        .collect();
+                    match g.get("type").and_then(Value::as_str) {
+                        Some("LineString") => serde_json::json!({
+                            "type": "LineString",
+                            "coordinates": shifted.into_iter().next().unwrap_or(Value::Null)
+                        }),
+                        _ => serde_json::json!({"type": "MultiLineString", "coordinates": shifted}),
+                    }
+                });
+            out.insert(
+                i,
+                RoadFit {
+                    width: samples[samples.len() / 2],
+                    recentered,
+                },
+            );
         }
     }
     out
@@ -1154,8 +1234,9 @@ impl DataProvider for GeoJsonProvider {
         let road_widths = measured_road_widths(feature_array, &duplicates);
         if !road_widths.is_empty() {
             println!(
-                "[INFO] Leito medido entre as calçadas do cadastro: {} eixo(s) de arruamento.",
-                road_widths.len()
+                "[INFO] Leito medido entre as calçadas do cadastro: {} eixo(s) de arruamento ({} recentrado(s) no vão).",
+                road_widths.len(),
+                road_widths.values().filter(|f| f.recentered.is_some()).count()
             );
         }
         let (mut envelopes_replaced, mut parts_emitted, mut bases_emitted) =
@@ -1190,7 +1271,14 @@ impl DataProvider for GeoJsonProvider {
                     core_geom = serde_json::json!({"type": "Polygon", "coordinates": [f.core]});
                     &core_geom
                 }
-                None => geometry_json.unwrap(),
+                // Eixo recentrado entre as calçadas (`measured_road_widths`).
+                None => match road_widths
+                    .get(&feat_idx)
+                    .and_then(|f| f.recentered.as_ref())
+                {
+                    Some(g) => g,
+                    None => geometry_json.unwrap(),
+                },
             };
 
             // 🚨 CORREÇÃO CRÍTICA: Extração pura de valor JSON para str sem tipagem forçada em inferência de closure.
@@ -1199,7 +1287,7 @@ impl DataProvider for GeoJsonProvider {
             let coords = geom_obj.get("coordinates").unwrap_or(&Value::Null);
 
             let mut tags = Self::translate_attributes(properties);
-            if let Some(w) = road_widths.get(&feat_idx) {
+            if let Some(w) = road_widths.get(&feat_idx).map(|f| f.width) {
                 // Leito medido entre as calçadas do cadastro
                 // (`measured_road_widths`): vale mais que o número de faixas.
                 tags.insert("width".to_string(), format!("{w:.1}"));
@@ -1802,14 +1890,28 @@ mod tests {
         let arr = vec![
             sidewalk(-2.0, 0.0),
             sidewalk(7.3, 9.3),
-            axis(3.0, 1),
-            axis(3.0, 2),
+            axis(3.4, 1),
+            axis(3.4, 2),
             axis(60.0, 1),
         ];
         let w = measured_road_widths(&arr, &HashSet::new());
-        assert!((w[&2] - 7.3).abs() < 0.05, "{w:?}");
+        assert!((w[&2].width - 7.3).abs() < 0.05);
         assert!(!w.contains_key(&3), "pista dupla");
         assert!(!w.contains_key(&4), "sem calçada por perto");
+        // O eixo em y = 3,4 está 0,25 m fora do meio (3,65): abaixo do limiar,
+        // fica onde está.
+        assert!(w[&2].recentered.is_none());
+        // Eixo em y = 1,5 (2,15 m fora): vai para o meio do vão.
+        let arr = vec![sidewalk(-2.0, 0.0), sidewalk(7.3, 9.3), axis(1.5, 1)];
+        let w = measured_road_widths(&arr, &HashSet::new());
+        let g = w[&2].recentered.as_ref().expect("recentrado");
+        let ys: Vec<f64> = g["coordinates"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|c| (c[1].as_f64().unwrap() - lat0) / my)
+            .collect();
+        assert!(ys.iter().all(|y| (y - 3.65).abs() < 0.05), "{ys:?}");
     }
 
     /// O serviço do GDF devolve algumas feições em dobro: a cópia (mesma

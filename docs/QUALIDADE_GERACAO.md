@@ -2629,3 +2629,38 @@ Os 131 trechos sobre asfalto continuam barrados (8,4%). Defeitos: `buraco`
 (191 e 184, mais 1 ignorado; testes novos
 `road_width_is_measured_between_sidewalks` e
 `urban_street_width_is_only_the_lanes`). Gerações v44 e v45.
+
+## 63. Eixo recentrado entre as calçadas
+
+**Diferença.** Com a largura medida (§62), a QE 17 ainda tinha a pista 2
+blocos para um lado. A calçada do cadastro, desenhada depois, caía sobre o
+asfalto, e a guia e o passeio da via ficavam atrás dos portões. Havia uma
+única via ali (OSM e eixo do GDF conflatados). Era o eixo do GDF fora do
+meio do vão entre as calçadas do próprio cadastro.
+
+**Medida.** Os mesmos raios de `measured_road_widths` dão o desvio do eixo
+em relação ao meio do vão. Nos 1.750 eixos medidos: mediana de 0,11 m, p75
+de 0,61 m, p90 de 2,29 m; 14,5% dos eixos estão a 1,5 m ou mais (2 blocos).
+
+**Correção.** Quando o desvio mediano do eixo fica entre 0,5 e 3 m
+(`ROAD_RECENTER_RANGE_M`; acima disso a medida não é confiável), o eixo
+inteiro é deslocado para o meio do vão, vértice a vértice, pela média das
+normais dos segmentos vizinhos.
+
+**Resultado (v46).** 369 eixos recentrados. Pelo `road_width_check.py`
+(ruas de 2 faixas, n = 186), a distância entre o meio do asfalto e o meio
+do vão cai de mediana 0,50 m e p90 2,40 m para mediana 0,45 m e p90
+2,17 m. Muros do cadastro com barreira: 89,5% → 90,5%. Defeitos: `buraco`
+1.488, `tronco_em_piso` 75, `piso_flutuando` 234.356.
+
+**Limite.** A própria QE 17 não muda. O eixo 78184 tem 7,0 m de vão no meio
+e 12 m nas pontas, com o alargamento alternando de lado (desvio −2,4 m numa
+ponta, +2,4 m na outra): são bolsões junto à guia. A mediana do eixo dá
+desvio quase zero. Via de largura variável pediria largura e desvio por
+trecho, e o pincel da via (`highways.rs`) só desenha largura constante.
+
+## Validação do §63
+
+`cargo fmt --check`; `clippy -D warnings` nos dois modos; `cargo test`
+(191 e 184, mais 1 ignorado; `road_width_is_measured_between_sidewalks`
+agora cobre o recentramento). Geração v46.
