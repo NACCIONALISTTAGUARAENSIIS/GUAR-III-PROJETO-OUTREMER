@@ -2182,7 +2182,8 @@ Nos Street View de comércio (Polo de Moda, SIA, QE 20), nenhuma regressão.
 
 **Google Earth / Maps, de novo.** Numa aba nova, a captura de tela voltou a
 travar no WebGL do mapa (renderizador sem resposta em 30 s). A rodada seguiu
-com a ortofoto e as camadas do GDF.
+com a ortofoto e as camadas do GDF. (Solução encontrada depois: o modo leve do Google Maps, `?force=lite`,
+usa mosaico 2D sem WebGL, e a captura funciona.)
 
 # Parte XII — Pisos em manchas e vias de terra observadas
 
@@ -2256,10 +2257,16 @@ entre lotes, via particular de terra junto a um campo). Entraram no
 controle só porque o critério da análise exigia 80% do traçado longe de um
 eixo do GDF.
 
-**Resíduo.** A diagonal da Quadra 1 do Park Way (ponto 5 da vista de cima)
-continua asfalto: o traçado do OSM (way 142117204) corre ao lado da rua
-visível, sobre as copas (1,3% de solo na faixa). Deslocamento de traçado,
-não regra.
+**Resíduo: conflito entre cadastro e imagem.** A diagonal da Quadra 1 do
+Park Way (ponto 5 da vista de cima; OSM way 319313052, ~1,2 km) continua
+asfalto. A primeira explicação (traçado do OSM deslocado) estava errada:
+um diagnóstico no motor mostrou que a via do OSM nem chega ao gerador. No
+merge, ela é fundida aos eixos do arruamento do GDF que correm por ela, e
+o eixo do GDF diz **"Pavimentado, Logradouro"**. A ortofoto de 2021 e o
+satélite do Google Maps (2026, conferido no modo leve, `force=lite`)
+mostram terra vermelha. A imagem não pode vencer um eixo oficial
+"Pavimentado": é exatamente o caso do asfalto empoeirado, que a foto
+também classifica como solo. Fica o cadastro.
 
 ## Validação da Parte XII
 
