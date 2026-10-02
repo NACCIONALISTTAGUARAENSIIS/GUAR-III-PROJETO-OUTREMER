@@ -1,5 +1,21 @@
 ATENÇÃO: aqui serão dispostos todos os changelogs, tudo o que foi mudado, por que, razão etc de forma extremamente documentada
 
+## 2026-10-02 — Largura das ruas medida no cadastro; muros do cadastro sobre a calçada
+
+Detalhes em `docs/QUALIDADE_GERACAO.md` (§62).
+
+1. **Largura medida** (`geojson_provider::measured_road_widths`): a largura
+   do leito de cada eixo do GDF é medida entre as calçadas do cadastro e
+   vai para `width` (1.750 eixos). Nas ruas de 2 faixas, o erro absoluto
+   mediano da largura de asfalto cai de 2,3 m para 0,9 m.
+2. **`width` sem o bloco a mais** (`highways.rs`): a pista tem `w × 1,33`
+   blocos. Sem medida, rua urbana usa só as faixas de 3,5 m
+   (`urban_lanes_to_half_width`), sem o acostamento da fórmula das pontes.
+3. **Muros do cadastro** (`barriers.rs`): barreira do GDF só é barrada pelo
+   leito da via ou pela água. Muros com barreira: 86,6% → 89,5%.
+4. **Tentativa rejeitada:** impedir o passeio da via dentro de lotes do GDF.
+   Os lotes incluem áreas públicas: a regra cortava um caminho de praça.
+
 ## 2026-10-02 — Mata de galeria e árvores de praça
 
 Detalhes em `docs/QUALIDADE_GERACAO.md` (Parte XIII, §60–§61).

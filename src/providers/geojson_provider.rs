@@ -620,6 +620,161 @@ fn plan_front_splits(feature_array: &[Value], skip: &HashSet<usize>) -> HashMap<
     out
 }
 
+/// Alcance (m) do raio lançado do eixo até a calçada de cada lado.
+const ROAD_WIDTH_RAY_M: f64 = 15.0;
+/// Espaçamento (m) entre as amostras de largura ao longo do eixo.
+const ROAD_WIDTH_STEP_M: f64 = 10.0;
+/// Largura (m) aceitável do leito medido; fora disso a amostra é descartada
+/// (o raio passou pela calçada de outra rua ou por um vão da camada).
+const ROAD_WIDTH_RANGE_M: (f64, f64) = (3.0, 20.0);
+/// Amostras válidas mínimas por eixo.
+const ROAD_WIDTH_MIN_SAMPLES: usize = 2;
+
+/// Largura do leito de cada eixo de arruamento do GDF, medida entre as
+/// calçadas do próprio cadastro (camada Calçadas com `calcada = Sim`): em
+/// pontos a cada `ROAD_WIDTH_STEP_M` do eixo, raios perpendiculares até a
+/// borda da calçada de cada lado; a largura é a mediana das amostras em que
+/// os dois lados acharam calçada. O número de faixas não dá a largura: nas
+/// ruas de 2 faixas do Guará o leito entre calçadas tem mediana de 7,3 m,
+/// mas p25 de 7,0 m e p75 de 11,1 m (a rua da SRIA II QE 17 tem ~9 m, com
+/// estacionamento junto à guia). Pista dupla (`nrpistas = 2`) fica de fora:
+/// o vão entre as calçadas inclui o canteiro.
+fn measured_road_widths(feature_array: &[Value], skip: &HashSet<usize>) -> HashMap<usize, f64> {
+    type Seg = ([f64; 2], [f64; 2]);
+    let (lon0, lat0) = (-47.97, -15.83);
+    let kx = 111_320.0 * f64::to_radians(lat0).cos();
+    let ky = 110_574.0;
+    let to_m = |c: &Value| -> Option<[f64; 2]> {
+        Some([
+            (c.get(0)?.as_f64()? - lon0) * kx,
+            (c.get(1)?.as_f64()? - lat0) * ky,
+        ])
+    };
+    const CELL: f64 = 30.0;
+    let cell = |p: [f64; 2]| ((p[0] / CELL).floor() as i64, (p[1] / CELL).floor() as i64);
+    let mut grid: HashMap<(i64, i64), Vec<Seg>> = HashMap::new();
+    let polygons = |g: &Value| -> Vec<Value> {
+        match g.get("type").and_then(Value::as_str) {
+            Some("Polygon") => vec![g.get("coordinates").cloned().unwrap_or(Value::Null)],
+            Some("MultiPolygon") => g
+                .get("coordinates")
+                .and_then(Value::as_array)
+                .cloned()
+                .unwrap_or_default(),
+            _ => Vec::new(),
+        }
+    };
+    for (i, feat) in feature_array.iter().enumerate() {
+        let props = feat.get("properties").unwrap_or(&Value::Null);
+        if skip.contains(&i)
+            || str_prop(props, "_gdf_layer") != Some("calcadas")
+            || !str_prop(props, "calcada").is_some_and(|c| c.eq_ignore_ascii_case("sim"))
+        {
+            continue;
+        }
+        for poly in polygons(feat.get("geometry").unwrap_or(&Value::Null)) {
+            for ring in poly.as_array().into_iter().flatten() {
+                let pts: Vec<[f64; 2]> = ring
+                    .as_array()
+                    .into_iter()
+                    .flatten()
+                    .filter_map(to_m)
+                    .collect();
+                for w in pts.windows(2) {
+                    let (a, b) = (w[0], w[1]);
+                    let (c0, c1) = (cell(a), cell(b));
+                    for cx in c0.0.min(c1.0)..=c0.0.max(c1.0) {
+                        for cy in c0.1.min(c1.1)..=c0.1.max(c1.1) {
+                            grid.entry((cx, cy)).or_default().push((a, b));
+                        }
+                    }
+                }
+            }
+        }
+    }
+    if grid.is_empty() {
+        return HashMap::new();
+    }
+    // Distância ao longo do raio (p + t·d) até a borda de calçada mais próxima.
+    let ray = |p: [f64; 2], d: [f64; 2]| -> Option<f64> {
+        let mut best = f64::INFINITY;
+        let mut seen = HashSet::new();
+        let mut t = 0.0;
+        while t <= ROAD_WIDTH_RAY_M + CELL {
+            let c = cell([p[0] + d[0] * t, p[1] + d[1] * t]);
+            if seen.insert(c) {
+                for (a, b) in grid.get(&c).into_iter().flatten() {
+                    let (ex, ey) = (b[0] - a[0], b[1] - a[1]);
+                    let den = d[0] * ey - d[1] * ex;
+                    if den.abs() < 1e-12 {
+                        continue;
+                    }
+                    let s = ((a[0] - p[0]) * ey - (a[1] - p[1]) * ex) / den;
+                    let u = ((a[0] - p[0]) * d[1] - (a[1] - p[1]) * d[0]) / den;
+                    if s > 0.0 && (0.0..=1.0).contains(&u) {
+                        best = best.min(s);
+                    }
+                }
+            }
+            t += CELL / 3.0;
+        }
+        (best <= ROAD_WIDTH_RAY_M).then_some(best)
+    };
+    let mut out = HashMap::new();
+    for (i, feat) in feature_array.iter().enumerate() {
+        let props = feat.get("properties").unwrap_or(&Value::Null);
+        if skip.contains(&i)
+            || str_prop(props, "_gdf_layer") != Some("arruamento")
+            || int_prop(props, "nrpistas") == Some(2)
+        {
+            continue;
+        }
+        let g = feat.get("geometry").unwrap_or(&Value::Null);
+        let lines: Vec<Value> = match g.get("type").and_then(Value::as_str) {
+            Some("LineString") => vec![g.get("coordinates").cloned().unwrap_or(Value::Null)],
+            Some("MultiLineString") => g
+                .get("coordinates")
+                .and_then(Value::as_array)
+                .cloned()
+                .unwrap_or_default(),
+            _ => continue,
+        };
+        let mut samples = Vec::new();
+        for line in &lines {
+            let pts: Vec<[f64; 2]> = line
+                .as_array()
+                .into_iter()
+                .flatten()
+                .filter_map(to_m)
+                .collect();
+            for w in pts.windows(2) {
+                let (a, b) = (w[0], w[1]);
+                let len = (b[0] - a[0]).hypot(b[1] - a[1]);
+                if len < 1.0 {
+                    continue;
+                }
+                let d = [(b[0] - a[0]) / len, (b[1] - a[1]) / len];
+                let n = (len / ROAD_WIDTH_STEP_M).floor() as usize;
+                for k in 0..n.max(1) {
+                    let t = (k as f64 + 0.5) * len / n.max(1) as f64;
+                    let p = [a[0] + d[0] * t, a[1] + d[1] * t];
+                    if let (Some(l), Some(r)) = (ray(p, [-d[1], d[0]]), ray(p, [d[1], -d[0]])) {
+                        let width = l + r;
+                        if (ROAD_WIDTH_RANGE_M.0..=ROAD_WIDTH_RANGE_M.1).contains(&width) {
+                            samples.push(width);
+                        }
+                    }
+                }
+            }
+        }
+        if samples.len() >= ROAD_WIDTH_MIN_SAMPLES {
+            samples.sort_by(f64::total_cmp);
+            out.insert(i, samples[samples.len() / 2]);
+        }
+    }
+    out
+}
+
 /// Provedor de Dados Governamentais via GeoJSON.
 /// Lê arquivos locais .geojson, aplica o Rosetta Stone para traduzir atributos do GDF para OSM,
 /// e projeta as geometrias (WGS84) para a malha Voxel do Minecraft com escala controlada.
@@ -996,6 +1151,13 @@ impl DataProvider for GeoJsonProvider {
         let duplicates = duplicate_features(feature_array);
         let plan = plan_projections(feature_array, &duplicates);
         let fronts = plan_front_splits(feature_array, &duplicates);
+        let road_widths = measured_road_widths(feature_array, &duplicates);
+        if !road_widths.is_empty() {
+            println!(
+                "[INFO] Leito medido entre as calçadas do cadastro: {} eixo(s) de arruamento.",
+                road_widths.len()
+            );
+        }
         let (mut envelopes_replaced, mut parts_emitted, mut bases_emitted) =
             (0usize, 0usize, 0usize);
 
@@ -1037,6 +1199,12 @@ impl DataProvider for GeoJsonProvider {
             let coords = geom_obj.get("coordinates").unwrap_or(&Value::Null);
 
             let mut tags = Self::translate_attributes(properties);
+            if let Some(w) = road_widths.get(&feat_idx) {
+                // Leito medido entre as calçadas do cadastro
+                // (`measured_road_widths`): vale mais que o número de faixas.
+                tags.insert("width".to_string(), format!("{w:.1}"));
+                tags.insert("gdf:largura_entre_calcadas".to_string(), format!("{w:.1}"));
+            }
             if let Some((min_level, levels)) = part {
                 // A projeção é um pedaço do prédio dono: herda as tags dele
                 // (uso, categoria, nome) e a semente de estilo.
@@ -1605,6 +1773,43 @@ mod tests {
             area(&out),
             area(&ring)
         );
+    }
+
+    /// Eixo reto entre duas calçadas: a largura é o vão entre elas; pista
+    /// dupla e eixo sem calçada dos dois lados ficam sem largura.
+    #[test]
+    fn road_width_is_measured_between_sidewalks() {
+        let (mx, my) = (
+            1.0 / (111_320.0 * 15.83f64.to_radians().cos()),
+            1.0 / 110_574.0,
+        );
+        let (lon0, lat0) = (-47.98, -15.83);
+        let pt = |x: f64, y: f64| json!([lon0 + x * mx, lat0 + y * my]);
+        let rect = |x0: f64, y0: f64, x1: f64, y1: f64| {
+            json!([[pt(x0, y0), pt(x1, y0), pt(x1, y1), pt(x0, y1), pt(x0, y0)]])
+        };
+        let sidewalk = |y0: f64, y1: f64| {
+            json!({"type": "Feature",
+                "properties": {"_gdf_layer": "calcadas", "calcada": "Sim"},
+                "geometry": {"type": "Polygon", "coordinates": rect(0.0, y0, 100.0, y1)}})
+        };
+        let axis = |y: f64, pistas: i32| {
+            json!({"type": "Feature",
+                "properties": {"_gdf_layer": "arruamento", "nrfaixas": 2, "nrpistas": pistas},
+                "geometry": {"type": "LineString", "coordinates": [pt(5.0, y), pt(95.0, y)]}})
+        };
+        // Calçadas de 2 m com leito de 7,3 m entre elas (y = 0..7,3).
+        let arr = vec![
+            sidewalk(-2.0, 0.0),
+            sidewalk(7.3, 9.3),
+            axis(3.0, 1),
+            axis(3.0, 2),
+            axis(60.0, 1),
+        ];
+        let w = measured_road_widths(&arr, &HashSet::new());
+        assert!((w[&2] - 7.3).abs() < 0.05, "{w:?}");
+        assert!(!w.contains_key(&3), "pista dupla");
+        assert!(!w.contains_key(&4), "sem calçada por perto");
     }
 
     /// O serviço do GDF devolve algumas feições em dobro: a cópia (mesma

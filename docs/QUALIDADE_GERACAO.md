@@ -2548,3 +2548,84 @@ Varredura de defeitos do v43: `buraco` 1.500, `tronco_em_piso` 78,
 copa erguida) e v43 (+ covas de praça). A troca para a espécie urbana nas
 covas foi conferida só no recorte da praça, porque não muda cobertura nem
 defeitos.
+
+## 62. Largura do leito medida entre as calçadas do cadastro
+
+**Diferença.** Street View da SRIA II QE 17, Conjunto G (−15,83357,
+−47,97688): rua de conjunto asfaltada, com portões de grade e telhado de
+garagem logo atrás (o modelo do §59 visto em outro bairro), e calçada
+estreita entre o meio-fio e o portão. No mundo (v43), um lado tinha 5 blocos
+de calçada (2 da camada Calçadas + 3 gerados pela via), e no outro o passeio
+gerado pela via caía atrás do portão.
+
+**Hipótese rejeitada: passeio fora dos lotes.** Tentei impedir que a calçada
+gerada pela via (zona 3) entrasse em lote do GDF. No recorte da QE 17 ela
+barraria 1,8% das pinceladas da zona 3. Mas quase todas caíam num único lote
+grande, uma área verde pública atravessada por um caminho, visível na
+ortofoto. Os lotes do GDF incluem praças e áreas públicas, então "lote =
+terreno privado" é falso. Revertido.
+
+**Causa real: a largura.** O eixo do GDF (`nrfaixas = 2`, 216 dos 327 km do
+Guará) vira `lanes=2`, e a largura saía de `lanes_to_half_width`, a fórmula
+das pontes, com acostamento: 13 blocos (~9,8 m) de asfalto. O número de
+faixas não diz a largura. Medido entre as calçadas do próprio cadastro, o
+leito das ruas de 2 faixas tem mediana de 7,3 m, p25 de 7,0 m e p75 de
+11,1 m; a QE 17 tem ~9 m, com estacionamento junto à guia (confirmado na
+ortofoto, ~12 blocos).
+
+**Correção.**
+
+- `geojson_provider::measured_road_widths`: em cada eixo de arruamento (fora
+  pista dupla), pontos a cada 10 m, raios perpendiculares de até 15 m até a
+  borda da calçada (`calcada = Sim`) de cada lado. A largura é a mediana das
+  amostras com calçada dos dois lados e vão entre 3 e 20 m (pelo menos 2
+  amostras) e vai para `width` (e `gdf:largura_entre_calcadas`). Medido em
+  1.750 eixos.
+- `highways.rs`, `width` em metros: a pista tem `2r + 1` blocos ≈ `w` × 1,33
+  (`r = round((w × 1,33 − 1) / 2)`). Antes, `round(w × 1,33 / 2)` dava um
+  bloco a mais.
+- Sem largura medida, rua urbana com meio-fio (via do Guará, local,
+  comercial, coletora, superquadra) usa só as faixas de 3,5 m
+  (`urban_lanes_to_half_width`: 1 faixa → 5 blocos, 2 → 9, 3 → 13, 4 → 19).
+  Rodovia e ponte continuam com acostamento.
+
+**Medida** (`road_width_check.py`: 200 pontos de eixo sorteados, asfalto no
+mundo pela perpendicular × vão entre as calçadas do GDF):
+
+| Ruas de 2 faixas (n = 186) | v43 | v44 |
+|---|---|---|
+| Asfalto no mundo (mediana) | 9,0 m | 6,8 m |
+| Erro (mediana) | +0,3 m | −0,6 m |
+| Erro absoluto (mediana) | 2,3 m | 0,9 m |
+
+O vão do GDF tem mediana de 7,3 m. O viés de −0,6 m vem da pista de largura
+ímpar (7,3 m = 9,7 blocos → 9). As ruas de 1 faixa da amostra (n = 9) são
+quase todas de leito natural ou paralelepípedo: o asfalto zero delas é o
+correto.
+
+**Efeito colateral nos muros e a correção** (`barriers.rs`). Com o leito
+na largura medida, o pincel da via (meio-fio + 2 de passeio) passou a
+cobrir a faixa da calçada do cadastro até a linha do lote. Pela regra do
+§59, andesito escrito por via barra a barreira. No v44, os muros do
+cadastro com barreira caíram de 86,6% para 85,6% no total, e sobre andesito
+de 64,7% para 28,7%. A barreira do cadastro do GDF (`source=GDF_GeoJSON`:
+muro e cerca de `cercas_muros`, portão da frente) é documento e agora só é
+barrada pelo leito da via (asfalto, basalto, faixas branca e amarela,
+ciclovia) ou pela água. As do OSM continuam com a regra anterior.
+
+**Mundo inteiro (v44, só a largura):** IoU de copa 55,2% (igual);
+vegetação sob pavimento 10,6% → 10,1%; cinza → pavimento 86,6% → 86,3%;
+`buraco` 1.500 → 1.486, `tronco_em_piso` 78 → 77, `piso_flutuando`
+234.866 → 234.326.
+
+**v45 (largura + muros do cadastro):** muros e cercas do cadastro com
+barreira 85,6% (v44) → 89,5% (v41: 86,6%), sobre andesito 28,7% → 88,9%.
+Os 131 trechos sobre asfalto continuam barrados (8,4%). Defeitos: `buraco`
+1.480, `tronco_em_piso` 77, `piso_flutuando` 234.378.
+
+## Validação do §62
+
+`cargo fmt --check`; `clippy -D warnings` nos dois modos; `cargo test`
+(191 e 184, mais 1 ignorado; testes novos
+`road_width_is_measured_between_sidewalks` e
+`urban_street_width_is_only_the_lanes`). Gerações v44 e v45.

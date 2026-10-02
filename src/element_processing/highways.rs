@@ -449,6 +449,21 @@ pub fn lanes_to_half_width(lanes: f64) -> f64 {
     lanes * 1.35 + 2.8
 }
 
+/// Largura (m) de uma faixa de rua urbana.
+const URBAN_LANE_M: f64 = 3.5;
+
+/// Meia-largura de pista (blocos) de RUA URBANA a partir de `lanes`: só as
+/// faixas (`URBAN_LANE_M`), sem o acostamento de `lanes_to_half_width`. Pista
+/// de `2r + 1` blocos: 1 faixa → 5, 2 → 9, 3 → 13, 4 → 19. O eixo de
+/// arruamento do GDF traz `nrfaixas = 2` em 216 dos 327 km do Guará (a rua de
+/// conjunto, uma faixa por sentido); pela fórmula das pontes ela saía com 13
+/// blocos (~9,8 m) de asfalto, e asfalto + meio-fio + passeio passavam do
+/// corredor entre as frentes dos lotes (mediana 15,9 m; p25 13,0 m): o passeio
+/// caía atrás do portão, dentro da garagem (SRIA II QE 17).
+pub fn urban_lanes_to_half_width(lanes: f64) -> i32 {
+    ((lanes * URBAN_LANE_M * 1.33 - 1.0) / 2.0).round() as i32
+}
+
 /// Abrigo de ponto de ônibus (padrão DF: dois pilares, cobertura de laje,
 /// painel de vidro e banco) — usado por `highway=bus_stop` e por nós
 /// `public_transport=platform` de ônibus.
@@ -915,9 +930,25 @@ fn generate_highways_internal(
                 // existe, vale mais que o padrão da tipologia.
                 let mut width_from_data = true;
                 if let Some(w) = width_tag.filter(|w| *w >= 2.5 && *w <= 40.0) {
-                    block_range = ((w * 1.33) / 2.0).round().clamp(1.0, 14.0) as i32;
+                    // Pista de `2r + 1` blocos ≈ `w` × 1,33 (antes `w × 1,33 / 2`
+                    // arredondado dava um bloco a mais).
+                    block_range = ((w * 1.33 - 1.0) / 2.0).round().clamp(1.0, 14.0) as i32;
                 } else if let Some(lanes) = lanes_tag {
-                    block_range = lanes_to_half_width(lanes).round().clamp(2.0, 14.0) as i32;
+                    // Rua urbana (meio-fio e passeio): só as faixas. Rodovia e
+                    // via expressa: faixas + acostamento, como a ponte.
+                    let urban_street = matches!(
+                        df_road_type,
+                        DFRoadType::ViaGuara
+                            | DFRoadType::ViaLocal
+                            | DFRoadType::ViaComercialSatelite
+                            | DFRoadType::Coletora
+                            | DFRoadType::ViaSuperquadra
+                    );
+                    block_range = if urban_street {
+                        urban_lanes_to_half_width(lanes).clamp(2, 14)
+                    } else {
+                        lanes_to_half_width(lanes).round().clamp(2.0, 14.0) as i32
+                    };
                 } else {
                     width_from_data = false;
                 }
@@ -1932,6 +1963,18 @@ pub fn generate_aeroway(editor: &mut WorldEditor, way: &ProcessedWay, args: &Arg
 
 #[cfg(test)]
 mod street_tree_tests {
+    /// Rua urbana: pista só com as faixas de 3,5 m (sem acostamento).
+    #[test]
+    fn urban_street_width_is_only_the_lanes() {
+        let width = |lanes: f64| 2 * urban_lanes_to_half_width(lanes) + 1;
+        assert_eq!(width(1.0), 5);
+        assert_eq!(width(2.0), 9, "rua de conjunto: ~7 m");
+        assert_eq!(width(3.0), 13);
+        assert_eq!(width(4.0), 19);
+        // A rodovia (fórmula das pontes) continua com acostamento.
+        assert_eq!(2.0 * lanes_to_half_width(2.0).round() + 1.0, 13.0);
+    }
+
     use super::*;
 
     /// Obra que cai numa região posterior vai para ela; na região ativa ou

@@ -29,10 +29,12 @@ const URBAN_CLASH_BLACKLIST: &[Block] = &[
 
 pub fn generate_barriers(editor: &mut WorldEditor, element: &ProcessedElement) {
     let mut barrier_material: Block = COBBLESTONE_WALL;
-    let is_front_gate = element
+    // Barreira do cadastro do GDF (muro/cerca de `cercas_muros`, portão da
+    // frente de lote): é documento, e só o leito da via ou a água a barram.
+    let is_cadastre = element
         .tags()
-        .get("gdf:geometria")
-        .is_some_and(|v| v == "portao");
+        .get("source")
+        .is_some_and(|v| v == "GDF_GeoJSON");
     let mut barrier_height: f64 = 2.0;
 
     // Flags de Tipologia Arquitet�nica do DF
@@ -275,19 +277,30 @@ pub fn generate_barriers(editor: &mut WorldEditor, element: &ProcessedElement) {
                     Some(&[POLISHED_ANDESITE]),
                     None,
                 ) && !editor.is_road_written_surface(bx, bz);
-                // Portão da frente de lote (`geojson_provider::plan_front_splits`):
-                // fica na frente da ocupação, que a calçada de 2 blocos da via
-                // (escala de roleplay) cobre; só o leito da via o barra.
-                let front_gate = is_front_gate
+                // Barreira do cadastro: o muro na linha do lote e o portão da
+                // frente (`geojson_provider::plan_front_splits`) ficam onde o
+                // GDF os mediu, mesmo sobre a calçada que o pincel da via
+                // estende até a linha do lote; só o leito da via a barra. Com o
+                // leito na largura medida (§62), a calçada gerada passou a
+                // cobrir a linha do lote, e os muros do cadastro com barreira
+                // sobre andesito caíram de 65% para 29%.
+                let documented = is_cadastre
                     && !editor.check_for_block_absolute(
                         bx,
                         exact_ground_y,
                         bz,
-                        Some(&[BLACK_CONCRETE, POLISHED_BASALT, YELLOW_CONCRETE, WATER]),
+                        Some(&[
+                            BLACK_CONCRETE,
+                            POLISHED_BASALT,
+                            YELLOW_CONCRETE,
+                            WHITE_CONCRETE,
+                            RED_CONCRETE,
+                            WATER,
+                        ]),
                         None,
                     );
                 if !yard_paving
-                    && !front_gate
+                    && !documented
                     && editor.check_for_block_absolute(
                         bx,
                         exact_ground_y,
