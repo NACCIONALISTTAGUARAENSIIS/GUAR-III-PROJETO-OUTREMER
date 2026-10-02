@@ -2170,7 +2170,14 @@ cinza → pavimento 86,7%, vegetação sob pavimento 11,6%). Varredura:
 `buraco` 125 por milhão, `tronco_em_piso` 79; `piso_flutuando` 203.253 →
 213.700, com 94,1% das ocorrências (amostra 1/37) em plantas de
 edificação e 4,5% em telheiros/marquises (laje sobre pilares). Fora dos
-dois, ~3.030 colunas (eram ~2.180): borda das lajes novas além do polígono.
+dois, ~3.590 colunas na amostra refeita (eram ~2.180 no v32), conferidas
+uma a uma por localização. 19 das 97 amostras estão a 1 bloco de um
+telheiro (borda da laje por arredondamento). As novas longe deles são
+coberturas sem paredes que JÁ existiam (`building=roof` do OSM, ex.: a
+cobertura a 21 blocos sobre o jardim junto ao ParkShopping): com o tom
+observado, a laje deixou de ser `stone_brick_slab` e passou a
+`white_concrete`/cinza, que estão na lista de pisos da varredura. Nenhuma
+é piso de via suspenso.
 Nos Street View de comércio (Polo de Moda, SIA, QE 20), nenhuma regressão.
 
 **Google Earth / Maps, de novo.** Numa aba nova, a captura de tela voltou a
