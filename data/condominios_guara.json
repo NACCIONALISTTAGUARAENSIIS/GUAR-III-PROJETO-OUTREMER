@@ -3428,6 +3428,463 @@
         },
         "min_pavimentos": 10
       }
+    },
+    {
+      "nome": "Guará II QI 31 Lote 1 (Edifício Tocantins)",
+      "endereco": "Guará II QI 31, Lote 1",
+      "ciu": "00152I3C0095",
+      "fontes": [
+        "Google Street View, 05/2026, \"3 SRIA II QI 31\" (−15,84078, −47,97716, rumo 36): alas laterais de pastilha azul-royal e centro branco com as janelas; base revestida de pedra, hall envidraçado e jardim"
+      ],
+      "torres": {
+        "cor": "#2f50bd",
+        "cor_faixas": "#ecebe6",
+        "vidro": "escuro",
+        "min_pavimentos": 2
+      }
+    },
+    {
+      "nome": "Guará II QI 31 Lote 10 (Cond. Uruguaiana)",
+      "endereco": "Guará II QI 31, Lote 10",
+      "ciu": "00152I3D0450",
+      "fontes": [
+        "Google Street View, 05/2026, \"2 SRIA II QI 31 Cl\" (−15,84080, −47,97326, rumo 353): paredes brancas com faixas azul-acinzentadas em volta das janelas; térreo em pilotis aberto para o jardim, gradil preto"
+      ],
+      "torres": {
+        "cor": "#e8e9ea",
+        "cor_lajes": "#6f8fc0",
+        "vidro": "escuro",
+        "pilotis": true,
+        "min_pavimentos": 2
+      }
+    },
+    {
+      "nome": "Guará II QI 31 Lote 11 (Edifício Rio Negro)",
+      "endereco": "Guará II QI 31, Lote 11",
+      "ciu": "00152I3C0085",
+      "fontes": [
+        "Google Street View, 05/2026, \"9 SRIA II QI 29\" (−15,84098, −47,97466, rumo 187): torre creme com sacadas gradeadas; jardim com palmeiras na frente"
+      ],
+      "torres": {
+        "cor": "#e4d8c0",
+        "vidro": "escuro",
+        "min_pavimentos": 2
+      }
+    },
+    {
+      "nome": "Guará II QI 31 Lote 13 (Edifício Rio Branco)",
+      "endereco": "Guará II QI 31, Lote 13",
+      "ciu": "00152I3C0084",
+      "fontes": [
+        "Google Street View, 06/2026, \"SRIA II QE 34 EQ 32/34 QI 31 Conjunto S\" (−15,84165, −47,97422, rumo 1): torre bege-acinzentada com sacadas de guarda-corpo de vidro; base de pilares com hall envidraçado e jardim com palmeiras"
+      ],
+      "torres": {
+        "cor": "#beb29d",
+        "vidro": "escuro",
+        "min_pavimentos": 2
+      }
+    },
+    {
+      "nome": "Guará II QI 31 Lote 15 (Resid. Guarapari)",
+      "endereco": "Guará II QI 31, Lote 15",
+      "ciu": "00152I3D0454",
+      "fontes": [
+        "Google Street View, 06/2026, \"27 SRIA II QE 34 EQ 32/34 QI 31\" (−15,84162, −47,97371, rumo 353): torre cinza-clara com frisos azul-royal nas quinas e na laje do 1º pavimento; jardim e palmeiras"
+      ],
+      "torres": {
+        "cor": "#d9d7d3",
+        "cor_faixas": "#2b47a8",
+        "vidro": "escuro",
+        "min_pavimentos": 2
+      }
+    },
+    {
+      "nome": "Guará II QI 31 Lote 3 (Edifício Plinio Cantanhede)",
+      "endereco": "Guará II QI 31, Lote 3",
+      "ciu": "00152I3C0094",
+      "fontes": [
+        "Google Street View, 05/2026, \"3 SRIA II QI 29\" (−15,84046, −47,97641, rumo 208): torre branca com duas prumadas marrons; jardim com palmeiras e grade"
+      ],
+      "torres": {
+        "cor": "#ecebe6",
+        "cor_faixas": "#8a5a45",
+        "vidro": "escuro",
+        "min_pavimentos": 2
+      }
+    },
+    {
+      "nome": "Guará II QI 31 Lote 4 (Jardins Life Residence)",
+      "endereco": "Guará II QI 31, Lote 4",
+      "ciu": "00152I3C0083",
+      "fontes": [
+        "Google Street View, 06/2026, \"6 SRIA II CL Conjunto N\" (−15,84003, −47,97496, rumo 193; 29 m): torres creme de 15 pavimentos com varandas de vidro verde; estacionamento e palmeiras na frente"
+      ],
+      "torres": {
+        "cor": "#e5dbc6",
+        "vidro": "verde",
+        "varandas": {
+          "guarda_corpo": "vidro",
+          "a_cada": 2
+        },
+        "min_pavimentos": 10
+      }
+    },
+    {
+      "nome": "Guará II QI 31 Lote 5 (Edifício Rio Tapajós)",
+      "endereco": "Guará II QI 31, Lote 5",
+      "ciu": "00152I3C0086",
+      "fontes": [
+        "Google Street View, 05/2026, \"25 SRIA II QE 32 Conjunto U\" (−15,84126, −47,97625, rumo 23): torre branca com painéis laterais verde-acinzentados claros; base cinza de pilares com hall envidraçado"
+      ],
+      "torres": {
+        "cor": "#ecebe8",
+        "cor_faixas": "#b8c8bb",
+        "vidro": "escuro",
+        "min_pavimentos": 2
+      }
+    },
+    {
+      "nome": "Guará II QI 31 Lote 6 (Montreal Park Residence)",
+      "endereco": "Guará II QI 31, Lote 6",
+      "ciu": "00152I3C0082",
+      "fontes": [
+        "Google Street View, 05/2026, \"2 SRIA II QI 31\" (−15,84088, −47,97429, rumo 1): paredes creme com torre cilíndrica de escada em tijolinho terracota e faixas de vidro escuro; base de muro e palmeiras"
+      ],
+      "torres": {
+        "cor": "#e5ddc9",
+        "cor_faixas": "#c06a50",
+        "vidro": "escuro",
+        "min_pavimentos": 2
+      }
+    },
+    {
+      "nome": "Guará II QI 31 Lote 7 (Edifício Renato de Sá Jr.)",
+      "endereco": "Guará II QI 31, Lote 7",
+      "ciu": "00152I3C0161",
+      "fontes": [
+        "Google Street View, 05/2026, \"9 SRIA II QE 32 Conjunto U\" (−15,84143, −47,97575, rumo 18): pastilha bege com prumadas de pastilha cinza-escura; térreo de pilares fechado por grade, cerca viva"
+      ],
+      "torres": {
+        "cor": "#cac0ae",
+        "cor_faixas": "#565b61",
+        "vidro": "escuro",
+        "min_pavimentos": 2
+      }
+    },
+    {
+      "nome": "Guará II QI 31 Lote 8 (Resid. Essencial by Victoria)",
+      "endereco": "Guará II QI 31, Lote 8",
+      "ciu": "00152I3D0451",
+      "fontes": [
+        "Google Street View, 06/2026, \"42 SRIA II CL Conjunto N\", letreiro \"Essencial\" (−15,84019, −47,97388, rumo 173): torre de 17 pavimentos cinza-clara com varandas de vidro verde, molduras cinza-escuras e faixa central de pele de vidro; portaria envidraçada"
+      ],
+      "torres": {
+        "cor": "#e9eae8",
+        "cor_faixas": "#5d6266",
+        "vidro": "verde",
+        "varandas": {
+          "guarda_corpo": "vidro",
+          "a_cada": 2
+        },
+        "min_pavimentos": 10
+      }
+    },
+    {
+      "nome": "Guará II QI 31 Lote 9 (Edifício Rio Verde)",
+      "endereco": "Guará II QI 31, Lote 9",
+      "ciu": "00152I3C0162",
+      "fontes": [
+        "Google Street View, 06/2026, \"9 SRIA II QE 32\" (−15,84156, −47,97522, rumo 9): paredes bege com frisos verde-água nas lajes e nas quinas; térreo em pilotis de pilares pretos atrás da grade, jardim de entrada"
+      ],
+      "torres": {
+        "cor": "#cfc4aa",
+        "cor_lajes": "#4f9e95",
+        "vidro": "escuro",
+        "pilotis": true,
+        "min_pavimentos": 2
+      }
+    },
+    {
+      "nome": "Guará II QI 33 Lote 15 (Cond. Bela Vista)",
+      "endereco": "Guará II QI 33, Lote 15",
+      "ciu": "0152II1C0064",
+      "fontes": [
+        "Google Street View, 04/2019, \"13 QI 33\", letreiro \"Bella Vista\" (−15,84019, −47,96713, rumo 173): torre cinza-clara de 14 pavimentos com varandas de vidro verde; base de muro com guarda-corpo de vidro"
+      ],
+      "torres": {
+        "cor": "#e4e5e3",
+        "vidro": "verde",
+        "varandas": {
+          "guarda_corpo": "vidro",
+          "a_cada": 2
+        },
+        "min_pavimentos": 10
+      }
+    },
+    {
+      "nome": "Guará II QI 33 Lote 5 (Cond. Vila Calábria)",
+      "endereco": "Guará II QI 33, Lote 5",
+      "ciu": "00152I3D0134",
+      "fontes": [
+        "Google Street View, 06/2026 (−15,84110, −47,96900, rumo 297; 46 m): torres brancas de 10 pavimentos com caixas de escada cilíndricas cinza; muro baixo e campo aberto na frente"
+      ],
+      "torres": {
+        "cor": "#ecedeb",
+        "cor_faixas": "#8c8f92",
+        "vidro": "escuro",
+        "min_pavimentos": 2
+      }
+    },
+    {
+      "nome": "Guará II QE 38 Bloco A (Edifício Resid. Tripoli)",
+      "endereco": "Guará II QE 38 Bloco A",
+      "ciu": "00152I6C0329",
+      "fontes": [
+        "Google Street View, 06/2026, \"14 SRIA II QE 38 Conjunto P\" (−15,84930, −47,97434, rumo 193): pastilha branca com pilastras de pastilha verde-garrafa; térreo em pilotis atrás de grade branca"
+      ],
+      "torres": {
+        "cor": "#eeeeec",
+        "cor_faixas": "#2f6b4c",
+        "vidro": "escuro",
+        "pilotis": true,
+        "min_pavimentos": 2
+      }
+    },
+    {
+      "nome": "Guará II QE 38 Bloco B (Edifício Euzébio Pires de Araújo I)",
+      "endereco": "Guará II QE 38 Bloco B",
+      "ciu": "00152I6C0295",
+      "fontes": [
+        "Google Street View, 06/2024, \"SRIA II QE 38\" (−15,84983, −47,97472, rumo 103): torre de 11 pavimentos creme com faixas verticais cor de vinho entre as janelas; muro alto pintado de verde-claro na base"
+      ],
+      "torres": {
+        "cor": "#ddd2bb",
+        "cor_faixas": "#7d3a3e",
+        "vidro": "escuro",
+        "min_pavimentos": 2
+      }
+    },
+    {
+      "nome": "Guará II QE 38 Bloco C (Resid. Junis)",
+      "endereco": "Guará II QE 38 Bloco C",
+      "ciu": "00152I6C0275",
+      "fontes": [
+        "Google Street View, 06/2024, \"SRIA II QE 38\" (−15,85175, −47,97462, rumo 88): pastilha branca, janelas com vidro azul-escuro; térreo em pilotis atrás de grade, muro baixo"
+      ],
+      "torres": {
+        "cor": "#ecebe8",
+        "vidro": "azul",
+        "pilotis": true,
+        "min_pavimentos": 2
+      }
+    },
+    {
+      "nome": "Guará II QE 38 Bloco D (Edifício Euzébio Pires de Araújo II)",
+      "endereco": "Guará II QE 38 Bloco D",
+      "ciu": "00152I6C0296",
+      "fontes": [
+        "Google Street View, 06/2024, \"QE 38 Bloco D\" (−15,85241, −47,97462, rumo 90): torre de 12 pavimentos creme com faixas verticais cor de vinho entre as janelas, mesmo projeto do Bloco B; muro alto de concreto"
+      ],
+      "torres": {
+        "cor": "#ddd2bb",
+        "cor_faixas": "#7d3a3e",
+        "vidro": "escuro",
+        "min_pavimentos": 2
+      }
+    },
+    {
+      "nome": "Guará II QE 38 Bloco E (Resid. América)",
+      "endereco": "Guará II QE 38 Bloco E",
+      "ciu": "00152I6D0091",
+      "fontes": [
+        "Google Street View, 06/2026, letreiro \"Residencial América\" (−15,84953, −47,97151, rumo 193): pastilha branca com faixas de pastilha azul-cobalto nas lajes e caixas de janela salientes em faixa contínua; garagens atrás da grade"
+      ],
+      "torres": {
+        "cor": "#eeeeec",
+        "cor_lajes": "#2e429e",
+        "janelas": "faixa",
+        "vidro": "escuro",
+        "min_pavimentos": 2
+      }
+    },
+    {
+      "nome": "SGCV Lote 27 a 30 (Cond. Prime Residence Park Sul)",
+      "endereco": "SGCV, Lote 27 a 30",
+      "ciu": "0136IV5C0003",
+      "fontes": [
+        "Google Street View, 06/2024, \"703 Q. 38 Bl. D\" (−15,82758, −47,95589, rumo 182): torres de 13 pavimentos revestidas de pedra clara com caixilhos de vidro verde-azulado; base de muro de pedra e hall envidraçado"
+      ],
+      "torres": {
+        "cor": "#d9d0c1",
+        "vidro": "verde",
+        "min_pavimentos": 2
+      }
+    },
+    {
+      "nome": "SGCV Quadra 5 Lote 25/26 (Ilhas Maurício Residence e Resort)",
+      "endereco": "SGCV Quadra 5, Lote 25/26",
+      "ciu": "0136IV5C0004",
+      "fontes": [
+        "Google Street View, 06/2024, \"SGCV Lt 23/26\" (−15,82781, −47,95440, rumo 191): torres brancas de 14 pavimentos com varandas de vidro verde; portaria com marquise, palmeiras"
+      ],
+      "torres": {
+        "cor": "#eceeec",
+        "vidro": "verde",
+        "varandas": {
+          "guarda_corpo": "vidro",
+          "a_cada": 2
+        },
+        "min_pavimentos": 10
+      }
+    },
+    {
+      "nome": "SMAS Trecho 1 Lote C (Living Superquadras Park Sul)",
+      "endereco": "SMAS Trecho 1, Lote C",
+      "ciu": "0136IV5C0001",
+      "fontes": [
+        "Google Street View, 06/2024, \"27 SGCV\" (−15,82875, −47,95689, rumo 189; vista distante, cerca de 170 m): torres brancas de 12 pavimentos com varandas de vidro; palmeiras e terreno aberto na frente"
+      ],
+      "torres": {
+        "cor": "#eceeec",
+        "vidro": "claro",
+        "min_pavimentos": 2
+      }
+    },
+    {
+      "nome": "Guará I QI 5 Bloco O (Resid. Ariel)",
+      "endereco": "Guará I, QI 5, Bloco O",
+      "ciu": "136III3C0195",
+      "fontes": [
+        "Google Street View, 10/2018, \"17 SRIA I QI 5 Conjunto Q\" (−15,81931, −47,97425, rumo 70): painéis de fachada cáqui entre pilares verde-acinzentados, toldos; térreo em pilotis atrás da grade, portaria com telhadinho cerâmico"
+      ],
+      "torres": {
+        "cor": "#b6a68b",
+        "cor_faixas": "#8e8f74",
+        "vidro": "escuro",
+        "pilotis": true,
+        "min_pavimentos": 2
+      }
+    },
+    {
+      "nome": "Guará I QI 6 Bloco H",
+      "endereco": "Guará I, QI 6, Bloco H",
+      "ciu": "136III2A0224",
+      "fontes": [
+        "Google Street View, 10/2018 (−15,81674, −47,98623, rumo 349; panorama que faltava na rodada anterior): paredes creme com caixas de janela salientes bege-rosadas; térreo em pilotis com carros atrás de grade marrom"
+      ],
+      "torres": {
+        "cor": "#e2d6bc",
+        "cor_faixas": "#c9a88c",
+        "vidro": "escuro",
+        "pilotis": true,
+        "min_pavimentos": 2
+      }
+    },
+    {
+      "nome": "Guará I QI 7 Bloco P",
+      "endereco": "Guará I, QI 7, Bloco P",
+      "ciu": "136III2D0245",
+      "fontes": [
+        "Google Street View, 06/2024, \"31 SRIA I QI 7\" (−15,81796, −47,97932, rumo 69; em parte atrás de árvores): paredes brancas com painéis de cobogó, sacadas e toldos cinza; grade branca"
+      ],
+      "torres": {
+        "cor": "#e9e8e3",
+        "vidro": "escuro",
+        "min_pavimentos": 2
+      }
+    },
+    {
+      "nome": "Guará I QI 12 Bloco O",
+      "endereco": "Guará I, QI 12, Bloco O",
+      "ciu": "136III2C0210",
+      "fontes": [
+        "Google Street View, 06/2024, \"15 SRIA I QI 12 Bl B Conjunto Q R\" (−15,82056, −47,98930, rumo 70; câmera próxima): paredes cinza-claras com janelas redondas na caixa de escada; base revestida de pedra e grade marrom"
+      ],
+      "torres": {
+        "cor": "#e6e6e4",
+        "vidro": "escuro",
+        "min_pavimentos": 2
+      }
+    },
+    {
+      "nome": "Guará I QI 16 Bloco S",
+      "endereco": "Guará I, QI 16, Bloco S",
+      "ciu": "136III2C0417",
+      "fontes": [
+        "Google Street View, 06/2026, \"5 SRIA I QI 16 QI 14 Conjunto U\" (−15,82216, −47,98759, rumos 110 a 210; só a empena, de perto): paredes bege com marquise de concreto sobre o térreo; grade branca"
+      ],
+      "torres": {
+        "cor": "#dccfb4",
+        "vidro": "escuro",
+        "min_pavimentos": 2
+      }
+    },
+    {
+      "nome": "Guará I QI 11 Bloco G",
+      "endereco": "Guará I, QI 11, Bloco G",
+      "ciu": "136III3C0255",
+      "fontes": [
+        "Google Street View, 01/2014, \"108 SRIA I QI 11 Conjunto F\" (−15,82109, −47,97798, rumo 159; só a empena, com a letra G): pintura creme-amarelada desgastada; muro pichado no térreo"
+      ],
+      "torres": {
+        "cor": "#d8cba8",
+        "vidro": "escuro",
+        "min_pavimentos": 2
+      }
+    },
+    {
+      "nome": "Guará I QI 11 Bloco S",
+      "endereco": "Guará I, QI 11, Bloco S",
+      "ciu": "136III2D0158",
+      "fontes": [
+        "Google Street View, 06/2024 (−15,82165, −47,98039, rumo 159; à direita da via de acesso): paredes brancas com janelas isoladas; grade branca e estacionamento na frente"
+      ],
+      "torres": {
+        "cor": "#e9e8e3",
+        "vidro": "escuro",
+        "min_pavimentos": 2
+      }
+    },
+    {
+      "nome": "Guará I QE 2 Bloco B (Resid. Lázaro Gonçalves)",
+      "endereco": "Guará I, QE 2, Bloco B",
+      "ciu": "136III2B0364",
+      "fontes": [
+        "Google Street View, 06/2024, \"24 SRIA I QE 2 QI 2 Bl A Conjunto U\" (−15,81393, −47,98379, rumo 0, pelo lado de dentro da quadra) e 06/2024 pela marginal da EPTG (48 m): peitoris contínuos salmão-tijolo com janelas em faixa; palmeiras"
+      ],
+      "torres": {
+        "cor": "#b8735a",
+        "janelas": "faixa",
+        "vidro": "escuro",
+        "min_pavimentos": 2
+      }
+    },
+    {
+      "nome": "Guará I QE 2 Bloco D",
+      "endereco": "Guará I, QE 2, Bloco D",
+      "ciu": "136III2B0365",
+      "fontes": [
+        "Google Street View, 06/2024, \"2 SRIA I QE 2 QI 2 Conjunto W\" (−15,81357, −47,98270, rumo 0; atrás das árvores): bloco longo cinza-claro com sacadas; estacionamento atrás do gradil"
+      ],
+      "torres": {
+        "cor": "#cfd1d0",
+        "vidro": "escuro",
+        "min_pavimentos": 2
+      }
+    },
+    {
+      "nome": "Guará I QE 7 Bloco K",
+      "endereco": "Guará I, QE 7, Bloco K",
+      "ciu": "136III2D0079",
+      "fontes": [
+        "Google Street View, 06/2024, \"SRIA I QE 7\" (−15,81818, −47,98018, rumo 180, pelo lado norte; atrás das árvores): bloco longo branco com faixas escuras de janelas e sacadas; estacionamento atrás do gradil"
+      ],
+      "torres": {
+        "cor": "#ecebe8",
+        "janelas": "faixa",
+        "vidro": "escuro",
+        "min_pavimentos": 2
+      }
     }
   ]
 }

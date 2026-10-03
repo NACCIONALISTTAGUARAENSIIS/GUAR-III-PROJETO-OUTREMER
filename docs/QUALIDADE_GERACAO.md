@@ -3195,3 +3195,106 @@ Defeitos do mundo inteiro: `buraco` 1.497, `tronco_em_piso` 77, iguais;
 `cargo fmt --check`; `clippy -D warnings` nos dois modos; `cargo test` (200 e
 193, mais 1 ignorado; teste novo `registry_colours_never_map_to_ground_blocks`;
 `declared_colours_map_to_one_block` com 26 cores). Geração completa v53.
+
+**Complemento do §70 (rodada seguinte, 270 condomínios).** Com o navegador de
+volta, entraram a QI 31 inteira (Tocantins, Uruguaiana, Rio Negro, Rio
+Branco, Guarapari, Plinio Cantanhede, Jardins Life, Rio Tapajós, Montreal
+Park, Renato de Sá Jr., Essencial by Victoria, Rio Verde), a QI 33 (Bela
+Vista, Vila Calábria), a QE 38 (Blocos A a E), o SGCV (Prime Residence, Ilhas
+Maurício) e o SMAS (Living Superquadras, de longe), além dos blocos do Guará I
+que estavam sem imagem ou atrás de árvores e foram vistos de outro ponto (QI
+5 Bl O, QI 6 Bl H, QI 7 Bl P, QI 11 Bl G e S, QI 12 Bl O, QI 16 Bl S, QE 2 Bl
+B e D, QE 7 Bl K). Duas chaves novas na tabela: azul-acinzentado médio
+(110,145,195) → concreto azul-claro (Cond. Uruguaiana) e verde-garrafa
+(47,107,76) → concreto verde (QE 38 Bl A, que sem ela cairia na grama — o
+teste do §70 pegaria). Ficam sem registro 8 blocos sem imagem utilizável de
+nenhum lado: QE 1 Bl D, QE 2 Bl C e E, QE 7 Bl I (a foto é de interior de
+loja), QE 20 Bl D e F, QI 8 Bl G e o Sargento Wolf Bl L/N/O.
+
+# Parte XV — Estrutura dos condomínios
+
+## 71. Andar-tipo dos blocos do Guará I: sem elevador, 4 apartamentos por escada
+
+**O que havia.** O interior residencial genérico tratava o andar inteiro do
+bloco como **um** apartamento (o bloco de 70 m da QI 16 virava um único
+apartamento de 900 m² por andar) e punha núcleo de elevador em todo prédio
+com mais de dois pavimentos — também nos blocos de térreo + 3 do Guará I.
+Além disso, o layout era desenhado alinhado à grade do mundo, e os blocos do
+Guará são girados ~20°: as divisórias cortavam os cômodos na diagonal.
+
+**Fontes.** A lei e o regulamento do Código de Obras do DF (Lei 6.138/2018 e
+Decreto 43.056/2022) não fixam um número de pavimentos a partir do qual o
+elevador é obrigatório (remetem às normas da ABNT). A evidência veio dos
+próprios blocos: 53 anúncios de venda e aluguel das QIs 1 a 22 do Guará I no
+DFimóveis (lidos em 03/10/2026), cada um com endereço, área útil, quartos e,
+quando preenchidos, "Total de andares do empreendimento", "Unidades no andar"
+e "Andar do apartamento"; e o cadastro do GDF (`edificacao`) para as
+dimensões.
+
+| Dado | Amostra |
+|---|---|
+| elevador | 3 anúncios dizem que **não há** ("não possui elevador": QI 7 Bl H, QI 5 Bl H; "prédio sem elevador": QI 7); nenhum diz que há |
+| andares de apartamentos | "Total de andares" = **3** em todos os que preenchem o campo de forma coerente (o cadastro dá 4 pavimentos: térreo + 3) |
+| unidades no andar | **4** em 13 de 17; 2 em 3 (QI 10 Bl O, QI 12); 3 em 1 (QI 16 Bl H) |
+| área útil | 2 quartos: 43–63 m²; 3 quartos: 49–72 m² (mediana geral ≈ 56 m²) |
+| programa | sala, cozinha, área de serviço, banheiro social, 2 ou 3 quartos; DCE em parte dos de 3 quartos (QI 1, QI 6 Bl O, QI 9 Bl O, QI 4 Bl A) |
+| pegada (cadastro, 147 blocos das QIs) | profundidade 13,0–14,8 m (mediana 13,6); comprimentos-tipo **31, 40 e 70 m** |
+
+Os anúncios menores (25–38 m², quitinetes) e os maiores (82–255 m², casas e
+coberturas) ficaram fora das faixas acima.
+
+**Modelo** (`subprocessor/bloco_residencial.rs`). O andar é desenhado no
+referencial do bloco (`OrientedFrame`): uma caixa de escada de 2,8 m a cada
+19,8 m de comprimento, com **4 apartamentos por andar em cada escada** — dois
+de cada lado, um de frente e um de fundos, separados pela parede central do
+bloco. Em cada apartamento, a faixa da fachada (3,2 m) tem a sala junto à
+escada e 2 ou 3 quartos; atrás dela, uma circulação de 1 m liga a sala aos
+quartos, à cozinha (junto à escada), ao banheiro, à área de serviço e, quando
+sobram 2,2 m, à dependência. A porta de cada apartamento abre do patamar para
+a sala. A escada é um lance de 4 degraus por andar, subindo para a fachada da
+frente, com o vão na laje de cima; o térreo só tem a caixa de escada (o resto
+é pilotis, portaria ou o que a fachada define). **Nenhum** núcleo de elevador.
+Mobília: sofá e tapete na sala, cama com a cabeceira na fachada em cada
+quarto, fogão, bancada e pia na cozinha, vaso no banheiro, máquina no
+serviço.
+
+**Calibração contra a amostra.**
+
+| Bloco-tipo | Prumadas | Unidades/andar | Área útil do modelo | Anúncios do mesmo comprimento |
+|---|---|---|---|---|
+| 40 × 14,2 m | 2 | 8 | 53 m² | 45–87 (mediana 56) |
+| 70 × 14,8 m | 4 | 16 | 47 m² | 43–72 (mediana 52,5) |
+| 31 × 13,7 m | 2 | 8 | 38 m² | 50–66 (3 anúncios) |
+
+O modelo acerta os blocos de 40 e 70 m e **subestima os de 31 m** (38 m²
+contra 50–66): esses blocos provavelmente têm uma escada com seis
+apartamentos, e não duas com quatro. Com três anúncios só, a regra ficou
+como está; a diferença fica anotada para quando houver planta ou foto
+interna.
+
+**Verificação.** Recorte da QI 16 e da QI 20, lido no referencial do bloco
+por `planta_bloco.py` (scratchpad): o Bl E da QI 16 (72 × 16,2 m) sai com 4
+prumadas, faixa de fachada, circulação, parede central e o lance de escada em
+cada caixa. Testes novos: `standard_blocks_get_documented_units` (prumadas,
+unidades e área útil dos blocos-tipo) e
+`every_unit_has_its_rooms_and_a_door_to_the_stair` (sala, dois quartos,
+cozinha, banheiro, serviço, circulação, quatro degraus e as portas na caixa).
+
+**Guará II (para a próxima etapa).** Coleta paralela nas QIs 23 a 33 e na QE
+38: há elevador ("prédio com elevador", QI 23; "3 elevadores" num condomínio
+da QI 31), até 8 unidades por andar em torre de 10 andares, áreas de 48 a
+104 m² (3 quartos: 59–98). As torres seguem no interior genérico, com núcleo
+de elevador central; o andar-tipo delas é o próximo passo.
+
+**Mundo inteiro (v54, 270 condomínios).** Defeitos: `buraco` 1.496,
+`tronco_em_piso` 77, `piso_flutuando` 231.736 — iguais ao v53. No QI 2 Bl G
+(31 m), a leitura no referencial do bloco mostra os degraus da caixa no eixo,
+as camas junto às fachadas e a cozinha junto ao eixo; os "degraus" nas bordas
+são os peitoris de janela da fachada. Ali os quartos saem estreitos (~1,7 m),
+a mesma limitação dos blocos de 31 m apontada acima.
+
+## Validação do §71
+
+`cargo fmt --check`; `clippy -D warnings` nos dois modos; `cargo test` (202 e
+195, mais 2 ignorados — o segundo é `imprime_planta`, a planta em texto para
+depuração). Recorte da QI 16/QI 20 e geração completa v54.

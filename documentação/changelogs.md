@@ -1,5 +1,27 @@
 ATENÇÃO: aqui serão dispostos todos os changelogs, tudo o que foi mudado, por que, razão etc de forma extremamente documentada
 
+## 2026-10-03 — Andar-tipo dos blocos do Guará I (sem elevador, 4 apartamentos por escada); 270 condomínios
+
+Detalhes em `docs/QUALIDADE_GERACAO.md` (complemento do §70 e §71).
+
+1. **Registro:** de 238 para 270 entradas — QI 31, QI 33, QE 38, SGCV, SMAS e
+   os blocos do Guará I que faltavam, vistos de outro ponto. Chaves de cor
+   novas: azul-acinzentado médio e verde-garrafa (este cairia na grama).
+2. **Interior dos blocos baixos** (`subprocessor/bloco_residencial.rs`, novo):
+   andar desenhado no eixo do próprio bloco, uma escada a cada 19,8 m, 4
+   apartamentos por andar em cada escada, cada um com sala, 2 ou 3 quartos,
+   circulação, cozinha, banheiro, serviço e (quando cabe) dependência;
+   escada de um lance por andar; **sem elevador**. Antes, o andar inteiro era
+   um apartamento só, com núcleo de elevador, alinhado à grade do mundo.
+3. **Fontes:** 53 anúncios das QIs 1–22 (DFimóveis, 03/10/2026) — sem
+   elevador (3 explícitos, nenhum contrário), 3 andares de apartamentos, 4
+   unidades por andar em 13 de 17, 43–72 m² úteis — e as dimensões de 147
+   blocos no cadastro (13–15 m de profundidade; 31, 40 e 70 m de
+   comprimento). O modelo acerta os blocos de 40 e 70 m e subestima os de
+   31 m (anotado).
+4. **Testes novos:** `standard_blocks_get_documented_units` e
+   `every_unit_has_its_rooms_and_a_door_to_the_stair`.
+
 ## 2026-10-03 — QELC QE 3 e QE 4, torres do Guará II (238 condomínios); a grama numa fachada
 
 Detalhes em `docs/QUALIDADE_GERACAO.md` (§70).

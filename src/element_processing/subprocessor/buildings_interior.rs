@@ -2120,6 +2120,32 @@ pub fn generate_building_interior(
         return;
     }
 
+    // Blocos residenciais baixos do registro de condomínios (térreo + 3):
+    // andar-tipo documentado, sem elevador — ver `bloco_residencial` (§71).
+    if total_floors <= 5
+        && element
+            .tags
+            .contains_key(crate::providers::condominios::CONDO_TAG)
+        && element.tags.get("building").map(String::as_str) != Some("retail")
+    {
+        if let Some((frame, planta)) = super::bloco_residencial::planta_do_elemento(element) {
+            super::bloco_residencial::gerar(
+                editor,
+                element,
+                &frame,
+                &planta,
+                min_x,
+                min_z,
+                max_x,
+                max_z,
+                floors,
+                start_y + height,
+                offset,
+            );
+            return;
+        }
+    }
+
     for i in 0..total_floors {
         let floor_y = floors[i];
 

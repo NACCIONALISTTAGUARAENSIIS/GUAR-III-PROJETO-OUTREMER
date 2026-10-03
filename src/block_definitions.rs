@@ -1267,6 +1267,13 @@ static DEFINED_COLORS: &[ColorBlockMapping] = &[
     // 8x. Marrom-escuro de sacada (Resid. Monalisa, QI 23): sem esta entrada,
     // caía na chave técnica da vegetação (3) e saía em bloco de grama.
     ((98, 78, 66), &[BROWN_TERRACOTTA]),
+    // 8y. Azul-acinzentado médio de faixa (Cond. Uruguaiana, QI 31 do Guará
+    // II): sem esta entrada, caía na pedra lisa; o concreto azul-claro guarda
+    // o matiz.
+    ((110, 145, 195), &[LIGHT_BLUE_CONCRETE]),
+    // 8z. Verde-garrafa de pastilha (QE 38 Bloco A, Guará II): sem esta
+    // entrada, caía na chave técnica da vegetação (3) e saía em grama.
+    ((47, 107, 76), &[GREEN_CONCRETE]),
     // 9. Casas Pastel Amarelo Clássico. Idem às entradas 4 e 5: a terracota
     // amarela (186,133,35) é ocre-escura; o tijolo de pedra do fim
     // (218,224,162) é o amarelo-pastel (QI 11 Bloco E).
