@@ -2817,3 +2817,70 @@ sorteia mais concreto branco: esse bloco conta como piso no detector.
 `declared_colours_map_to_one_block`). Recorte do Dolce Vitta gerado duas
 vezes, idêntico. Geração v48; render no ponto do Street View (Av. Contorno,
 rumo 240).
+
+## 66. Dolce Vitta: o que faltava (varandas, guarita, cerca viva, praça)
+
+**Distância das lojas à avenida (sem erro).** No render, as lojas pareciam
+mais perto da pista do que no Street View. Medido no cadastro, na linha do
+ponto do Street View: borda do lote em x = 31,6 m, calçada em 44,8–46,9 m
+e eixo da pista em 52,3 m. A faixa de lojas (projeção 175306) é uma lâmina
+de ~5 m ao longo da borda do lote, em diagonal; o retângulo de 19 × 81 m é
+só a caixa envolvente. No mundo, as lojas estão a 24 m da câmera na direção
+240, com o estacionamento (5074) e a calçada entre elas e a pista, como no
+Street View. A impressão vinha da perspectiva do render.
+
+**Varandas empilhadas** (`buildings::generate_tower_balconies`,
+`pincelism:varandas`). As sacadas sorteadas de
+`generate_residential_window_decorations` são de prédio baixo (8% das
+janelas, guarda-corpo de alçapão, mobília) e não chegam às torres
+(`is_tall_building`). Pelo registro (`torres.varandas`: guarda-corpo e
+`a_cada`), em todo pavimento acima do térreo e diante de um grupo de
+janelas a cada `a_cada` (colunas 0–2 do ciclo de 6), uma laje de 1 bloco
+para fora com guarda-corpo de vidro (ou grade): a coluna de varandas que o
+Street View mostra de alto a baixo. No Dolce Vitta: vidro, a cada 2 grupos.
+
+**Guarita sob o pórtico.** Todo pórtico (`pincelism:portico`) ganha uma
+guarita de 3 × 3 blocos no centro da área coberta (mureta e quinas de
+concreto branco, vidro fumê, laje própria abaixo da laje do pórtico) e piso
+de bloquete (`STONE_BRICKS`) no lugar do chão natural. No Street View, a
+guarita fica entre as faixas de entrada e de saída, sob a laje, e o acesso
+é uma rampa de bloquete.
+
+**Cerca viva** (`cerca_viva` no registro). O jardim 17864 do cadastro é uma
+faixa de ~0,6 m (40,8 m² em 146 m de perímetro) entre o estacionamento e a
+calçada da avenida. O Street View mostra ali arbustos de ~1 m; o cadastro o
+registra como "Rasteira / Ornamental / Flores", mas os 4.647 jardins do
+Guará têm exatamente esses valores (padrão, sem informação). Pelo registro,
+o canteiro vira `barrier=hedge` (`barriers.rs`), sem o `landuse`.
+
+**Praça do lazer** (`praca` no registro,
+`condominios::praca_palms`). Na imagem aérea do Google (Vexcel, 2026), a
+praça entre a piscina e a quadra tem palmeiras e uma pérgola circular. Na
+ortofoto do GDF (2021, 0,5 m; recorte baixado do `2021_50CM`, extensão
+conferida), a piscina e a quadra coincidem com as feições 76066 e 11167, e
+a praça cai na sombra das torres. A posição é aproximada: 6 palmeiras de 30%
+a 65% do caminho entre os centroides da piscina e da quadra, alternando
+~3 m para cada lado. `species=palmeira` usa o modelo de palmeira do motor
+(o do buriti), sem modelo próprio.
+
+**Continua não modelado:** o parquinho (na sombra da ortofoto e sem
+feição no cadastro), a pérgola, churrasqueiras, pista de skate e salões do
+anúncio, os balizadores da entrada e as áreas verdes pintadas dentro da quadra.
+
+**Cor da quadra** (`quadras` no registro; `leisure.rs`). A poliesportiva
+11167 é vermelha no satélite e saía verde (padrão da poliesportiva). No
+vocabulário do OSM, quadra pintada é `surface=acrylic` com
+`surface:colour`. O motor passa a ler esse par (vermelho, verde, azul,
+laranja → o concreto da cor), e o registro marca a 11167 como vermelha. No
+recorte, o centro da quadra é 100% concreto vermelho.
+
+**Mundo inteiro (v49).** Defeitos idênticos ao v48 (`buraco` 1.497,
+`tronco_em_piso` 77, `piso_flutuando` 231.920): as mudanças são locais.
+A cor da quadra entrou depois do v49 e foi conferida no recorte.
+
+## Validação do §66
+
+`cargo fmt --check`; `clippy -D warnings` nos dois modos; `cargo test`
+(197 e 190, mais 1 ignorado; teste novo `palms_sit_between_pool_and_court`; `towers_shops_and_portico`
+cobre varandas, cerca viva e quadra). Recortes do Dolce Vitta e geração
+v49.

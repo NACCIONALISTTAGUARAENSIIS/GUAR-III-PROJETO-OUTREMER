@@ -19,6 +19,8 @@ pub const BAND_COLOUR_TAG: &str = "pincelism:cor_faixas";
 pub const PORTICO_TAG: &str = "pincelism:portico";
 /// Nome do condomínio no registro (proveniência).
 pub const CONDO_TAG: &str = "pincelism:condominio";
+/// Varandas empilhadas da torre: `guarda_corpo,a_cada` (`buildings.rs`).
+pub const BALCONY_TAG: &str = "pincelism:varandas";
 
 #[derive(Debug, Deserialize)]
 pub struct Registry {
@@ -38,6 +40,91 @@ pub struct Condo {
     pub lojas: Vec<i64>,
     #[serde(default)]
     pub portaria: Option<Portaria>,
+    /// `objectid` dos jardins (camada Jardins) que são cerca viva.
+    #[serde(default)]
+    pub cerca_viva: Vec<i64>,
+    #[serde(default)]
+    pub praca: Option<Praca>,
+    /// Quadras (camada Campos e Quadras) com a cor observada do piso.
+    #[serde(default)]
+    pub quadras: Vec<Quadra>,
+}
+
+#[derive(Debug, Deserialize)]
+pub struct Quadra {
+    pub objectid: i64,
+    /// Cor do piso pintado (`red`, `green`, `blue`, `orange`).
+    pub cor: String,
+}
+
+/// Praça do lazer entre a piscina e a quadra do cadastro (posição
+/// aproximada: o vão entre as duas feições).
+#[derive(Debug, Deserialize)]
+pub struct Praca {
+    /// `objectid` da piscina (camada Piscinas).
+    pub piscina: i64,
+    /// `objectid` da quadra (camada Campos e Quadras).
+    pub quadra: i64,
+    /// Número de palmeiras.
+    pub palmeiras: usize,
+}
+
+/// Centroide `[lon, lat]` do anel externo da feição `layer`/`objectid`.
+fn feature_centroid(features: &[Value], layer: &str, oid: i64) -> Option<[f64; 2]> {
+    let f = features.iter().find(|f| {
+        let p = f.get("properties").unwrap_or(&Value::Null);
+        p.get("_gdf_layer").and_then(Value::as_str) == Some(layer)
+            && p.get("objectid").and_then(Value::as_i64) == Some(oid)
+    })?;
+    let g = f.get("geometry")?;
+    let ring = match g.get("type")?.as_str()? {
+        "Polygon" => g.get("coordinates")?.get(0)?,
+        "MultiPolygon" => g.get("coordinates")?.get(0)?.get(0)?,
+        _ => return None,
+    }
+    .as_array()?;
+    let pts: Vec<[f64; 2]> = ring
+        .iter()
+        .filter_map(|c| Some([c.get(0)?.as_f64()?, c.get(1)?.as_f64()?]))
+        .collect();
+    let n = pts.len().max(1) as f64;
+    Some([
+        pts.iter().map(|p| p[0]).sum::<f64>() / n,
+        pts.iter().map(|p| p[1]).sum::<f64>() / n,
+    ])
+}
+
+/// Palmeiras da praça de cada condomínio (`[lon, lat]`, nome): no vão entre
+/// a piscina e a quadra, de 30% a 65% do caminho de um centroide ao outro,
+/// alternando ~3 m para cada lado do eixo.
+pub fn praca_palms<'a>(registry: &'a Registry, features: &[Value]) -> Vec<([f64; 2], &'a str)> {
+    let mut out = Vec::new();
+    for condo in &registry.condominios {
+        let Some(p) = &condo.praca else { continue };
+        let (Some(a), Some(b)) = (
+            feature_centroid(features, "piscinas", p.piscina),
+            feature_centroid(features, "campos_quadras", p.quadra),
+        ) else {
+            continue;
+        };
+        let kx = 111_320.0 * a[1].to_radians().cos();
+        let ky = 110_574.0;
+        let (dx, dy) = ((b[0] - a[0]) * kx, (b[1] - a[1]) * ky);
+        let len = dx.hypot(dy).max(1e-9);
+        let (nx, ny) = (-dy / len, dx / len);
+        for k in 0..p.palmeiras {
+            let t = 0.30 + 0.35 * (k as f64 + 0.5) / p.palmeiras.max(1) as f64;
+            let side = if k % 2 == 0 { 3.0 } else { -3.0 };
+            out.push((
+                [
+                    a[0] + (dx * t + nx * side) / kx,
+                    a[1] + (dy * t + ny * side) / ky,
+                ],
+                condo.nome.as_str(),
+            ));
+        }
+    }
+    out
 }
 
 #[derive(Debug, Deserialize)]
@@ -49,6 +136,17 @@ pub struct Towers {
     /// Cor das faixas verticais (`#rrggbb`), se houver.
     #[serde(default)]
     pub cor_faixas: Option<String>,
+    /// Varandas empilhadas, se houver.
+    #[serde(default)]
+    pub varandas: Option<Varandas>,
+}
+
+#[derive(Debug, Deserialize)]
+pub struct Varandas {
+    /// Material do guarda-corpo (`vidro` ou `grade`).
+    pub guarda_corpo: String,
+    /// Uma varanda a cada `a_cada` grupos de janelas da fachada.
+    pub a_cada: i32,
 }
 
 #[derive(Debug, Deserialize)]
@@ -96,6 +194,24 @@ pub fn apply(
     let oid = objectid(props);
     for condo in &registry.condominios {
         let in_lot = ciu == Some(condo.ciu.as_str());
+        if layer == "jardins" {
+            if oid.is_some_and(|o| condo.cerca_viva.contains(&o)) {
+                // Canteiro que é cerca viva: a linha de arbustos
+                // (`barriers.rs`, `barrier=hedge`) no lugar do gramado.
+                tags.remove("landuse");
+                tags.insert("barrier".to_string(), "hedge".to_string());
+                tags.insert(CONDO_TAG.to_string(), condo.nome.clone());
+            }
+            continue;
+        }
+        if layer == "campos_quadras" {
+            if let Some(q) = condo.quadras.iter().find(|q| Some(q.objectid) == oid) {
+                tags.insert("surface".to_string(), "acrylic".to_string());
+                tags.insert("surface:colour".to_string(), q.cor.clone());
+                tags.insert(CONDO_TAG.to_string(), condo.nome.clone());
+            }
+            continue;
+        }
         if layer == "telheiro" {
             if let (Some(p), Some(oid)) = (&condo.portaria, oid) {
                 if p.telheiro.contains(&oid) {
@@ -122,9 +238,15 @@ pub fn apply(
         }
         if let Some(t) = &condo.torres {
             tags.insert("building:colour".to_string(), t.cor.clone());
-            if let Some(band) = &t.cor_faixas {
-                if floors.is_some_and(|f| f >= t.min_pavimentos) {
+            if floors.is_some_and(|f| f >= t.min_pavimentos) {
+                if let Some(band) = &t.cor_faixas {
                     tags.insert(BAND_COLOUR_TAG.to_string(), band.clone());
+                }
+                if let Some(v) = &t.varandas {
+                    tags.insert(
+                        BALCONY_TAG.to_string(),
+                        format!("{},{}", v.guarda_corpo, v.a_cada.max(1)),
+                    );
                 }
             }
         }
@@ -161,12 +283,38 @@ mod tests {
         }
     }
 
+    /// Palmeiras no vão entre a piscina e a quadra.
+    #[test]
+    fn palms_sit_between_pool_and_court() {
+        let r = parse(
+            r#"{"condominios": [{"nome": "C", "ciu": "X1",
+              "praca": {"piscina": 1, "quadra": 2, "palmeiras": 4}}]}"#,
+        )
+        .unwrap();
+        let sq = |layer: &str, oid: i64, x0: f64| {
+            json!({"type": "Feature", "properties": {"_gdf_layer": layer, "objectid": oid},
+                "geometry": {"type": "Polygon", "coordinates": [[
+                    [x0, 0.0], [x0 + 0.0001, 0.0], [x0 + 0.0001, 0.0001], [x0, 0.0001], [x0, 0.0]]]}})
+        };
+        let feats = vec![sq("piscinas", 1, 0.0), sq("campos_quadras", 2, 0.0003)];
+        let palms = praca_palms(&r, &feats);
+        assert_eq!(palms.len(), 4);
+        // Centroides em lon 0,00004 e 0,00034 (o anel fechado repete o 1º
+        // vértice): palmeiras entre 30% e 65% do caminho.
+        assert!(
+            palms.iter().all(|(p, _)| p[0] > 0.00012 && p[0] < 0.00026),
+            "{palms:?}"
+        );
+    }
+
     #[test]
     fn towers_shops_and_portico_get_their_tags() {
         let r = parse(
             r##"{"condominios": [{"nome": "C", "ciu": "X1", "fontes": ["f"],
-              "torres": {"min_pavimentos": 10, "cor": "#dccab2", "cor_faixas": "#8c4b3b"},
-              "lojas": [7], "portaria": {"telheiro": [9], "altura_m": 7.0}}]}"##,
+              "torres": {"min_pavimentos": 10, "cor": "#dccab2", "cor_faixas": "#8c4b3b",
+                         "varandas": {"guarda_corpo": "vidro", "a_cada": 2}},
+              "lojas": [7], "portaria": {"telheiro": [9], "altura_m": 7.0},
+              "cerca_viva": [11], "quadras": [{"objectid": 13, "cor": "red"}]}]}"##,
         )
         .unwrap();
         let run = |layer: &str, props: Value, floors: Option<i32>| {
@@ -191,6 +339,16 @@ mod tests {
         let portico = run("telheiro", json!({"objectid": 9}), None);
         assert_eq!(portico[PORTICO_TAG], "sim");
         assert_eq!(portico["height"], "7.0");
+        assert_eq!(tower[BALCONY_TAG], "vidro,2");
+        assert!(!low.contains_key(BALCONY_TAG));
+        let court = run("campos_quadras", json!({"objectid": 13}), None);
+        assert_eq!(court["surface"], "acrylic");
+        assert_eq!(court["surface:colour"], "red");
+        let mut hedge = HashMap::new();
+        hedge.insert("landuse".to_string(), "grass".to_string());
+        apply(&r, "jardins", &json!({"objectid": 11}), None, &mut hedge);
+        assert_eq!(hedge["barrier"], "hedge");
+        assert!(!hedge.contains_key("landuse"));
         let other = run("pavimento", json!({"pv_ciu": "Y", "objectid": 1}), Some(19));
         assert!(!other.contains_key("building:colour"));
     }

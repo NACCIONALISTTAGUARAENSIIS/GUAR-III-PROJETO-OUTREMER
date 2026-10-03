@@ -1,5 +1,19 @@
 ATENÇÃO: aqui serão dispostos todos os changelogs, tudo o que foi mudado, por que, razão etc de forma extremamente documentada
 
+## 2026-10-03 — Dolce Vitta: varandas, guarita, cerca viva, praça e quadra
+
+Detalhes em `docs/QUALIDADE_GERACAO.md` (§66).
+
+- Varandas empilhadas de torre com guarda-corpo de vidro
+  (`pincelism:varandas`, `buildings::generate_tower_balconies`).
+- Guarita envidraçada e piso de bloquete sob todo pórtico.
+- Cerca viva no lugar do canteiro marcado no registro (`barrier=hedge`).
+- Praça do lazer: palmeiras no vão entre a piscina e a quadra do cadastro
+  (posição aproximada; `condominios::praca_palms`).
+- Quadra pintada: `surface=acrylic` + `surface:colour` (vermelha no Dolce
+  Vitta).
+- A distância das lojas à avenida estava certa: era a perspectiva do render.
+
 ## 2026-10-03 — Condomínios: registro curado e o Dolce Vitta
 
 Detalhes em `docs/QUALIDADE_GERACAO.md` (Parte XIV, §65).

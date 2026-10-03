@@ -1616,6 +1616,39 @@ impl DataProvider for GeoJsonProvider {
                 next_id += 1;
             }
         }
+        // Palmeiras da praça dos condomínios do registro
+        // (`providers::condominios::praca_palms`).
+        for (ll, name) in crate::providers::condominios::praca_palms(condos, feature_array) {
+            let mut is_completely_outside = true;
+            if let Some(pt) = Self::parse_coord(
+                &serde_json::json!(ll),
+                bbox,
+                &transformer,
+                &mut is_completely_outside,
+            ) {
+                if is_completely_outside {
+                    continue;
+                }
+                let mut tags: HashMap<String, String> = HashMap::new();
+                tags.insert("source".to_string(), "GDF_GeoJSON".to_string());
+                tags.insert("natural".to_string(), "tree".to_string());
+                tags.insert("species".to_string(), "palmeira".to_string());
+                tags.insert(
+                    crate::providers::condominios::CONDO_TAG.to_string(),
+                    name.to_string(),
+                );
+                let group = crate::providers::semantic_group_from_tags(&tags);
+                features.push(Feature::new(
+                    next_id,
+                    group,
+                    tags,
+                    GeometryType::Point(pt),
+                    "GDF_GeoJSON".to_string(),
+                    self.priority,
+                ));
+                next_id += 1;
+            }
+        }
         if !fronts.is_empty() {
             println!(
                 "[INFO] Frente de lote: {} casa(s) com garagem coberta na frente ({} cobertura(s), {} trecho(s) de portão/grade).",

@@ -194,7 +194,12 @@ impl Tree<'_> {
             TreeType::IpeRoxo
         } else if species.contains("ipê branco") || species.contains("tabebuia roseoalba") {
             TreeType::IpeBranco
-        } else if species.contains("buriti") || species.contains("mauritia flexuosa") {
+        } else if species.contains("buriti")
+            || species.contains("mauritia flexuosa")
+            // Palmeira ornamental (registro de condomínios): o mesmo porte de
+            // palmeira, sem modelo próprio.
+            || species.contains("palmeira")
+        {
             TreeType::Buriti
         } else if species.contains("sucupira") || species.contains("pterodon") {
             TreeType::Sucupira

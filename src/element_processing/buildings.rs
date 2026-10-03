@@ -1957,6 +1957,71 @@ fn generate_roof_only_structure(
                     );
                 }
             }
+
+            // Guarita sob o pórtico, entre as faixas de entrada e de saída: no
+            // Dolce Vitta (Street View, 06/2026), uma cabine envidraçada no
+            // meio do vão, sob a laje do pórtico.
+            if portico && !cached_floor_area.is_empty() {
+                // Piso de bloquete sob o pórtico (a rampa de acesso), no
+                // lugar do chão natural.
+                if args.terrain {
+                    for &(x, z) in cached_floor_area {
+                        let gy = editor.get_ground_level(x, z);
+                        editor.set_block_absolute(
+                            STONE_BRICKS,
+                            x,
+                            gy + abs_terrain_offset,
+                            z,
+                            Some(&[GRASS_BLOCK, DIRT, COARSE_DIRT, PODZOL]),
+                            None,
+                        );
+                    }
+                }
+                let n = cached_floor_area.len() as i64;
+                let gx = (cached_floor_area.iter().map(|p| p.0 as i64).sum::<i64>() / n) as i32;
+                let gz = (cached_floor_area.iter().map(|p| p.1 as i64).sum::<i64>() / n) as i32;
+                let base = if args.terrain {
+                    editor.get_ground_level(gx, gz)
+                } else {
+                    0
+                };
+                const BOOTH_HALF: i32 = 1;
+                const BOOTH_HEIGHT: i32 = 3;
+                for dx in -BOOTH_HALF..=BOOTH_HALF {
+                    for dz in -BOOTH_HALF..=BOOTH_HALF {
+                        let (bx, bz) = (gx + dx, gz + dz);
+                        let ring = dx.abs() == BOOTH_HALF || dz.abs() == BOOTH_HALF;
+                        let corner = dx.abs() == BOOTH_HALF && dz.abs() == BOOTH_HALF;
+                        for dy in 1..=BOOTH_HEIGHT {
+                            let block = if !ring {
+                                AIR
+                            } else if corner || dy == 1 {
+                                WHITE_CONCRETE
+                            } else {
+                                GRAY_STAINED_GLASS
+                            };
+                            if block != AIR {
+                                editor.set_block_absolute(
+                                    block,
+                                    bx,
+                                    base + dy + abs_terrain_offset,
+                                    bz,
+                                    None,
+                                    None,
+                                );
+                            }
+                        }
+                        editor.set_block_absolute(
+                            WHITE_CONCRETE,
+                            bx,
+                            base + BOOTH_HEIGHT + 1 + abs_terrain_offset,
+                            bz,
+                            None,
+                            None,
+                        );
+                    }
+                }
+            }
         }
     }
 }
@@ -2622,6 +2687,84 @@ fn facing_for_normal(nx: i32, nz: i32) -> &'static str {
         (-1, _) => "west",
         (_, 1) => "south",
         _ => "north",
+    }
+}
+
+/// Varandas empilhadas de torre residencial (`pincelism:varandas`, registro
+/// de condomínios): `guarda_corpo,a_cada`. Em todo pavimento acima do térreo,
+/// diante de um grupo de janelas a cada `a_cada` (as janelas ocupam as colunas
+/// 0–2 de cada ciclo de 6, `along_wall`), uma laje de 1 bloco para fora com
+/// guarda-corpo de vidro (ou grade) — a coluna de varandas que, no Street
+/// View das torres do Dolce Vitta (06/2026), marca a fachada de alto a baixo.
+/// As sacadas sorteadas de `generate_residential_window_decorations` são de
+/// prédio baixo (8% das janelas, com mobília) e não chegam às torres.
+fn generate_tower_balconies(
+    editor: &mut WorldEditor,
+    element: &ProcessedWay,
+    config: &BuildingConfig,
+    spec: &str,
+) {
+    let mut it = spec.split(',');
+    let rail = match it.next().map(str::trim) {
+        Some("grade") => IRON_BARS,
+        _ => GLASS_PANE,
+    };
+    let every = it
+        .next()
+        .and_then(|v| v.trim().parse::<i32>().ok())
+        .unwrap_or(2)
+        .max(1);
+    if element.nodes.len() < 3 {
+        return;
+    }
+    let n = element.nodes.len() as i64;
+    let cx = (element.nodes.iter().map(|p| p.x as i64).sum::<i64>() / n) as i32;
+    let cz = (element.nodes.iter().map(|p| p.z as i64).sum::<i64>() / n) as i32;
+    let floor_slab = make_top_slab(SMOOTH_STONE_SLAB);
+    let top = config.start_y_offset + config.building_height - 3;
+    for w in element.nodes.windows(2) {
+        let (x1, z1, x2, z2) = (w[0].x, w[0].z, w[1].x, w[1].z);
+        let (seg_dx, seg_dz) = (x2 - x1, z2 - z1);
+        if seg_dx == 0 && seg_dz == 0 {
+            continue;
+        }
+        // Normal para fora (oposta ao centroide), no eixo dominante.
+        let (na_x, na_z) = (-seg_dz, seg_dx);
+        let (mx, mz) = ((x1 + x2) / 2, (z1 + z2) / 2);
+        let dot = (mx - cx) as i64 * na_x as i64 + (mz - cz) as i64 * na_z as i64;
+        let (rx, rz) = if dot >= 0 {
+            (na_x, na_z)
+        } else {
+            (-na_x, -na_z)
+        };
+        let (nx, nz) = if rx.abs() >= rz.abs() {
+            (rx.signum(), 0)
+        } else {
+            (0, rz.signum())
+        };
+        for (bx, _, bz) in bresenham_line(x1, 0, z1, x2, 0, z2) {
+            let s = along_wall(bx, bz, seg_dx, seg_dz);
+            if s.rem_euclid(6) >= 3 || s.div_euclid(6).rem_euclid(every) != 0 {
+                continue;
+            }
+            let (px, pz) = (bx + nx, bz + nz);
+            // Do 1º pavimento acima do térreo até 3 fileiras abaixo do topo.
+            for h in (config.start_y_offset + FLOOR_PITCH_BLOCKS)..=top {
+                if !is_slab_row(config, h) {
+                    continue;
+                }
+                let y = h + config.abs_terrain_offset;
+                editor.set_block_with_properties_absolute(
+                    floor_slab.clone(),
+                    px,
+                    y,
+                    pz,
+                    Some(&[AIR]),
+                    None,
+                );
+                editor.set_block_absolute(rail, px, y + 1, pz, Some(&[AIR]), None);
+            }
+        }
     }
 }
 
@@ -3469,6 +3612,9 @@ pub fn generate_buildings(
     // Só adiciona firula se for fachada gerada proceduralmente.
     if config.facade_map.is_none() {
         generate_residential_window_decorations(editor, element, &config);
+        if let Some(spec) = element.tags.get(crate::providers::condominios::BALCONY_TAG) {
+            generate_tower_balconies(editor, element, &config, spec);
+        }
     }
 
     // Create roof area = floor area + wall outline (so roof covers the walls too)

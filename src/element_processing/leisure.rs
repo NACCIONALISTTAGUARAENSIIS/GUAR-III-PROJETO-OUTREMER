@@ -128,6 +128,16 @@ pub fn generate_leisure(
                         "dirt" => DIRT,
                         "asphalt" => GRAY_CONCRETE,
                         "concrete" => LIGHT_GRAY_CONCRETE,
+                        // Quadra pintada (piso acrílico): a cor declarada
+                        // (`surface:colour`, registro de condomínios).
+                        "acrylic" | "painted" => {
+                            match element.tags.get("surface:colour").map(String::as_str) {
+                                Some("red") => RED_CONCRETE,
+                                Some("blue") => BLUE_CONCRETE,
+                                Some("orange") => ORANGE_CONCRETE,
+                                _ => GREEN_CONCRETE,
+                            }
+                        }
                         _ => LIGHT_BLUE_CONCRETE,
                     }
                 } else {
