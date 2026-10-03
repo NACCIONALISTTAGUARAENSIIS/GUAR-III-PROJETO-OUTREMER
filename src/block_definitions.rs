@@ -1181,6 +1181,17 @@ static DEFINED_COLORS: &[ColorBlockMapping] = &[
         (235, 220, 190),
         &[SMOOTH_SANDSTONE, WHITE_TERRACOTTA, SANDSTONE],
     ),
+    // 8b. Pastilha cerâmica verde-sálvia dos blocos do Guará I (QI 16, Street
+    // View 06/2024): sem esta entrada, o verde caía na terracota cinza.
+    ((105, 155, 140), &[PRISMARINE, OXIDIZED_COPPER]),
+    // 8e. Marrom-chocolate de moldura e laje (QI 16 Bloco H, Street View
+    // 06/2026): sem esta entrada, caía na terracota vermelha.
+    ((85, 58, 45), &[BROWN_TERRACOTTA]),
+    // 8c. Malva/rosé de pintura de bloco (QI 2 Bloco S, Street View 06/2024).
+    ((158, 134, 130), &[LIGHT_GRAY_TERRACOTTA]),
+    // 8d. Revestimento cerâmico bege (QELC QE 3, Street View 06/2024): sem
+    // esta entrada, caía no andesito cinza.
+    ((200, 185, 160), &[SANDSTONE, SMOOTH_SANDSTONE]),
     // 9. Casas Pastel Amarelo Clássico
     ((240, 230, 150), &[YELLOW_TERRACOTTA, END_STONE_BRICKS]),
     // 10. Ipê Amarelo

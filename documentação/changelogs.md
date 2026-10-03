@@ -1,5 +1,22 @@
 ATENÇÃO: aqui serão dispostos todos os changelogs, tudo o que foi mudado, por que, razão etc de forma extremamente documentada
 
+## 2026-10-03 — Lazer do Dolce Vitta posicionado; blocos do Guará I
+
+Detalhes em `docs/QUALIDADE_GERACAO.md` (§67–§68).
+
+1. **Dolce Vitta:** parquinho (piso emborrachado cinza), pérgola de madeira
+   vazada e estacionamento sul, posicionados na imagem aérea do Google
+   georreferenciada pela quadra e pela piscina do cadastro (0,1407 m/px,
+   rotação −0,65°); o estacionamento também na ortofoto do GDF de 2021.
+2. **Blocos do Guará I** (Street View 06/2024 e 06/2026): QI 16 Bl E e Bl H,
+   QI 20 Bl S, QI 2 Bl S, QELC QE 3 Bl B11 no registro. Recursos novos no
+   motor: pilotis (térreo aberto sobre pilares), faixa de laje na cor
+   observada, janela em faixa com peitoril, cor do vidro.
+3. **Cores observadas na tabela:** pastilha verde-sálvia, malva, cerâmica
+   bege e marrom-chocolate de moldura, que caíam em entradas erradas.
+4. **Levantamento:** 284 blocos RE 3 de 3+ pavimentos listados com ponto e
+   rumo de Street View, para as próximas rodadas.
+
 ## 2026-10-03 — Dolce Vitta: varandas, guarita, cerca viva, praça e quadra
 
 Detalhes em `docs/QUALIDADE_GERACAO.md` (§66).

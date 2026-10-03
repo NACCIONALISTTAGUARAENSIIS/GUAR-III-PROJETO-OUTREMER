@@ -123,7 +123,16 @@ pub fn generate_leisure(
                     match surface.as_str() {
                         "clay" => COARSE_DIRT,
                         "sand" => SAND,
-                        "tartan" | "rubber" => RED_CONCRETE,
+                        "tartan" | "rubber" => {
+                            // Piso emborrachado com cor declarada (registro de
+                            // condomínios): o parquinho do Dolce Vitta é cinza.
+                            match element.tags.get("surface:colour").map(String::as_str) {
+                                Some("gray" | "grey") => GRAY_CONCRETE,
+                                Some("green") => GREEN_CONCRETE,
+                                Some("blue") => BLUE_CONCRETE,
+                                _ => RED_CONCRETE,
+                            }
+                        }
                         "grass" => GRASS_BLOCK,
                         "dirt" => DIRT,
                         "asphalt" => GRAY_CONCRETE,

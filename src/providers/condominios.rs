@@ -21,6 +21,16 @@ pub const PORTICO_TAG: &str = "pincelism:portico";
 pub const CONDO_TAG: &str = "pincelism:condominio";
 /// Varandas empilhadas da torre: `guarda_corpo,a_cada` (`buildings.rs`).
 pub const BALCONY_TAG: &str = "pincelism:varandas";
+/// Pérgola de madeira vazada (`buildings.rs`, estrutura sem paredes).
+pub const PERGOLA_TAG: &str = "pincelism:pergola";
+/// Térreo aberto sobre pilares (`buildings.rs`).
+pub const PILOTIS_TAG: &str = "pincelism:pilotis";
+/// Cor da faixa horizontal na laje de cada pavimento (`buildings.rs`).
+pub const SLAB_COLOUR_TAG: &str = "pincelism:cor_lajes";
+/// Janela: `faixa` (contínua por pavimento) ou isolada (padrão).
+pub const WINDOWS_TAG: &str = "pincelism:janelas";
+/// Cor do vidro: `azul`, `escuro`, `verde` (ciano), `claro`.
+pub const GLASS_TAG: &str = "pincelism:vidro";
 
 #[derive(Debug, Deserialize)]
 pub struct Registry {
@@ -33,6 +43,9 @@ pub struct Condo {
     pub ciu: String,
     #[serde(default)]
     pub fontes: Vec<String>,
+    /// Como as posições observadas foram obtidas (georreferenciamento).
+    #[serde(default)]
+    pub posicionamento: Option<String>,
     #[serde(default)]
     pub torres: Option<Towers>,
     /// `objectid` das projeções (camada Pavimento) que são lojas.
@@ -48,6 +61,30 @@ pub struct Condo {
     /// Quadras (camada Campos e Quadras) com a cor observada do piso.
     #[serde(default)]
     pub quadras: Vec<Quadra>,
+    /// Itens do lazer sem feição no cadastro, posicionados por observação.
+    #[serde(default)]
+    pub lazer: Vec<Lazer>,
+    /// Estacionamentos sem feição no cadastro (anéis `[lon, lat]`).
+    #[serde(default)]
+    pub estacionamentos: Vec<Vec<[f64; 2]>>,
+}
+
+/// Item de lazer posicionado por observação: `parquinho` (polígono) ou
+/// `pergola` (centro e diâmetro).
+#[derive(Debug, Deserialize)]
+pub struct Lazer {
+    pub tipo: String,
+    #[serde(default)]
+    pub poligono: Vec<[f64; 2]>,
+    #[serde(default)]
+    pub centro: Option<[f64; 2]>,
+    #[serde(default)]
+    pub diametro_m: Option<f64>,
+    /// Piso (`rubber`, `sand`…) e a cor dele, para o parquinho.
+    #[serde(default)]
+    pub piso: Option<String>,
+    #[serde(default)]
+    pub cor: Option<String>,
 }
 
 #[derive(Debug, Deserialize)]
@@ -92,6 +129,73 @@ fn feature_centroid(features: &[Value], layer: &str, oid: i64) -> Option<[f64; 2
         pts.iter().map(|p| p[0]).sum::<f64>() / n,
         pts.iter().map(|p| p[1]).sum::<f64>() / n,
     ])
+}
+
+/// Anel `[lon, lat]` fechado e as tags de uma área do registro.
+pub type ExtraArea = (Vec<[f64; 2]>, HashMap<String, String>);
+
+/// Áreas do registro sem feição no cadastro: anel `[lon, lat]` (fechado) e
+/// tags — parquinho, pérgola (octógono em volta do centro) e estacionamento.
+pub fn extra_areas(registry: &Registry) -> Vec<ExtraArea> {
+    let mut out = Vec::new();
+    for condo in &registry.condominios {
+        let base = |mut t: HashMap<String, String>| {
+            t.insert(CONDO_TAG.to_string(), condo.nome.clone());
+            t
+        };
+        let close = |mut r: Vec<[f64; 2]>| {
+            if r.first() != r.last() {
+                if let Some(&f) = r.first() {
+                    r.push(f);
+                }
+            }
+            r
+        };
+        for item in &condo.lazer {
+            match item.tipo.as_str() {
+                "parquinho" if item.poligono.len() >= 3 => {
+                    let mut t = HashMap::new();
+                    t.insert("leisure".to_string(), "playground".to_string());
+                    if let Some(p) = &item.piso {
+                        t.insert("surface".to_string(), p.clone());
+                    }
+                    if let Some(c) = &item.cor {
+                        t.insert("surface:colour".to_string(), c.clone());
+                    }
+                    out.push((close(item.poligono.clone()), base(t)));
+                }
+                "pergola" => {
+                    let (Some(c), Some(d)) = (item.centro, item.diametro_m) else {
+                        continue;
+                    };
+                    let kx = 111_320.0 * c[1].to_radians().cos();
+                    let ky = 110_574.0;
+                    let ring: Vec<[f64; 2]> = (0..8)
+                        .map(|k| {
+                            let a = std::f64::consts::TAU * (k as f64 + 0.5) / 8.0;
+                            [c[0] + d / 2.0 * a.cos() / kx, c[1] + d / 2.0 * a.sin() / ky]
+                        })
+                        .collect();
+                    let mut t = HashMap::new();
+                    t.insert("building".to_string(), "roof".to_string());
+                    t.insert(PERGOLA_TAG.to_string(), "sim".to_string());
+                    t.insert("height".to_string(), "2.7".to_string());
+                    out.push((close(ring), base(t)));
+                }
+                _ => {}
+            }
+        }
+        for ring in &condo.estacionamentos {
+            if ring.len() < 3 {
+                continue;
+            }
+            let mut t = HashMap::new();
+            t.insert("amenity".to_string(), "parking".to_string());
+            t.insert("access".to_string(), "private".to_string());
+            out.push((close(ring.clone()), base(t)));
+        }
+    }
+    out
 }
 
 /// Palmeiras da praça de cada condomínio (`[lon, lat]`, nome): no vão entre
@@ -139,6 +243,18 @@ pub struct Towers {
     /// Varandas empilhadas, se houver.
     #[serde(default)]
     pub varandas: Option<Varandas>,
+    /// Cor da faixa horizontal na laje de cada pavimento.
+    #[serde(default)]
+    pub cor_lajes: Option<String>,
+    /// `faixa` para janela contínua por pavimento.
+    #[serde(default)]
+    pub janelas: Option<String>,
+    /// Cor do vidro (`azul`, `escuro`, `verde`, `claro`).
+    #[serde(default)]
+    pub vidro: Option<String>,
+    /// Térreo aberto sobre pilares.
+    #[serde(default)]
+    pub pilotis: bool,
 }
 
 #[derive(Debug, Deserialize)]
@@ -238,6 +354,28 @@ pub fn apply(
         }
         if let Some(t) = &condo.torres {
             tags.insert("building:colour".to_string(), t.cor.clone());
+            for (key, value) in [
+                (SLAB_COLOUR_TAG, &t.cor_lajes),
+                (WINDOWS_TAG, &t.janelas),
+                (GLASS_TAG, &t.vidro),
+            ] {
+                if let Some(v) = value {
+                    tags.insert(key.to_string(), v.clone());
+                }
+            }
+            // O pilotis é do térreo: a edificação (exata ou só o térreo,
+            // quando há projeções de andares em cima).
+            if t.pilotis && layer == "edificacao" {
+                tags.insert(PILOTIS_TAG.to_string(), "sim".to_string());
+            }
+            // Pavimentos acima do térreo: da projeção, ou do cadastro da
+            // edificação.
+            let floors = floors.or_else(|| {
+                (layer == "edificacao")
+                    .then(|| props.get("ed_num_pav").and_then(Value::as_i64))
+                    .flatten()
+                    .map(|n| n as i32 - 1)
+            });
             if floors.is_some_and(|f| f >= t.min_pavimentos) {
                 if let Some(band) = &t.cor_faixas {
                     tags.insert(BAND_COLOUR_TAG.to_string(), band.clone());
@@ -272,7 +410,8 @@ mod tests {
     #[test]
     fn declared_colours_map_to_one_block() {
         use crate::block_definitions::{
-            get_building_wall_block_for_color, RED_TERRACOTTA, SMOOTH_SANDSTONE,
+            get_building_wall_block_for_color, BROWN_TERRACOTTA, LIGHT_GRAY_TERRACOTTA, PRISMARINE,
+            RED_TERRACOTTA, SANDSTONE, SMOOTH_SANDSTONE, WHITE_CONCRETE,
         };
         use crate::colors::color_text_to_rgb_tuple;
         let block =
@@ -280,6 +419,12 @@ mod tests {
         for _ in 0..20 {
             assert_eq!(block("#dccab2"), SMOOTH_SANDSTONE, "bege das torres");
             assert_eq!(block("#8c4b3b"), RED_TERRACOTTA, "faixas de terracota");
+            assert_eq!(block("#7a9e86"), PRISMARINE, "pastilha verde");
+            assert_eq!(block("#9e8682"), LIGHT_GRAY_TERRACOTTA, "malva");
+            assert_eq!(block("#cdbfa6"), SANDSTONE, "cerâmica bege");
+            assert_eq!(block("#f0f0ec"), WHITE_CONCRETE, "branco");
+            assert_eq!(block("#5a3b2e"), BROWN_TERRACOTTA, "marrom-chocolate");
+            assert_eq!(block("#e8dcc4"), SMOOTH_SANDSTONE, "creme");
         }
     }
 
@@ -305,6 +450,62 @@ mod tests {
             palms.iter().all(|(p, _)| p[0] > 0.00012 && p[0] < 0.00026),
             "{palms:?}"
         );
+    }
+
+    /// Parquinho, pérgola e estacionamento do registro viram áreas fechadas.
+    #[test]
+    fn leisure_items_become_closed_areas() {
+        let r = parse(
+            r#"{"condominios": [{"nome": "C", "ciu": "X1",
+              "lazer": [
+                {"tipo": "parquinho", "poligono": [[0,0],[1,0],[1,1],[0,1]], "piso": "rubber", "cor": "gray"},
+                {"tipo": "pergola", "centro": [-47.98, -15.83], "diametro_m": 6.0}],
+              "estacionamentos": [[[0,0],[2,0],[2,2]]]}]}"#,
+        )
+        .unwrap();
+        let areas = extra_areas(&r);
+        assert_eq!(areas.len(), 3);
+        for (ring, _) in &areas {
+            assert_eq!(ring.first(), ring.last(), "anel fechado");
+        }
+        assert_eq!(areas[0].1["leisure"], "playground");
+        assert_eq!(areas[0].1["surface:colour"], "gray");
+        assert_eq!(areas[1].1[PERGOLA_TAG], "sim");
+        assert_eq!(areas[1].0.len(), 9, "octógono");
+        assert_eq!(areas[2].1["amenity"], "parking");
+    }
+
+    /// Bloco do Guará I: pilotis só na edificação (o térreo), pavimentos do
+    /// cadastro (`ed_num_pav`), faixa da laje, janela em faixa e vidro.
+    #[test]
+    fn block_features_reach_the_ground_floor_and_the_facade() {
+        let r = parse(
+            r##"{"condominios": [{"nome": "B", "ciu": "L1",
+              "torres": {"min_pavimentos": 2, "cor": "#f0f0ec", "cor_faixas": "#7a9e86",
+                         "cor_lajes": "#7a9e86", "janelas": "faixa", "vidro": "escuro",
+                         "pilotis": true}}]}"##,
+        )
+        .unwrap();
+        let mut t = HashMap::new();
+        apply(
+            &r,
+            "edificacao",
+            &json!({"ed_ciu": "L1", "ed_num_pav": 4}),
+            None,
+            &mut t,
+        );
+        assert_eq!(t[PILOTIS_TAG], "sim");
+        assert_eq!(t[SLAB_COLOUR_TAG], "#7a9e86");
+        assert_eq!(t[WINDOWS_TAG], "faixa");
+        assert_eq!(t[GLASS_TAG], "escuro");
+        assert_eq!(
+            t[BAND_COLOUR_TAG], "#7a9e86",
+            "4 pavimentos: 3 acima do térreo"
+        );
+        let mut p = HashMap::new();
+        apply(&r, "pavimento", &json!({"pv_ciu": "L1"}), Some(3), &mut p);
+        assert!(!p.contains_key(PILOTIS_TAG), "pilotis é do térreo");
+        assert_eq!(p[WINDOWS_TAG], "faixa");
     }
 
     #[test]

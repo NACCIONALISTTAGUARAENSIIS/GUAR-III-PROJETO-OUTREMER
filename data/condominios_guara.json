@@ -10,7 +10,8 @@
         "Google Maps, satélite (Airbus/Maxar): 4 lâminas de cobertura branca, lazer no centro (piscina, quadras) e estacionamento descoberto",
         "QuintoAndar (anúncio do condomínio): 4 torres, 568 apartamentos, 10 lojas voltadas para a rua, lazer completo",
         "Google Street View, Av. Contorno, 06/2026: varandas com guarda-corpo de vidro empilhadas em colunas nas torres; cerca viva de ~1 m entre o estacionamento e a calçada da avenida (jardim 17864 do cadastro, registrado como rasteira)",
-        "Google Maps, imagem aérea (Vexcel, 2026): piscina comprida de desenho curvo com deck e hidromassagem; praça central com palmeiras e pérgola circular entre a piscina e a quadra poliesportiva (vermelha e verde, cercada); parquinho ao sul. Na ortofoto do GDF de 2021 (0,5 m), a piscina e a quadra coincidem com as feições 76066 e 11167 do cadastro; a praça e o parquinho caem na sombra das torres (posição da praça aproximada: o vão entre as duas)"
+        "Google Maps, imagem aérea (Vexcel, 2026): piscina comprida de desenho curvo com deck e hidromassagem; praça central com palmeiras e pérgola circular entre a piscina e a quadra poliesportiva (vermelha e verde, cercada); parquinho ao sul. Na ortofoto do GDF de 2021 (0,5 m), a piscina e a quadra coincidem com as feições 76066 e 11167 do cadastro; a praça e o parquinho caem na sombra das torres (posição da praça aproximada: o vão entre as duas)",
+        "Google Maps, imagem aérea (2026), recorte do miolo do lote: parquinho de piso emborrachado cinza ao sul da piscina, entre as torres; pérgola circular na praça; estacionamento descoberto ao sul das torres"
       ],
       "torres": {
         "min_pavimentos": 10,
@@ -43,7 +44,139 @@
           "objectid": 11167,
           "cor": "red"
         }
-      ]
+      ],
+      "lazer": [
+        {
+          "tipo": "parquinho",
+          "poligono": [
+            [
+              -47.9880924,
+              -15.8310987
+            ],
+            [
+              -47.9879741,
+              -15.8311
+            ],
+            [
+              -47.9879748,
+              -15.8311573
+            ],
+            [
+              -47.988093,
+              -15.831156
+            ]
+          ],
+          "piso": "rubber",
+          "cor": "gray"
+        },
+        {
+          "tipo": "pergola",
+          "centro": [
+            -47.9879367,
+            -15.830935
+          ],
+          "diametro_m": 6.0
+        }
+      ],
+      "estacionamentos": [
+        [
+          [
+            -47.9880806,
+            -15.8312546
+          ],
+          [
+            -47.9876277,
+            -15.8312546
+          ],
+          [
+            -47.9876287,
+            -15.8313368
+          ],
+          [
+            -47.9880233,
+            -15.8314026
+          ],
+          [
+            -47.9880824,
+            -15.831402
+          ]
+        ]
+      ],
+      "posicionamento": "Parquinho, pérgola e estacionamento sul posicionados na imagem aérea do Google Maps (2026), georreferenciada pelos centroides de área da quadra 11167 e da piscina 76066 do cadastro (semelhança: 0,1407 m/px, rotação −0,65°, coerente com imagem norte para cima); estacionamento sul confirmado na ortofoto do GDF de 2021 (área pavimentada com carros entre a torre sudeste e a divisa sul), recortado pelo lote 45624 e abaixo da torre. Posições aproximadas (~1 m)."
+    },
+    {
+      "nome": "Guará I QI 16 Bloco E",
+      "endereco": "Guará I, QI 16, Bloco E",
+      "ciu": "136III2C0202",
+      "fontes": [
+        "Google Street View, 06/2024, QI 16 Conjunto F (−15,82135, −47,98565, rumo 200): bloco de 3 pavimentos sobre pilotis com carros estacionados sob o prédio; fachada branca com molduras e faixas de pastilha verde-sálvia; janelas em faixa contínua por pavimento, vidro escuro; grade de ferro com pontas de lança em volta do lote"
+      ],
+      "torres": {
+        "min_pavimentos": 2,
+        "cor": "#f0f0ec",
+        "cor_faixas": "#7a9e86",
+        "cor_lajes": "#7a9e86",
+        "janelas": "faixa",
+        "vidro": "escuro",
+        "pilotis": true
+      }
+    },
+    {
+      "nome": "Guará I QI 20 Bloco S",
+      "endereco": "Guará I, QI 20, Bloco S",
+      "ciu": "136III2C0209",
+      "fontes": [
+        "Google Street View, 06/2024, QI 20 Conjunto U (−15,82189, −47,98441, rumo 270): bloco branco de 4 pavimentos, janelas isoladas de vidro escuro, térreo com acesso recuado, grade em volta"
+      ],
+      "torres": {
+        "min_pavimentos": 2,
+        "cor": "#efefea",
+        "vidro": "escuro"
+      }
+    },
+    {
+      "nome": "Guará I QI 2 Bloco S",
+      "endereco": "Guará I, QI 2, Bloco S",
+      "ciu": "136III2B0138",
+      "fontes": [
+        "Google Street View, 06/2024 (−15,81458, −47,98264, rumo 230): bloco de 4 pavimentos em tom malva, janelas isoladas, grade em volta"
+      ],
+      "torres": {
+        "min_pavimentos": 2,
+        "cor": "#9e8682",
+        "vidro": "escuro"
+      }
+    },
+    {
+      "nome": "QELC QE 3 Bloco B11",
+      "endereco": "Guará I, QELC QE 3, Bloco B11",
+      "ciu": "00136I5C0017",
+      "fontes": [
+        "Google Street View, 06/2024, EPTG QE 03 (−15,80816, −47,98940, rumo 270): bloco de 4 pavimentos com revestimento cerâmico bege, janelas em faixa contínua de vidro azul, térreo fechado envidraçado, grade sobre mureta de pedra"
+      ],
+      "torres": {
+        "min_pavimentos": 2,
+        "cor": "#cdbfa6",
+        "cor_lajes": "#cdbfa6",
+        "janelas": "faixa",
+        "vidro": "azul"
+      }
+    },
+    {
+      "nome": "Guará I QI 16 Bloco H",
+      "endereco": "Guará I, QI 16, Bloco H",
+      "ciu": "136III2C0098",
+      "fontes": [
+        "Google Street View, 06/2026, \"134 QI 16 B. E\" (−15,82200, −47,98571, rumo 230; o bloco à esquerda da vista é o Bl H, a 17,6 m, nas direções 104–227°): bloco creme com montantes e faixas de laje marrom-chocolate, janelas isoladas, térreo em pilotis com carros, guarita de telha atrás da grade. O vizinho Bl E (mesma rua) tem outro desenho: o registro é por bloco"
+      ],
+      "torres": {
+        "min_pavimentos": 2,
+        "cor": "#e8dcc4",
+        "cor_faixas": "#5a3b2e",
+        "cor_lajes": "#5a3b2e",
+        "vidro": "escuro",
+        "pilotis": true
+      }
     }
   ]
 }

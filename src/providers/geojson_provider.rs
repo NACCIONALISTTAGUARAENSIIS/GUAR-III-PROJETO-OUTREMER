@@ -1295,13 +1295,18 @@ impl DataProvider for GeoJsonProvider {
         let road_widths = measured_road_widths(feature_array, &duplicates);
         let condos = crate::providers::condominios::registry();
         println!(
-            "[INFO] Registro de condomínios: {} condomínio(s), {} fonte(s) documental(is).",
+            "[INFO] Registro de condomínios: {} condomínio(s), {} fonte(s) documental(is), {} com posições observadas.",
             condos.condominios.len(),
             condos
                 .condominios
                 .iter()
                 .map(|c| c.fontes.len())
-                .sum::<usize>()
+                .sum::<usize>(),
+            condos
+                .condominios
+                .iter()
+                .filter(|c| c.posicionamento.is_some())
+                .count()
         );
         if !road_widths.is_empty() {
             println!(
@@ -1615,6 +1620,37 @@ impl DataProvider for GeoJsonProvider {
                 ));
                 next_id += 1;
             }
+        }
+        // Áreas do registro de condomínios sem feição no cadastro (parquinho,
+        // pérgola, estacionamento): `providers::condominios::extra_areas`.
+        for (ring, tags) in crate::providers::condominios::extra_areas(condos) {
+            let mut is_completely_outside = true;
+            let pts: Vec<XZPoint> = ring
+                .iter()
+                .filter_map(|p| {
+                    Self::parse_coord(
+                        &serde_json::json!(p),
+                        bbox,
+                        &transformer,
+                        &mut is_completely_outside,
+                    )
+                })
+                .collect();
+            if is_completely_outside || pts.len() < 4 {
+                continue;
+            }
+            let mut tags = tags;
+            tags.insert("source".to_string(), "GDF_GeoJSON".to_string());
+            let group = crate::providers::semantic_group_from_tags(&tags);
+            features.push(Feature::new(
+                next_id,
+                group,
+                tags,
+                GeometryType::Polygon(pts),
+                "GDF_GeoJSON".to_string(),
+                self.priority,
+            ));
+            next_id += 1;
         }
         // Palmeiras da praça dos condomínios do registro
         // (`providers::condominios::praca_palms`).

@@ -2884,3 +2884,133 @@ A cor da quadra entrou depois do v49 e foi conferida no recorte.
 (197 e 190, mais 1 ignorado; teste novo `palms_sit_between_pool_and_court`; `towers_shops_and_portico`
 cobre varandas, cerca viva e quadra). Recortes do Dolce Vitta e geração
 v49.
+
+## 67. Dolce Vitta: parquinho, pérgola e estacionamento posicionados na imagem
+
+**Georreferenciamento da imagem do Google.** Uma captura do satélite do
+Google Maps (2026) do miolo do lote foi amarrada ao cadastro por uma
+semelhança (escala, rotação, translação) pelos centroides de área da quadra
+11167 e da piscina 76066. Isolei, na imagem, a quadra (vermelho e verde) e
+a água da piscina por máscaras de cor dentro de uma janela em volta de cada
+uma. O ajuste dá 0,1407 m/px e rotação de −0,65°. A rotação quase nula é a
+verificação: a imagem do Google é norte para cima, e o ajuste não sabia
+disso. Os cantos extremos das máscaras serviram só de conferência (o verde
+da quadra se mistura com o da praça).
+
+**O que foi posicionado** (`lazer` e `estacionamentos` no registro;
+`condominios::extra_areas`):
+
+| Item | Na imagem | No mundo |
+|---|---|---|
+| Parquinho, piso emborrachado cinza, ~12,7 × 6,3 m | ao sul da piscina, entre as torres | `leisure=playground`, `surface=rubber`, `surface:colour=gray` → concreto cinza (`leisure.rs`) |
+| Pérgola circular, ~6 m | na praça entre a piscina e a quadra | octógono `building=roof` + `pincelism:pergola`: pilaretes de madeira escura e ripas alternadas, a ~2,7 m |
+| Estacionamento descoberto, 640 m² | ao sul das torres | `amenity=parking` (privado) |
+
+O estacionamento também aparece na ortofoto do GDF de 2021: área
+pavimentada com carros entre a torre sudeste e a divisa sul. O polígono foi
+recortado pelo lote 45624 (Sutherland–Hodgman; o lote é convexo) e a borda
+norte foi baixada para y = −37 m, abaixo da torre. Nada do que foi
+posicionado cai em projeção de torre. Precisão estimada em ~1 m.
+
+O campo `posicionamento` do registro descreve como as posições foram
+obtidas, e o log conta os condomínios com posições observadas.
+
+No recorte: piso do parquinho 100% concreto cinza; pérgola com pilaretes de
+madeira e ripas a 4 blocos do chão (28 de 49 colunas, uma sim, outra não);
+estacionamento em concreto com as faixas brancas das vagas.
+
+**Fora do modelo, por falta de fonte de posição:** churrasqueiras, pista de
+skate e salões que o anúncio lista e que não se distinguem na imagem (os
+dois volumes de 14 × 8 m do cadastro, 198058 e 198456, já saem como
+edificações do lote); os balizadores da entrada, que só aparecem no Street
+View, sem como amarrá-los a coordenadas.
+
+**Mundo inteiro (v50, com o lazer posicionado).** Defeitos idênticos ao
+v49 (`buraco` 1.497, `tronco_em_piso` 77, `piso_flutuando` 231.920).
+
+## 68. Blocos de 4 pavimentos do Guará I: pilotis, pastilha, janela em faixa
+
+**Tipologia.** Os lotes RE 3 com altura máxima de 15,5 m (239 no Guará) são
+os blocos residenciais de 4 pavimentos do Guará I (QI 2, 4, 8, 16, 20 e QE
+3/4). No Street View (06/2024), quatro deles:
+
+| Bloco (CIU) | Street View | Observado |
+|---|---|---|
+| QI 16 Bl E (136III2C0202) | QI 16 Conj. F, rumo 200 | 3 pavimentos sobre pilotis, carros sob o prédio; branco com molduras e faixas de pastilha verde-sálvia; janela em faixa, vidro escuro |
+| QI 20 Bl S (136III2C0209) | QI 20 Conj. U, rumo 270 | branco, janelas isoladas, vidro escuro, térreo com acesso recuado |
+| QI 2 Bl S (136III2B0138) | rumo 230 | malva, janelas isoladas |
+| QELC QE 3 Bl B11 (00136I5C0017) | EPTG QE 03, rumo 270 | cerâmica bege, janela em faixa de vidro azul, térreo fechado envidraçado |
+
+Os quatro têm grade de ferro em volta do lote (no cadastro, `cercas_muros`
+METAL a 2,5–3,6 m da rua na QI 16) e são variados: só o da QI 16 tem pilotis
+claramente aberto. Não há base para uma regra geral de tipologia; cada bloco
+observado entra no registro. A identificação de cada prédio na foto é pela
+edificação de 3+ pavimentos mais próxima do ponto do Street View na direção
+da vista.
+
+**Distância à rua (sem erro).** Como no Dolce Vitta, o bloco parecia
+encostado na câmera no render. No cadastro, o bloco da QI 16 está a 6,9 m do
+ponto do Street View (rua a 0,5 m, calçada a 1,9 m, grade a 2,5–3,6 m). No
+mundo, o primeiro obstáculo na direção do bloco está a 10–13 blocos
+(7,5–10 m), com a grade a 4–11 blocos. É a perspectiva do render.
+
+**Motor** (tags do registro, `buildings.rs`):
+
+- `pincelism:pilotis` (só na edificação, que é o térreo quando há projeções
+  em cima): nas fileiras do térreo (1 a 5 acima da base, com o térreo alto
+  de prédio), só pilares a cada 6 blocos (`PILOTIS_SPACING`, ~4,5 m);
+- `pincelism:cor_lajes`: a fiada de laje de cada pavimento na cor
+  observada (a pastilha verde);
+- `pincelism:janelas=faixa`: laje na cor da laje, peitoril de parede
+  (fileira 1) e vidro nas fileiras de janela, de ponta a ponta. O padrão de
+  janela horizontal que já existia é o de torre envidraçada (vidro em toda
+  fileira que não é laje) e apagava o peitoril branco;
+- `pincelism:vidro`: azul, escuro (fumê), verde (ciano) ou claro.
+
+O registro passa a valer também para a edificação: os pavimentos acima do
+térreo vêm de `ed_num_pav − 1` quando não é projeção.
+
+**Cores novas na tabela** (`block_definitions::DEFINED_COLORS`), todas
+observadas, porque as cores dos blocos caíam em entradas erradas:
+
+| Cor observada | Antes | Agora |
+|---|---|---|
+| pastilha verde-sálvia #7a9e86 | terracota cinza | prismarinha |
+| malva #9e8682 | terracota cinza (marrom-escura) | terracota cinza-clara |
+| cerâmica bege #cdbfa6 | andesito (cinza) | arenito |
+
+A entrada do bege cerâmico ficou em (200, 185, 160), e não na cor medida,
+para não roubar o bege pintado do Dolce Vitta (#dccab2), que continua em
+arenito liso. O teste `declared_colours_map_to_one_block` cobre as cinco
+cores.
+
+**Resultado** (recorte da QI 16, ponto do Street View, rumo 200): pilotis
+aberto com os pilares; peitoril branco, faixa de vidro fumê e pastilha verde
+na laje e nos montantes. O renderizador de validação ganhou a cor da
+prismarinha (o marrom do primeiro render era a falta dela na paleta).
+
+**QI 16 Bloco H.** Um segundo ponto do Street View (06/2026, "134 QI 16
+B. E", rumo 230) mostra o bloco vizinho, o Bl H (a 17,6 m, nas direções
+104–227°): creme, com montantes e faixas de laje marrom-chocolate, janelas
+isoladas e pilotis com carros. Os dois blocos vizinhos da mesma rua têm
+desenhos diferentes: o registro é por bloco, e cada um precisa da própria
+observação. A cor marrom-chocolate (#5a3b2e) caía na terracota vermelha; a
+entrada nova (85, 58, 45) a leva à terracota marrom.
+
+**Levantamento dos condomínios verticais.** `pano_for.py` (scratchpad)
+lista as edificações de 3 ou mais pavimentos em lote RE 3 (284 no Guará),
+cada uma com um ponto no eixo de rua mais próximo e o rumo até o bloco,
+para o Street View. É a lista a percorrer nas próximas rodadas; até aqui, 6
+condomínios no registro.
+
+**Mundo inteiro (v51; o Bl H entrou depois e foi conferido no recorte).**
+Defeitos: `buraco` 1.497, `tronco_em_piso` 77, `piso_flutuando` 231.882.
+
+## Validação dos §67–§68
+
+`cargo fmt --check`; `clippy -D warnings` nos dois modos; `cargo test`
+(199 e 192, mais 1 ignorado; testes novos `leisure_items_become_closed_areas`
+e `block_features_reach_the_ground_floor_and_the_facade`;
+`declared_colours_map_to_one_block` com 7 cores). Recortes do Dolce Vitta e
+da QI 16; gerações v50 e v51.
+

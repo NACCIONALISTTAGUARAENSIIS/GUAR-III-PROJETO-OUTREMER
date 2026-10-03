@@ -1177,6 +1177,27 @@ struct BuildingConfig {
     /// Faixas verticais da fachada, do térreo ao topo (`pincelism:cor_faixas`,
     /// registro de condomínios): ver `FACADE_BAND_PERIOD`.
     band_block: Option<Block>,
+    /// Faixa horizontal na laje de cada pavimento (`pincelism:cor_lajes`).
+    slab_band_block: Option<Block>,
+    /// Térreo aberto sobre pilares (`pincelism:pilotis`).
+    pilotis: bool,
+    /// Janela em faixa contínua por pavimento com peitoril de parede
+    /// (`pincelism:janelas=faixa`).
+    ribbon_windows: bool,
+}
+
+/// Espaçamento (blocos, ao longo da parede) dos pilares do pilotis (~4,5 m).
+const PILOTIS_SPACING: i32 = 6;
+
+/// Bloco de vidro pela cor observada (`pincelism:vidro`).
+fn glass_for(name: &str) -> Option<Block> {
+    match name {
+        "azul" => Some(BLUE_STAINED_GLASS),
+        "escuro" | "fume" | "fumê" => Some(GRAY_STAINED_GLASS),
+        "verde" => Some(CYAN_STAINED_GLASS),
+        "claro" => Some(LIGHT_BLUE_STAINED_GLASS),
+        _ => None,
+    }
 }
 
 /// Período (colunas, ao longo da parede) e fase das faixas verticais da
@@ -1887,8 +1908,16 @@ fn generate_roof_only_structure(
                 .tags
                 .get(crate::providers::condominios::PORTICO_TAG)
                 .is_some_and(|v| v == "sim");
+            // Pérgola (registro de condomínios): pilaretes e ripas de madeira,
+            // vazada — uma ripa sim, outra não —, não uma laje cheia.
+            let pergola = element
+                .tags
+                .get(crate::providers::condominios::PERGOLA_TAG)
+                .is_some_and(|v| v == "sim");
             let (pillar_block, roof_block) = if portico {
                 (GRAY_CONCRETE, GRAY_CONCRETE)
+            } else if pergola {
+                (DARK_OAK_FENCE, DARK_OAK_PLANKS)
             } else {
                 (COBBLESTONE_WALL, roof_block)
             };
@@ -1938,6 +1967,9 @@ fn generate_roof_only_structure(
 
             // Slab fill across the floor area.
             for &(x, z) in cached_floor_area {
+                if pergola && (x + z).rem_euclid(2) != 0 {
+                    continue;
+                }
                 editor.set_block_absolute(
                     roof_block,
                     x,
@@ -2538,11 +2570,32 @@ fn determine_wall_block_at_position(
     // 2. PROCEDURAL FALLBACK (Modo Legado)
     // ==========================================
 
+    // Pilotis observado (registro de condomínios): o térreo é aberto, só os
+    // pilares — no bloco da QI 16 (Street View, 06/2024), carros estacionados
+    // sob os três pavimentos.
+    if config.pilotis {
+        let rel = h - config.start_y_offset;
+        if rel >= 1 && rel < ground_floor_extra(config.building_height) + FLOOR_PITCH_BLOCKS {
+            return if s.rem_euclid(PILOTIS_SPACING) == 0 {
+                config.wall_block
+            } else {
+                AIR
+            };
+        }
+    }
+
     // Faixa vertical observada (registro de condomínios): do térreo ao topo,
     // por cima de janela e laje.
     if let Some(band) = config.band_block {
         if h > config.start_y_offset && s.rem_euclid(FACADE_BAND_PERIOD) == FACADE_BAND_PHASE {
             return band;
+        }
+    }
+
+    // Faixa da laje observada: a fiada de laje de cada pavimento.
+    if let Some(slab) = config.slab_band_block {
+        if is_slab_row(config, h) {
+            return slab;
         }
     }
 
@@ -2585,7 +2638,19 @@ fn determine_wall_block_at_position(
 
     let above_floor = h > config.start_y_offset + 1;
 
-    let base_block = if config.use_horizontal_windows {
+    let base_block = if config.ribbon_windows {
+        // Janela em faixa de prédio residencial (registro de condomínios):
+        // laje na cor da laje, peitoril de parede e a faixa de vidro de
+        // ponta a ponta — no bloco da QI 16 (Street View, 06/2024), peitoril
+        // branco, faixa de vidro escuro e moldura de pastilha a cada andar.
+        if is_slab_row(config, h) {
+            config.accent_block
+        } else if is_window_row(config, h) {
+            config.window_block
+        } else {
+            config.wall_block
+        }
+    } else if config.use_horizontal_windows {
         // Modern skyscraper pattern: continuous horizontal window bands
         // with stone separation bands at floor levels (every 4th block)
         if is_slab_row(config, h) {
@@ -3554,6 +3619,17 @@ pub fn generate_buildings(
     let facade_map = Lod3FacadeMap::from_tags(&element.tags);
 
     // Create config struct for cleaner function calls
+    // Observações do registro de condomínios: faixa da laje, vidro e janela
+    // em faixa contínua por pavimento.
+    let slab_band = element
+        .tags
+        .get(crate::providers::condominios::SLAB_COLOUR_TAG)
+        .and_then(|c| crate::colors::color_text_to_rgb_tuple(c))
+        .map(crate::block_definitions::get_building_wall_block_for_color);
+    let ribbon_windows = element
+        .tags
+        .get(crate::providers::condominios::WINDOWS_TAG)
+        .is_some_and(|v| v == "faixa");
     let config = BuildingConfig {
         min_level,
         building_height,
@@ -3562,8 +3638,12 @@ pub fn generate_buildings(
         abs_terrain_offset,
         wall_block: style.wall_block,
         floor_block: style.floor_block,
-        window_block: style.window_block,
-        accent_block: style.accent_block,
+        window_block: element
+            .tags
+            .get(crate::providers::condominios::GLASS_TAG)
+            .and_then(|g| glass_for(g))
+            .unwrap_or(style.window_block),
+        accent_block: slab_band.unwrap_or(style.accent_block),
         roof_block: observed_roof.or(style.roof_block),
         flat_top_block: observed_roof.unwrap_or(style.floor_block),
         use_vertical_windows: style.use_vertical_windows,
@@ -3583,6 +3663,12 @@ pub fn generate_buildings(
             .get(crate::providers::condominios::BAND_COLOUR_TAG)
             .and_then(|c| crate::colors::color_text_to_rgb_tuple(c))
             .map(crate::block_definitions::get_building_wall_block_for_color),
+        slab_band_block: slab_band,
+        pilotis: element
+            .tags
+            .get(crate::providers::condominios::PILOTIS_TAG)
+            .is_some_and(|v| v == "sim"),
+        ribbon_windows,
     };
 
     // Generate walls, pass whether this building will have a sloped roof
