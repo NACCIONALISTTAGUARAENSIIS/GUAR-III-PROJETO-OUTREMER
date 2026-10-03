@@ -1196,23 +1196,28 @@ static DEFINED_COLORS: &[ColorBlockMapping] = &[
     ((0, 120, 255), &[LIGHT_BLUE_CONCRETE, BLUE_TERRACOTTA]), // Vidros espelhados/Azul
 ];
 
+/// Bloco de parede para uma cor declarada (`building:colour`, `roof:colour`,
+/// registro de condomínios): o PRINCIPAL da entrada mais próxima de
+/// `DEFINED_COLORS`. Antes era sorteado entre as opções da entrada com um
+/// gerador não determinístico (`rand::rng()`): a mesma cor saía em blocos
+/// diferentes em cada parte do mesmo prédio (torre e cobertura) e em cada
+/// geração — no Dolce Vitta, uma torre bege saiu em terracota branca e as
+/// faixas de terracota (#8c4b3b) em concreto vermelho vivo.
 pub fn get_building_wall_block_for_color(color: RGBTuple) -> Block {
-    use rand::Rng;
-    let mut rng = rand::rng();
-    let closest_color = DEFINED_COLORS
+    DEFINED_COLORS
         .iter()
-        .min_by_key(|(defined_color, _)| crate::colors::rgb_distance(&color, defined_color));
-
-    if let Some((_, options)) = closest_color {
-        options[rng.random_range(0..options.len())]
-    } else {
-        get_fallback_building_block()
-    }
+        .min_by_key(|(defined_color, _)| crate::colors::rgb_distance(&color, defined_color))
+        .map(|(_, options)| options[0])
+        .unwrap_or_else(get_fallback_building_block)
 }
 
 pub fn get_fallback_building_block() -> Block {
-    use rand::Rng;
-    let mut rng = rand::rng();
+    get_fallback_building_block_with_rng(&mut rand::rng())
+}
+
+/// Idem, com o gerador do prédio (determinístico: o mesmo prédio sai com o
+/// mesmo bloco em toda geração).
+pub fn get_fallback_building_block_with_rng(rng: &mut impl rand::Rng) -> Block {
     let fallback_options = [
         WHITE_CONCRETE,
         WHITE_TERRACOTTA,
@@ -1228,8 +1233,11 @@ pub fn get_fallback_building_block() -> Block {
 }
 
 pub fn get_castle_wall_block() -> Block {
-    use rand::Rng;
-    let mut rng = rand::rng();
+    get_castle_wall_block_with_rng(&mut rand::rng())
+}
+
+/// Idem, com o gerador do prédio (determinístico).
+pub fn get_castle_wall_block_with_rng(rng: &mut impl rand::Rng) -> Block {
     let castle_wall_options = [
         STONE_BRICKS,
         CHISELED_STONE_BRICKS,

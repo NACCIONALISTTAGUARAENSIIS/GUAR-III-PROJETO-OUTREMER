@@ -1,5 +1,28 @@
 ATENÇÃO: aqui serão dispostos todos os changelogs, tudo o que foi mudado, por que, razão etc de forma extremamente documentada
 
+## 2026-10-03 — Condomínios: registro curado e o Dolce Vitta
+
+Detalhes em `docs/QUALIDADE_GERACAO.md` (Parte XIV, §65).
+
+1. **Registro curado de condomínios** (`data/condominios_guara.json`,
+   `providers::condominios`): fatos observados (Street View, satélite,
+   anúncio), com fonte e data, ligados ao cadastro do GDF por CIU e
+   `objectid`. Primeira entrada: Residencial Dolce Vitta.
+2. **Dolce Vitta:** torres bege com faixas verticais em terracota, faixa de
+   lojas com vitrine e laje plana ao longo da Av. Contorno, pórtico de
+   concreto de ~7 m na entrada (antes: torres cinza uniformes, lojas como
+   prédio residencial de telha, sem pórtico).
+3. **Motor** (`buildings.rs`): faixas verticais de fachada do térreo ao topo
+   (`pincelism:cor_faixas`); pórtico de concreto maciço
+   (`pincelism:portico`).
+4. **Determinismo** (`block_definitions.rs`, `buildings.rs`): cor declarada
+   vira sempre o mesmo bloco, e a parede `Default` e a de castelo usam o
+   gerador do prédio. Antes, `rand::rng()` mudava o bloco a cada geração e
+   a cada parte do prédio. Duas gerações do mesmo recorte saem idênticas.
+5. **Tipologia levantada:** RE 3 (334 lotes de apartamentos: blocos de
+   15,5 m no Guará I, torres de 43,5 m no Guará II) e RE 2 (36 condomínios
+   horizontais no Park Way), pelo código de uso da LUOS nos lotes.
+
 ## 2026-10-02 — Via de largura variável
 
 Detalhes em `docs/QUALIDADE_GERACAO.md` (§64).

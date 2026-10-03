@@ -1174,7 +1174,18 @@ struct BuildingConfig {
     category: BuildingCategory,
     facade_map: Option<Lod3FacadeMap>, // 🚨 BESM-6: Injeção da Matriz de Fachada
     element_id: u64,                   // Usado para seeds do weathering
+    /// Faixas verticais da fachada, do térreo ao topo (`pincelism:cor_faixas`,
+    /// registro de condomínios): ver `FACADE_BAND_PERIOD`.
+    band_block: Option<Block>,
 }
+
+/// Período (colunas, ao longo da parede) e fase das faixas verticais da
+/// fachada: a coluna `FACADE_BAND_PHASE` de cada ciclo de 6 é parede entre as
+/// janelas (as janelas ocupam as colunas 0–2, `determine_wall_block_at_position`)
+/// e vira faixa — no Dolce Vitta (Street View, 06/2026), as faixas em
+/// terracota correm entre as colunas de janelas e varandas, de alto a baixo.
+const FACADE_BAND_PERIOD: i32 = 6;
+const FACADE_BAND_PHASE: i32 = 4;
 
 /// Building bounds calculated from nodes
 struct BuildingBounds {
@@ -1304,7 +1315,7 @@ fn determine_wall_block(
 ) -> Block {
     // Historic castles have their own special treatment
     if element.tags.get("historic") == Some(&"castle".to_string()) {
-        return get_castle_wall_block();
+        return get_castle_wall_block_with_rng(rng);
     }
 
     // Try to get wall block from building:colour tag first.
@@ -1414,7 +1425,7 @@ fn get_wall_block_for_category(category: BuildingCategory, rng: &mut impl Rng) -
             ];
             GLASSY_WALL_OPTIONS[rng.random_range(0..GLASSY_WALL_OPTIONS.len())]
         }
-        BuildingCategory::Default => get_fallback_building_block(),
+        BuildingCategory::Default => get_fallback_building_block_with_rng(rng),
     }
 }
 
@@ -1868,6 +1879,19 @@ fn generate_roof_only_structure(
         _ => {
             // Flat / unsupported shape: pillars at outline nodes + slab fill.
             let slab_y = start_y_offset + roof_thickness;
+            // Pórtico de entrada de condomínio (registro de condomínios): pilar
+            // e laje de concreto maciço, e laje de 2 blocos — no Dolce Vitta
+            // (Street View, 06/2026), um quadro de concreto de ~7 m sobre os
+            // portões, não a cobertura leve de garagem sobre pilaretes.
+            let portico = element
+                .tags
+                .get(crate::providers::condominios::PORTICO_TAG)
+                .is_some_and(|v| v == "sim");
+            let (pillar_block, roof_block) = if portico {
+                (GRAY_CONCRETE, GRAY_CONCRETE)
+            } else {
+                (COBBLESTONE_WALL, roof_block)
+            };
 
             // Outline pillars and edge slabs.
             let mut previous_node: Option<(i32, i32)> = None;
@@ -1900,7 +1924,7 @@ fn generate_roof_only_structure(
                 };
                 for y in (pillar_base + 1)..slab_y {
                     editor.set_block_absolute(
-                        COBBLESTONE_WALL,
+                        pillar_block,
                         x,
                         y + abs_terrain_offset,
                         z,
@@ -1922,6 +1946,16 @@ fn generate_roof_only_structure(
                     None,
                     None,
                 );
+                if portico {
+                    editor.set_block_absolute(
+                        roof_block,
+                        x,
+                        slab_y - 1 + abs_terrain_offset,
+                        z,
+                        None,
+                        None,
+                    );
+                }
             }
         }
     }
@@ -2438,6 +2472,14 @@ fn determine_wall_block_at_position(
     // ==========================================
     // 2. PROCEDURAL FALLBACK (Modo Legado)
     // ==========================================
+
+    // Faixa vertical observada (registro de condomínios): do térreo ao topo,
+    // por cima de janela e laje.
+    if let Some(band) = config.band_block {
+        if h > config.start_y_offset && s.rem_euclid(FACADE_BAND_PERIOD) == FACADE_BAND_PHASE {
+            return band;
+        }
+    }
 
     // 🚨 Pilotis: assinatura modernista de Brasília (Niemeyer). O térreo dos prédios
     // de Governo fica aberto sobre pilares espaçados em vez de parede cheia, deixando
@@ -3393,6 +3435,11 @@ pub fn generate_buildings(
         category,
         facade_map,             // Injeta a planta real no loop de desenho
         element_id: element.id, // Injeta ID para weathering determinístico
+        band_block: element
+            .tags
+            .get(crate::providers::condominios::BAND_COLOUR_TAG)
+            .and_then(|c| crate::colors::color_text_to_rgb_tuple(c))
+            .map(crate::block_definitions::get_building_wall_block_for_color),
     };
 
     // Generate walls, pass whether this building will have a sloped roof

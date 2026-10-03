@@ -2719,3 +2719,101 @@ Muros do cadastro com barreira: 90,5% → 91,3%. Defeitos: `buraco` 1.490,
 `cargo fmt --check`; `clippy -D warnings` nos dois modos; `cargo test`
 (193 e 186, mais 1 ignorado; testes novos `road_profile_interpolates_each_side`
 e `road_profile_only_when_the_width_varies`). Geração v47.
+
+# Parte XIV — Condomínios
+
+## 65. Condomínios do Guará: tipologia no cadastro e registro curado (Dolce Vitta)
+
+**Tipologia nos dados.** Cada lote do GDF traz o código de uso da LUOS do DF
+(`pn_uso`) e a altura máxima (`pn_alt_max`); o motor não usa nenhum dos
+dois. Os condomínios aparecem em dois grupos:
+
+- **RE 3, habitação multifamiliar em apartamentos:** 334 lotes, área
+  mediana de 898 m². Dentro deles há 280 edificações, 399 projeções de
+  andares, 69 piscinas, 47 quadras e 160 muros. Pela altura máxima, 239 lotes
+  têm 15,5 m (os blocos de 4–5 pavimentos do Guará I, QI/QE "Bloco A–T") e
+  82 têm 43,5 m (as torres do Guará II).
+- **RE 2, habitação multifamiliar em casas (condomínio horizontal):** 36
+  lotes de ~2 ha no Setor de Mansões Park Way (Vivendas Rio D'Ouro, Casa
+  Bela, Pitangueiras, Nossa Senhora de Fátima), com 256 casas, 923 trechos
+  de muro e cerca e 114 piscinas.
+- Há condomínios em lote de uso misto: o Dolce Vitta é CSIIR 2 NO
+  (comércio, serviço, institucional e industrial, com residência).
+
+Comparando os prédios do OSM com 5 pavimentos ou mais com a altura no
+mundo, as alturas seguem o cadastro. Nos que pareciam faltar, o centro do
+contorno caía no pátio ou no embasamento.
+
+**Dolce Vitta** (Guará II, Av. Contorno, AE 2, Lotes A/B; CIU 136III5C0110).
+
+- Cadastro: envoltória aproximada (`ed_geom_apr = 1`) de 24 pavimentos e
+  15.458 m²; 14 projeções (fonte 9, 2023): 4 torres de 19–20 pavimentos
+  acima do térreo, cobertura de 1 pavimento em 3 delas, casas de máquinas,
+  uma faixa de 19 × 81 m ao longo da avenida (projeção 175306) e dois
+  volumes de 14 × 8 m; o telheiro 43040 (8 × 10 m) na borda norte, junto à
+  grade 1000764.
+- Google Street View, Av. Contorno (06/2026): 4 torres de ~20 pavimentos,
+  fachada bege com faixas verticais em terracota e varandas de vidro; a
+  faixa da avenida é uma fileira de lojas com vitrine; na entrada norte, um
+  pórtico de concreto de ~7 m sobre os portões de grade, com guarita;
+  rampa de bloquete e canteiros. Não há embasamento de 2 pavimentos visível
+  (o OSM descreve um, `building:part` de 2 pavimentos sobre o lote todo).
+- Satélite do Google (Airbus/Maxar): 4 lâminas de cobertura branca, lazer no
+  centro (piscina, quadras) e estacionamento descoberto.
+- Anúncio (QuintoAndar): 4 torres, 568 apartamentos, 10 lojas voltadas para
+  a rua, lazer completo.
+
+No mundo (v47): torres cinza-azuladas de fachada uniforme; a faixa de lojas
+era um prédio residencial de 2 pavimentos com telhado de telha; nenhum
+pórtico (o telheiro saía como cobertura leve de garagem).
+
+**Registro curado** (`data/condominios_guara.json`,
+`providers::condominios`). Cada condomínio tem nome, endereço, CIU do lote
+e fontes com data. As observações ficam ligadas às feições do cadastro pelo
+CIU e pelo `objectid`, e o provedor GeoJSON aplica as tags sobre as da
+tradução do GDF:
+
+- torres (projeções do CIU com `min_pavimentos` ou mais): `building:colour`
+  e `pincelism:cor_faixas`; as demais partes do lote recebem só a cor;
+- lojas (`objectid` da projeção): `building=retail` e `roof:shape=flat`,
+  com vitrine entre pilares e testeira de letreiro no térreo (fachada de
+  loja de rua de `buildings.rs`);
+- portaria (`objectid` do telheiro): `pincelism:portico` e a altura;
+- `pincelism:condominio` com o nome, para proveniência.
+
+**Motor** (`buildings.rs`):
+
+- `pincelism:cor_faixas`: faixa vertical do térreo ao topo na coluna 4 de
+  cada ciclo de 6 ao longo da parede (as janelas ocupam as colunas 0–2),
+  por cima de janela e laje (`FACADE_BAND_PERIOD`, `FACADE_BAND_PHASE`);
+- pórtico: pilares e laje de concreto cinza maciço, laje de 2 blocos, em vez
+  de pilarete de muro e laje fina.
+
+**Cor declarada não determinística** (`block_definitions.rs`). A cor
+(`building:colour`, cor de telhado, registro) virava um bloco sorteado entre
+as opções da entrada mais próxima de `DEFINED_COLORS` com `rand::rng()`,
+que é não determinístico. No Dolce Vitta, uma torre bege saiu em terracota
+branca e as faixas de terracota em concreto vermelho vivo; e cada geração
+mudava. Agora vale o bloco principal da entrada: bege (#dccab2) → arenito
+liso, terracota (#8c4b3b) → terracota vermelha. Da mesma forma, a parede
+da categoria `Default` e a de castelo usam o gerador do prédio (semente
+determinística), não `rand::rng()`. Duas gerações do recorte do Dolce Vitta
+(raio de 120 blocos) saem idênticas: 0 blocos diferentes em 15,2 milhões.
+
+**Não modelado:** a guarita sob o pórtico, as varandas de vidro
+empilhadas, o paisagismo da frente (cerca viva, balizadores) e o lazer
+detalhado do anúncio (pista de skate, churrasqueiras, parquinho). O
+embasamento do OSM fica de fora: o Street View não o mostra.
+
+**Mundo inteiro (v48).** Defeitos: `buraco` 1.497, `tronco_em_piso` 77,
+`piso_flutuando` 234.569 → 231.920. A queda vem da cor declarada, que não
+sorteia mais concreto branco: esse bloco conta como piso no detector.
+
+## Validação do §65
+
+`cargo fmt --check`; `clippy -D warnings` nos dois modos; `cargo test`
+(196 e 189, mais 1 ignorado; testes novos `embedded_registry_parses`,
+`towers_shops_and_portico_get_their_tags` e
+`declared_colours_map_to_one_block`). Recorte do Dolce Vitta gerado duas
+vezes, idêntico. Geração v48; render no ponto do Street View (Av. Contorno,
+rumo 240).

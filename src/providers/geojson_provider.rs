@@ -1293,6 +1293,16 @@ impl DataProvider for GeoJsonProvider {
         let plan = plan_projections(feature_array, &duplicates);
         let fronts = plan_front_splits(feature_array, &duplicates);
         let road_widths = measured_road_widths(feature_array, &duplicates);
+        let condos = crate::providers::condominios::registry();
+        println!(
+            "[INFO] Registro de condomínios: {} condomínio(s), {} fonte(s) documental(is).",
+            condos.condominios.len(),
+            condos
+                .condominios
+                .iter()
+                .map(|c| c.fontes.len())
+                .sum::<usize>()
+        );
         if !road_widths.is_empty() {
             println!(
                 "[INFO] Leito medido entre as calçadas do cadastro: {} eixo(s) de arruamento ({} recentrado(s) no vão, {} com largura variável).",
@@ -1400,6 +1410,24 @@ impl DataProvider for GeoJsonProvider {
                 tags.insert(
                     crate::element_processing::buildings::STYLE_SEED_TAG.to_string(),
                     style_seed_for(feat_idx),
+                );
+            }
+            // Fatos observados do registro curado de condomínios (cor da
+            // fachada, lojas, pórtico): `providers::condominios`.
+            if let Some(layer) = layer {
+                let floors = part.map(|(min_level, levels)| {
+                    if min_level == 0 {
+                        levels - 1
+                    } else {
+                        levels - min_level
+                    }
+                });
+                crate::providers::condominios::apply(
+                    crate::providers::condominios::registry(),
+                    layer,
+                    properties,
+                    floors,
+                    &mut tags,
                 );
             }
             let is_part = part.is_some();

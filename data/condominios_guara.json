@@ -1,0 +1,18 @@
+{
+  "_sobre": "Registro curado de condomínios do Guará: fatos observados (Street View, satélite, anúncios) ligados às feições do cadastro do GDF por CIU e objectid. Cada entrada traz as fontes e a data da observação. Lido por providers::condominios.",
+  "condominios": [
+    {
+      "nome": "Residencial Dolce Vitta",
+      "endereco": "Guará II, Avenida Contorno, AE 2, Lotes A/B, Blocos A a D",
+      "ciu": "136III5C0110",
+      "fontes": [
+        "Google Street View, Av. Contorno, 06/2026: 4 torres de ~20 pavimentos, fachada bege com faixas verticais em terracota e varandas de vidro; faixa de lojas térrea com vitrine voltada para a avenida; pórtico de concreto sobre a entrada norte, com portões de grade e guarita",
+        "Google Maps, satélite (Airbus/Maxar): 4 lâminas de cobertura branca, lazer no centro (piscina, quadras) e estacionamento descoberto",
+        "QuintoAndar (anúncio do condomínio): 4 torres, 568 apartamentos, 10 lojas voltadas para a rua, lazer completo"
+      ],
+      "torres": { "min_pavimentos": 10, "cor": "#dccab2", "cor_faixas": "#8c4b3b" },
+      "lojas": [175306],
+      "portaria": { "telheiro": [43040], "altura_m": 7.0 }
+    }
+  ]
+}

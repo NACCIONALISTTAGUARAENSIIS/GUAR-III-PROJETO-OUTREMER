@@ -1,4 +1,5 @@
 pub mod citygml_provider;
+pub mod condominios;
 pub mod csv_provider;
 pub mod curvas_nivel_provider;
 pub mod dem_provider;
