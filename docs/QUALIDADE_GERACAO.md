@@ -3014,3 +3014,108 @@ e `block_features_reach_the_ground_floor_and_the_facade`;
 `declared_colours_map_to_one_block` com 7 cores). Recortes do Dolce Vitta e
 da QI 16; gerações v50 e v51.
 
+
+## 69. Levantamento dos blocos RE 3 pelo Street View; tabela de cores revista
+
+**Levantamento.** A lista de `pano_for.py` (284 edificações de 3 ou mais
+pavimentos em lote RE 3) foi percorrida no Street View, bloco a bloco, com o
+ponto e o rumo calculados para cada um. O registro passou de 18 para **184
+condomínios**: todos os blocos das QIs 1 a 22 do Guará I que tinham imagem
+utilizável, as QEs 1, 2, 3, 4, 7, 18 e 20 com vista razoável, o QELC QE 1 e QE 2
+inteiros e os dois primeiros blocos da QE 3. Cada entrada traz a fonte (data da imagem, rótulo do
+panorama, ponto e rumo) e só o que se via:
+
+| Atributo | Blocos |
+|---|---|
+| cor da fachada (`cor`) | 184 |
+| prumadas de outra cor (`cor_faixas`) | 57 |
+| faixa nas lajes (`cor_lajes`) | 29 |
+| janela em faixa contínua (`janelas: faixa`) | 36 |
+| térreo em pilotis | 42 |
+| vidro azul (o resto, fumê; 1 claro) | 16 |
+
+**Critérios.** Ficaram de fora os blocos sem imagem no ponto (QI 5 Bl O,
+QI 6 Bl H, QE 7 Bl I e K — este dá numa foto de interior), os vistos de
+longe ou atrás de árvores (QE 1 Bl D, QE 2 Bl B a E, QE 20 Bl D e F), os de
+câmera colada na parede (QI 12 Bl O, QI 16 Bl S), o panorama de terceiros
+da QI 8 Bl G, a imagem de 2014 da QI 11 Bl G (só a empena), a vista ambígua
+da QI 11 Bl S e os borrados (QI 7 Bl P, QELC QE 1 Bl B7). Quando o rótulo do
+panorama aponta outra quadra (QI 4 Bl S, "QI 6 Cj. I"; QI 6 Bl G e S), a
+entrada vale pela geometria — o ponto fica a menos de 20 m do lote, no rumo
+do bloco — e a fonte registra o rótulo. No QI 18 Bl E o panorama se chama
+"Bl. G", mas o Bl G visto do seu próprio ponto é outro projeto; a entrada
+anota isso. Pilotis só onde se veem pilares e o vão aberto do térreo (com
+carros ou hall por trás da grade); "térreo atrás da grade" sem vão visível
+não conta.
+
+**A tabela de cores errava em série.** Com a cor determinística do §65
+(sempre a 1ª opção da entrada), três entradas antigas passaram a dar blocos
+de textura muito longe da sua chave:
+
+| Entrada | Chave | 1ª opção (textura) | Efeito |
+|---|---|---|---|
+| 4. concreto monumental | (185,185,180) | andesito polido (132,135,134) | cinza escurecido |
+| 5. concreto envelhecido | (140,140,135) | terracota cinza (57,42,35) | cinza virava chocolate; também as lajes `roof:material=concrete` |
+| 9. amarelo-pastel | (240,230,150) | terracota amarela (186,133,35) | pastel virava ocre |
+
+A 1ª opção passou a ser a de textura mais perto da chave: pedra lisa,
+concreto cinza-claro e tijolo de pedra do fim. E onde cores observadas
+caíam em entradas de outro matiz, entraram chaves novas, cada uma com o
+bloco de origem no comentário:
+
+| Chave | Bloco | Antes caía em |
+|---|---|---|
+| cinza-claro (205,205,203) | diorito polido | arenito liso (amarelo) |
+| pastilha azul (60,110,180) | concreto azul-claro | prismarinha (verde) |
+| verde-sálvia (150,175,145) | prismarinha | concreto cinza |
+| mostarda/ocre (200,172,95) | terracota amarela | arenito pálido |
+| tijolo aparente (158,95,70) | tijolo | concreto marrom-escuro |
+| off-white neutro (222,224,224) | concreto branco | arenito liso |
+| bege médio (218,203,180) | arenito liso | diorito (cinza) |
+| marrom-acinzentado (123,94,80) | terracota cinza-clara | tijolo |
+| salmão/rosa (215,150,115) e rosa de peitoril (225,165,160) | terracota branca | terracota cinza-rosada / arenito |
+| azul-cobalto (45,65,145) | concreto azul | concreto azul-claro |
+| vermelho vivo (198,42,47) | concreto vermelho | terracota laranja |
+| verde-oliva (140,138,70) | terracota verde | concreto cinza |
+| amarelo vivo (232,180,55) | concreto amarelo | terracota ocre |
+| verde-escuro de pastilha (95,128,107) | prismarinha | concreto cinza-escuro |
+
+As chaves foram postas para separar as cores já registradas, e não
+exatamente na cor medida: a do tijolo, por exemplo, fica em (158,95,70)
+para que o tijolo aparente da QI 3 Bl A (#9a5a42) e da QI 4 Bl E (#8f4f3e)
+vá para o tijolo sem levar junto a faixa de terracota do Dolce Vitta
+(#8c4b3b), e sem pegar o salmão pintado da QI 16 Bl G (#9f7663). O teste
+`declared_colours_map_to_one_block` cobre 20 cores; a cada lote novo, um
+script de conferência (`colmap.py`, no scratchpad) lista o bloco de cada cor
+do registro, e as mudanças de mapeamento das entradas antigas foram
+conferidas uma a uma.
+
+**Tentativa rejeitada: casar pela textura.** Antes das chaves novas, foi
+testado trocar a tabela por um casamento direto com a cor média da textura
+de 35 blocos de fachada, em RGB, em "redmean" e em CIELAB. Os três erram de
+outro jeito, porque a paleta do Minecraft é esparsa nos tons claros: a malva
+da QI 2 Bl S vira andesito (cinza), os cremes viram quartzo (branco), o
+cáqui da QI 20 Bl E vira pedra lisa; o CIELAB acerta o verde-sálvia, mas
+manda o bege do Dolce Vitta para a terracota branca. A tabela curada, com
+chaves por observação, ficou.
+
+**Limites da paleta.** Não há bloco verde-claro: os verdes pálidos (QI 4
+Bl A, QI 5 Bl A, QI 8 Bl O, QI 11 Bl T) ficam no diorito ou na pedra lisa,
+que são o que há de mais perto. Os rosados claros ficam todos na terracota
+branca.
+
+**Resultado (v52, com as 131 primeiras entradas).** Renders nos pontos do
+Street View: QI 11 Bl A todo verde, com os pilares do pilotis; QI 12 Bl E
+branco com prumadas vermelhas; QI 22 Bl H com prumadas amarelas; QI 3 Bl S
+(Ed. Paraty) com a faixa de tijolo na laje e o térreo aberto. O registro
+casou com edificação do cadastro em todas as entradas (nenhum CIU sem
+edificação). Defeitos do mundo inteiro iguais aos do v51 (`buraco` 1.497,
+`tronco_em_piso` 77), com `piso_flutuando` 231.882 → 231.703: o registro
+só mexe nos prédios.
+
+## Validação do §69
+
+`cargo fmt --check`; `clippy -D warnings` nos dois modos; `cargo test` (199 e
+192, mais 1 ignorado). Geração completa v52 (131 entradas); as 53 seguintes
+(QELC QE 1, QE 2 e o começo da QE 3) entraram depois, conferidas pelo teste do registro e pelo
+mapeamento de cor.

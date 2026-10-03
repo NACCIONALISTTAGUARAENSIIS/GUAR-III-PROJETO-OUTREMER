@@ -1156,15 +1156,25 @@ static DEFINED_COLORS: &[ColorBlockMapping] = &[
     ((180, 80, 45), &[ORANGE_TERRACOTTA, BRICK, GRANITE]),
     // 3. Vegetação de Cerrado Seco / Áreas Verdes (Grass, Moss e Podzol para áreas secas)
     ((85, 95, 65), &[GRASS_BLOCK, MOSS_BLOCK, PODZOL]),
-    // 4. Concreto Monumental (Off-white / Cinza Claro Poeira)
+    // 4. Concreto Monumental (Off-white / Cinza Claro Poeira). A 1ª opção é a
+    // que sai (cor determinística): a de textura mais perto da chave — a pedra
+    // lisa (158,158,158); o andesito polido (132,135,134) escurecia o cinza.
     (
         (185, 185, 180),
-        &[POLISHED_ANDESITE, SMOOTH_STONE, LIGHT_GRAY_CONCRETE],
+        &[SMOOTH_STONE, POLISHED_ANDESITE, LIGHT_GRAY_CONCRETE],
     ),
-    // 5. Brutalismo Raiz (Concreto Envelhecido / Fachadas UnB)
+    // 5. Brutalismo Raiz (Concreto Envelhecido / Fachadas UnB). Idem: o
+    // concreto cinza-claro (125,125,115); a terracota cinza, que era a 1ª, é
+    // marrom-escura (57,42,35) e pintava de chocolate os blocos cinza (QI 2
+    // Bloco G) e as lajes de concreto (`roof:material=concrete`).
     (
         (140, 140, 135),
-        &[GRAY_TERRACOTTA, LIGHT_GRAY_TERRACOTTA, STONE],
+        &[
+            LIGHT_GRAY_CONCRETE,
+            STONE,
+            LIGHT_GRAY_TERRACOTTA,
+            GRAY_TERRACOTTA,
+        ],
     ),
     // 6. Asfalto Urbano (Eixos e EPTG)
     (
@@ -1192,8 +1202,60 @@ static DEFINED_COLORS: &[ColorBlockMapping] = &[
     // 8d. Revestimento cerâmico bege (QELC QE 3, Street View 06/2024): sem
     // esta entrada, caía no andesito cinza.
     ((200, 185, 160), &[SANDSTONE, SMOOTH_SANDSTONE]),
-    // 9. Casas Pastel Amarelo Clássico
-    ((240, 230, 150), &[YELLOW_TERRACOTTA, END_STONE_BRICKS]),
+    // 8f. Cinza-claro de pintura (QI 20 Bloco A, Street View): sem esta
+    // entrada, caía no arenito liso amarelado.
+    ((205, 205, 203), &[POLISHED_DIORITE, DIORITE]),
+    // 8g. Pastilha azul em volta das janelas (QI 2 Bloco E, Street View
+    // 06/2024): sem esta entrada, caía no prismarinho verde.
+    ((60, 110, 180), &[LIGHT_BLUE_CONCRETE, BLUE_TERRACOTTA]),
+    // 8h. Verde-sálvia claro de pintura (QI 2 Bloco H, Street View 06/2024):
+    // sem esta entrada, caía no concreto cinza; o prismarinho é a textura
+    // verde mais próxima.
+    ((150, 175, 145), &[PRISMARINE]),
+    // 8i. Amarelo-mostarda e ocre (QI 1 Bloco G, QI 5 Blocos E e P, QI 6
+    // Bloco P, Street View 06/2024–06/2026):
+    // sem esta entrada, caíam no arenito pálido.
+    ((200, 172, 95), &[YELLOW_TERRACOTTA]),
+    // 8j. Tijolo aparente / tijolinho de prumada e de laje (QI 3 Blocos A e S,
+    // Street View 06/2024–06/2026): sem esta entrada, caía no concreto marrom
+    // escuro do padrão técnico (159,82,36).
+    ((158, 95, 70), &[BRICK]),
+    // 8k. Branco-acinzentado de pintura (QI 3 Bloco H): o branco (240,240,235)
+    // e o cinza-claro (205,205,203) deixavam um vão onde o off-white neutro
+    // caía no arenito amarelado da entrada 8.
+    ((222, 224, 224), &[WHITE_CONCRETE]),
+    // 8l. Bege médio (painéis da QI 4 Bloco E, bege-rosado da QI 4 Bloco P):
+    // entre o pastel (235,220,190) e o cerâmico (200,185,160) havia um vão
+    // onde o bege caía no diorito cinza da entrada 8f.
+    ((218, 203, 180), &[SMOOTH_SANDSTONE]),
+    // 8m. Marrom-acinzentado de pintura de prumada (QI 6 Bloco S): sem esta
+    // entrada, caía no tijolo (8j), que tem junta de argamassa.
+    ((123, 94, 80), &[LIGHT_GRAY_TERRACOTTA]),
+    // 8n. Salmão e rosa de pintura (QI 7 Blocos H e O, QI 5 Bloco S): sem
+    // esta entrada, caíam na terracota cinza-rosada (8c), escura demais.
+    ((215, 150, 115), &[WHITE_TERRACOTTA]),
+    // 8o. Rosa de peitoril (QI 8 Bloco H, Street View 06/2026): sem esta
+    // entrada, caía no arenito.
+    ((225, 165, 160), &[WHITE_TERRACOTTA]),
+    // 8p. Pastilha azul-cobalto de laje e de caixa de janela (QI 11 Bloco H,
+    // Street View 06/2026): sem esta entrada, caía no azul-claro (8g).
+    ((45, 65, 145), &[BLUE_CONCRETE]),
+    // 8q. Vermelho vivo de moldura de janela (QI 12 Bloco E, Street View
+    // 06/2024): sem esta entrada, caía na terracota laranja.
+    ((198, 42, 47), &[RED_CONCRETE]),
+    // 8r. Verde-oliva de prumada (QI 12 Bloco T, Street View 10/2018): sem
+    // esta entrada, caía no concreto cinza.
+    ((140, 138, 70), &[GREEN_TERRACOTTA]),
+    // 8s. Amarelo vivo de prumada (QI 22 Bloco H, Street View 06/2026): sem
+    // esta entrada, caía na terracota ocre do mostarda (8i).
+    ((232, 180, 55), &[YELLOW_CONCRETE]),
+    // 8t. Verde-escuro de pastilha (QI 22 Bloco O, Street View 06/2026): sem
+    // esta entrada, caía no concreto cinza-escuro do asfalto (6).
+    ((95, 128, 107), &[PRISMARINE]),
+    // 9. Casas Pastel Amarelo Clássico. Idem às entradas 4 e 5: a terracota
+    // amarela (186,133,35) é ocre-escura; o tijolo de pedra do fim
+    // (218,224,162) é o amarelo-pastel (QI 11 Bloco E).
+    ((240, 230, 150), &[END_STONE_BRICKS, YELLOW_TERRACOTTA]),
     // 10. Ipê Amarelo
     ((255, 210, 0), &[YELLOW_CONCRETE, YELLOW_WOOL]),
     // 11. Ipê Rosa / Roxo

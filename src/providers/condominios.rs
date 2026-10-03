@@ -410,8 +410,9 @@ mod tests {
     #[test]
     fn declared_colours_map_to_one_block() {
         use crate::block_definitions::{
-            get_building_wall_block_for_color, BROWN_TERRACOTTA, LIGHT_GRAY_TERRACOTTA, PRISMARINE,
-            RED_TERRACOTTA, SANDSTONE, SMOOTH_SANDSTONE, WHITE_CONCRETE,
+            get_building_wall_block_for_color, BRICK, BROWN_TERRACOTTA, LIGHT_BLUE_CONCRETE,
+            LIGHT_GRAY_CONCRETE, LIGHT_GRAY_TERRACOTTA, ORANGE_TERRACOTTA, POLISHED_DIORITE,
+            PRISMARINE, RED_TERRACOTTA, SANDSTONE, SMOOTH_SANDSTONE, SMOOTH_STONE, WHITE_CONCRETE,
         };
         use crate::colors::color_text_to_rgb_tuple;
         let block =
@@ -425,6 +426,23 @@ mod tests {
             assert_eq!(block("#f0f0ec"), WHITE_CONCRETE, "branco");
             assert_eq!(block("#5a3b2e"), BROWN_TERRACOTTA, "marrom-chocolate");
             assert_eq!(block("#e8dcc4"), SMOOTH_SANDSTONE, "creme");
+            // Cinzas: a 1ª opção da entrada era a terracota cinza, marrom-escura.
+            assert_eq!(block("#8e9294"), LIGHT_GRAY_CONCRETE, "cinza-médio");
+            assert_eq!(block("#a9abaa"), SMOOTH_STONE, "cinza");
+            assert_eq!(block("#d6d6d2"), POLISHED_DIORITE, "cinza-claro");
+            assert_eq!(block("#3b6fb6"), LIGHT_BLUE_CONCRETE, "pastilha azul");
+            assert_eq!(block("#93ad92"), PRISMARINE, "verde-sálvia");
+            assert_eq!(block("#e3dccb"), SMOOTH_SANDSTONE, "pastilha creme");
+            assert_eq!(block("#b0603f"), BRICK, "tijolinho");
+            assert_eq!(block("#a4473a"), ORANGE_TERRACOTTA, "tijolinho vermelho");
+            assert_eq!(block("#9a5a42"), BRICK, "tijolo aparente");
+            assert_eq!(
+                block("#9f7663"),
+                LIGHT_GRAY_TERRACOTTA,
+                "salmão-amarronzado"
+            );
+            assert_eq!(block("#e0dfd8"), WHITE_CONCRETE, "off-white neutro");
+            assert_eq!(block("#d9cdb6"), SMOOTH_SANDSTONE, "bege médio");
         }
     }
 

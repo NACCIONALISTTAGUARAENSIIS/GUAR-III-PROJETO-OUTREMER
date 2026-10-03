@@ -1,5 +1,29 @@
 ATENÇÃO: aqui serão dispostos todos os changelogs, tudo o que foi mudado, por que, razão etc de forma extremamente documentada
 
+## 2026-10-03 — Levantamento dos blocos RE 3 (184 condomínios); tabela de cores revista
+
+Detalhes em `docs/QUALIDADE_GERACAO.md` (§69).
+
+1. **Registro de condomínios** (`data/condominios_guara.json`): de 18 para
+   184 entradas, cada uma observada no Street View com a fonte anotada (data,
+   rótulo do panorama, ponto e rumo): QIs 1 a 22 do Guará I, QEs 1, 2, 3, 4,
+   7, 18 e 20 com vista razoável, QELC QE 1 e QE 2 e o começo da QE 3. Cor de fachada em todas;
+   prumadas (57), faixa de laje (29), janela em faixa (36), pilotis (42),
+   vidro azul (16). Blocos sem imagem, vistos de longe, borrados ou de rótulo
+   ambíguo ficaram de fora, com o motivo no §69.
+2. **Tabela de cores** (`block_definitions::DEFINED_COLORS`): com a cor
+   determinística do §65, as entradas 4, 5 e 9 davam blocos de textura longe
+   da chave (o cinza virava terracota cinza, que é marrom-escura; o
+   amarelo-pastel virava ocre). A 1ª opção agora é a de textura mais
+   próxima. Entraram 15 chaves novas (cinza-claro, azul e azul-cobalto,
+   verde-sálvia e verde-escuro, mostarda, tijolo aparente, off-white, bege
+   médio, marrom-acinzentado, salmão e rosa, vermelho vivo, oliva, amarelo
+   vivo), cada uma com o bloco de origem.
+3. **Rejeitado:** casar a cor direto pela textura média (RGB, redmean,
+   CIELAB) — a paleta esparsa manda a malva para o cinza e os cremes para o
+   quartzo.
+4. **Teste:** `declared_colours_map_to_one_block` com 20 cores.
+
 ## 2026-10-03 — Lazer do Dolce Vitta posicionado; blocos do Guará I
 
 Detalhes em `docs/QUALIDADE_GERACAO.md` (§67–§68).
