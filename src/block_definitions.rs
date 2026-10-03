@@ -1252,6 +1252,21 @@ static DEFINED_COLORS: &[ColorBlockMapping] = &[
     // 8t. Verde-escuro de pastilha (QI 22 Bloco O, Street View 06/2026): sem
     // esta entrada, caía no concreto cinza-escuro do asfalto (6).
     ((95, 128, 107), &[PRISMARINE]),
+    // 8u. Roxo-lilás de pilastra (QELC QE 4 Bloco A14, Street View 06/2026):
+    // sem esta entrada, caía no azul-claro (8g); a terracota azul-clara é a
+    // textura lavanda mais próxima.
+    ((107, 90, 166), &[LIGHT_BLUE_TERRACOTTA]),
+    // 8v. Cinza-médio de pastilha (QELC QE 3 Blocos B2 e B9): entre o
+    // concreto envelhecido (5) e o monumental (4) havia um vão onde o cinza
+    // caía no verde-sálvia (8h).
+    ((155, 158, 160), &[SMOOTH_STONE]),
+    // 8w. Salmão forte de pintura (QI 5 Bloco S, QI 14 Bloco P, QELC QE 3
+    // Blocos B7 e B15): a terracota branca (8n) é pálida demais para ele; a
+    // terracota simples (152,94,67) é a textura mais próxima.
+    ((205, 120, 95), &[TERRACOTTA]),
+    // 8x. Marrom-escuro de sacada (Resid. Monalisa, QI 23): sem esta entrada,
+    // caía na chave técnica da vegetação (3) e saía em bloco de grama.
+    ((98, 78, 66), &[BROWN_TERRACOTTA]),
     // 9. Casas Pastel Amarelo Clássico. Idem às entradas 4 e 5: a terracota
     // amarela (186,133,35) é ocre-escura; o tijolo de pedra do fim
     // (218,224,162) é o amarelo-pastel (QI 11 Bloco E).

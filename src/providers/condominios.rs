@@ -405,14 +405,40 @@ mod tests {
             .any(|c| c.nome == "Residencial Dolce Vitta" && !c.fontes.is_empty()));
     }
 
+    /// Nenhuma cor de fachada do registro cai numa chave técnica de chão (o
+    /// marrom-escuro de sacada do Resid. Monalisa saía em bloco de grama), e
+    /// toda cor declarada é legível.
+    #[test]
+    fn registry_colours_never_map_to_ground_blocks() {
+        use crate::block_definitions::{get_building_wall_block_for_color, GRASS_BLOCK};
+        use crate::colors::color_text_to_rgb_tuple;
+        for c in &registry().condominios {
+            let Some(t) = &c.torres else { continue };
+            for cor in std::iter::once(&t.cor)
+                .chain(t.cor_faixas.iter())
+                .chain(t.cor_lajes.iter())
+            {
+                let rgb = color_text_to_rgb_tuple(cor)
+                    .unwrap_or_else(|| panic!("{}: cor ilegível {cor}", c.nome));
+                assert_ne!(
+                    get_building_wall_block_for_color(rgb),
+                    GRASS_BLOCK,
+                    "{}: {cor}",
+                    c.nome
+                );
+            }
+        }
+    }
+
     /// A cor declarada vira sempre o mesmo bloco (antes, sorteio não
     /// determinístico entre as opções da entrada).
     #[test]
     fn declared_colours_map_to_one_block() {
         use crate::block_definitions::{
-            get_building_wall_block_for_color, BRICK, BROWN_TERRACOTTA, LIGHT_BLUE_CONCRETE,
-            LIGHT_GRAY_CONCRETE, LIGHT_GRAY_TERRACOTTA, ORANGE_TERRACOTTA, POLISHED_DIORITE,
-            PRISMARINE, RED_TERRACOTTA, SANDSTONE, SMOOTH_SANDSTONE, SMOOTH_STONE, WHITE_CONCRETE,
+            get_building_wall_block_for_color, BRICK, BROWN_TERRACOTTA, GRAY_CONCRETE,
+            LIGHT_BLUE_CONCRETE, LIGHT_BLUE_TERRACOTTA, LIGHT_GRAY_CONCRETE, LIGHT_GRAY_TERRACOTTA,
+            ORANGE_TERRACOTTA, POLISHED_DIORITE, PRISMARINE, RED_TERRACOTTA, SANDSTONE,
+            SMOOTH_SANDSTONE, SMOOTH_STONE, TERRACOTTA, WHITE_CONCRETE, WHITE_TERRACOTTA,
         };
         use crate::colors::color_text_to_rgb_tuple;
         let block =
@@ -443,6 +469,16 @@ mod tests {
             );
             assert_eq!(block("#e0dfd8"), WHITE_CONCRETE, "off-white neutro");
             assert_eq!(block("#d9cdb6"), SMOOTH_SANDSTONE, "bege médio");
+            assert_eq!(block("#9b9fa4"), SMOOTH_STONE, "cinza-médio de pastilha");
+            assert_eq!(block("#6b5aa6"), LIGHT_BLUE_TERRACOTTA, "roxo-lilás");
+            assert_eq!(block("#c97b6b"), TERRACOTTA, "salmão forte");
+            assert_eq!(block("#dc9a8c"), WHITE_TERRACOTTA, "rosa");
+            assert_eq!(
+                block("#5b4b42"),
+                BROWN_TERRACOTTA,
+                "marrom-escuro de sacada"
+            );
+            assert_eq!(block("#4b4d51"), GRAY_CONCRETE, "cinza-escuro");
         }
     }
 

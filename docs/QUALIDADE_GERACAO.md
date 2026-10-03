@@ -3119,3 +3119,79 @@ só mexe nos prédios.
 192, mais 1 ignorado). Geração completa v52 (131 entradas); as 53 seguintes
 (QELC QE 1, QE 2 e o começo da QE 3) entraram depois, conferidas pelo teste do registro e pelo
 mapeamento de cor.
+
+## 70. QELC QE 3 e QE 4, torres do Guará II; o verde-grama numa fachada
+
+**Levantamento.** O registro passou de 184 para **238 condomínios**: o
+QELC QE 3 e o QE 4 (com a Vila Tecnológica), o QE 1 Bl B7 e o QE 2 Bl A12
+que faltavam, e as torres do Guará II nas QIs 23, 25, 27 e 29 (8 a 16
+pavimentos). Nas torres, a fonte registra também o nome que aparece na
+fachada quando difere do cadastro: no QI 25 Lote 2, o cadastro diz
+"Edifício Guará Master" e a placa diz "Res Santorini" (lote 02); a entrada
+leva os dois nomes.
+
+| Atributo | Blocos (de 238) |
+|---|---|
+| prumadas de outra cor | 81 |
+| faixa nas lajes | 39 |
+| janela em faixa contínua | 65 |
+| pilotis | 49 |
+| vidro azul / verde | 21 / 5 |
+| varandas de vidro (torres) | 4 |
+
+O vidro verde (`vidro: verde`, vidro ciano no motor) entrou com as torres
+novas do Guará II (Via Blanc, Via Verano, Superquadra Atlântica, Up Life,
+Alírio Neto). Na Superquadra Atlântica e no Up Life, as varandas de vidro
+seguem o modelo do Dolce Vitta (§66), a partir do 10º pavimento.
+
+**Como as imagens foram obtidas.** O Chrome passou a travar ao capturar a
+tela logo depois que o panorama carregava. Para o QE 3 Bl A2 a A7, a
+captura foi feita pela miniatura estática do panorama (a mesma imagem que o
+Maps usa), obtida pelo identificador do panorama; a fonte dessas seis
+entradas diz "miniatura do panorama". Nas demais, o panorama completo, com
+espera de 30 a 80 s e nova tentativa quando a captura estourava o tempo.
+
+**Fora do registro:** o Sargento Wolf Bl L/N/O (sem panorama no ponto) e a
+QI 31 em diante, que ficaram para a próxima rodada porque o navegador parou
+de responder.
+
+**A tabela de cores, de novo.** O teste novo
+`registry_colours_never_map_to_ground_blocks` percorre o registro inteiro e
+falha se alguma cor cair no bloco de grama. Ele existe porque o marrom-escuro
+das sacadas do Resid. Monalisa (#5b4b42) caía na chave técnica da vegetação
+(85, 95, 65) — a fachada sairia em grama. Quatro chaves novas:
+
+| Chave | Bloco | Antes caía em |
+|---|---|---|
+| roxo-lilás (107,90,166) | terracota azul-clara (lavanda) | concreto azul-claro |
+| cinza-médio de pastilha (155,158,160) | pedra lisa | prismarinha (verde-sálvia, 8h) |
+| salmão forte (205,120,95) | terracota simples | terracota branca, pálida demais |
+| marrom-escuro (98,78,66) | terracota marrom | grama |
+
+O cinza-médio corrige também uma entrada já commitada no §69 (QELC QE 2 Bl
+B7, Ed. Porto Seguro, que tinha saído em prismarinha). Uma checagem por
+script lista as cores quase neutras que caem em bloco de cor forte e as de
+cor forte que caem em bloco neutro; o que sobra são os salmões claros e
+rosas (terracota branca) e o amarelo-pastel (tijolo de pedra do fim), por
+escolha, e o verde-sálvia da QI 6 Bl E (prismarinha). O teste
+`declared_colours_map_to_one_block` passa a cobrir 26 cores.
+
+**Limite da paleta, de novo.** A pastilha verde-água clara do Ed. Saint
+Etienne (#a9cfc1) cai na pedra lisa: o Minecraft não tem bloco verde-claro.
+
+**Resultado (v53, com as 238 entradas).** Renders nos pontos do Street View:
+Ed. Del Rey azul, com pilares brancos e o térreo em pilotis; Superquadra
+Atlântica branca com o vidro verde; Resid. Milão branco com as alas cinza;
+Resid. Garden branco com as molduras azuis; Ed. Guará Master com as
+prumadas vermelhas. O primeiro render das torres saiu cinza e envidraçado,
+o que parecia o motor ignorando a cor; era o renderizador de validação, sem
+o concreto azul-claro, o vidro ciano e outros blocos na paleta (caíam num
+cinza genérico). A paleta ganhou 16 blocos.
+Defeitos do mundo inteiro: `buraco` 1.497, `tronco_em_piso` 77, iguais;
+`piso_flutuando` 231.737 (231.703 no v52), dentro da variação dos prédios.
+
+## Validação do §70
+
+`cargo fmt --check`; `clippy -D warnings` nos dois modos; `cargo test` (200 e
+193, mais 1 ignorado; teste novo `registry_colours_never_map_to_ground_blocks`;
+`declared_colours_map_to_one_block` com 26 cores). Geração completa v53.

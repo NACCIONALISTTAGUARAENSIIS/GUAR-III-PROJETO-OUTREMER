@@ -1,5 +1,25 @@
 ATENÇÃO: aqui serão dispostos todos os changelogs, tudo o que foi mudado, por que, razão etc de forma extremamente documentada
 
+## 2026-10-03 — QELC QE 3 e QE 4, torres do Guará II (238 condomínios); a grama numa fachada
+
+Detalhes em `docs/QUALIDADE_GERACAO.md` (§70).
+
+1. **Registro:** de 184 para 238 entradas — QELC QE 3 e QE 4, Vila
+   Tecnológica, e as torres do Guará II nas QIs 23, 25, 27 e 29. Vidro verde
+   nas torres novas; varandas de vidro na Superquadra Atlântica e no Up
+   Life. Quando a placa diverge do cadastro (QI 25 Lote 2: "Res Santorini" ×
+   "Edifício Guará Master"), a entrada leva os dois nomes.
+2. **Tabela de cores:** o marrom-escuro das sacadas do Resid. Monalisa caía
+   na chave técnica da vegetação e sairia em bloco de grama. Quatro chaves
+   novas (marrom-escuro, cinza-médio de pastilha, salmão forte, roxo-lilás);
+   o cinza-médio corrige também o QELC QE 2 Bl B7, commitado em prismarinha.
+3. **Teste novo** `registry_colours_never_map_to_ground_blocks`: percorre o
+   registro e falha se alguma cor cair na grama; o teste de cores passa a
+   cobrir 26.
+4. **Navegador:** o Chrome travava ao capturar a tela; o QE 3 Bl A2 a A7
+   foram vistos pela miniatura estática do panorama (anotado na fonte). A QI
+   31 em diante fica para a próxima rodada.
+
 ## 2026-10-03 — Levantamento dos blocos RE 3 (184 condomínios); tabela de cores revista
 
 Detalhes em `docs/QUALIDADE_GERACAO.md` (§69).
