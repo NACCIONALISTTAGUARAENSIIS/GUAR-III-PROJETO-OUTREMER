@@ -32,6 +32,44 @@ const H_SCALE: f64 = 1.33;
 static NOISE_LEISURE_MACRO: Lazy<OpenSimplex> = Lazy::new(|| OpenSimplex::new(6402));
 static NOISE_LEISURE_MICRO: Lazy<OpenSimplex> = Lazy::new(|| OpenSimplex::new(1704));
 
+/// Alcance (blocos acima do chão) em que se procura a laje de um
+/// embasamento: térreo alto e dois pavimentos (14 blocos em
+/// `buildings::floors_to_height`), mais a laje e a platibanda. O pódio do
+/// Resid. Essencial (QI 31 Lote 8), com a piscina em cima, tem o topo a 15.
+const LAJE_EMBASAMENTO_MAX: i32 = 16;
+
+/// Área máxima (m²) de uma piscina de cobertura: hidromassagem ou piscina
+/// privativa no terraço do último andar (na vista aérea do Prime Residence
+/// Park Sul, retângulos azuis no alto das lâminas). Dentro de uma torre, sem
+/// laje descoberta no embasamento, a piscina até esse tamanho vai para o
+/// topo da coluna; maior que isso, é desalinhamento entre as camadas e fica
+/// de fora.
+const PISCINA_COBERTURA_MAX_M2: f64 = 40.0;
+
+/// Altura máxima (blocos) em que se procura o terraço de uma cobertura.
+const COBERTURA_MAX: i32 = 220;
+
+/// Terraço da cobertura na coluna (x, z): o bloco sólido mais alto acima do
+/// chão (céu aberto por definição).
+fn cobertura(editor: &WorldEditor, x: i32, ground_y: i32, z: i32) -> Option<i32> {
+    ((ground_y + 1)..=(ground_y + COBERTURA_MAX))
+        .rev()
+        .find(|&y| editor.block_at_absolute(x, y, z))
+}
+
+/// Laje descoberta de um embasamento na coluna (x, z): o bloco sólido mais
+/// alto até [`LAJE_EMBASAMENTO_MAX`] acima do chão, com céu aberto (nada
+/// sólido nos 6 blocos acima). `None` sob uma torre ou fora de prédio.
+pub(crate) fn laje_descoberta(editor: &WorldEditor, x: i32, ground_y: i32, z: i32) -> Option<i32> {
+    let topo = ((ground_y + 1)..=(ground_y + LAJE_EMBASAMENTO_MAX))
+        .rev()
+        .find(|&y| editor.block_at_absolute(x, y, z))?;
+    if ((topo + 1)..=(topo + 6)).any(|y| editor.block_at_absolute(x, y, z)) {
+        return None;
+    }
+    Some(topo)
+}
+
 #[inline(always)]
 fn organic_noise_layer(noise: &OpenSimplex, x: i32, z: i32, scale: f64) -> f64 {
     let raw = noise.get([x as f64 * scale, z as f64 * scale]);
@@ -314,6 +352,14 @@ pub fn generate_leisure(
                 }
             }
 
+            // Só nos lotes do registro de condomínios a planta sob a piscina
+            // é sabidamente um embasamento ou uma torre. Fora dele, pode ser a
+            // casa, com a piscina do quintal desalinhada para dentro dela (12
+            // piscinas do cadastro caem em edificações de até 2 pavimentos),
+            // e a piscina iria para o telhado.
+            let no_condominio = element
+                .tags
+                .contains_key(crate::providers::condominios::CONDO_TAG);
             for &(x, z) in &filled_area {
                 let ground_y = if args.terrain {
                     editor.get_ground_level(x, z)
@@ -339,9 +385,61 @@ pub fn generate_leisure(
                         SMOOTH_STONE_SLAB,
                     ]
                 };
-                if editor.check_for_block_absolute(x, ground_y, z, Some(blockers), None)
-                    || (block_type == WATER && building_footprints.contains(x, z))
+                // Piscina e quadra dentro da planta de um prédio: no cadastro
+                // do GDF elas ficam, quase sempre, sobre a laje do embasamento
+                // (garagem ou térreo) — 67 das 70 piscinas dos lotes do
+                // registro de condomínios caem dentro de uma edificação ou
+                // projeção. Vão para a laje descoberta, quando há; sob uma
+                // torre, não há onde pôr (§73). Planta sem nada construído na
+                // coluna (envoltória de lote substituída pelas projeções, que
+                // não é desenhada) segue o caminho do chão.
+                let sob_estrutura = building_footprints.contains(x, z)
+                    && ((ground_y + 1)..=(ground_y + LAJE_EMBASAMENTO_MAX))
+                        .any(|y| editor.block_at_absolute(x, y, z));
+                if block_type == WATER && sob_estrutura && !no_condominio {
+                    continue;
+                }
+                if (block_type == WATER || leisure_type == "pitch")
+                    && no_condominio
+                    && sob_estrutura
                 {
+                    let piscina_de_cobertura = block_type == WATER
+                        && filled_area.len() as f64 / (H_SCALE * H_SCALE)
+                            <= PISCINA_COBERTURA_MAX_M2;
+                    let laje = laje_descoberta(editor, x, ground_y, z).or_else(|| {
+                        piscina_de_cobertura
+                            .then(|| cobertura(editor, x, ground_y, z))
+                            .flatten()
+                    });
+                    if let Some(laje) = laje {
+                        if block_type == WATER {
+                            // Fundo fechado: o bloco de baixo deixa de ser o
+                            // ar do último pavimento do embasamento.
+                            editor.set_block_absolute(WHITE_CONCRETE, x, laje - 1, z, None, None);
+                            // A laje é do prédio (escrita antes): a lista negra
+                            // vazia deixa a água tomar o lugar dela.
+                            editor.set_block_absolute(WATER, x, laje, z, None, Some(&[]));
+                            // Borda: onde a laje acaba (ou o vizinho é vazio na
+                            // cota da água) a água escorreria; uma mureta de
+                            // concreto a contém. Vizinho da própria piscina,
+                            // processado depois, sobrescreve a mureta.
+                            for (dx, dz) in [(1, 0), (-1, 0), (0, 1), (0, -1)] {
+                                editor.set_block_absolute(
+                                    WHITE_CONCRETE,
+                                    x + dx,
+                                    laje,
+                                    z + dz,
+                                    None,
+                                    None,
+                                );
+                            }
+                        } else {
+                            editor.set_block_absolute(block_type, x, laje, z, None, Some(&[]));
+                        }
+                    }
+                    continue;
+                }
+                if editor.check_for_block_absolute(x, ground_y, z, Some(blockers), None) {
                     continue;
                 }
 
@@ -629,7 +727,7 @@ pub fn generate_leisure(
             // 🚨 Quadras esportivas: marcação por modalidade, traves/cestas/redes,
             // alambrado e iluminação sobre o piso recém-preenchido (ver `sports.rs`).
             if let Some(kind) = pitch_kind {
-                sports::generate_pitch(editor, element, &filled_area, kind);
+                sports::generate_pitch(editor, element, &filled_area, kind, building_footprints);
             }
         }
     }
@@ -664,5 +762,39 @@ pub fn generate_leisure_from_relation(
                 }
             }
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::coordinate_system::cartesian::XZBBox;
+    use crate::coordinate_system::geographic::LLBBox;
+    use crate::ground::Ground;
+    use std::sync::Arc;
+
+    /// Laje de um embasamento de 2 pavimentos: o topo dele é a laje
+    /// descoberta; sob a torre que sobe da laje, e em chão livre, não há.
+    #[test]
+    fn laje_descoberta_acha_o_embasamento_e_recusa_a_torre() {
+        let xzbbox = XZBBox::new(0, 511, 0, 511);
+        let llbbox = LLBBox::new(-15.83, -47.98, -15.82, -47.97).unwrap();
+        let mut editor = WorldEditor::new(std::env::temp_dir(), &xzbbox, llbbox);
+        editor.set_ground(Arc::new(Ground::new_flat(-62)));
+        editor.set_active_region(0, 0);
+        // Embasamento: piso no chão e laje 6 blocos acima, em x 0..10.
+        for x in 0..10 {
+            editor.set_block_absolute(SMOOTH_STONE, x, -62, 0, None, None);
+            editor.set_block_absolute(SMOOTH_STONE, x, -56, 0, None, None);
+        }
+        // Torre sobre a laje em x 0..3: pavimentos a cada 3 blocos.
+        for x in 0..3 {
+            for y in (-53..=-30).step_by(3) {
+                editor.set_block_absolute(SMOOTH_STONE, x, y, 0, None, None);
+            }
+        }
+        assert_eq!(laje_descoberta(&editor, 5, -62, 0), Some(-56));
+        assert_eq!(laje_descoberta(&editor, 1, -62, 0), None, "sob a torre");
+        assert_eq!(laje_descoberta(&editor, 20, -62, 0), None, "chão livre");
     }
 }

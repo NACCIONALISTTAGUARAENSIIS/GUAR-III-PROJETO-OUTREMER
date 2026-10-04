@@ -88,6 +88,61 @@ pub fn stack_plan(parts: &[(i32, i32)]) -> (i32, Vec<(i32, i32)>) {
     (total, plan)
 }
 
+/// Empilhamento **por coluna**: cada projeção começa sobre as projeções de
+/// camada menor que a sustentam (`apoia(j, i)`: o polígono de `j` contém o
+/// centroide de `i`), e não sobre o maior número de pavimentos de toda a
+/// camada de baixo. Num lote com várias torres, o empilhamento global soma
+/// a torre mais alta da camada 1 com a mais alta da camada 2 mesmo quando
+/// elas estão lado a lado. No Prime Residence Park Sul (SGCV), isso dá 22
+/// pavimentos; por coluna (embasamento de 1 + lâmina de 7 + 4 lajes de 1)
+/// dá 13, o `ed_num_pav` do cadastro. E, onde o global já fechava, ele punha
+/// a casa de máquinas da torre mais baixa na altura da mais alta (14 lotes do
+/// Guará, até 9 pavimentos no ar). Sem apoio, a projeção fica onde o
+/// empilhamento global a põe. Mesma saída de [`stack_plan`].
+pub fn stack_plan_by_column(
+    parts: &[(i32, i32)],
+    apoia: impl Fn(usize, usize) -> bool,
+) -> (i32, Vec<(i32, i32)>) {
+    let (_, global) = stack_plan(parts);
+    let mut order: Vec<usize> = (0..parts.len()).collect();
+    order.sort_by_key(|&i| parts[i].0);
+    let base = parts.iter().map(|&(l, _)| l).min().unwrap_or(1);
+    let mut start = vec![1; parts.len()];
+    for &i in &order {
+        let (layer, _) = parts[i];
+        if layer == base {
+            continue;
+        }
+        let sobre = order
+            .iter()
+            .filter(|&&j| parts[j].0 < layer && apoia(j, i))
+            .map(|&j| start[j] + parts[j].1.max(1))
+            .max();
+        start[i] = sobre.unwrap_or(match global[i] {
+            (0, _) => 1,
+            (s, _) => s,
+        });
+    }
+    let total = parts
+        .iter()
+        .zip(&start)
+        .map(|(&(_, f), &s)| s + f.max(1))
+        .max()
+        .unwrap_or(1);
+    let plan = parts
+        .iter()
+        .zip(&start)
+        .map(|(&(_, f), &s)| {
+            if s == 1 {
+                (0, 1 + f.max(1))
+            } else {
+                (s, s + f.max(1))
+            }
+        })
+        .collect();
+    (total, plan)
+}
+
 fn int_prop(properties: &Value, key: &str) -> Option<i32> {
     match properties.get(key)? {
         Value::Number(n) => n.as_f64().map(|v| v.round() as i32),
@@ -234,6 +289,7 @@ fn plan_projections(feature_array: &[Value], skip: &HashSet<usize>) -> Projectio
         idx: usize,
         layer_floors: (i32, i32),
         centroid: LonLat,
+        rings: Vec<Ring>,
     }
     let mut parts_by_ciu: HashMap<&str, Vec<Part>> = HashMap::new();
     let mut buildings: HashMap<&str, Vec<Building>> = HashMap::new();
@@ -244,17 +300,19 @@ fn plan_projections(feature_array: &[Value], skip: &HashSet<usize>) -> Projectio
         let props = feat.get("properties").unwrap_or(&Value::Null);
         match str_prop(props, "_gdf_layer") {
             Some("pavimento") => {
+                let rings = outer_rings_lonlat(feat);
                 if let (Some(ciu), Some(pav), Some(proj), Some(c)) = (
                     str_prop(props, "pv_ciu"),
                     int_prop(props, "pv_pav"),
                     int_prop(props, "pv_proj"),
-                    centroid(&outer_rings_lonlat(feat)),
+                    centroid(&rings),
                 ) {
                     let fonte = int_prop(props, "pv_fonte").unwrap_or(0);
                     parts_by_ciu.entry(ciu).or_default().push(Part {
                         idx: i,
                         layer_floors: pavimento_layer_floors(pav, proj, fonte),
                         centroid: c,
+                        rings,
                     });
                 }
             }
@@ -308,7 +366,14 @@ fn plan_projections(feature_array: &[Value], skip: &HashSet<usize>) -> Projectio
                 continue;
             }
             let lf: Vec<(i32, i32)> = mine.iter().map(|p| p.layer_floors).collect();
-            let (total, stack) = stack_plan(&lf);
+            // Por coluna: cada peça sobre o que está embaixo dela (sem casa
+            // de máquinas flutuando sobre a torre mais baixa, e com torres lado
+            // a lado no mesmo lote). O empilhamento global fica de reserva.
+            let (mut total, mut stack) =
+                stack_plan_by_column(&lf, |j, i| inside(&mine[j].rings, mine[i].centroid));
+            if (total - floors).abs() > PAVIMENTO_MAX_FLOOR_MISMATCH {
+                (total, stack) = stack_plan(&lf);
+            }
             if (total - floors).abs() > PAVIMENTO_MAX_FLOOR_MISMATCH {
                 continue;
             }
@@ -1809,6 +1874,46 @@ mod tests {
         assert_eq!(plan, vec![(0, 11), (0, 11), (11, 12), (0, 8)]);
         let (total, plan) = stack_plan(&[(1, 1), (2, 1)]);
         assert_eq!((total, plan), (3, vec![(0, 2), (2, 3)]), "sobrado + 1");
+    }
+
+    /// Prime Residence Park Sul: torre de 9 + 1 + 1 ao lado de um embasamento
+    /// de 1 com lâmina de 7 e 4 lajes de 1 por cima. O empilhamento global
+    /// soma 9 (camada 1) + 7 (camada 2) + …; por coluna, a lâmina fica sobre
+    /// o embasamento, e a torre de 9 sobre o chão: 13 pavimentos.
+    #[test]
+    fn side_by_side_towers_stack_by_column() {
+        // Coluna A: 0 (L1, 9), 1 (L2, 1), 2 (L3, 1).
+        // Coluna B: 3 (L1, 1), 4 (L2, 7), 5 (L3, 1), 6 (L4, 1), 7 (L5, 1), 8 (L6, 1).
+        let lf = [
+            (1, 9),
+            (2, 1),
+            (3, 1),
+            (1, 1),
+            (2, 7),
+            (3, 1),
+            (4, 1),
+            (5, 1),
+            (6, 1),
+        ];
+        let coluna = |i: usize| i >= 3;
+        let (global, _) = stack_plan(&lf);
+        assert_eq!(global, 21, "1 + 9 + 7 + 4 × 1");
+        let (total, plan) = stack_plan_by_column(&lf, |j, i| coluna(j) == coluna(i));
+        assert_eq!(total, 13);
+        assert_eq!(
+            plan,
+            vec![
+                (0, 10),
+                (10, 11),
+                (11, 12),
+                (0, 2),
+                (2, 9),
+                (9, 10),
+                (10, 11),
+                (11, 12),
+                (12, 13)
+            ]
+        );
     }
 
     /// Envoltória de lote com projeções completas: as projeções viram os

@@ -3376,3 +3376,199 @@ baixo não tem poço e que as paredes dos apartamentos não contam como núcleo.
 Recortes da QI 23 e geração completa v56. Defeitos do v56 iguais aos do v54 (`buraco` 1.496,
 `tronco_em_piso` 77, `piso_flutuando` 231.736). Testes: 203 e 196, mais 2
 ignorados.
+
+## 73. Piscinas e quadras sobre a laje do embasamento; o que ficou dos blocos de 31 m
+
+**O que havia.** Nos lotes dos condomínios, quase toda piscina e quadra do
+cadastro do GDF cai dentro da planta de uma edificação ou projeção: **67 das
+70 piscinas** dos 270 lotes do registro. Os prédios são desenhados antes do
+lazer (`get_priority`: prédio 1, piscina e quadra 7). Assim, o
+preenchimento da piscina, que procurava o chão, achava o piso da garagem ou
+do térreo, e a água ficava presa sob a laje, ou nem era escrita. Nas
+quadras, o piso era descartado (o chão já tinha bloco do prédio), e as
+linhas, traves e alambrado saíam no chão da garagem. Na ortofoto de 2021 e
+no Google Earth, as mesmas piscinas e quadras aparecem **descobertas**, no
+topo do embasamento.
+
+**Correção** (`leisure.rs`, `sports.rs`).
+- **Onde vão.** Célula de piscina ou quadra dentro da planta de um prédio vai
+  para a **laje descoberta** da coluna (`laje_descoberta`): o bloco sólido
+  mais alto até 16 blocos acima do chão (14 na primeira versão; ver abaixo),
+  com céu aberto acima (nada sólido nos 6 blocos seguintes). Sob uma torre
+  não há laje descoberta, e a célula fica sem piscina ou quadra, salvo a
+  piscina de cobertura (abaixo).
+- **Escrita.** A laje é escrita pelo prédio, e uma escrita comum só ocupa
+  posição vazia. Por isso a água e o piso usam uma lista negra vazia, que
+  sobrescreve qualquer bloco. A piscina ganha um fundo de concreto branco
+  (o bloco de baixo era o ar do último pavimento) e uma mureta de concreto
+  onde a laje acaba. Sem a mureta, a água escorreria pela borda.
+- **Quadras.** Marcação, traves, tabelas, redes, rampas e postes usam a
+  mesma cota (`sports::piso`). Na laje, o alambrado é traçado na cota do
+  piso (`place_fence_on_slab`). O gerador de cercas assenta no chão e o
+  poria dentro da garagem.
+
+**Medida** (`lazer_check.py`: em até 9 pontos de cada piscina e quadra dos
+lotes do registro, procura água na coluna, para piscinas, ou piso de quadra
+no topo da coluna, para quadras):
+
+| Recorte | Piscinas | Quadras |
+|---|---|---|
+| QI 25, v56 | 1 de 3 | 4 de 9 |
+| QI 25, com a correção | **3 de 3** | **8 de 9** |
+| mundo inteiro, v56 | 11 de 70 | 26 de 45 |
+| mundo inteiro, v57 (laje) | 25 de 70 | 40 de 45 |
+| mundo inteiro, v58 (+ empilhamento por coluna, abaixo) | 39 de 70 | 44 de 45 |
+| mundo inteiro, v60 (+ cobertura e laje a 16) | **69 de 70** | **44 de 45** |
+
+Os números do mundo inteiro são da versão final do medidor, que amostra uma
+grade de pontos **dentro** do polígono. A primeira versão amostrava em torno
+do centro da caixa, que numa piscina curva cai fora da água (a 30595 do
+Prime, de 214 m², tem 110 colunas de água e contava como ausente).
+
+A primeira medida das quadras contava só o concreto pintado e dava 6 de 9.
+Ela deixava de fora duas quadras de futebol do Cond. Mediterrâneo (grama
+sobre a laje, `cq_tipo` 5) e uma amostra que caiu numa linha branca. A
+métrica passou a ler o bloco do topo. A quadra que falta no recorte (6447,
+QI 25) e outra fora dos lotes do registro (3058) ficam sob o telhado de
+torres de 8 a 9 pavimentos: a planta da torre cobre a quadra do cadastro.
+
+**Tentativa rejeitada.** A primeira versão escrevia a água e o piso na laje
+com a escrita comum (só em posição vazia). Ficou em 1 de 3 piscinas e
+**2 de 9** quadras, pior que o v56: a laje é do prédio, e a quadra também
+deixava de receber o piso que antes caía fora da pegada.
+
+### Projeções empilhadas por coluna: o fim de três monólitos
+
+**O que a medida mostrou.** No mundo inteiro (v57), as piscinas que
+continuavam sem água tinham o topo da coluna 40 a 70 blocos acima do chão.
+A vista aérea do mundo mostrou o motivo: o **Prime Residence Park Sul**
+(SGCV Lote 27 a 30) era **um bloco maciço de 13 pavimentos sobre o lote
+inteiro** (19.020 m²), engolindo as lâminas, o miolo, as piscinas e as
+quadras. No Google Maps (satélite, 2026), o lote tem lâminas em volta de um
+miolo de lazer descoberto: piscinas curvas, quadras e jardim.
+
+**Causa.** A envoltória do lote só é trocada pelas projeções da camada
+Pavimento quando o empilhamento delas fecha com o `ed_num_pav` (±2, §51). O empilhamento era **global**: a camada *k* começava sobre a
+projeção mais alta da camada *k − 1*, em qualquer lugar do lote. No Prime,
+uma torre é L1 (9 pav.) + L2 (1) + L3 (1); ao lado dela, um embasamento L1
+(1) recebe uma lâmina L2 (7 e 8) e quatro lajes de 1. A soma global dava
+1 + 9 + 8 + 1 + 1 + 1 + 1 = **22** contra 13, a substituição era recusada e
+a envoltória ficava.
+
+**Correção** (`geojson_provider::stack_plan_by_column`). Cada projeção
+começa sobre as projeções de camada menor que a sustentam, isto é, cujo
+polígono contém o centroide dela. No Prime, isso dá 1 (térreo) + 1 + 7 +
+1 + 1 + 1 + 1 = **13**, igual ao cadastro. Projeção sem apoio fica onde o
+empilhamento global a põe, e o global continua de reserva quando o
+empilhamento por coluna não fecha. Simulação no cadastro inteiro (script
+`stack_sim.py`, mesma regra em Python):
+
+| | lotes |
+|---|---|
+| fechavam pelo global | 7.044 |
+| passam a fechar só por coluna | **3**: Prime Residence (envoltória de 19.020 m², 13 pav.), Cond. Superquadra Atlântica (QI 29, edificação de 10.165 m², 16 pav.) e Jardins Life (QI 31 Lote 4, 6.263 m², 15 pav.) |
+| fecham pelos dois, com peças em cotas diferentes | **14**: no global, a casa de máquinas da torre mais baixa ia para a altura da mais alta (até 9 pavimentos no ar: 0136IV5C0083; 8 pavimentos nas torres de 30 pavimentos da QI 2 do Guará II) |
+| não fecham | 257 (nenhuma envoltória aproximada de ≥ 1.500 m² e ≥ 5 pavimentos entre elas) |
+
+Por isso o empilhamento por coluna é o padrão, e não só o recurso. No log
+do v58: 368 envoltórias substituídas (antes, 367), 6.679 edificações
+reduzidas ao térreo (antes, 6.677) e 8.956 projeções (antes, 8.882). Teste
+novo: `side_by_side_towers_stack_by_column`.
+
+### Piscinas de cobertura e lazer fora do registro
+
+- **Piscina de cobertura.** Na vista aérea do Prime aparecem retângulos azuis
+  no alto das lâminas. Dentro de uma torre, sem laje descoberta no
+  embasamento, a piscina de até 40 m² (hidromassagem ou piscina privativa
+  do terraço) vai para o topo da coluna. Maior que isso, é desalinhamento
+  entre as camadas e fica de fora. Eram 29 pedaços de 3 a 18 m² nas torres
+  do Prime e do Ilhas Maurício.
+- **Laje mais alta.** O alcance da laje do embasamento passou de 14 para 16
+  blocos (térreo alto e dois pavimentos dão 14 em `floors_to_height`, mais
+  a laje e a platibanda). O pódio do Resid. Essencial (QI 31 Lote 8), com a
+  piscina de 107 m² em cima, tem o topo a 15.
+- **Só nos lotes do registro.** A piscina e a quadra recebem a marca do
+  condomínio (`pi_ciu` e `cq_ciu` igual ao CIU do lote: 69 de 70 piscinas e
+  44 de 45 quadras dos lotes) e só elas vão para a laje ou para a cobertura.
+  Fora do registro, a planta pode ser a casa, com a piscina do quintal
+  desalinhada para dentro dela: 12 piscinas do cadastro caem em edificações
+  de até 2 pavimentos, e iriam para o telhado. Ali vale o comportamento
+  anterior (piscina dentro da planta construída não é desenhada).
+- **Planta sem construção.** Coluna dentro da planta, mas sem nada construído
+  até a altura da laje, segue o caminho do chão.
+
+**Erro de percurso.** O v59 saiu com 18 de 70 piscinas e 29 de 45 quadras,
+pior que o v58: a marca do condomínio só era posta nas camadas `pavimento`
+e `edificacao`, e nenhuma piscina ou quadra a tinha. A leitura de `pi_ciu`
+e `cq_ciu` corrigiu isso (teste em `towers_shops_and_portico_get_their_tags`). O v59 foi
+descartado.
+
+### Os blocos de 31 m (G e S) e as torres sem amostra
+
+**Padrão de letras.** No cadastro, todas as QIs do Guará I repetem o mesmo
+projeto por letra de bloco: **A e O com 40 m**, **E, H, P e T com 70 m**,
+**G e S com 31 m**, todos com 13 a 15 m de profundidade. As conclusões
+sobre um bloco G ou S valem para os demais blocos da mesma letra.
+
+**Amostra dos blocos de 31 m.** Sete anúncios no DFimóveis (04/10/2026):
+QI 1 Bl S (42,4 m²), QI 1 Bl G (43), QI 3 Bl G (41,3), QI 7 Bl G (50),
+QI 14 Bl G (66), QI 18 Bl G (48, 3 quartos) e QI 22 Bl S (57). A mediana é
+**48 m²**, com 2 quartos em seis deles. A fachada no Street View (QI 1 Bl G e
+Bl S, QI 7 Bl G, QI 14 Bl G, QI 22 Bl S) tem um volume de cada lado e um
+recuo central com a janela pequena da escada no eixo. Isso sugere **uma**
+escada central.
+
+**Tentativa rejeitada: corredor central com 6 apartamentos.** Modelo: escada
+no meio, corredor no eixo do bloco e 3 apartamentos de cada lado, com
+~53 m² úteis estimados. Desenhado e lido pela planta em texto do teste, deu:
+
+| | 2 escadas × 4 (atual) | corredor central × 6 |
+|---|---|---|
+| útil por apartamento | 38 m² | ~53 m² (estimado) |
+| cozinha e banheiro | faixa de 2,65 m atrás da circulação (6,85 − 3,2 − 1,0) | faixa de **0,5 m** na planta em texto: não cabem fogão e pia |
+| apartamento do meio, de fundos | inteiro | **cortado** pela caixa de escada |
+
+A área ficaria mais próxima da amostra, mas, com o corredor tirado dos
+13,7 m de profundidade e a escada no meio, os cômodos não cabem. O arquivo foi revertido. A regra continua
+com 2 escadas e 4 apartamentos por escada, e o modelo segue **21% abaixo**
+da mediana (38 contra 48 m²). Uma planta real de bloco G ou S resolveria a
+questão.
+
+**Torres.** Via Verano (QI 27 Lote 3/5): os anúncios do lote dão de 64 a
+90 m² (64, 64, 69, 87 e 90,2), e o modelo dá 77: dentro da faixa. Via
+Blanc (QI 27 Lote 1): nenhum anúncio do lote no DFimóveis. Os 118 m² do
+modelo continuam sem confronto.
+
+**O que ficou de fora.** A piscina 2361 do Ilhas Maurício, uma faixa estreita
+de 27 m², sai como grama; nenhuma feição do cadastro a cobre, e a causa não
+foi achada. A quadra 6447 (QI 25) e a 3058 ficam sob o telhado de torres.
+
+## Validação do §73
+
+`cargo fmt --check`; `clippy -D warnings` nos dois modos; `cargo test` (205
+e 198, mais 2 ignorados), com os testes novos
+`laje_descoberta_acha_o_embasamento_e_recusa_a_torre`,
+`side_by_side_towers_stack_by_column` e as asserções de piscina e quadra em
+`towers_shops_and_portico_get_their_tags`. Recorte da QI 25 e gerações
+completas v57, v58 e v60 (v59 descartado, ver acima). A geração é
+determinística: o mesmo recorte gerado duas vezes deu 0 blocos diferentes
+em 50 milhões.
+
+Defeitos (`defect_scan_mat.py`):
+
+| | v56 | v60 |
+|---|---|---|
+| `buraco` | 1.496 | 1.486 |
+| `agua_flutuando` | 0 | 0 |
+| `piso_flutuando` | 231.736 | 231.828 (+92, 0,04%) |
+| `tronco_em_piso` | 77 | 80 |
+
+Os 4 troncos novos (e 1 que sumiu) são árvores de rua sobre o leito, longe
+dos lotes alterados. Comparando v56 e v58 ao redor deles, só mudam folhas,
+troncos e capim, e em outros pontos mudam materiais de fachada de casas
+cujo empilhamento não mudou. A causa é a numeração sequencial das feições do
+GeoJSON (`next_id`): com 74 projeções a mais emitidas, os ids das feições
+seguintes deslocam, e o estilo dos prédios (`element.id`) e as árvores de
+`landuse` (`element_rng(element.id)`) são sorteados por id. Ids estáveis
+(camada + `objectid`) ficam para a próxima rodada: tornariam as
+comparações entre versões limpas.

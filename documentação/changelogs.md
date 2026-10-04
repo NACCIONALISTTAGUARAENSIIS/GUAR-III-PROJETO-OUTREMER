@@ -1,5 +1,48 @@
 ATENÇÃO: aqui serão dispostos todos os changelogs, tudo o que foi mudado, por que, razão etc de forma extremamente documentada
 
+## 2026-10-04 — Piscinas e quadras sobre a laje; projeções empilhadas por coluna (fim de três monólitos)
+
+Detalhes em `docs/QUALIDADE_GERACAO.md` (§73).
+
+1. **Lazer na laje** (`leisure.rs`): piscina ou quadra dentro da planta de
+   um prédio (67 das 70 piscinas dos lotes do registro) vai para a laje
+   descoberta do embasamento (`laje_descoberta`: o bloco sólido mais alto
+   até 16 acima do chão, com céu aberto) e não fica mais presa sob a laje.
+   A água e o piso sobrescrevem a laje (lista negra vazia), e a piscina
+   ganha fundo e mureta de concreto onde a laje acaba.
+2. **Quadras** (`sports.rs`): marcação, traves, tabelas, redes, rampas e
+   postes usam a mesma cota (`piso`). Na laje, o alambrado é traçado na cota
+   do piso (`place_fence_on_slab`), e não no chão da garagem.
+3. **Projeções por coluna** (`geojson_provider::stack_plan_by_column`):
+   cada projeção da camada Pavimento começa sobre as que a sustentam, e não
+   sobre a mais alta da camada de baixo em todo o lote. O Prime Residence
+   Park Sul (19.020 m²), o Superquadra Atlântica e o Jardins Life deixam de
+   ser blocos maciços do tamanho do lote (o empilhamento global dava 22
+   pavimentos contra 13 no Prime). Em 14 lotes, casas de máquinas deixam de
+   flutuar até 9 pavimentos acima da torre.
+4. **Piscina de cobertura:** até 40 m², dentro de torre, vai para o terraço
+   do topo (vista aérea do Prime). A laje do embasamento é procurada até 16
+   blocos (pódio do Resid. Essencial).
+5. **Só nos lotes do registro:** piscina e quadra recebem a marca do
+   condomínio por `pi_ciu`/`cq_ciu` e só elas vão para a laje. Fora, a
+   piscina desalinhada para dentro de uma casa iria para o telhado.
+6. **Medida** (mundo inteiro, piscinas e quadras dos 270 lotes): piscinas de
+   11 para **69 de 70** e quadras de 26 para **44 de 45**. A quadra que falta
+   fica sob uma torre; a piscina, uma faixa de 27 m², não foi resolvida.
+   Defeitos: `buraco` 1.496 → 1.486, `piso_flutuando` +92, `tronco_em_piso`
+   +3 (árvores de rua: deslocamento dos ids sequenciais do GeoJSON, que
+   sorteiam estilo e vegetação; ids estáveis ficam para a próxima rodada).
+7. **Blocos de 31 m (G e S):** padrão de letras do cadastro (A/O 40 m;
+   E/H/P/T 70 m; G/S 31 m) e 7 anúncios (mediana 48 m²). A tipologia de
+   corredor central com 6 apartamentos foi testada e rejeitada: cozinha e
+   banheiro não cabem, e a escada corta o apartamento do meio. A regra
+   continua 21% abaixo da mediana (anotado).
+8. **Torres:** Via Verano conferida (64–90 m² nos anúncios, contra 77 no
+   modelo); Via Blanc sem anúncio.
+9. **Testes novos:** `laje_descoberta_acha_o_embasamento_e_recusa_a_torre`,
+   `side_by_side_towers_stack_by_column` e as asserções de piscina e quadra
+   em `towers_shops_and_portico_get_their_tags`.
+
 ## 2026-10-03 — Andar-tipo das torres do Guará II (núcleos com escada e dois elevadores)
 
 Detalhes em `docs/QUALIDADE_GERACAO.md` (§72).

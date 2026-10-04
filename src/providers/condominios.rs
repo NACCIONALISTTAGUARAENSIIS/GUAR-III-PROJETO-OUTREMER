@@ -304,6 +304,8 @@ pub fn apply(
     let ciu = match layer {
         "pavimento" => props.get("pv_ciu"),
         "edificacao" => props.get("ed_ciu"),
+        "piscinas" => props.get("pi_ciu"),
+        "campos_quadras" => props.get("cq_ciu"),
         _ => None,
     }
     .and_then(Value::as_str);
@@ -320,7 +322,18 @@ pub fn apply(
             }
             continue;
         }
+        // Piscina e quadra do lote: só a marca do condomínio (o lazer vai para
+        // a laje do embasamento, `leisure.rs`), sem as cores da fachada.
+        if layer == "piscinas" {
+            if in_lot {
+                tags.insert(CONDO_TAG.to_string(), condo.nome.clone());
+            }
+            continue;
+        }
         if layer == "campos_quadras" {
+            if in_lot {
+                tags.insert(CONDO_TAG.to_string(), condo.nome.clone());
+            }
             if let Some(q) = condo.quadras.iter().find(|q| Some(q.objectid) == oid) {
                 tags.insert("surface".to_string(), "acrylic".to_string());
                 tags.insert("surface:colour".to_string(), q.cor.clone());
@@ -606,5 +619,17 @@ mod tests {
         assert!(!hedge.contains_key("landuse"));
         let other = run("pavimento", json!({"pv_ciu": "Y", "objectid": 1}), Some(19));
         assert!(!other.contains_key("building:colour"));
+        // Piscina e quadra do lote: marca do condomínio, sem cor de fachada.
+        let pool = run("piscinas", json!({"pi_ciu": "X1", "objectid": 40}), None);
+        assert!(pool.contains_key(CONDO_TAG));
+        assert!(!pool.contains_key("building:colour"));
+        let lot_court = run(
+            "campos_quadras",
+            json!({"cq_ciu": "X1", "objectid": 41}),
+            None,
+        );
+        assert!(lot_court.contains_key(CONDO_TAG));
+        let far_pool = run("piscinas", json!({"pi_ciu": "Y", "objectid": 42}), None);
+        assert!(!far_pool.contains_key(CONDO_TAG));
     }
 }

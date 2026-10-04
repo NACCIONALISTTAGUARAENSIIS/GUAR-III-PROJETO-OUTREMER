@@ -23,9 +23,12 @@
 //! com portão, e **postes de iluminação** nos quatro cantos — o padrão NOVACAP.
 
 use crate::block_definitions::*;
+use crate::bresenham::bresenham_line;
 use crate::element_processing::amenities::place_neoenergia_pole;
 use crate::element_processing::barriers;
+use crate::element_processing::leisure::laje_descoberta;
 use crate::element_processing::oriented_frame::OrientedFrame;
+use crate::floodfill_cache::BuildingFootprintBitmap;
 use crate::osm_parser::{ProcessedElement, ProcessedNode, ProcessedWay};
 use crate::world_editor::WorldEditor;
 use std::collections::HashMap;
@@ -102,6 +105,23 @@ fn near(a: f64, b: f64) -> bool {
     (a - b).abs() <= LINE_TOL
 }
 
+/// Plantas dos prédios onde a quadra pode estar na laje: só nos lotes do
+/// registro de condomínios (como em `leisure.rs`); fora deles, `None`.
+type Planta<'a> = Option<&'a BuildingFootprintBitmap>;
+
+/// Cota do piso da quadra na coluna (x, z): a laje descoberta do embasamento
+/// quando a coluna cai na planta de um prédio (onde `leisure.rs` pôs o piso,
+/// §73), senão o chão.
+fn piso(editor: &WorldEditor, footprints: Planta<'_>, x: i32, z: i32) -> i32 {
+    let ground_y = editor.get_ground_level(x, z);
+    if footprints.is_some_and(|f| f.contains(x, z)) {
+        if let Some(laje) = laje_descoberta(editor, x, ground_y, z) {
+            return laje;
+        }
+    }
+    ground_y
+}
+
 /// Desenha marcação, equipamento, alambrado e iluminação sobre um `leisure=pitch`
 /// já preenchido (`filled_area`) por `leisure.rs`.
 pub fn generate_pitch(
@@ -109,7 +129,12 @@ pub fn generate_pitch(
     way: &ProcessedWay,
     filled_area: &[(i32, i32)],
     kind: SportKind,
+    footprints: &BuildingFootprintBitmap,
 ) {
+    let footprints: Planta<'_> = way
+        .tags
+        .contains_key(crate::providers::condominios::CONDO_TAG)
+        .then_some(footprints);
     let ring: Vec<(i32, i32)> = way.nodes.iter().map(|n| (n.x, n.z)).collect();
     let Some(frame) = OrientedFrame::from_polygon(&ring) else {
         return;
@@ -130,7 +155,14 @@ pub fn generate_pitch(
         if au > l + LINE_TOL || av > w + LINE_TOL {
             continue;
         }
-        let ground_y = editor.get_ground_level(x, z);
+        let ground_y = piso(editor, footprints, x, z);
+        // Na laje o piso da quadra não é superfície de terreno (que cede a
+        // escritas da mesma precedência): a marcação precisa sobrescrevê-lo.
+        let sobrescreve: Option<&[Block]> = if ground_y != editor.get_ground_level(x, z) {
+            Some(&[])
+        } else {
+            None
+        };
         let mark = match kind {
             SportKind::Soccer | SportKind::Multi => {
                 let center_r = (w * 0.3).min(9.0);
@@ -190,12 +222,12 @@ pub fn generate_pitch(
             SportKind::Skate | SportKind::Other => false,
         };
         if mark {
-            editor.set_block_absolute(LINE, x, ground_y, z, None, None);
+            editor.set_block_absolute(LINE, x, ground_y, z, None, sobrescreve);
         } else if kind == SportKind::Multi || kind == SportKind::Basketball {
             // Faixa de escape lateral em cinza fora das linhas de jogo (padrão das
             // quadras públicas: área de jogo colorida, borda neutra).
             if au > l - 0.5 || av > w - 0.5 {
-                editor.set_block_absolute(LIGHT_GRAY_CONCRETE, x, ground_y, z, None, None);
+                editor.set_block_absolute(LIGHT_GRAY_CONCRETE, x, ground_y, z, None, sobrescreve);
             }
         }
     }
@@ -210,40 +242,61 @@ pub fn generate_pitch(
             };
             let height = if kind == SportKind::Soccer { 3 } else { 2 };
             for end in [-1.0_f64, 1.0] {
-                place_goal(editor, &frame, end * l, goal_half, height);
+                place_goal(editor, &frame, end * l, goal_half, height, footprints);
             }
         }
         SportKind::Basketball => {
             for end in [-1.0_f64, 1.0] {
-                place_hoop(editor, &frame, end * (l - 1.5), end);
+                place_hoop(editor, &frame, end * (l - 1.5), end, footprints);
             }
         }
-        SportKind::Tennis => place_net(editor, &frame, w, 1),
-        SportKind::Volleyball | SportKind::BeachVolleyball => place_net(editor, &frame, w, 2),
-        SportKind::Skate => place_skate_features(editor, &frame, l, w),
+        SportKind::Tennis => place_net(editor, &frame, w, 1, footprints),
+        SportKind::Volleyball | SportKind::BeachVolleyball => {
+            place_net(editor, &frame, w, 2, footprints)
+        }
+        SportKind::Skate => place_skate_features(editor, &frame, l, w, footprints),
         SportKind::Other => {}
     }
     if kind == SportKind::Multi {
         for end in [-1.0_f64, 1.0] {
-            place_hoop(editor, &frame, end * (l - 1.5), end);
+            place_hoop(editor, &frame, end * (l - 1.5), end, footprints);
         }
     }
 
     // ---------- 3. Alambrado (quadras) e iluminação ----------
+    // Sobre a laje o gerador de cercas (que assenta no chão) poria o
+    // alambrado dentro da garagem: lá ele é traçado aqui, na cota do piso.
+    let sobre_laje = filled_area
+        .iter()
+        .filter(|&&(x, z)| footprints.is_some_and(|f| f.contains(x, z)))
+        .count()
+        * 2
+        > filled_area.len();
     if !is_big_field {
-        place_fence(editor, way, 3);
+        if sobre_laje {
+            place_fence_on_slab(editor, way, 3, footprints);
+        } else {
+            place_fence(editor, way, 3);
+        }
     }
     if lit || !is_big_field {
         for (su, sv) in [(-1.0, -1.0), (-1.0, 1.0), (1.0, -1.0), (1.0, 1.0)] {
             let (px, pz) = frame.world(su * (frame.half_len + 1.0), sv * (frame.half_wid + 1.0));
-            place_light_pole(editor, px, pz, if is_big_field { 9 } else { 7 });
+            place_light_pole(editor, px, pz, footprints);
         }
     }
 }
 
-fn place_goal(editor: &mut WorldEditor, frame: &OrientedFrame, u: f64, half: f64, height: i32) {
+fn place_goal(
+    editor: &mut WorldEditor,
+    frame: &OrientedFrame,
+    u: f64,
+    half: f64,
+    height: i32,
+    footprints: Planta<'_>,
+) {
     let (gx, gz) = frame.world(u, 0.0);
-    let base_y = editor.get_ground_level(gx, gz);
+    let base_y = piso(editor, footprints, gx, gz);
     let n = half.round() as i32;
     for v in -n..=n {
         let (px, pz) = frame.world(u, v as f64);
@@ -261,9 +314,15 @@ fn place_goal(editor: &mut WorldEditor, frame: &OrientedFrame, u: f64, half: f64
     }
 }
 
-fn place_hoop(editor: &mut WorldEditor, frame: &OrientedFrame, u: f64, end_sign: f64) {
+fn place_hoop(
+    editor: &mut WorldEditor,
+    frame: &OrientedFrame,
+    u: f64,
+    end_sign: f64,
+    footprints: Planta<'_>,
+) {
     let (px, pz) = frame.world(u, 0.0);
-    let base_y = editor.get_ground_level(px, pz);
+    let base_y = piso(editor, footprints, px, pz);
     for dy in 1..=3 {
         editor.set_block_absolute(IRON_BARS, px, base_y + dy, pz, None, None);
     }
@@ -278,11 +337,17 @@ fn place_hoop(editor: &mut WorldEditor, frame: &OrientedFrame, u: f64, end_sign:
     editor.set_block_absolute(ORANGE_CONCRETE, hx, base_y + 4, hz, None, None);
 }
 
-fn place_net(editor: &mut WorldEditor, frame: &OrientedFrame, w: f64, net_height: i32) {
+fn place_net(
+    editor: &mut WorldEditor,
+    frame: &OrientedFrame,
+    w: f64,
+    net_height: i32,
+    footprints: Planta<'_>,
+) {
     let n = (w + 1.0).round() as i32;
     for v in -n..=n {
         let (px, pz) = frame.world(0.0, v as f64);
-        let base_y = editor.get_ground_level(px, pz);
+        let base_y = piso(editor, footprints, px, pz);
         let is_post = v == -n || v == n;
         if is_post {
             for dy in 1..=(net_height + 1) {
@@ -296,12 +361,18 @@ fn place_net(editor: &mut WorldEditor, frame: &OrientedFrame, w: f64, net_height
     }
 }
 
-fn place_skate_features(editor: &mut WorldEditor, frame: &OrientedFrame, l: f64, w: f64) {
+fn place_skate_features(
+    editor: &mut WorldEditor,
+    frame: &OrientedFrame,
+    l: f64,
+    w: f64,
+    footprints: Planta<'_>,
+) {
     // Duas rampas (escadas de pedra) nas extremidades e um caixote central
     for end in [-1.0_f64, 1.0] {
         for v in -2..=2 {
             let (px, pz) = frame.world(end * (l - 3.0), v as f64);
-            let y = editor.get_ground_level(px, pz);
+            let y = piso(editor, footprints, px, pz);
             editor.set_block_absolute(STONE_STAIRS, px, y + 1, pz, None, None);
             let (qx, qz) = frame.world(end * (l - 2.0), v as f64);
             editor.set_block_absolute(SMOOTH_STONE, qx, y + 1, qz, None, None);
@@ -311,7 +382,7 @@ fn place_skate_features(editor: &mut WorldEditor, frame: &OrientedFrame, l: f64,
     for u in -3..=3 {
         for v in -box_w..=box_w {
             let (px, pz) = frame.world(u as f64, v as f64);
-            let y = editor.get_ground_level(px, pz);
+            let y = piso(editor, footprints, px, pz);
             editor.set_block_absolute(SMOOTH_STONE_SLAB, px, y + 1, pz, None, None);
         }
     }
@@ -352,10 +423,31 @@ pub fn place_fence(editor: &mut WorldEditor, way: &ProcessedWay, height: i32) {
     barriers::generate_barriers(editor, &fence);
 }
 
+/// Alambrado de tela de uma quadra sobre a laje de um embasamento: o mesmo
+/// material e altura do `chain_link` de `barriers`, assentado na cota do piso
+/// de cada coluna do contorno.
+fn place_fence_on_slab(
+    editor: &mut WorldEditor,
+    way: &ProcessedWay,
+    height: i32,
+    footprints: Planta<'_>,
+) {
+    let n = way.nodes.len();
+    for i in 0..n {
+        let (a, b) = (&way.nodes[i], &way.nodes[(i + 1) % n]);
+        for (x, _, z) in bresenham_line(a.x, 0, a.z, b.x, 0, b.z) {
+            let y = piso(editor, footprints, x, z);
+            for dy in 1..=height {
+                editor.set_block_absolute(IRON_BARS, x, y + dy, z, None, None);
+            }
+        }
+    }
+}
+
 /// Poste de iluminação da quadra: o mesmo poste padrão Neoenergia usado nos
 /// estacionamentos (`amenities::place_neoenergia_pole`).
-fn place_light_pole(editor: &mut WorldEditor, x: i32, z: i32, _height: i32) {
-    let y = editor.get_ground_level(x, z);
+fn place_light_pole(editor: &mut WorldEditor, x: i32, z: i32, footprints: Planta<'_>) {
+    let y = piso(editor, footprints, x, z);
     if editor.block_at_absolute(x, y + 1, z) {
         return;
     }
