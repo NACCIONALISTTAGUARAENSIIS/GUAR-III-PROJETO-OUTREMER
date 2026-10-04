@@ -1,5 +1,24 @@
 ATENÇÃO: aqui serão dispostos todos os changelogs, tudo o que foi mudado, por que, razão etc de forma extremamente documentada
 
+## 2026-10-04 — Ids estáveis no GeoJSON; cor das quadras dos condomínios pela ortofoto
+
+Detalhes em `docs/QUALIDADE_GERACAO.md` (§74).
+
+1. **Ids estáveis** (`geojson_provider.rs`): a feição do GeoJSON leva o id do
+   seu índice no arquivo (`GEOJSON_ID_BASE + índice`), e as derivadas
+   numeram depois do fim do arquivo. Antes, o id contava as feições
+   emitidas, e qualquer feição a mais ou a menos mudava o estilo dos prédios
+   e as árvores sorteadas por id no bairro inteiro. Custo único: estilos e
+   árvores sorteados mudam uma vez (v61). Prova: no v62, que só muda a cor
+   de 36 quadras, os defeitos saem idênticos aos do v61.
+2. **Cor das quadras** (`data/condominios_guara.json`): 35 quadras de 31
+   condomínios (verde 16, azul 10, laranja 3, vermelha 2, concreto 3,
+   azul-claro 1), lidas na ortofoto do GDF de 2021 com o contorno do
+   cadastro sobreposto (o Google Maps fica ~10 m deslocado). 13 ficaram de
+   fora (sombra, areia, campo sintético, contorno sobre outra coisa).
+3. **`leisure.rs`:** piso acrílico `light_blue` e `gray` (quadra sem
+   pintura). Teste novo: `registry_court_colours_are_known`.
+
 ## 2026-10-04 — Piscinas e quadras sobre a laje; projeções empilhadas por coluna (fim de três monólitos)
 
 Detalhes em `docs/QUALIDADE_GERACAO.md` (§73).

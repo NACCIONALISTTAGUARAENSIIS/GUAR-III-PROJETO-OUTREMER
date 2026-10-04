@@ -181,7 +181,11 @@ pub fn generate_leisure(
                             match element.tags.get("surface:colour").map(String::as_str) {
                                 Some("red") => RED_CONCRETE,
                                 Some("blue") => BLUE_CONCRETE,
+                                Some("light_blue") => LIGHT_BLUE_CONCRETE,
                                 Some("orange") => ORANGE_CONCRETE,
+                                // Concreto sem pintura (ortofoto: quadra
+                                // bege-acinzentada, só com as linhas).
+                                Some("gray" | "grey") => LIGHT_GRAY_CONCRETE,
                                 _ => GREEN_CONCRETE,
                             }
                         }

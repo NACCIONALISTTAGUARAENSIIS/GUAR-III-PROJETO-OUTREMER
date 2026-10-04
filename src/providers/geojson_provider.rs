@@ -37,6 +37,9 @@ pub const REPLACED_ENVELOPE_TAG: &str = "gdf:envoltoria_substituida";
 /// 28 pavimentos com só 104 m² de projeção registrada) e a envoltória fica.
 const PAVIMENTO_MAX_FLOOR_MISMATCH: i32 = 2;
 
+/// Primeiro id das feições do GeoJSON (Shapefile = 1 bi, WFS = 2 bi).
+const GEOJSON_ID_BASE: u64 = 3_000_000_000;
+
 /// (camada empilhada, pavimentos) de uma projeção da camada Pavimento do GDF.
 ///
 /// As duas restituições usam os campos com papéis TROCADOS — conferido nos
@@ -1345,7 +1348,14 @@ impl DataProvider for GeoJsonProvider {
             .map_err(|e| format!("Falha ao inicializar o transformador de coordenadas: {}", e))?;
 
         let mut features = Vec::with_capacity(feature_array.len());
-        let mut next_id = 3_000_000_000; // Offset dedicado para GeoJSON para evitar colisão (Shapefile=1BI, WFS=2BI)
+        // Ids estáveis: a feição do arquivo leva o id do seu índice nele
+        // (offset dedicado para GeoJSON, sem colisão com Shapefile = 1 bi e
+        // WFS = 2 bi), e as derivadas (frente de lote, áreas e palmeiras do
+        // registro) vêm depois do fim do arquivo, contadas mesmo quando caem
+        // fora da caixa. Antes o id era um contador das feições EMITIDAS, e o
+        // estilo dos prédios e as árvores de `landuse`, sorteados pelo id,
+        // mudavam no bairro inteiro sempre que uma feição a mais entrava (§73).
+        let mut next_id = GEOJSON_ID_BASE + feature_array.len() as u64;
 
         // Envoltórias de lote (`ed_geom_apr = 1`) com projeções de andares
         // completas na camada Pavimento: as projeções viram os prédios (as
@@ -1607,7 +1617,7 @@ impl DataProvider for GeoJsonProvider {
             }
 
             let feature = Feature::new(
-                next_id,
+                GEOJSON_ID_BASE + feat_idx as u64,
                 semantic_group,
                 tags,
                 geometry,
@@ -1616,7 +1626,6 @@ impl DataProvider for GeoJsonProvider {
             );
 
             features.push(feature);
-            next_id += 1;
             parts_emitted += usize::from(is_part);
             envelopes_replaced += usize::from(is_ghost);
             bases_emitted += usize::from(is_base);
@@ -1634,6 +1643,8 @@ impl DataProvider for GeoJsonProvider {
                 .map(|r| (true, r))
                 .chain(f.gates.iter().map(|r| (false, r)));
             for (is_cover, pts_ll) in shapes {
+                let id = next_id;
+                next_id += 1;
                 let mut is_completely_outside = true;
                 let mut pts: Vec<XZPoint> = pts_ll
                     .iter()
@@ -1676,19 +1687,20 @@ impl DataProvider for GeoJsonProvider {
                 };
                 let group = crate::providers::semantic_group_from_tags(&tags);
                 features.push(Feature::new(
-                    next_id,
+                    id,
                     group,
                     tags,
                     geometry,
                     "GDF_GeoJSON".to_string(),
                     self.priority,
                 ));
-                next_id += 1;
             }
         }
         // Áreas do registro de condomínios sem feição no cadastro (parquinho,
         // pérgola, estacionamento): `providers::condominios::extra_areas`.
         for (ring, tags) in crate::providers::condominios::extra_areas(condos) {
+            let id = next_id;
+            next_id += 1;
             let mut is_completely_outside = true;
             let pts: Vec<XZPoint> = ring
                 .iter()
@@ -1708,18 +1720,19 @@ impl DataProvider for GeoJsonProvider {
             tags.insert("source".to_string(), "GDF_GeoJSON".to_string());
             let group = crate::providers::semantic_group_from_tags(&tags);
             features.push(Feature::new(
-                next_id,
+                id,
                 group,
                 tags,
                 GeometryType::Polygon(pts),
                 "GDF_GeoJSON".to_string(),
                 self.priority,
             ));
-            next_id += 1;
         }
         // Palmeiras da praça dos condomínios do registro
         // (`providers::condominios::praca_palms`).
         for (ll, name) in crate::providers::condominios::praca_palms(condos, feature_array) {
+            let id = next_id;
+            next_id += 1;
             let mut is_completely_outside = true;
             if let Some(pt) = Self::parse_coord(
                 &serde_json::json!(ll),
@@ -1740,14 +1753,13 @@ impl DataProvider for GeoJsonProvider {
                 );
                 let group = crate::providers::semantic_group_from_tags(&tags);
                 features.push(Feature::new(
-                    next_id,
+                    id,
                     group,
                     tags,
                     GeometryType::Point(pt),
                     "GDF_GeoJSON".to_string(),
                     self.priority,
                 ));
-                next_id += 1;
             }
         }
         if !fronts.is_empty() {
@@ -1946,6 +1958,11 @@ mod tests {
         let features = provider.fetch_features(&bbox).unwrap();
         let _ = std::fs::remove_file(&path);
         let tag = |f: &Feature, k: &str| f.attributes.get(k).cloned();
+        // Id = índice no arquivo: a projeção de B (índice 6) não é emitida,
+        // e os ids das demais não dependem disso.
+        let mut ids: Vec<u64> = features.iter().map(|f| f.id - GEOJSON_ID_BASE).collect();
+        ids.sort_unstable();
+        assert_eq!(ids, vec![0, 1, 2, 3, 4, 5]);
         // O CIU é do lote: o prédio exato do lote A continua prédio, e a
         // projeção DELE não entra na conta da envoltória: o prédio exato vira
         // o térreo (1 pavimento, laje plana) e a projeção dele, os andares de

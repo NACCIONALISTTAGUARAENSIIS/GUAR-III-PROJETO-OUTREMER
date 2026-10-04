@@ -3572,3 +3572,71 @@ seguintes deslocam, e o estilo dos prédios (`element.id`) e as árvores de
 `landuse` (`element_rng(element.id)`) são sorteados por id. Ids estáveis
 (camada + `objectid`) ficam para a próxima rodada: tornariam as
 comparações entre versões limpas.
+
+## 74. Ids estáveis no GeoJSON; cor das quadras dos condomínios pela ortofoto
+
+### Ids estáveis
+
+**O problema** (achado na validação do §73). As feições do GeoJSON recebiam
+id de um contador das feições **emitidas**. O estilo dos prédios
+(`buildings.rs`, hash de `element.id`) e as árvores de `landuse`
+(`element_rng(element.id)`) são sorteados pelo id. Sempre que uma feição
+deixava de ser emitida, ou passava a ser (no §73, 74 projeções a mais), os
+ids de todas as seguintes deslocavam. Mudavam então materiais de fachada e
+árvores em pontos do bairro sem relação com a mudança: casas da QI 3 do
+Guará I com tijolo trocado por madeira, 4 árvores de rua novas sobre o
+leito. Comparar duas versões do mundo misturava a mudança real com esse
+ruído.
+
+**Correção** (`geojson_provider.rs`). A feição do arquivo leva o id
+`GEOJSON_ID_BASE + índice no arquivo`. As derivadas (cobertura e portão da
+frente de lote, áreas e palmeiras do registro) numeram a partir do fim do
+arquivo, contadas mesmo quando caem fora da caixa. O id só muda se o
+arquivo de entrada mudar. Teste: `lot_envelope_is_replaced_by_complete_projections`
+confere ids = índices, com uma projeção não emitida no meio.
+
+**Custo.** Uma única vez, todos os estilos e as árvores sorteadas por id
+mudam (v61 contra v60): `tronco_em_piso` 80 → 84, `buraco` 1.486 → 1.487,
+`piso_flutuando` 231.828 → 231.817; piscinas e quadras iguais (69 de 70,
+44 de 45).
+
+### Cor das quadras
+
+**Fonte.** O Google Maps (2026) fica deslocado até ~10 m do cadastro, e
+quadras vizinhas (Resid. Park 6632 e Cond. Mediterrâneo 6021, a 10 m uma da
+outra) aparecem no mesmo recorte: a leitura pelo centroide era ambígua. A
+ortofoto do GDF de 2021 (0,5 m, `2021_50CM/ImageServer`) tem o mesmo
+georreferenciamento do cadastro. Para cada uma das 49 quadras dos lotes do
+registro, um recorte de 77 × 77 m com o contorno da feição sobreposto
+(`quadra_cor.py`, scratchpad) e a mediana de cor dentro dele. A mediana
+sozinha erra com sombra e tinta desbotada, e a decisão final foi feita
+olhando cada recorte.
+
+| Resultado | Quadras |
+|---|---|
+| cor registrada | **35**: verde 16, azul 10, laranja 3, vermelha 2 (mais a do Dolce Vitta, que já estava), concreto sem pintura 3, azul-claro 1 |
+| fora | 13: na sombra das torres (3542, 8610, 3556, 3545, 2647, 7517), areia (5698, 3526, 6454: o padrão de vôlei de praia já é areia), campo sintético (3605: o padrão de futebol já é grama), contorno sobre outra coisa (3048, 2652, 2650) |
+
+A quadra 2585 (Resid. Milão) aparece marrom-avermelhada na ortofoto de
+2021, em parte na sombra. No Google Maps de 2026, está repintada de
+azul-claro com bordas laranja, e vale a mais recente. Duas cores novas no
+piso acrílico (`leisure.rs`): `light_blue` (concreto azul-claro) e `gray`
+(concreto cinza-claro, para a quadra sem pintura). Teste:
+`registry_court_colours_are_known`, que garante que toda cor do registro é
+uma das desenhadas (um erro de digitação viraria o verde padrão).
+
+**No mundo (v62).** Em até 25 pontos dentro de cada quadra com cor, o bloco
+do topo foi conferido contra o esperado (`quadra_cor_check.py`). A cor
+registrada é a maioria em 33 das 36 quadras. Nas outras 3 (2585, 2752 e
+4836) ela aparece em 8 a 11 dos pontos, mas perde a contagem para as linhas
+brancas da marcação (quadras pequenas) e para a borda fora da laje.
+
+## Validação do §74
+
+`cargo fmt --check`; `clippy -D warnings` nos dois modos; `cargo test` (206
+e 199, mais 2 ignorados). Gerações completas v61 (ids estáveis) e v62
+(cores). Os defeitos do v62 são **idênticos** aos do v61 (`buraco` 1.487,
+`agua_flutuando` 0, `piso_flutuando` 231.817, `tronco_em_piso` 84):
+mudar o piso de 36 quadras não mexeu em mais nada do bairro, o que antes
+dos ids estáveis não acontecia. Piscinas e quadras: 69 de 70 e 44 de 45,
+como no v60.

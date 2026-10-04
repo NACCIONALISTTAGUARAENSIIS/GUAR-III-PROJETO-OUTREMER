@@ -1241,13 +1241,20 @@
       "endereco": "Guará I, QI 10, Bloco E",
       "ciu": "136III2A0359",
       "fontes": [
-        "Google Street View, 06/2024, \"114 SRIA I QI 10 Conjunto D\" (−15,81634, −47,98925, rumo 69): pilares e peitoris rosa-salmão, janelas basculantes; térreo atrás de grade vermelha"
+        "Google Street View, 06/2024, \"114 SRIA I QI 10 Conjunto D\" (−15,81634, −47,98925, rumo 69): pilares e peitoris rosa-salmão, janelas basculantes; térreo atrás de grade vermelha",
+        "Ortofoto do GDF de 2021 (0,5 m, lida em 04/10/2026) com o contorno do cadastro sobreposto: cor da quadra 3037 (green)"
       ],
       "torres": {
         "cor": "#d7a497",
         "vidro": "escuro",
         "min_pavimentos": 2
-      }
+      },
+      "quadras": [
+        {
+          "objectid": 3037,
+          "cor": "green"
+        }
+      ]
     },
     {
       "nome": "Guará I QI 10 Bloco G",
@@ -1832,7 +1839,8 @@
       "endereco": "Guará I, QE 2, Bloco I (Edifício Riachuelo)",
       "ciu": "136III2B0105",
       "fontes": [
-        "Google Street View, 06/2026 (−15,81544, −47,98034, rumo 159; 22 m): bloco longo com pilhas de sacadas brancas alternadas com prumadas terracota; térreo em pilotis atrás do gradil, palmeiras"
+        "Google Street View, 06/2026 (−15,81544, −47,98034, rumo 159; 22 m): bloco longo com pilhas de sacadas brancas alternadas com prumadas terracota; térreo em pilotis atrás do gradil, palmeiras",
+        "Ortofoto do GDF de 2021 (0,5 m, lida em 04/10/2026) com o contorno do cadastro sobreposto: cor da quadra 4998 (green)"
       ],
       "torres": {
         "cor": "#ecebe6",
@@ -1840,7 +1848,13 @@
         "vidro": "escuro",
         "pilotis": true,
         "min_pavimentos": 2
-      }
+      },
+      "quadras": [
+        {
+          "objectid": 4998,
+          "cor": "green"
+        }
+      ]
     },
     {
       "nome": "Guará I QE 3 Bloco K (Cond. Saint Marino)",
@@ -1861,14 +1875,21 @@
       "endereco": "Guará I, QE 4, Bloco B (Resid. Bosque dos Pinhais)",
       "ciu": "136III2C0001",
       "fontes": [
-        "Google Street View, 06/2026, \"37 QE 4 B. B\" (−15,81773, −47,98483, rumo 249): paredes cinza-claras com janelas em faixa contínua de vidro escuro e cantos arredondados; jardim com primaveras atrás de grade verde"
+        "Google Street View, 06/2026, \"37 QE 4 B. B\" (−15,81773, −47,98483, rumo 249): paredes cinza-claras com janelas em faixa contínua de vidro escuro e cantos arredondados; jardim com primaveras atrás de grade verde",
+        "Ortofoto do GDF de 2021 (0,5 m, lida em 04/10/2026) com o contorno do cadastro sobreposto: cor da quadra 5162 (orange)"
       ],
       "torres": {
         "cor": "#e3e5e5",
         "janelas": "faixa",
         "vidro": "escuro",
         "min_pavimentos": 2
-      }
+      },
+      "quadras": [
+        {
+          "objectid": 5162,
+          "cor": "orange"
+        }
+      ]
     },
     {
       "nome": "Guará I QE 20 Bloco G",
@@ -3120,146 +3141,217 @@
       "endereco": "Guará II QI 23, Lote 12 (Edifício Resid. Plaza)",
       "ciu": "136III5D0423",
       "fontes": [
-        "Google Street View, data não exibida (−15,82952, −47,98062, rumo 251): duas torres de tijolinho terracota com largos painéis verticais brancos e sacadas de vidro verde; base com hall envidraçado"
+        "Google Street View, data não exibida (−15,82952, −47,98062, rumo 251): duas torres de tijolinho terracota com largos painéis verticais brancos e sacadas de vidro verde; base com hall envidraçado",
+        "Ortofoto do GDF de 2021 (0,5 m, lida em 04/10/2026) com o contorno do cadastro sobreposto: cor da quadra 2643 (green)"
       ],
       "torres": {
         "cor": "#b9654d",
         "cor_faixas": "#ecebe6",
         "vidro": "escuro",
         "min_pavimentos": 2
-      }
+      },
+      "quadras": [
+        {
+          "objectid": 2643,
+          "cor": "green"
+        }
+      ]
     },
     {
       "nome": "Guará II QI 23 Lote 13 (Resid. Monalisa)",
       "endereco": "Guará II QI 23, Lote 13 (Resid. Monalisa)",
       "ciu": "136III5D0421",
       "fontes": [
-        "Google Street View, data não exibida (−15,83034, −47,98196, rumo 71; 29 m): torre de paredes bege-acinzentadas claras com pilhas de sacadas marrom-escuras; muro verde e estacionamento na frente"
+        "Google Street View, data não exibida (−15,83034, −47,98196, rumo 71; 29 m): torre de paredes bege-acinzentadas claras com pilhas de sacadas marrom-escuras; muro verde e estacionamento na frente",
+        "Ortofoto do GDF de 2021 (0,5 m, lida em 04/10/2026) com o contorno do cadastro sobreposto: cor da quadra 2622 (orange)"
       ],
       "torres": {
         "cor": "#d4c9b6",
         "cor_faixas": "#5b4b42",
         "vidro": "escuro",
         "min_pavimentos": 2
-      }
+      },
+      "quadras": [
+        {
+          "objectid": 2622,
+          "cor": "orange"
+        }
+      ]
     },
     {
       "nome": "Guará II QI 23 Lote 14 (Cond. da Aeronáutica)",
       "endereco": "Guará II QI 23, Lote 14 (Cond. da Aeronáutica)",
       "ciu": "136III5D0424",
       "fontes": [
-        "Google Street View, 09/2018 (−15,82969, −47,98056, rumo 209; 33 m, ao fundo): torres brancas com sacadas cinza; palmeiras imperiais na entrada"
+        "Google Street View, 09/2018 (−15,82969, −47,98056, rumo 209; 33 m, ao fundo): torres brancas com sacadas cinza; palmeiras imperiais na entrada",
+        "Ortofoto do GDF de 2021 (0,5 m, lida em 04/10/2026) com o contorno do cadastro sobreposto: cor da quadra 2629 (gray)"
       ],
       "torres": {
         "cor": "#e6e6e2",
         "vidro": "escuro",
         "min_pavimentos": 2
-      }
+      },
+      "quadras": [
+        {
+          "objectid": 2629,
+          "cor": "gray"
+        }
+      ]
     },
     {
       "nome": "Guará II QI 23 Lote 2/6 (Cond. Guará Nobre)",
       "endereco": "Guará II QI 23, Lote 2/6 (Cond. Guará Nobre)",
       "ciu": "136III5B0061",
       "fontes": [
-        "Google Street View, 06/2026, \"4 SRIA II QE 13 QI 23 Conjunto A\" (−15,82783, −47,98133, rumo 251): torres de tijolo aparente com as letras dos blocos na fachada, sacadas pequenas; térreo em pilotis atrás da grade"
+        "Google Street View, 06/2026, \"4 SRIA II QE 13 QI 23 Conjunto A\" (−15,82783, −47,98133, rumo 251): torres de tijolo aparente com as letras dos blocos na fachada, sacadas pequenas; térreo em pilotis atrás da grade",
+        "Ortofoto do GDF de 2021 (0,5 m, lida em 04/10/2026) com o contorno do cadastro sobreposto: cor da quadra 3579 (gray)"
       ],
       "torres": {
         "cor": "#a95e46",
         "vidro": "escuro",
         "pilotis": true,
         "min_pavimentos": 2
-      }
+      },
+      "quadras": [
+        {
+          "objectid": 3579,
+          "cor": "gray"
+        }
+      ]
     },
     {
       "nome": "Guará II QI 23 Lote 3 (Resid. Milão)",
       "endereco": "Guará II QI 23, Lote 3 (Resid. Milão)",
       "ciu": "136III5D0374",
       "fontes": [
-        "Google Street View, 06/2026, \"3 SRIA II QI 23 Conjunto A\" (−15,82828, −47,98283, rumo 71): torre branca com alas laterais cinza-escuras e trecho central amarelo-ocre; grade marrom"
+        "Google Street View, 06/2026, \"3 SRIA II QI 23 Conjunto A\" (−15,82828, −47,98283, rumo 71): torre branca com alas laterais cinza-escuras e trecho central amarelo-ocre; grade marrom",
+        "Ortofoto do GDF de 2021 (0,5 m, lida em 04/10/2026) com o contorno do cadastro sobreposto: cor da quadra 2585 (light_blue). Na imagem do Google Maps de 2026 a quadra 2585 está repintada de azul-claro com bordas laranja (na ortofoto de 2021, marrom-avermelhada, em parte na sombra); vale a mais recente"
       ],
       "torres": {
         "cor": "#e4e4e0",
         "cor_faixas": "#7b8089",
         "vidro": "escuro",
         "min_pavimentos": 2
-      }
+      },
+      "quadras": [
+        {
+          "objectid": 2585,
+          "cor": "light_blue"
+        }
+      ]
     },
     {
       "nome": "Guará II QI 23 Lote 8 (Edifício Monte Carlo)",
       "endereco": "Guará II QI 23, Lote 8 (Edifício Monte Carlo)",
       "ciu": "136III5D0157",
       "fontes": [
-        "Google Street View, 06/2026, \"8 SRIA II EQ 13/15 QI 23\", letreiro \"Ed. Monte Carlo\" (−15,82874, −47,98101, rumo 251): peitoris cinza-claros com janelas em faixa de vidro escuro; marquise de vidro preto na base"
+        "Google Street View, 06/2026, \"8 SRIA II EQ 13/15 QI 23\", letreiro \"Ed. Monte Carlo\" (−15,82874, −47,98101, rumo 251): peitoris cinza-claros com janelas em faixa de vidro escuro; marquise de vidro preto na base",
+        "Ortofoto do GDF de 2021 (0,5 m, lida em 04/10/2026) com o contorno do cadastro sobreposto: cor da quadra 3590 (red)"
       ],
       "torres": {
         "cor": "#e2e2df",
         "janelas": "faixa",
         "vidro": "escuro",
         "min_pavimentos": 2
-      }
+      },
+      "quadras": [
+        {
+          "objectid": 3590,
+          "cor": "red"
+        }
+      ]
     },
     {
       "nome": "Guará II QI 23 Lote 9/11 (Edifício Belize)",
       "endereco": "Guará II QI 23, Lote 9/11 (Edifício Belize)",
       "ciu": "136III5D0422",
       "fontes": [
-        "Google Street View, 06/2024, \"9 QI 23\" (−15,82959, −47,98153, rumo 251): blocos de pastilha bege em mosaico com caixas de escada cinza-azuladas; palmeiras e grade verde"
+        "Google Street View, 06/2024, \"9 QI 23\" (−15,82959, −47,98153, rumo 251): blocos de pastilha bege em mosaico com caixas de escada cinza-azuladas; palmeiras e grade verde",
+        "Ortofoto do GDF de 2021 (0,5 m, lida em 04/10/2026) com o contorno do cadastro sobreposto: cor da quadra 2704 (green)"
       ],
       "torres": {
         "cor": "#cbbea6",
         "cor_faixas": "#8fa1b8",
         "vidro": "escuro",
         "min_pavimentos": 2
-      }
+      },
+      "quadras": [
+        {
+          "objectid": 2704,
+          "cor": "green"
+        }
+      ]
     },
     {
       "nome": "Guará II QI 25 Lote 10 (Resid. Park)",
       "endereco": "Guará II QI 25, Lote 10 (Resid. Park)",
       "ciu": "00152I2B0237",
       "fontes": [
-        "Google Street View, 05/2026, \"15 SRIA II QI 25\" (−15,83464, −47,97960, rumo 71; 41 m): torres bege com pilastras e molduras azul-marinho e trechos de tijolinho nas sacadas; palmeiras e gradil azul"
+        "Google Street View, 05/2026, \"15 SRIA II QI 25\" (−15,83464, −47,97960, rumo 71; 41 m): torres bege com pilastras e molduras azul-marinho e trechos de tijolinho nas sacadas; palmeiras e gradil azul",
+        "Ortofoto do GDF de 2021 (0,5 m, lida em 04/10/2026) com o contorno do cadastro sobreposto: cor da quadra 6632 (blue)"
       ],
       "torres": {
         "cor": "#d8cab3",
         "cor_faixas": "#2c3e7a",
         "vidro": "escuro",
         "min_pavimentos": 2
-      }
+      },
+      "quadras": [
+        {
+          "objectid": 6632,
+          "cor": "blue"
+        }
+      ]
     },
     {
       "nome": "Guará II QI 25 Lote 12/14 (Cond. Mediterrâneo)",
       "endereco": "Guará II QI 25, Lote 12/14 (Cond. Mediterrâneo)",
       "ciu": "00152I3A0082",
       "fontes": [
-        "Google Street View, 05/2026, \"21 SRIA II QI 25\" (−15,83529, −47,97937, rumo 71; 42 m): torres creme com faixas verticais terracota nas quinas, sacadas envidraçadas e toldos verdes; palmeiras e gradil verde"
+        "Google Street View, 05/2026, \"21 SRIA II QI 25\" (−15,83529, −47,97937, rumo 71; 42 m): torres creme com faixas verticais terracota nas quinas, sacadas envidraçadas e toldos verdes; palmeiras e gradil verde",
+        "Ortofoto do GDF de 2021 (0,5 m, lida em 04/10/2026) com o contorno do cadastro sobreposto: cor da quadra 6021 (green)"
       ],
       "torres": {
         "cor": "#e5dccb",
         "cor_faixas": "#9a5a48",
         "vidro": "escuro",
         "min_pavimentos": 2
-      }
+      },
+      "quadras": [
+        {
+          "objectid": 6021,
+          "cor": "green"
+        }
+      ]
     },
     {
       "nome": "Guará II QI 25 Lote 2 (Resid. Santorini; no cadastro, Edifício Guará Master)",
       "endereco": "Guará II QI 25, Lote 2 (Resid. Santorini; no cadastro, Edifício Guará Master)",
       "ciu": "136III5D0174",
       "fontes": [
-        "Google Street View, 05/2026, \"33 QI 25\", letreiros \"Res Santorini\" e \"QI 25 Lote 02\" (−15,83270, −47,97960, rumo 251): pilares creme com peitoris malva-rosados entre as janelas e prumada amarelo-ocre na quina; muro branco e grade"
+        "Google Street View, 05/2026, \"33 QI 25\", letreiros \"Res Santorini\" e \"QI 25 Lote 02\" (−15,83270, −47,97960, rumo 251): pilares creme com peitoris malva-rosados entre as janelas e prumada amarelo-ocre na quina; muro branco e grade",
+        "Ortofoto do GDF de 2021 (0,5 m, lida em 04/10/2026) com o contorno do cadastro sobreposto: cor da quadra 2753 (green)"
       ],
       "torres": {
         "cor": "#ece8dc",
         "cor_lajes": "#b08886",
         "vidro": "escuro",
         "min_pavimentos": 2
-      }
+      },
+      "quadras": [
+        {
+          "objectid": 2753,
+          "cor": "green"
+        }
+      ]
     },
     {
       "nome": "Guará II QI 25 Lote 4 (Edifício Guará Master)",
       "endereco": "Guará II QI 25, Lote 4 (Edifício Guará Master)",
       "ciu": "136III5D0572",
       "fontes": [
-        "Google Street View, 05/2026, \"29 QI 25\" (−15,83315, −47,97943, rumo 250): largos pilares brancos alternados com prumadas vermelhas de sacadas; base de muro vermelho; térreo em pilotis atrás de grade verde"
+        "Google Street View, 05/2026, \"29 QI 25\" (−15,83315, −47,97943, rumo 250): largos pilares brancos alternados com prumadas vermelhas de sacadas; base de muro vermelho; térreo em pilotis atrás de grade verde",
+        "Ortofoto do GDF de 2021 (0,5 m, lida em 04/10/2026) com o contorno do cadastro sobreposto: cor da quadra 2752 (green)"
       ],
       "torres": {
         "cor": "#ecebe6",
@@ -3267,63 +3359,97 @@
         "vidro": "escuro",
         "pilotis": true,
         "min_pavimentos": 2
-      }
+      },
+      "quadras": [
+        {
+          "objectid": 2752,
+          "cor": "green"
+        }
+      ]
     },
     {
       "nome": "Guará II QI 25 Lote 6 (Resid. Garden)",
       "endereco": "Guará II QI 25, Lote 6 (Resid. Garden)",
       "ciu": "00152I2B0224",
       "fontes": [
-        "Google Street View, 05/2026, \"25 QI 25\", letreiro \"Residencial Garden\" (−15,83347, −47,97932, rumo 251): torre branca com molduras azuis nas janelas e sacadas; base de faixas rosa e pórtico de pilares azuis na entrada"
+        "Google Street View, 05/2026, \"25 QI 25\", letreiro \"Residencial Garden\" (−15,83347, −47,97932, rumo 251): torre branca com molduras azuis nas janelas e sacadas; base de faixas rosa e pórtico de pilares azuis na entrada",
+        "Ortofoto do GDF de 2021 (0,5 m, lida em 04/10/2026) com o contorno do cadastro sobreposto: cor da quadra 6060 (blue)"
       ],
       "torres": {
         "cor": "#ecebe6",
         "cor_faixas": "#2c4fa0",
         "vidro": "escuro",
         "min_pavimentos": 2
-      }
+      },
+      "quadras": [
+        {
+          "objectid": 6060,
+          "cor": "blue"
+        }
+      ]
     },
     {
       "nome": "Guará II QI 25 Lote 5/17 Blocos A a C (Cond. Sargento Wolf)",
       "endereco": "Guará II QI 25, Lote 5/17 Blocos A a C (Cond. Sargento Wolf)",
       "ciu": "00152I2B0648",
       "fontes": [
-        "Google Street View, 05/2026, \"5 SRIA II QI 25\" (−15,83413, −47,98062, rumo 71): paredes vermelho-alaranjadas numa grelha de vigas e pilares de concreto bege, painéis de cobogó brancos no centro; grade vermelha"
+        "Google Street View, 05/2026, \"5 SRIA II QI 25\" (−15,83413, −47,98062, rumo 71): paredes vermelho-alaranjadas numa grelha de vigas e pilares de concreto bege, painéis de cobogó brancos no centro; grade vermelha",
+        "Ortofoto do GDF de 2021 (0,5 m, lida em 04/10/2026) com o contorno do cadastro sobreposto: cor da quadra 4605 (green)"
       ],
       "torres": {
         "cor": "#c45c42",
         "cor_faixas": "#d6c7a8",
         "vidro": "escuro",
         "min_pavimentos": 2
-      }
+      },
+      "quadras": [
+        {
+          "objectid": 4605,
+          "cor": "green"
+        }
+      ]
     },
     {
       "nome": "Guará II QI 27 Lote 1 (Resid. Via Blanc)",
       "endereco": "Guará II QI 27, Lote 1 (Resid. Via Blanc)",
       "ciu": "00152I2B0225",
       "fontes": [
-        "Google Street View, \"11 SRIA II QI 25\", data não exibida (−15,83673, −47,97935, rumo 161; 32 m, por cima do muro): duas torres brancas de 15 pavimentos com prumada central de sacadas envidraçadas em verde-água"
+        "Google Street View, \"11 SRIA II QI 25\", data não exibida (−15,83673, −47,97935, rumo 161; 32 m, por cima do muro): duas torres brancas de 15 pavimentos com prumada central de sacadas envidraçadas em verde-água",
+        "Ortofoto do GDF de 2021 (0,5 m, lida em 04/10/2026) com o contorno do cadastro sobreposto: cor da quadra 2738 (green)"
       ],
       "torres": {
         "cor": "#e8e9e6",
         "cor_faixas": "#b9cfc6",
         "vidro": "verde",
         "min_pavimentos": 2
-      }
+      },
+      "quadras": [
+        {
+          "objectid": 2738,
+          "cor": "green"
+        }
+      ]
     },
     {
       "nome": "Guará II QI 27 Lote 10 (Cond. dos Jornalistas)",
       "endereco": "Guará II QI 27, Lote 10 (Cond. dos Jornalistas)",
       "ciu": "00152I3A0025",
       "fontes": [
-        "Google Street View, 05/2026, \"8 SRIA II QI 27\" (−15,83841, −47,97753, rumo 245): blocos brancos com venezianas cinza; térreo em pilotis aberto para o jardim, gradil e portaria coberta"
+        "Google Street View, 05/2026, \"8 SRIA II QI 27\" (−15,83841, −47,97753, rumo 245): blocos brancos com venezianas cinza; térreo em pilotis aberto para o jardim, gradil e portaria coberta",
+        "Ortofoto do GDF de 2021 (0,5 m, lida em 04/10/2026) com o contorno do cadastro sobreposto: cor da quadra 7931 (green)"
       ],
       "torres": {
         "cor": "#e6e6e3",
         "vidro": "escuro",
         "pilotis": true,
         "min_pavimentos": 2
-      }
+      },
+      "quadras": [
+        {
+          "objectid": 7931,
+          "cor": "green"
+        }
+      ]
     },
     {
       "nome": "Guará II QI 27 Lote 2 (Resid. Alírio Neto)",
@@ -3343,13 +3469,20 @@
       "endereco": "Guará II QI 27, Lote 3/5 (Cond. Via Verano)",
       "ciu": "00152I3A0083",
       "fontes": [
-        "Google Street View, 05/2026, \"34 SRIA II QE 28 Conjunto T\" (−15,83774, −47,97949, rumo 71; 44 m, por trás do estacionamento): torre de 15 pavimentos off-white com sacadas de vidro verde e caixilhos cinza"
+        "Google Street View, 05/2026, \"34 SRIA II QE 28 Conjunto T\" (−15,83774, −47,97949, rumo 71; 44 m, por trás do estacionamento): torre de 15 pavimentos off-white com sacadas de vidro verde e caixilhos cinza",
+        "Ortofoto do GDF de 2021 (0,5 m, lida em 04/10/2026) com o contorno do cadastro sobreposto: cor da quadra 6005 (blue)"
       ],
       "torres": {
         "cor": "#e6e1d6",
         "vidro": "verde",
         "min_pavimentos": 2
-      }
+      },
+      "quadras": [
+        {
+          "objectid": 6005,
+          "cor": "blue"
+        }
+      ]
     },
     {
       "nome": "Guará II QI 27 Lote 6 (Edifício Saint Etienne)",
@@ -3371,35 +3504,50 @@
       "endereco": "Guará II QI 27, Lote 7/9 (Resid. Jardins do Guará)",
       "ciu": "00152I3C0403",
       "fontes": [
-        "Google Street View, 05/2026, \"17 SRIA II QI 27 QE 30 Conjunto T\", letreiro \"Residencial Jardins do Guará\" (−15,83885, −47,97889, rumo 62): torres brancas com prumadas de tijolinho alaranjado e sacadas terracota; jardim, grade vermelha e rampa da garagem"
+        "Google Street View, 05/2026, \"17 SRIA II QI 27 QE 30 Conjunto T\", letreiro \"Residencial Jardins do Guará\" (−15,83885, −47,97889, rumo 62): torres brancas com prumadas de tijolinho alaranjado e sacadas terracota; jardim, grade vermelha e rampa da garagem",
+        "Ortofoto do GDF de 2021 (0,5 m, lida em 04/10/2026) com o contorno do cadastro sobreposto: cor da quadra 3554 (green)"
       ],
       "torres": {
         "cor": "#ece8de",
         "cor_faixas": "#c97852",
         "vidro": "escuro",
         "min_pavimentos": 2
-      }
+      },
+      "quadras": [
+        {
+          "objectid": 3554,
+          "cor": "green"
+        }
+      ]
     },
     {
       "nome": "Guará II QI 27 Lote 8 (Edifício Regional)",
       "endereco": "Guará II QI 27, Lote 8 (Edifício Regional)",
       "ciu": "00152I3A0024",
       "fontes": [
-        "Google Street View, 05/2026, \"3 SRIA II QI 27\" (−15,83815, −47,97835, rumo 68): torre de pastilha bege-acinzentada com prumadas de caixas de janela envidraçadas marrom-escuras; jardim em talude, escada e gradil verde"
+        "Google Street View, 05/2026, \"3 SRIA II QI 27\" (−15,83815, −47,97835, rumo 68): torre de pastilha bege-acinzentada com prumadas de caixas de janela envidraçadas marrom-escuras; jardim em talude, escada e gradil verde",
+        "Ortofoto do GDF de 2021 (0,5 m, lida em 04/10/2026) com o contorno do cadastro sobreposto: cor da quadra 6912 (gray)"
       ],
       "torres": {
         "cor": "#c8bcab",
         "cor_faixas": "#7a6656",
         "vidro": "escuro",
         "min_pavimentos": 2
-      }
+      },
+      "quadras": [
+        {
+          "objectid": 6912,
+          "cor": "gray"
+        }
+      ]
     },
     {
       "nome": "Guará II QI 29 Lote 2 a 8 (Cond. Superquadra Atlântica)",
       "endereco": "Guará II QI 29, Lote 2 a 8 (Cond. Superquadra Atlântica)",
       "ciu": "00152I3C0165",
       "fontes": [
-        "Google Street View, 02/2020 (−15,83929, −47,97659, rumo 221): torres brancas de 16 pavimentos com varandas corridas de vidro verde; muro de granito preto e branco na base"
+        "Google Street View, 02/2020 (−15,83929, −47,97659, rumo 221): torres brancas de 16 pavimentos com varandas corridas de vidro verde; muro de granito preto e branco na base",
+        "Ortofoto do GDF de 2021 (0,5 m, lida em 04/10/2026) com o contorno do cadastro sobreposto: cor da quadra 3588 (green)"
       ],
       "torres": {
         "cor": "#eceeec",
@@ -3409,7 +3557,13 @@
           "a_cada": 1
         },
         "min_pavimentos": 10
-      }
+      },
+      "quadras": [
+        {
+          "objectid": 3588,
+          "cor": "green"
+        }
+      ]
     },
     {
       "nome": "Guará II QI 29 Lote 3 (Resid. Up Life)",
@@ -3448,7 +3602,8 @@
       "endereco": "Guará II QI 31, Lote 10",
       "ciu": "00152I3D0450",
       "fontes": [
-        "Google Street View, 05/2026, \"2 SRIA II QI 31 Cl\" (−15,84080, −47,97326, rumo 353): paredes brancas com faixas azul-acinzentadas em volta das janelas; térreo em pilotis aberto para o jardim, gradil preto"
+        "Google Street View, 05/2026, \"2 SRIA II QI 31 Cl\" (−15,84080, −47,97326, rumo 353): paredes brancas com faixas azul-acinzentadas em volta das janelas; térreo em pilotis aberto para o jardim, gradil preto",
+        "Ortofoto do GDF de 2021 (0,5 m, lida em 04/10/2026) com o contorno do cadastro sobreposto: cor da quadra 4740 (green)"
       ],
       "torres": {
         "cor": "#e8e9ea",
@@ -3456,7 +3611,13 @@
         "vidro": "escuro",
         "pilotis": true,
         "min_pavimentos": 2
-      }
+      },
+      "quadras": [
+        {
+          "objectid": 4740,
+          "cor": "green"
+        }
+      ]
     },
     {
       "nome": "Guará II QI 31 Lote 11 (Edifício Rio Negro)",
@@ -3476,41 +3637,62 @@
       "endereco": "Guará II QI 31, Lote 13",
       "ciu": "00152I3C0084",
       "fontes": [
-        "Google Street View, 06/2026, \"SRIA II QE 34 EQ 32/34 QI 31 Conjunto S\" (−15,84165, −47,97422, rumo 1): torre bege-acinzentada com sacadas de guarda-corpo de vidro; base de pilares com hall envidraçado e jardim com palmeiras"
+        "Google Street View, 06/2026, \"SRIA II QE 34 EQ 32/34 QI 31 Conjunto S\" (−15,84165, −47,97422, rumo 1): torre bege-acinzentada com sacadas de guarda-corpo de vidro; base de pilares com hall envidraçado e jardim com palmeiras",
+        "Ortofoto do GDF de 2021 (0,5 m, lida em 04/10/2026) com o contorno do cadastro sobreposto: cor da quadra 2653 (green)"
       ],
       "torres": {
         "cor": "#beb29d",
         "vidro": "escuro",
         "min_pavimentos": 2
-      }
+      },
+      "quadras": [
+        {
+          "objectid": 2653,
+          "cor": "green"
+        }
+      ]
     },
     {
       "nome": "Guará II QI 31 Lote 15 (Resid. Guarapari)",
       "endereco": "Guará II QI 31, Lote 15",
       "ciu": "00152I3D0454",
       "fontes": [
-        "Google Street View, 06/2026, \"27 SRIA II QE 34 EQ 32/34 QI 31\" (−15,84162, −47,97371, rumo 353): torre cinza-clara com frisos azul-royal nas quinas e na laje do 1º pavimento; jardim e palmeiras"
+        "Google Street View, 06/2026, \"27 SRIA II QE 34 EQ 32/34 QI 31\" (−15,84162, −47,97371, rumo 353): torre cinza-clara com frisos azul-royal nas quinas e na laje do 1º pavimento; jardim e palmeiras",
+        "Ortofoto do GDF de 2021 (0,5 m, lida em 04/10/2026) com o contorno do cadastro sobreposto: cor da quadra 4564 (blue)"
       ],
       "torres": {
         "cor": "#d9d7d3",
         "cor_faixas": "#2b47a8",
         "vidro": "escuro",
         "min_pavimentos": 2
-      }
+      },
+      "quadras": [
+        {
+          "objectid": 4564,
+          "cor": "blue"
+        }
+      ]
     },
     {
       "nome": "Guará II QI 31 Lote 3 (Edifício Plinio Cantanhede)",
       "endereco": "Guará II QI 31, Lote 3",
       "ciu": "00152I3C0094",
       "fontes": [
-        "Google Street View, 05/2026, \"3 SRIA II QI 29\" (−15,84046, −47,97641, rumo 208): torre branca com duas prumadas marrons; jardim com palmeiras e grade"
+        "Google Street View, 05/2026, \"3 SRIA II QI 29\" (−15,84046, −47,97641, rumo 208): torre branca com duas prumadas marrons; jardim com palmeiras e grade",
+        "Ortofoto do GDF de 2021 (0,5 m, lida em 04/10/2026) com o contorno do cadastro sobreposto: cor da quadra 2627 (orange)"
       ],
       "torres": {
         "cor": "#ecebe6",
         "cor_faixas": "#8a5a45",
         "vidro": "escuro",
         "min_pavimentos": 2
-      }
+      },
+      "quadras": [
+        {
+          "objectid": 2627,
+          "cor": "orange"
+        }
+      ]
     },
     {
       "nome": "Guará II QI 31 Lote 4 (Jardins Life Residence)",
@@ -3562,14 +3744,21 @@
       "endereco": "Guará II QI 31, Lote 7",
       "ciu": "00152I3C0161",
       "fontes": [
-        "Google Street View, 05/2026, \"9 SRIA II QE 32 Conjunto U\" (−15,84143, −47,97575, rumo 18): pastilha bege com prumadas de pastilha cinza-escura; térreo de pilares fechado por grade, cerca viva"
+        "Google Street View, 05/2026, \"9 SRIA II QE 32 Conjunto U\" (−15,84143, −47,97575, rumo 18): pastilha bege com prumadas de pastilha cinza-escura; térreo de pilares fechado por grade, cerca viva",
+        "Ortofoto do GDF de 2021 (0,5 m, lida em 04/10/2026) com o contorno do cadastro sobreposto: cor da quadra 3548 (green)"
       ],
       "torres": {
         "cor": "#cac0ae",
         "cor_faixas": "#565b61",
         "vidro": "escuro",
         "min_pavimentos": 2
-      }
+      },
+      "quadras": [
+        {
+          "objectid": 3548,
+          "cor": "green"
+        }
+      ]
     },
     {
       "nome": "Guará II QI 31 Lote 8 (Resid. Essencial by Victoria)",
@@ -3594,7 +3783,8 @@
       "endereco": "Guará II QI 31, Lote 9",
       "ciu": "00152I3C0162",
       "fontes": [
-        "Google Street View, 06/2026, \"9 SRIA II QE 32\" (−15,84156, −47,97522, rumo 9): paredes bege com frisos verde-água nas lajes e nas quinas; térreo em pilotis de pilares pretos atrás da grade, jardim de entrada"
+        "Google Street View, 06/2026, \"9 SRIA II QE 32\" (−15,84156, −47,97522, rumo 9): paredes bege com frisos verde-água nas lajes e nas quinas; térreo em pilotis de pilares pretos atrás da grade, jardim de entrada",
+        "Ortofoto do GDF de 2021 (0,5 m, lida em 04/10/2026) com o contorno do cadastro sobreposto: cor da quadra 3547 (red)"
       ],
       "torres": {
         "cor": "#cfc4aa",
@@ -3602,7 +3792,13 @@
         "vidro": "escuro",
         "pilotis": true,
         "min_pavimentos": 2
-      }
+      },
+      "quadras": [
+        {
+          "objectid": 3547,
+          "cor": "red"
+        }
+      ]
     },
     {
       "nome": "Guará II QI 33 Lote 15 (Cond. Bela Vista)",
@@ -3712,20 +3908,40 @@
       "endereco": "SGCV, Lote 27 a 30",
       "ciu": "0136IV5C0003",
       "fontes": [
-        "Google Street View, 06/2024, \"703 Q. 38 Bl. D\" (−15,82758, −47,95589, rumo 182): torres de 13 pavimentos revestidas de pedra clara com caixilhos de vidro verde-azulado; base de muro de pedra e hall envidraçado"
+        "Google Street View, 06/2024, \"703 Q. 38 Bl. D\" (−15,82758, −47,95589, rumo 182): torres de 13 pavimentos revestidas de pedra clara com caixilhos de vidro verde-azulado; base de muro de pedra e hall envidraçado",
+        "Ortofoto do GDF de 2021 (0,5 m, lida em 04/10/2026) com o contorno do cadastro sobreposto: cor da quadra 3043 (blue), 3549 (blue), 3550 (blue), 4836 (blue)"
       ],
       "torres": {
         "cor": "#d9d0c1",
         "vidro": "verde",
         "min_pavimentos": 2
-      }
+      },
+      "quadras": [
+        {
+          "objectid": 3043,
+          "cor": "blue"
+        },
+        {
+          "objectid": 3549,
+          "cor": "blue"
+        },
+        {
+          "objectid": 3550,
+          "cor": "blue"
+        },
+        {
+          "objectid": 4836,
+          "cor": "blue"
+        }
+      ]
     },
     {
       "nome": "SGCV Quadra 5 Lote 25/26 (Ilhas Maurício Residence e Resort)",
       "endereco": "SGCV Quadra 5, Lote 25/26",
       "ciu": "0136IV5C0004",
       "fontes": [
-        "Google Street View, 06/2024, \"SGCV Lt 23/26\" (−15,82781, −47,95440, rumo 191): torres brancas de 14 pavimentos com varandas de vidro verde; portaria com marquise, palmeiras"
+        "Google Street View, 06/2024, \"SGCV Lt 23/26\" (−15,82781, −47,95440, rumo 191): torres brancas de 14 pavimentos com varandas de vidro verde; portaria com marquise, palmeiras",
+        "Ortofoto do GDF de 2021 (0,5 m, lida em 04/10/2026) com o contorno do cadastro sobreposto: cor da quadra 6259 (green)"
       ],
       "torres": {
         "cor": "#eceeec",
@@ -3735,20 +3951,37 @@
           "a_cada": 2
         },
         "min_pavimentos": 10
-      }
+      },
+      "quadras": [
+        {
+          "objectid": 6259,
+          "cor": "green"
+        }
+      ]
     },
     {
       "nome": "SMAS Trecho 1 Lote C (Living Superquadras Park Sul)",
       "endereco": "SMAS Trecho 1, Lote C",
       "ciu": "0136IV5C0001",
       "fontes": [
-        "Google Street View, 06/2024, \"27 SGCV\" (−15,82875, −47,95689, rumo 189; vista distante, cerca de 170 m): torres brancas de 12 pavimentos com varandas de vidro; palmeiras e terreno aberto na frente"
+        "Google Street View, 06/2024, \"27 SGCV\" (−15,82875, −47,95689, rumo 189; vista distante, cerca de 170 m): torres brancas de 12 pavimentos com varandas de vidro; palmeiras e terreno aberto na frente",
+        "Ortofoto do GDF de 2021 (0,5 m, lida em 04/10/2026) com o contorno do cadastro sobreposto: cor da quadra 3028 (blue), 4953 (blue)"
       ],
       "torres": {
         "cor": "#eceeec",
         "vidro": "claro",
         "min_pavimentos": 2
-      }
+      },
+      "quadras": [
+        {
+          "objectid": 3028,
+          "cor": "blue"
+        },
+        {
+          "objectid": 4953,
+          "cor": "blue"
+        }
+      ]
     },
     {
       "nome": "Guará I QI 5 Bloco O (Resid. Ariel)",

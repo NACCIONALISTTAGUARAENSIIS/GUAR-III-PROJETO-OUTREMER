@@ -418,6 +418,21 @@ mod tests {
             .any(|c| c.nome == "Residencial Dolce Vitta" && !c.fontes.is_empty()));
     }
 
+    /// Toda cor de quadra do registro é uma das que `leisure.rs` desenha
+    /// (piso acrílico): um erro de digitação viraria o verde padrão calado.
+    #[test]
+    fn registry_court_colours_are_known() {
+        const CORES: [&str; 6] = ["red", "blue", "light_blue", "orange", "gray", "green"];
+        let mut n = 0;
+        for c in &registry().condominios {
+            for q in &c.quadras {
+                assert!(CORES.contains(&q.cor.as_str()), "{}: {}", c.nome, q.cor);
+                n += 1;
+            }
+        }
+        assert!(n >= 36, "quadras com cor: {n}");
+    }
+
     /// Nenhuma cor de fachada do registro cai numa chave técnica de chão (o
     /// marrom-escuro de sacada do Resid. Monalisa saía em bloco de grama), e
     /// toda cor declarada é legível.
