@@ -2,8 +2,10 @@ use crate::args::Args;
 use crate::block_definitions::*;
 use crate::bresenham::bresenham_line;
 use crate::deterministic_rng::{coord_rng, element_rng};
+use crate::element_processing::oriented_frame::OrientedFrame;
 use crate::element_processing::sports;
 use crate::element_processing::tree::Tree;
+use crate::floodfill::{scanline_fill_complex, ComplexPolygon};
 use crate::floodfill_cache::{BuildingFootprintBitmap, FloodFillCache};
 use crate::land_cover;
 use crate::osm_parser::{ProcessedMemberRole, ProcessedRelation, ProcessedWay};
@@ -70,6 +72,96 @@ pub(crate) fn laje_descoberta(editor: &WorldEditor, x: i32, ground_y: i32, z: i3
     Some(topo)
 }
 
+/// Cota do piso do parquinho na coluna: a laje descoberta, se a coluna cai
+/// numa planta construída, senão o chão.
+fn piso_parquinho(
+    editor: &WorldEditor,
+    footprints: &BuildingFootprintBitmap,
+    x: i32,
+    z: i32,
+) -> i32 {
+    let ground_y = editor.get_ground_level(x, z);
+    if footprints.contains(x, z) {
+        if let Some(laje) = laje_descoberta(editor, x, ground_y, z) {
+            return laje;
+        }
+    }
+    ground_y
+}
+
+/// Conjunto de parquinho de condomínio no eixo do polígono: torre com
+/// plataforma (postes de ferro, piso amarelo, cobertura vermelha) e
+/// escorregador numa ponta; balanço de dois assentos na outra, quando o
+/// parquinho tem comprimento para os dois (as fotos aéreas do Belize, do
+/// Guará Master, do Renato de Sá Jr. e do Uruguaiana mostram uma torre com
+/// escorregador colorida; §75).
+fn parquinho_condominio(
+    editor: &mut WorldEditor,
+    way: &ProcessedWay,
+    footprints: &BuildingFootprintBitmap,
+) {
+    let ring: Vec<(i32, i32)> = way.nodes.iter().map(|n| (n.x, n.z)).collect();
+    let Some(frame) = OrientedFrame::from_polygon(&ring) else {
+        return;
+    };
+    if frame.half_len < 1.5 || frame.half_wid < 1.0 {
+        return;
+    }
+    let com_balanco = frame.half_len >= 4.0;
+    let u_torre = if com_balanco {
+        -frame.half_len / 2.0
+    } else {
+        0.0
+    };
+    // Torre 2 × 2: postes, plataforma e cobertura.
+    for (du, dv) in [(-0.5, -0.5), (0.5, -0.5), (-0.5, 0.5), (0.5, 0.5)] {
+        let (x, z) = frame.world(u_torre + du, dv);
+        let y = piso_parquinho(editor, footprints, x, z);
+        editor.set_block_absolute(IRON_BARS, x, y + 1, z, None, None);
+        editor.set_block_absolute(YELLOW_CONCRETE, x, y + 2, z, None, None);
+        editor.set_block_absolute(IRON_BARS, x, y + 3, z, None, None);
+        editor.set_block_absolute(RED_CONCRETE, x, y + 4, z, None, None);
+    }
+    // Escorregador saindo da plataforma, no sentido da largura.
+    let (x, z) = frame.world(u_torre, 1.5);
+    let y = piso_parquinho(editor, footprints, x, z);
+    editor.set_block_absolute(QUARTZ_STAIRS, x, y + 1, z, None, None);
+    if !com_balanco {
+        return;
+    }
+    // Balanço: dois postes, travessa e dois assentos em correntes.
+    let u_b = frame.half_len / 2.0;
+    for v in [-1.5, 1.5] {
+        let (x, z) = frame.world(u_b, v);
+        let y = piso_parquinho(editor, footprints, x, z);
+        for dy in 1..=3 {
+            editor.set_block_absolute(IRON_BARS, x, y + dy, z, None, None);
+        }
+    }
+    for v in [-0.5, 0.5] {
+        let (x, z) = frame.world(u_b, v);
+        let y = piso_parquinho(editor, footprints, x, z);
+        editor.set_block_absolute(IRON_BARS, x, y + 3, z, None, None);
+        editor.set_block_absolute(CHAIN, x, y + 2, z, None, None);
+        editor.set_block_absolute(DARK_OAK_SLAB, x, y + 1, z, None, None);
+    }
+}
+
+/// Piso de parquinho em placas emborrachadas coloridas (2 × 2 blocos): a cor
+/// de cada placa sai do hash da placa, estável entre gerações.
+fn placa_colorida(x: i32, z: i32) -> Block {
+    const CORES: [Block; 5] = [
+        RED_CONCRETE,
+        YELLOW_CONCRETE,
+        BLUE_CONCRETE,
+        GREEN_CONCRETE,
+        ORANGE_CONCRETE,
+    ];
+    let h = (x.div_euclid(2) as i64).wrapping_mul(73_856_093)
+        ^ (z.div_euclid(2) as i64).wrapping_mul(19_349_663);
+    CORES[h.rem_euclid(CORES.len() as i64) as usize]
+}
+
 #[inline(always)]
 fn organic_noise_layer(noise: &OpenSimplex, x: i32, z: i32, scale: f64) -> f64 {
     let raw = noise.get([x as f64 * scale, z as f64 * scale]);
@@ -82,6 +174,26 @@ pub fn generate_leisure(
     args: &Args,
     flood_fill_cache: &FloodFillCache,
     building_footprints: &BuildingFootprintBitmap,
+) {
+    generate_leisure_area(
+        editor,
+        element,
+        args,
+        flood_fill_cache,
+        building_footprints,
+        None,
+    );
+}
+
+/// `generate_leisure` com a área já preenchida (`area`), quando ela não é o
+/// interior do anel de `element`: multipolígono com furo (§75).
+fn generate_leisure_area(
+    editor: &mut WorldEditor,
+    element: &ProcessedWay,
+    args: &Args,
+    flood_fill_cache: &FloodFillCache,
+    building_footprints: &BuildingFootprintBitmap,
+    area: Option<Vec<(i32, i32)>>,
 ) {
     if let Some(leisure_type) = element.tags.get("leisure") {
         let name = element
@@ -168,6 +280,11 @@ pub fn generate_leisure(
                                 Some("gray" | "grey") => GRAY_CONCRETE,
                                 Some("green") => GREEN_CONCRETE,
                                 Some("blue") => BLUE_CONCRETE,
+                                // Azul-esverdeado (Belize, Guará Master, §75).
+                                Some("teal" | "cyan") => CYAN_CONCRETE,
+                                // Placas coloridas: o bloco base; cada placa
+                                // de 2 × 2 sorteia a cor no preenchimento.
+                                Some("multicor") => YELLOW_CONCRETE,
                                 _ => RED_CONCRETE,
                             }
                         }
@@ -263,8 +380,10 @@ pub fn generate_leisure(
 
         // Preenchimento de Área (Flood-fill)
         if corner_addup != (0, 0, 0) {
-            let filled_area: Vec<(i32, i32)> =
-                flood_fill_cache.get_or_compute(element, args.timeout.as_ref());
+            let filled_area: Vec<(i32, i32)> = match area {
+                Some(a) => a,
+                None => flood_fill_cache.get_or_compute(element, args.timeout.as_ref()),
+            };
 
             let _rng = element_rng(element.id);
 
@@ -364,11 +483,18 @@ pub fn generate_leisure(
             let no_condominio = element
                 .tags
                 .contains_key(crate::providers::condominios::CONDO_TAG);
+            let multicor =
+                element.tags.get("surface:colour").map(String::as_str) == Some("multicor");
             for &(x, z) in &filled_area {
                 let ground_y = if args.terrain {
                     editor.get_ground_level(x, z)
                 } else {
                     0
+                };
+                let block_type = if multicor {
+                    placa_colorida(x, z)
+                } else {
+                    block_type
                 };
 
                 // Bloqueio de colisão com asfalto monumental, rodovias e passeios
@@ -403,7 +529,7 @@ pub fn generate_leisure(
                 if block_type == WATER && sob_estrutura && !no_condominio {
                     continue;
                 }
-                if (block_type == WATER || leisure_type == "pitch")
+                if (block_type == WATER || matches!(leisure_type.as_str(), "pitch" | "playground"))
                     && no_condominio
                     && sob_estrutura
                 {
@@ -416,26 +542,39 @@ pub fn generate_leisure(
                             .flatten()
                     });
                     if let Some(laje) = laje {
-                        if block_type == WATER {
+                        const VIZ: [(i32, i32); 4] = [(1, 0), (-1, 0), (0, 1), (0, -1)];
+                        // Vizinho sem nada na cota da água nem embaixo dela: a
+                        // laje acaba ali. Uma mureta nele ficaria pendurada no
+                        // ar (19 blocos no v62), então a própria célula vira a
+                        // borda de concreto da piscina.
+                        let na_beira = VIZ.iter().any(|&(dx, dz)| {
+                            !editor.block_at_absolute(x + dx, laje, z + dz)
+                                && !editor.block_at_absolute(x + dx, laje - 1, z + dz)
+                        });
+                        if block_type == WATER && na_beira {
+                            editor.set_block_absolute(WHITE_CONCRETE, x, laje, z, None, Some(&[]));
+                        } else if block_type == WATER {
                             // Fundo fechado: o bloco de baixo deixa de ser o
                             // ar do último pavimento do embasamento.
                             editor.set_block_absolute(WHITE_CONCRETE, x, laje - 1, z, None, None);
                             // A laje é do prédio (escrita antes): a lista negra
                             // vazia deixa a água tomar o lugar dela.
                             editor.set_block_absolute(WATER, x, laje, z, None, Some(&[]));
-                            // Borda: onde a laje acaba (ou o vizinho é vazio na
-                            // cota da água) a água escorreria; uma mureta de
-                            // concreto a contém. Vizinho da própria piscina,
-                            // processado depois, sobrescreve a mureta.
-                            for (dx, dz) in [(1, 0), (-1, 0), (0, 1), (0, -1)] {
-                                editor.set_block_absolute(
-                                    WHITE_CONCRETE,
-                                    x + dx,
-                                    laje,
-                                    z + dz,
-                                    None,
-                                    None,
-                                );
+                            // Vizinho vazio na cota da água, mas apoiado (laje
+                            // um pouco mais baixa): a água escorreria; uma
+                            // mureta de concreto a contém. Vizinho da própria
+                            // piscina, processado depois, sobrescreve a mureta.
+                            for (dx, dz) in VIZ {
+                                if editor.block_at_absolute(x + dx, laje - 1, z + dz) {
+                                    editor.set_block_absolute(
+                                        WHITE_CONCRETE,
+                                        x + dx,
+                                        laje,
+                                        z + dz,
+                                        None,
+                                        None,
+                                    );
+                                }
                             }
                         } else {
                             editor.set_block_absolute(block_type, x, laje, z, None, Some(&[]));
@@ -733,6 +872,12 @@ pub fn generate_leisure(
             if let Some(kind) = pitch_kind {
                 sports::generate_pitch(editor, element, &filled_area, kind, building_footprints);
             }
+            // Parquinho de condomínio (registro, §75): o sorteio por bloco
+            // acima dá ~0,3 % de brinquedo por bloco, e um parquinho de
+            // 40 m² saía vazio. Este tem o conjunto que se vê nas fotos.
+            if leisure_type == "playground" && no_condominio {
+                parquinho_condominio(editor, element, building_footprints);
+            }
         }
     }
 }
@@ -745,10 +890,28 @@ pub fn generate_leisure_from_relation(
     building_footprints: &BuildingFootprintBitmap,
 ) {
     if let Some(leisure) = rel.tags.get("leisure") {
+        // Piscina com furo: no cadastro do GDF, 3 piscinas são anéis (canal em
+        // volta de uma ilha de jardim, Ilhas Maurício) e chegam como
+        // multipolígono; antes a relação de piscina era ignorada e nenhuma
+        // das três era desenhada (§75).
         if matches!(
             leisure.as_str(),
-            "park" | "nature_reserve" | "garden" | "recreation_ground" | "pitch" | "track"
+            "park"
+                | "nature_reserve"
+                | "garden"
+                | "recreation_ground"
+                | "pitch"
+                | "track"
+                | "swimming_pool"
         ) {
+            // O furo (inner) fica fora: o campo dentro da pista de corrida, a
+            // ilha dentro da piscina.
+            let inners: Vec<Vec<(i32, i32)>> = rel
+                .members
+                .iter()
+                .filter(|m| m.role == ProcessedMemberRole::Inner)
+                .map(|m| m.way.nodes.iter().map(|n| (n.x, n.z)).collect())
+                .collect();
             for member in &rel.members {
                 if member.role == ProcessedMemberRole::Outer {
                     let way_with_rel_tags = ProcessedWay {
@@ -756,12 +919,22 @@ pub fn generate_leisure_from_relation(
                         nodes: member.way.nodes.clone(),
                         tags: rel.tags.clone(), // Repassa as tags da relação (nome do parque, etc)
                     };
-                    generate_leisure(
+                    let area = (!inners.is_empty()).then(|| {
+                        scanline_fill_complex(
+                            &ComplexPolygon {
+                                outer: member.way.nodes.iter().map(|n| (n.x, n.z)).collect(),
+                                inners: inners.clone(),
+                            },
+                            args.timeout.as_ref(),
+                        )
+                    });
+                    generate_leisure_area(
                         editor,
                         &way_with_rel_tags,
                         args,
                         flood_fill_cache,
                         building_footprints,
+                        area,
                     );
                 }
             }

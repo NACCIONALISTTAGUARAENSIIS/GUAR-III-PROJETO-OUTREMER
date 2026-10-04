@@ -3225,7 +3225,8 @@
       "ciu": "136III5D0374",
       "fontes": [
         "Google Street View, 06/2026, \"3 SRIA II QI 23 Conjunto A\" (−15,82828, −47,98283, rumo 71): torre branca com alas laterais cinza-escuras e trecho central amarelo-ocre; grade marrom",
-        "Ortofoto do GDF de 2021 (0,5 m, lida em 04/10/2026) com o contorno do cadastro sobreposto: cor da quadra 2585 (light_blue). Na imagem do Google Maps de 2026 a quadra 2585 está repintada de azul-claro com bordas laranja (na ortofoto de 2021, marrom-avermelhada, em parte na sombra); vale a mais recente"
+        "Ortofoto do GDF de 2021 (0,5 m, lida em 04/10/2026) com o contorno do cadastro sobreposto: quadra 2585 marrom-avermelhada, em parte na sombra (a primeira leitura, pela imagem de 2026, a tomou por azul-clara; ver a fonte seguinte)",
+        "Ortofoto do GDF de 2021 e Google Maps (2026): onde o cadastro tem a quadra 2585 (marrom-avermelhada em 2021) há hoje um parquinho de piso emborrachado cinza-escuro com escorregador azul e verde; a quadra poliesportiva azul-clara com fundos laranja foi construída a oeste dele, sem feição no cadastro (posição pelo print, alinhado ao contorno do lote sem deslocamento) (lido em 04/10/2026)"
       ],
       "torres": {
         "cor": "#e4e4e0",
@@ -3236,7 +3237,33 @@
       "quadras": [
         {
           "objectid": 2585,
-          "cor": "light_blue"
+          "cor": "gray",
+          "uso": "parquinho"
+        }
+      ],
+      "lazer": [
+        {
+          "tipo": "quadra",
+          "cor": "light_blue",
+          "esporte": "multi",
+          "poligono": [
+            [
+              -47.9825631,
+              -15.8283156
+            ],
+            [
+              -47.9823418,
+              -15.8282766
+            ],
+            [
+              -47.982315,
+              -15.8284
+            ],
+            [
+              -47.982543,
+              -15.828439
+            ]
+          ]
         }
       ]
     },
@@ -3246,7 +3273,8 @@
       "ciu": "136III5D0157",
       "fontes": [
         "Google Street View, 06/2026, \"8 SRIA II EQ 13/15 QI 23\", letreiro \"Ed. Monte Carlo\" (−15,82874, −47,98101, rumo 251): peitoris cinza-claros com janelas em faixa de vidro escuro; marquise de vidro preto na base",
-        "Ortofoto do GDF de 2021 (0,5 m, lida em 04/10/2026) com o contorno do cadastro sobreposto: cor da quadra 3590 (red)"
+        "Ortofoto do GDF de 2021 (0,5 m, lida em 04/10/2026) com o contorno do cadastro sobreposto: cor da quadra 3590 (red)",
+        "Google Maps (2026): a quadra 3590 está repintada, área de jogo verde e azul com garrafões e borda vermelhos (na ortofoto de 2021, vermelha) (lido em 04/10/2026)"
       ],
       "torres": {
         "cor": "#e2e2df",
@@ -3257,7 +3285,7 @@
       "quadras": [
         {
           "objectid": 3590,
-          "cor": "red"
+          "cor": "green"
         }
       ]
     },
@@ -3267,7 +3295,8 @@
       "ciu": "136III5D0422",
       "fontes": [
         "Google Street View, 06/2024, \"9 QI 23\" (−15,82959, −47,98153, rumo 251): blocos de pastilha bege em mosaico com caixas de escada cinza-azuladas; palmeiras e grade verde",
-        "Ortofoto do GDF de 2021 (0,5 m, lida em 04/10/2026) com o contorno do cadastro sobreposto: cor da quadra 2704 (green)"
+        "Ortofoto do GDF de 2021 (0,5 m, lida em 04/10/2026) com o contorno do cadastro sobreposto: cor da quadra 2704 (green)",
+        "Google Maps satélite (2026), zoom 20: parquinho de piso emborrachado azul-esverdeado com brinquedo vermelho e azul e caixa de areia, a noroeste da quadra laranja; posição pelo contorno da quadra 2622 do cadastro sobreposto ao print (deslocamento da imagem: −50, −10 px ≈ −7 m, −1,4 m) (lido em 04/10/2026)"
       ],
       "torres": {
         "cor": "#cbbea6",
@@ -3279,6 +3308,31 @@
         {
           "objectid": 2704,
           "cor": "green"
+        }
+      ],
+      "lazer": [
+        {
+          "tipo": "parquinho",
+          "piso": "rubber",
+          "cor": "teal",
+          "poligono": [
+            [
+              -47.9817686,
+              -15.8299636
+            ],
+            [
+              -47.981668,
+              -15.8299636
+            ],
+            [
+              -47.981668,
+              -15.8300611
+            ],
+            [
+              -47.9817686,
+              -15.8300611
+            ]
+          ]
         }
       ]
     },
@@ -3351,7 +3405,8 @@
       "ciu": "136III5D0572",
       "fontes": [
         "Google Street View, 05/2026, \"29 QI 25\" (−15,83315, −47,97943, rumo 250): largos pilares brancos alternados com prumadas vermelhas de sacadas; base de muro vermelho; térreo em pilotis atrás de grade verde",
-        "Ortofoto do GDF de 2021 (0,5 m, lida em 04/10/2026) com o contorno do cadastro sobreposto: cor da quadra 2752 (green)"
+        "Ortofoto do GDF de 2021 (0,5 m, lida em 04/10/2026) com o contorno do cadastro sobreposto: cor da quadra 2752 (green)",
+        "Google Maps satélite (2026), zoom 20: parquinho de piso emborrachado azul-esverdeado com brinquedo laranja e caixa de areia, ao longo da torre, a leste da quadra verde do lote vizinho (Santorini); posição pelo contorno das quadras 2752, 2753 e 6060 (deslocamento −38, −5 px) (lido em 04/10/2026)"
       ],
       "torres": {
         "cor": "#ecebe6",
@@ -3364,6 +3419,31 @@
         {
           "objectid": 2752,
           "cor": "green"
+        }
+      ],
+      "lazer": [
+        {
+          "tipo": "parquinho",
+          "piso": "rubber",
+          "cor": "teal",
+          "poligono": [
+            [
+              -47.9798623,
+              -15.8329883
+            ],
+            [
+              -47.9796477,
+              -15.8329454
+            ],
+            [
+              -47.9796236,
+              -15.8329948
+            ],
+            [
+              -47.9798422,
+              -15.8330311
+            ]
+          ]
         }
       ]
     },
@@ -3415,7 +3495,8 @@
       "ciu": "00152I2B0225",
       "fontes": [
         "Google Street View, \"11 SRIA II QI 25\", data não exibida (−15,83673, −47,97935, rumo 161; 32 m, por cima do muro): duas torres brancas de 15 pavimentos com prumada central de sacadas envidraçadas em verde-água",
-        "Ortofoto do GDF de 2021 (0,5 m, lida em 04/10/2026) com o contorno do cadastro sobreposto: cor da quadra 2738 (green)"
+        "Ortofoto do GDF de 2021 (0,5 m, lida em 04/10/2026) com o contorno do cadastro sobreposto: cor da quadra 2738 (green)",
+        "Google Maps satélite (2026), zoom 20: brinquedos pequenos vermelhos e azuis num jardim junto à piscina (na sombra da torre), a oeste da quadra verde 2738; leitura incerta (cerca de 6 × 2 m); posição pela quadra 2738 (deslocamento −38, 0 px) (lido em 04/10/2026)"
       ],
       "torres": {
         "cor": "#e8e9e6",
@@ -3428,6 +3509,31 @@
           "objectid": 2738,
           "cor": "green"
         }
+      ],
+      "lazer": [
+        {
+          "tipo": "parquinho",
+          "piso": "rubber",
+          "cor": "gray",
+          "poligono": [
+            [
+              -47.9793177,
+              -15.8370824
+            ],
+            [
+              -47.9792439,
+              -15.8370824
+            ],
+            [
+              -47.9792439,
+              -15.8371175
+            ],
+            [
+              -47.9793177,
+              -15.8371175
+            ]
+          ]
+        }
       ]
     },
     {
@@ -3436,7 +3542,8 @@
       "ciu": "00152I3A0025",
       "fontes": [
         "Google Street View, 05/2026, \"8 SRIA II QI 27\" (−15,83841, −47,97753, rumo 245): blocos brancos com venezianas cinza; térreo em pilotis aberto para o jardim, gradil e portaria coberta",
-        "Ortofoto do GDF de 2021 (0,5 m, lida em 04/10/2026) com o contorno do cadastro sobreposto: cor da quadra 7931 (green)"
+        "Ortofoto do GDF de 2021 (0,5 m, lida em 04/10/2026) com o contorno do cadastro sobreposto: cor da quadra 7931 (green)",
+        "Google Maps (2026): onde o cadastro e a ortofoto de 2021 têm a quadra verde 7931 há hoje um retângulo de terra vermelha com meio-fio e marcas apagadas (quadra de saibro ou quadra despida para reforma) (lido em 04/10/2026)"
       ],
       "torres": {
         "cor": "#e6e6e3",
@@ -3447,7 +3554,7 @@
       "quadras": [
         {
           "objectid": 7931,
-          "cor": "green"
+          "cor": "saibro"
         }
       ]
     },
@@ -3547,7 +3654,8 @@
       "ciu": "00152I3C0165",
       "fontes": [
         "Google Street View, 02/2020 (−15,83929, −47,97659, rumo 221): torres brancas de 16 pavimentos com varandas corridas de vidro verde; muro de granito preto e branco na base",
-        "Ortofoto do GDF de 2021 (0,5 m, lida em 04/10/2026) com o contorno do cadastro sobreposto: cor da quadra 3588 (green)"
+        "Ortofoto do GDF de 2021 (0,5 m, lida em 04/10/2026) com o contorno do cadastro sobreposto: cor da quadra 3588 (green)",
+        "Google Maps satélite (2026), zoom 20: parquinho com brinquedos vermelhos sobre piso escuro, entre as torres a sudoeste da quadra verde 3588; posição pelo contorno das quadras 3588 e 5698 (deslocamento −45, −10 px) (lido em 04/10/2026)"
       ],
       "torres": {
         "cor": "#eceeec",
@@ -3562,6 +3670,31 @@
         {
           "objectid": 3588,
           "cor": "green"
+        }
+      ],
+      "lazer": [
+        {
+          "tipo": "parquinho",
+          "piso": "rubber",
+          "cor": "gray",
+          "poligono": [
+            [
+              -47.9767412,
+              -15.8398202
+            ],
+            [
+              -47.9766608,
+              -15.8398202
+            ],
+            [
+              -47.9766608,
+              -15.8398981
+            ],
+            [
+              -47.9767412,
+              -15.8398981
+            ]
+          ]
         }
       ]
     },
@@ -3603,7 +3736,8 @@
       "ciu": "00152I3D0450",
       "fontes": [
         "Google Street View, 05/2026, \"2 SRIA II QI 31 Cl\" (−15,84080, −47,97326, rumo 353): paredes brancas com faixas azul-acinzentadas em volta das janelas; térreo em pilotis aberto para o jardim, gradil preto",
-        "Ortofoto do GDF de 2021 (0,5 m, lida em 04/10/2026) com o contorno do cadastro sobreposto: cor da quadra 4740 (green)"
+        "Ortofoto do GDF de 2021 (0,5 m, lida em 04/10/2026) com o contorno do cadastro sobreposto: cor da quadra 4740 (green)",
+        "Google Maps satélite (2026), zoom 20: quadra 4740 azul (na ortofoto de 2021, verde) e, a leste dela, parquinho de piso emborrachado verde com brinquedos laranja; posição pela quadra 4740 (deslocamento −40, −10 px) (lido em 04/10/2026)"
       ],
       "torres": {
         "cor": "#e8e9ea",
@@ -3615,7 +3749,32 @@
       "quadras": [
         {
           "objectid": 4740,
-          "cor": "green"
+          "cor": "blue"
+        }
+      ],
+      "lazer": [
+        {
+          "tipo": "parquinho",
+          "piso": "rubber",
+          "cor": "green",
+          "poligono": [
+            [
+              -47.9734517,
+              -15.8404045
+            ],
+            [
+              -47.9733243,
+              -15.840398
+            ],
+            [
+              -47.9733176,
+              -15.8405084
+            ],
+            [
+              -47.973445,
+              -15.8405084
+            ]
+          ]
         }
       ]
     },
@@ -3624,13 +3783,45 @@
       "endereco": "Guará II QI 31, Lote 11",
       "ciu": "00152I3C0085",
       "fontes": [
-        "Google Street View, 05/2026, \"9 SRIA II QI 29\" (−15,84098, −47,97466, rumo 187): torre creme com sacadas gradeadas; jardim com palmeiras na frente"
+        "Google Street View, 05/2026, \"9 SRIA II QI 29\" (−15,84098, −47,97466, rumo 187): torre creme com sacadas gradeadas; jardim com palmeiras na frente",
+        "Google Maps (2026): quadra 3545 verde com círculos laranja (na ortofoto de 2021, na sombra); a oeste do bloco, uma segunda quadra poliesportiva cinza com borda vermelha, sem feição no cadastro (posição pela quadra 2647 do lote vizinho, deslocamento −38, 0 px) (lido em 04/10/2026)"
       ],
       "torres": {
         "cor": "#e4d8c0",
         "vidro": "escuro",
         "min_pavimentos": 2
-      }
+      },
+      "lazer": [
+        {
+          "tipo": "quadra",
+          "cor": "gray",
+          "esporte": "multi",
+          "poligono": [
+            [
+              -47.9745707,
+              -15.8413617
+            ],
+            [
+              -47.9744795,
+              -15.8413617
+            ],
+            [
+              -47.9744768,
+              -15.8414825
+            ],
+            [
+              -47.974568,
+              -15.8414825
+            ]
+          ]
+        }
+      ],
+      "quadras": [
+        {
+          "objectid": 3545,
+          "cor": "green"
+        }
+      ]
     },
     {
       "nome": "Guará II QI 31 Lote 13 (Edifício Rio Branco)",
@@ -3638,7 +3829,8 @@
       "ciu": "00152I3C0084",
       "fontes": [
         "Google Street View, 06/2026, \"SRIA II QE 34 EQ 32/34 QI 31 Conjunto S\" (−15,84165, −47,97422, rumo 1): torre bege-acinzentada com sacadas de guarda-corpo de vidro; base de pilares com hall envidraçado e jardim com palmeiras",
-        "Ortofoto do GDF de 2021 (0,5 m, lida em 04/10/2026) com o contorno do cadastro sobreposto: cor da quadra 2653 (green)"
+        "Ortofoto do GDF de 2021 (0,5 m, lida em 04/10/2026) com o contorno do cadastro sobreposto: cor da quadra 2653 (green)",
+        "Google Maps (2026): quadra 2647 verde com linhas de tênis/vôlei (na ortofoto de 2021, na sombra); a 2653 é de futebol, verde-escura (lido em 04/10/2026)"
       ],
       "torres": {
         "cor": "#beb29d",
@@ -3648,6 +3840,10 @@
       "quadras": [
         {
           "objectid": 2653,
+          "cor": "green"
+        },
+        {
+          "objectid": 2647,
           "cor": "green"
         }
       ]
@@ -3716,14 +3912,21 @@
       "endereco": "Guará II QI 31, Lote 5",
       "ciu": "00152I3C0086",
       "fontes": [
-        "Google Street View, 05/2026, \"25 SRIA II QE 32 Conjunto U\" (−15,84126, −47,97625, rumo 23): torre branca com painéis laterais verde-acinzentados claros; base cinza de pilares com hall envidraçado"
+        "Google Street View, 05/2026, \"25 SRIA II QE 32 Conjunto U\" (−15,84126, −47,97625, rumo 23): torre branca com painéis laterais verde-acinzentados claros; base cinza de pilares com hall envidraçado",
+        "Google Maps (2026): quadra 2650 verde com círculos vermelhos (na ortofoto de 2021, contorno sobre faixa estreita na sombra) (lido em 04/10/2026)"
       ],
       "torres": {
         "cor": "#ecebe8",
         "cor_faixas": "#b8c8bb",
         "vidro": "escuro",
         "min_pavimentos": 2
-      }
+      },
+      "quadras": [
+        {
+          "objectid": 2650,
+          "cor": "green"
+        }
+      ]
     },
     {
       "nome": "Guará II QI 31 Lote 6 (Montreal Park Residence)",
@@ -3745,7 +3948,8 @@
       "ciu": "00152I3C0161",
       "fontes": [
         "Google Street View, 05/2026, \"9 SRIA II QE 32 Conjunto U\" (−15,84143, −47,97575, rumo 18): pastilha bege com prumadas de pastilha cinza-escura; térreo de pilares fechado por grade, cerca viva",
-        "Ortofoto do GDF de 2021 (0,5 m, lida em 04/10/2026) com o contorno do cadastro sobreposto: cor da quadra 3548 (green)"
+        "Ortofoto do GDF de 2021 (0,5 m, lida em 04/10/2026) com o contorno do cadastro sobreposto: cor da quadra 3548 (green)",
+        "Google Maps satélite (2026), zoom 20: parquinho de piso emborrachado em placas coloridas (vermelho, amarelo, azul, verde) junto à rua, a norte da quadra verde 3548; posição pela quadra 3548 (deslocamento −30, 0 px) (lido em 04/10/2026)"
       ],
       "torres": {
         "cor": "#cac0ae",
@@ -3757,6 +3961,31 @@
         {
           "objectid": 3548,
           "cor": "green"
+        }
+      ],
+      "lazer": [
+        {
+          "tipo": "parquinho",
+          "piso": "rubber",
+          "cor": "multicor",
+          "poligono": [
+            [
+              -47.9755138,
+              -15.8409565
+            ],
+            [
+              -47.9754159,
+              -15.8409513
+            ],
+            [
+              -47.9754132,
+              -15.8410643
+            ],
+            [
+              -47.9755098,
+              -15.8410682
+            ]
+          ]
         }
       ]
     },
@@ -3784,7 +4013,8 @@
       "ciu": "00152I3C0162",
       "fontes": [
         "Google Street View, 06/2026, \"9 SRIA II QE 32\" (−15,84156, −47,97522, rumo 9): paredes bege com frisos verde-água nas lajes e nas quinas; térreo em pilotis de pilares pretos atrás da grade, jardim de entrada",
-        "Ortofoto do GDF de 2021 (0,5 m, lida em 04/10/2026) com o contorno do cadastro sobreposto: cor da quadra 3547 (red)"
+        "Ortofoto do GDF de 2021 (0,5 m, lida em 04/10/2026) com o contorno do cadastro sobreposto: cor da quadra 3547 (red)",
+        "Google Maps (2026): quadra 3547 azul com faixa externa vermelha (na ortofoto de 2021, rosada) (lido em 04/10/2026)"
       ],
       "torres": {
         "cor": "#cfc4aa",
@@ -3796,7 +4026,7 @@
       "quadras": [
         {
           "objectid": 3547,
-          "cor": "red"
+          "cor": "blue"
         }
       ]
     },

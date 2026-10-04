@@ -3640,3 +3640,151 @@ e 199, mais 2 ignorados). Gerações completas v61 (ids estáveis) e v62
 mudar o piso de 36 quadras não mexeu em mais nada do bairro, o que antes
 dos ids estáveis não acontecia. Piscinas e quadras: 69 de 70 e 44 de 45,
 como no v60.
+
+## 75. Pendências do §73–§74; parquinhos e quadras dos condomínios pela imagem aérea
+
+### Piscinas em anel: a relação de lazer que nunca chegava ao gerador
+
+A piscina 2361 do Ilhas Maurício saía como grama. No cadastro, ela é um
+polígono **com furo**: um canal estreito de 27 m² em volta de uma ilha de
+jardim. No OSM, é a relação multipolígono 21268455. O despacho de relações
+(`data_processing.rs`) só mandava ao `leisure.rs` as de `leisure=park`, e o
+`generate_leisure_from_relation` só tratava parque, jardim, quadra e pista.
+Nenhuma piscina com furo era desenhada: são 3 no cadastro, e mais uma pista
+de corrida com o campo no meio no OSM (as 4 relações de lazer com furo do
+recorte).
+
+**Correção.** Toda relação com `leisure` vai para o `leisure.rs`, que
+aceita `swimming_pool` e preenche o anel externo **menos** os furos
+(`scanline_fill_complex`). Antes, o furo era ignorado e a ilha virava
+piscina, ou o campo virava pista. No recorte do Ilhas Maurício, piscinas de
+29 para 30 de 30. No caso da pista, a vista de cima não muda: o anel já saía
+pelo próprio way externo.
+
+### Envoltórias sem CIU: mais dois monólitos sobre quadras
+
+As quadras 3058 e 6447 (QI 25) ficavam sob o telhado de torres. A ortofoto
+mostra as duas **descobertas**, entre duas lâminas; a 3058 é uma quadra
+cor de areia. Por cima delas estavam as envoltórias 35245 e 35251 (8
+pavimentos, geometria aproximada), que não têm `ed_ciu` no cadastro. Sem
+o CIU, a envoltória nunca encontrava as projeções do próprio lote (`pv_ciu`
+00152I2B0795 e 0797, duas lâminas de 7 pavimentos cada) e ficava como um
+bloco maciço do tamanho do lote.
+
+**Correção** (`plan_projections`). Edificação sem `ed_ciu` (338 no Guará)
+recebe o CIU mais frequente entre as projeções que caem dentro dela. Sem
+projeção dentro, recebe o do lote que contém o seu centroide (159 caem num
+lote, e 51 desses lotes têm projeções). A primeira versão só usava o lote
+do centroide e errou a 35251: o centroide dela cai no lote do Cond.
+Sargento Wolf, mas as duas lâminas dentro dela são do lote 0797. No v63 a
+quadra 6447 continuava sob o bloco maciço; com as projeções decidindo, no
+v64 a torre real aparece e o chão em volta fica aberto (vista aérea antes e
+depois). Envoltórias substituídas: 368 (v62) → 391 (v63, lote do centroide)
+→ **394** (v64, projeções); edificações reduzidas ao térreo: 6.679 → 6.684.
+Testes: `envelope_without_ciu_takes_the_lot_ciu` e
+`envelope_without_ciu_follows_its_projections`.
+
+### A mureta da piscina e o `piso_flutuando`
+
+Entre v56 e v62, `piso_flutuando` subiu 92. Comparando as posições, 485
+colunas apareceram e 404 sumiram. Das novas, 169 são de concreto branco, e
+só 19 delas ficam ao lado de água: a mureta posta onde a laje acaba,
+pendurada no ar. As outras ~150 são telhados brancos que mudaram com a
+troca única de estilos dos ids estáveis (§74), sem defeito de geometria.
+
+**Correção.** Se um vizinho da célula de piscina não tem nada na cota da
+água nem embaixo dela, a laje acaba ali, e a **própria célula** vira a
+borda de concreto. A mureta só vai onde há apoio.
+
+### Parquinhos e quadras: levantamento pela imagem do Google Maps
+
+O OSM não tem nenhum parquinho, churrasqueira ou salão nos 270 lotes do
+registro (só as 69 piscinas e 3 quadras). O cadastro também não: 2
+telheiros nos lotes. A ortofoto de 0,5 m mostra quadras e piscinas, mas não
+brinquedos. A fonte foi a imagem de satélite do Google Maps (2026), mais
+nítida.
+
+**Método.**
+1. Print em zoom 20 (`@lat,lon,20z`), com 156.543 × cos(lat) / 2²⁰ ≈
+   0,144 m por pixel, conferido na barra de escala (10 m ≈ 68 px).
+2. O cadastro (lotes do registro, piscinas, quadras) é desenhado por cima
+   do print (`g_ov_all.py`), e o deslocamento da imagem é medido pelas
+   quadras e piscinas do próprio lote. Ficou entre −30 e −50 px em x e
+   0 a −15 px em y (4 a 7 m), variando de lote para lote.
+3. Os itens são marcados em pixels e convertidos para lon/lat com o
+   deslocamento local (`g_overlay.py --ll`).
+
+Cuidado: a imagem do Google não é ortorretificada nos prédios. As torres
+"deitam" sobre o miolo, e as quadras 6021 e 8610 do Mediterrâneo ficam sob
+o telhado inclinado da torre na imagem. Para elas, vale a ortofoto.
+
+**Resultado** (Guará II, QI 23 a 33, 13 condomínios alterados):
+
+| Condomínio | Achado |
+|---|---|
+| QI 23 Lote 9/11 (Belize) | parquinho de piso emborrachado azul-esverdeado com brinquedo e caixa de areia |
+| QI 23 Lote 3 (Milão) | a quadra 2585 do cadastro (marrom em 2021) é hoje um **parquinho** de piso cinza-escuro com escorregador; a quadra azul-clara com fundos laranja foi construída ao lado, sem feição no cadastro |
+| QI 23 Lote 8 (Monte Carlo) | quadra 3590 repintada: verde e azul com garrafões vermelhos |
+| QI 25 Lote 4 (Guará Master) | parquinho azul-esverdeado com brinquedo laranja ao longo da torre |
+| QI 27 Lote 1 (Via Blanc) | brinquedos pequenos junto à piscina (leitura incerta, anotada) |
+| QI 27 Lote 10 (Jornalistas) | a quadra verde 7931 é hoje terra vermelha com meio-fio: **saibro** |
+| QI 29 (Superquadra Atlântica) | parquinho com brinquedos vermelhos entre as torres |
+| QI 31 Lote 7 (Renato de Sá Jr.) | parquinho em **placas coloridas** junto à rua |
+| QI 31 Lote 9 (Rio Verde) | quadra 3547 azul com borda vermelha (rosada em 2021) |
+| QI 31 Lote 10 (Uruguaiana) | quadra 4740 azul (verde em 2021) e parquinho verde com brinquedos laranja |
+| QI 31 Lote 11 (Rio Negro) | quadra 3545 verde; uma segunda quadra, cinza com borda vermelha, sem feição no cadastro |
+| QI 31 Lotes 5 e 13 (Tapajós, Rio Branco) | quadras 2650 e 2647 verdes (na sombra em 2021) |
+
+Sem parquinho visível: Plaza, Monalisa, Aeronáutica, Guará Nobre, Resid.
+Park, Mediterrâneo, Garden, Via Verano, Jardins do Guará, Regional, Up
+Life, Vila Calábria e o miolo do Prime (piscinas, quadras e uma praça
+circular). Os parquinhos de casa e de quadra pública fora dos lotes não
+entram no registro.
+
+**Registro** (`condominios.rs`).
+- Item de lazer `quadra` (polígono, cor, esporte), para quadra construída
+  depois da restituição.
+- Campo `uso: "parquinho"` na quadra do cadastro (a feição vira
+  `leisure=playground` de piso emborrachado).
+- Cor `saibro` (terra batida, `surface=clay`).
+- Pisos de parquinho `teal` (concreto ciano) e `multicor` (placas de 2 × 2
+  com cor por hash da placa, estável entre gerações).
+- O teste `registry_court_colours_are_known` cobre as cores dos itens novos.
+
+**O parquinho no mundo** (`leisure.rs`). O sorteio de brinquedo por bloco
+do parquinho genérico (13 casos em 5.000) dava ~0,2 brinquedo num parquinho
+de condomínio de 40 m². O parquinho do registro ganha um conjunto no eixo do
+polígono (`parquinho_condominio`):
+- uma torre 2 × 2 com postes de ferro, plataforma amarela, cobertura
+  vermelha e escorregador;
+- quando há comprimento, um balanço de dois assentos em correntes.
+
+Como as quadras, o parquinho de condomínio dentro de uma planta construída
+vai para a laje descoberta, com o conjunto na cota dela.
+
+## Validação do §75
+
+`cargo fmt --check`; `clippy -D warnings` nos dois modos; `cargo test` (208
+e 201, mais 2 ignorados). Recortes do Ilhas Maurício e da pista de corrida;
+gerações completas v63 e v64.
+
+| | v62 | v64 |
+|---|---|---|
+| piscinas dos lotes do registro | 69 de 70 | **70 de 70** |
+| quadras dos lotes do registro | 44 de 45 | 44 de 45 (a que falta é a 2585, hoje parquinho, como registrado) |
+| envoltórias substituídas | 368 | 394 |
+| `buraco` | 1.487 | 1.487 |
+| `agua_flutuando` | 0 | 0 |
+| `piso_flutuando` | 231.817 | 231.882 |
+| `tronco_em_piso` | 84 | 84 |
+
+Entre v63 e v64 apareceram só 3 posições de `piso_flutuando`, todas no
+lote da 35251: são a travessa da trave da quadra 6447, agora desenhada a
+céu aberto (concreto branco 2 blocos acima do piso, entre os postes). O
+medidor também conta como "flutuante" a laje do térreo dos lotes cuja
+envoltória virou térreo mais projeções (miolo vazio sob a laje plana), o
+que explica a subida de v62 para v63. As cores das quadras com registro:
+32 de 38 com a cor majoritária; nas outras 6 a cor está presente, mas as
+linhas brancas de quadras pequenas ganham a contagem. Os 8 parquinhos do
+registro têm piso e conjunto (torre, escorregador e balanço) no mundo
+(`lazer_itens_check.py`).

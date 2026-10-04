@@ -1,5 +1,33 @@
 ATENÇÃO: aqui serão dispostos todos os changelogs, tudo o que foi mudado, por que, razão etc de forma extremamente documentada
 
+## 2026-10-04 — Piscinas em anel, envoltórias sem CIU, mureta na beira da laje; parquinhos e quadras dos condomínios
+
+Detalhes em `docs/QUALIDADE_GERACAO.md` (§75).
+
+1. **Piscinas em anel** (`data_processing.rs`, `leisure.rs`): toda relação
+   `leisure` vai para o `leisure.rs`; piscina multipolígono é desenhada com
+   o furo (`scanline_fill_complex`). As 3 piscinas com furo do cadastro (o
+   canal do Ilhas Maurício) não eram desenhadas. Piscinas dos lotes do
+   registro: 70 de 70.
+2. **Envoltórias sem `ed_ciu`** (`plan_projections`): o CIU vem das
+   projeções dentro da envoltória (o mais frequente) ou do lote que contém
+   o centroide. Mais envoltórias maciças trocadas pelas torres reais, entre
+   elas as duas da QI 25 que cobriam as quadras 3058 e 6447.
+3. **Mureta da piscina**: onde a laje acaba, a própria célula vira a borda
+   de concreto, em vez de uma mureta pendurada no vizinho sem apoio.
+4. **Levantamento pela imagem do Google Maps** (zoom 20, cadastro
+   sobreposto para medir o deslocamento): 8 parquinhos, 2 quadras novas sem
+   feição no cadastro, 1 quadra que virou parquinho (Milão), 1 de saibro
+   (Jornalistas) e 7 cores revistas pela imagem de 2026.
+5. **Registro**: item `quadra`, `uso: parquinho`, cor `saibro`, pisos
+   `teal` e `multicor`.
+6. **Parquinho de condomínio** (`parquinho_condominio`): torre com
+   plataforma, cobertura e escorregador, e balanço quando há comprimento,
+   na laje quando o parquinho está sobre o embasamento.
+7. **Testes novos**: `envelope_without_ciu_takes_the_lot_ciu`,
+   `envelope_without_ciu_follows_its_projections`, asserções de
+   parquinho/saibro e de cores dos itens de lazer.
+
 ## 2026-10-04 — Ids estáveis no GeoJSON; cor das quadras dos condomínios pela ortofoto
 
 Detalhes em `docs/QUALIDADE_GERACAO.md` (§74).

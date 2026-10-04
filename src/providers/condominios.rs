@@ -69,8 +69,8 @@ pub struct Condo {
     pub estacionamentos: Vec<Vec<[f64; 2]>>,
 }
 
-/// Item de lazer posicionado por observação: `parquinho` (polígono) ou
-/// `pergola` (centro e diâmetro).
+/// Item de lazer posicionado por observação: `parquinho` ou `quadra`
+/// (polígono), ou `pergola` (centro e diâmetro).
 #[derive(Debug, Deserialize)]
 pub struct Lazer {
     pub tipo: String,
@@ -85,13 +85,21 @@ pub struct Lazer {
     pub piso: Option<String>,
     #[serde(default)]
     pub cor: Option<String>,
+    /// Modalidade da `quadra` sem feição no cadastro (`multi`, `tennis`…).
+    #[serde(default)]
+    pub esporte: Option<String>,
 }
 
 #[derive(Debug, Deserialize)]
 pub struct Quadra {
     pub objectid: i64,
-    /// Cor do piso pintado (`red`, `green`, `blue`, `orange`).
+    /// Cor do piso pintado (`red`, `green`, `blue`, `light_blue`, `orange`,
+    /// `gray`), ou `saibro` (terra batida).
     pub cor: String,
+    /// `parquinho`: a feição do cadastro hoje é um parquinho (a quadra
+    /// virou parquinho depois da restituição), com piso emborrachado `cor`.
+    #[serde(default)]
+    pub uso: Option<String>,
 }
 
 /// Praça do lazer entre a piscina e a quadra do cadastro (posição
@@ -159,6 +167,20 @@ pub fn extra_areas(registry: &Registry) -> Vec<ExtraArea> {
                     if let Some(p) = &item.piso {
                         t.insert("surface".to_string(), p.clone());
                     }
+                    if let Some(c) = &item.cor {
+                        t.insert("surface:colour".to_string(), c.clone());
+                    }
+                    out.push((close(item.poligono.clone()), base(t)));
+                }
+                // Quadra construída depois da restituição do cadastro.
+                "quadra" if item.poligono.len() >= 3 => {
+                    let mut t = HashMap::new();
+                    t.insert("leisure".to_string(), "pitch".to_string());
+                    t.insert(
+                        "sport".to_string(),
+                        item.esporte.clone().unwrap_or_else(|| "multi".to_string()),
+                    );
+                    t.insert("surface".to_string(), "acrylic".to_string());
                     if let Some(c) = &item.cor {
                         t.insert("surface:colour".to_string(), c.clone());
                     }
@@ -335,8 +357,17 @@ pub fn apply(
                 tags.insert(CONDO_TAG.to_string(), condo.nome.clone());
             }
             if let Some(q) = condo.quadras.iter().find(|q| Some(q.objectid) == oid) {
-                tags.insert("surface".to_string(), "acrylic".to_string());
-                tags.insert("surface:colour".to_string(), q.cor.clone());
+                if q.uso.as_deref() == Some("parquinho") {
+                    tags.insert("leisure".to_string(), "playground".to_string());
+                    tags.remove("sport");
+                    tags.insert("surface".to_string(), "rubber".to_string());
+                    tags.insert("surface:colour".to_string(), q.cor.clone());
+                } else if q.cor == "saibro" {
+                    tags.insert("surface".to_string(), "clay".to_string());
+                } else {
+                    tags.insert("surface".to_string(), "acrylic".to_string());
+                    tags.insert("surface:colour".to_string(), q.cor.clone());
+                }
                 tags.insert(CONDO_TAG.to_string(), condo.nome.clone());
             }
             continue;
@@ -422,7 +453,15 @@ mod tests {
     /// (piso acrílico): um erro de digitação viraria o verde padrão calado.
     #[test]
     fn registry_court_colours_are_known() {
-        const CORES: [&str; 6] = ["red", "blue", "light_blue", "orange", "gray", "green"];
+        const CORES: [&str; 7] = [
+            "red",
+            "blue",
+            "light_blue",
+            "orange",
+            "gray",
+            "green",
+            "saibro",
+        ];
         let mut n = 0;
         for c in &registry().condominios {
             for q in &c.quadras {
@@ -431,6 +470,27 @@ mod tests {
             }
         }
         assert!(n >= 36, "quadras com cor: {n}");
+        // Itens de lazer: cor de quadra conhecida, piso de parquinho conhecido.
+        const PISOS: [&str; 7] = ["gray", "green", "blue", "red", "teal", "multicor", "grey"];
+        for c in &registry().condominios {
+            for it in &c.lazer {
+                match it.tipo.as_str() {
+                    "quadra" => assert!(
+                        CORES.contains(&it.cor.as_deref().unwrap_or("")),
+                        "{}: quadra {:?}",
+                        c.nome,
+                        it.cor
+                    ),
+                    "parquinho" => assert!(
+                        it.cor.as_deref().is_none_or(|k| PISOS.contains(&k)),
+                        "{}: parquinho {:?}",
+                        c.nome,
+                        it.cor
+                    ),
+                    _ => {}
+                }
+            }
+        }
     }
 
     /// Nenhuma cor de fachada do registro cai numa chave técnica de chão (o
@@ -597,7 +657,9 @@ mod tests {
               "torres": {"min_pavimentos": 10, "cor": "#dccab2", "cor_faixas": "#8c4b3b",
                          "varandas": {"guarda_corpo": "vidro", "a_cada": 2}},
               "lojas": [7], "portaria": {"telheiro": [9], "altura_m": 7.0},
-              "cerca_viva": [11], "quadras": [{"objectid": 13, "cor": "red"}]}]}"##,
+              "cerca_viva": [11], "quadras": [{"objectid": 13, "cor": "red"},
+                {"objectid": 14, "cor": "gray", "uso": "parquinho"},
+                {"objectid": 15, "cor": "saibro"}]}]}"##,
         )
         .unwrap();
         let run = |layer: &str, props: Value, floors: Option<i32>| {
@@ -644,6 +706,17 @@ mod tests {
             None,
         );
         assert!(lot_court.contains_key(CONDO_TAG));
+        // Quadra que virou parquinho; quadra de saibro.
+        let mut t = HashMap::new();
+        t.insert("leisure".to_string(), "pitch".to_string());
+        t.insert("sport".to_string(), "soccer".to_string());
+        apply(&r, "campos_quadras", &json!({"objectid": 14}), None, &mut t);
+        assert_eq!(t["leisure"], "playground");
+        assert!(!t.contains_key("sport"));
+        assert_eq!(t["surface"], "rubber");
+        assert_eq!(t["surface:colour"], "gray");
+        let clay = run("campos_quadras", json!({"objectid": 15}), None);
+        assert_eq!(clay["surface"], "clay");
         let far_pool = run("piscinas", json!({"pi_ciu": "Y", "objectid": 42}), None);
         assert!(!far_pool.contains_key(CONDO_TAG));
     }

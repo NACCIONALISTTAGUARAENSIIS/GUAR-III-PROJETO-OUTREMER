@@ -296,6 +296,8 @@ fn plan_projections(feature_array: &[Value], skip: &HashSet<usize>) -> Projectio
     }
     let mut parts_by_ciu: HashMap<&str, Vec<Part>> = HashMap::new();
     let mut buildings: HashMap<&str, Vec<Building>> = HashMap::new();
+    let mut sem_ciu: Vec<Building> = Vec::new();
+    let mut lotes: Vec<(&str, [f64; 4], Ring)> = Vec::new();
     for (i, feat) in feature_array.iter().enumerate() {
         if skip.contains(&i) {
             continue;
@@ -320,16 +322,66 @@ fn plan_projections(feature_array: &[Value], skip: &HashSet<usize>) -> Projectio
                 }
             }
             Some("edificacao") => {
-                if let Some(ciu) = str_prop(props, "ed_ciu") {
-                    buildings.entry(ciu).or_default().push(Building {
-                        idx: i,
-                        floors: int_prop(props, "ed_num_pav"),
-                        approximate: int_prop(props, "ed_geom_apr") == Some(1),
-                        rings: outer_rings_lonlat(feat),
-                    });
+                let b = Building {
+                    idx: i,
+                    floors: int_prop(props, "ed_num_pav"),
+                    approximate: int_prop(props, "ed_geom_apr") == Some(1),
+                    rings: outer_rings_lonlat(feat),
+                };
+                match str_prop(props, "ed_ciu") {
+                    Some(ciu) => buildings.entry(ciu).or_default().push(b),
+                    None => sem_ciu.push(b),
+                }
+            }
+            Some("lotes") => {
+                if let Some(ciu) = str_prop(props, "pu_ciu") {
+                    for r in outer_rings_lonlat(feat) {
+                        let (mut x0, mut y0, mut x1, mut y1) =
+                            (f64::MAX, f64::MAX, f64::MIN, f64::MIN);
+                        for &(x, y) in &r {
+                            x0 = x0.min(x);
+                            y0 = y0.min(y);
+                            x1 = x1.max(x);
+                            y1 = y1.max(y);
+                        }
+                        lotes.push((ciu, [x0, y0, x1, y1], r));
+                    }
                 }
             }
             _ => {}
+        }
+    }
+    // Edificação sem `ed_ciu` (338 no Guará): o CIU é o mais frequente entre
+    // as projeções que caem dentro dela; sem projeção dentro, o do lote que
+    // contém o centroide. Sem isso, a envoltória nunca encontrava as
+    // projeções do próprio lote e ficava maciça: 4 envoltórias de 2.600 a
+    // 4.200 m² (QI 25 e Guará I), duas delas por cima das quadras 3058 e
+    // 6447. O centroide sozinho errava a 35251 (cai no lote do Cond.
+    // Sargento Wolf; as projeções dentro dela são do lote 00152I2B0797) (§75).
+    let inside_b = |rings: &[Ring], (x, y): LonLat| rings.iter().any(|r| ring_contains(r, x, y));
+    for b in sem_ciu {
+        let mut votos: HashMap<&str, usize> = HashMap::new();
+        for (ciu, ps) in &parts_by_ciu {
+            let n = ps.iter().filter(|p| inside_b(&b.rings, p.centroid)).count();
+            if n > 0 {
+                *votos.entry(ciu).or_default() += n;
+            }
+        }
+        let pelo_voto = votos
+            .into_iter()
+            .max_by(|a, b| a.1.cmp(&b.1).then(b.0.cmp(a.0)))
+            .map(|(c, _)| c);
+        let pelo_lote = || {
+            let (x, y) = centroid(&b.rings)?;
+            lotes
+                .iter()
+                .find(|(_, [x0, y0, x1, y1], r)| {
+                    (*x0..=*x1).contains(&x) && (*y0..=*y1).contains(&y) && ring_contains(r, x, y)
+                })
+                .map(|&(ciu, _, _)| ciu)
+        };
+        if let Some(ciu) = pelo_voto.or_else(pelo_lote) {
+            buildings.entry(ciu).or_default().push(b);
         }
     }
     let inside = |rings: &[Ring], (x, y): LonLat| rings.iter().any(|r| ring_contains(r, x, y));
@@ -1886,6 +1938,64 @@ mod tests {
         assert_eq!(plan, vec![(0, 11), (0, 11), (11, 12), (0, 8)]);
         let (total, plan) = stack_plan(&[(1, 1), (2, 1)]);
         assert_eq!((total, plan), (3, vec![(0, 2), (2, 3)]), "sobrado + 1");
+    }
+
+    /// Envoltória sem `ed_ciu` (QI 25: 35245, 8 pavimentos, sobre a quadra
+    /// 3058): o CIU vem do lote que contém o centroide, e as projeções do lote
+    /// a substituem.
+    #[test]
+    fn envelope_without_ciu_takes_the_lot_ciu() {
+        let ring = |w: f64, s: f64, e: f64, n: f64| json!([[w, s], [e, s], [e, n], [w, n], [w, s]]);
+        let poly = |r: Value| json!({"type": "Polygon", "coordinates": [r]});
+        let fc = json!({"type": "FeatureCollection", "features": [
+            {"type": "Feature", "geometry": poly(ring(-47.9802, -15.8202, -47.9778, -15.8178)),
+             "properties": {"_gdf_layer": "lotes", "pu_ciu": "C"}},
+            {"type": "Feature", "geometry": poly(ring(-47.9800, -15.8200, -47.9780, -15.8180)),
+             "properties": {"_gdf_layer": "edificacao", "ed_geom_apr": 1, "ed_num_pav": 8}},
+            {"type": "Feature", "geometry": poly(ring(-47.9798, -15.8198, -47.9795, -15.8195)),
+             "properties": {"_gdf_layer": "pavimento", "pv_ciu": "C", "pv_pav": 1, "pv_proj": 7, "pv_fonte": 1}}
+        ]});
+        let path = std::env::temp_dir().join(format!("gj_semciu_{}.geojson", std::process::id()));
+        std::fs::write(&path, fc.to_string()).unwrap();
+        let provider = GeoJsonProvider::new(path.clone(), 1.33, 5, None);
+        let bbox = LLBBox::new(-15.8210, -47.9810, -15.8150, -47.9750).unwrap();
+        let features = provider.fetch_features(&bbox).unwrap();
+        let _ = std::fs::remove_file(&path);
+        assert!(
+            features
+                .iter()
+                .any(|f| f.attributes.contains_key(REPLACED_ENVELOPE_TAG)),
+            "a envoltória sem CIU vira fantasma"
+        );
+        assert!(features.iter().any(|f| {
+            f.attributes.get("gdf:geometria").map(String::as_str) == Some("pavimento")
+        }));
+    }
+
+    /// Envoltória sem `ed_ciu` cujo centroide cai num lote vizinho (QI 25:
+    /// 35251, no lote do Sargento Wolf, com as projeções do lote 0797): vale
+    /// o CIU das projeções dentro dela.
+    #[test]
+    fn envelope_without_ciu_follows_its_projections() {
+        let ring = |w: f64, s: f64, e: f64, n: f64| json!([[w, s], [e, s], [e, n], [w, n], [w, s]]);
+        let poly = |r: Value| json!({"type": "Polygon", "coordinates": [r]});
+        let fc = json!({"type": "FeatureCollection", "features": [
+            {"type": "Feature", "geometry": poly(ring(-47.9802, -15.8202, -47.9790, -15.8178)),
+             "properties": {"_gdf_layer": "lotes", "pu_ciu": "VIZINHO"}},
+            {"type": "Feature", "geometry": poly(ring(-47.9800, -15.8200, -47.9780, -15.8180)),
+             "properties": {"_gdf_layer": "edificacao", "ed_geom_apr": 1, "ed_num_pav": 8}},
+            {"type": "Feature", "geometry": poly(ring(-47.9786, -15.8198, -47.9783, -15.8195)),
+             "properties": {"_gdf_layer": "pavimento", "pv_ciu": "D", "pv_pav": 1, "pv_proj": 7, "pv_fonte": 1}}
+        ]});
+        let path = std::env::temp_dir().join(format!("gj_semciu2_{}.geojson", std::process::id()));
+        std::fs::write(&path, fc.to_string()).unwrap();
+        let provider = GeoJsonProvider::new(path.clone(), 1.33, 5, None);
+        let bbox = LLBBox::new(-15.8210, -47.9810, -15.8150, -47.9750).unwrap();
+        let features = provider.fetch_features(&bbox).unwrap();
+        let _ = std::fs::remove_file(&path);
+        assert!(features
+            .iter()
+            .any(|f| f.attributes.contains_key(REPLACED_ENVELOPE_TAG)));
     }
 
     /// Prime Residence Park Sul: torre de 9 + 1 + 1 ao lado de um embasamento

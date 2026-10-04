@@ -582,7 +582,10 @@ fn dispatch_element(
                     }
                 }
                 dispatched_modules.push("landmarks::terminal_rodoviario");
-            } else if rel.tags.get("leisure") == Some(&"park".to_string()) {
+            } else if rel.tags.contains_key("leisure") {
+                // Antes, só `leisure=park`: a pista de corrida com o campo no
+                // meio e as 3 piscinas em anel do cadastro (multipolígonos)
+                // não eram desenhadas (§75). `leisure.rs` filtra os tipos.
                 leisure::generate_leisure_from_relation(
                     editor,
                     rel,
