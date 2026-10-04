@@ -1,5 +1,25 @@
 ATENÇÃO: aqui serão dispostos todos os changelogs, tudo o que foi mudado, por que, razão etc de forma extremamente documentada
 
+## 2026-10-03 — Andar-tipo das torres do Guará II (núcleos com escada e dois elevadores)
+
+Detalhes em `docs/QUALIDADE_GERACAO.md` (§72).
+
+1. **Torres** (prédios do registro com mais de 5 cotas de laje): andar
+   desenhado no eixo da torre, com núcleos de escada, hall e **dois poços de
+   elevador** (630 kg, o caso documentado da QE 38), cada um servindo 4
+   apartamentos; torres com mais de 26 m de profundidade têm duas fileiras de
+   núcleos. O apartamento é o mesmo dos blocos, com um corredor de entrada a
+   partir do núcleo.
+2. **Projeção acima do térreo:** o primeiro andar da projeção (camada
+   "Pavimento") passa a ter apartamentos, e a escada e os elevadores descem
+   até o piso do térreo (`min_level_to_offset`, agora `pub(crate)`).
+3. **Fontes:** 72 anúncios das QIs 23–33 e da QE 38 (elevador em todas as
+   quadras; "2 elevadores, 8 pessoas/630 kg"; 48–104 m²) e as projeções do
+   cadastro. A divisão interna das torres não vem de planta (anotado).
+4. **Teste novo:** `towers_get_cores_with_two_lifts_and_documented_units`.
+5. **Correção:** o degrau da escada estava virado para o lado contrário ao
+   da subida.
+
 ## 2026-10-03 — Andar-tipo dos blocos do Guará I (sem elevador, 4 apartamentos por escada); 270 condomínios
 
 Detalhes em `docs/QUALIDADE_GERACAO.md` (complemento do §70 e §71).

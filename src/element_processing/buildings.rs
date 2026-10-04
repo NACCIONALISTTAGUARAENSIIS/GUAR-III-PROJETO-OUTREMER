@@ -1568,7 +1568,7 @@ fn height_meters_to_blocks(meters: f64) -> i32 {
 
 /// Deslocamento, em blocos, de uma parte que começa no pavimento `min_level`:
 /// o topo das `min_level` pavimentos de baixo.
-fn min_level_to_offset(min_level: i32) -> i32 {
+pub(crate) fn min_level_to_offset(min_level: i32) -> i32 {
     if min_level > 0 {
         floors_to_height(min_level)
     } else {

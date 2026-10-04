@@ -3298,3 +3298,81 @@ a mesma limitação dos blocos de 31 m apontada acima.
 `cargo fmt --check`; `clippy -D warnings` nos dois modos; `cargo test` (202 e
 195, mais 2 ignorados — o segundo é `imprime_planta`, a planta em texto para
 depuração). Recorte da QI 16/QI 20 e geração completa v54.
+
+## 72. Andar-tipo das torres do Guará II: núcleos com escada e dois elevadores
+
+**Fontes.** Mesma coleta do §71, agora nas QIs 23 a 33 e na QE 38 (91
+anúncios lidos, 72 de prédios dessas quadras; DFimóveis, 03/10/2026):
+
+| Dado | Amostra |
+|---|---|
+| elevador | presente em todas as quadras com menção: "prédio com elevador" (QI 23), "condomínio possui elevador" (QI 25 Lote 5/17, QI 27, QI 31), "elevadores" (QI 29, QI 33), "3 elevadores" (QI 31), e **"2 elevadores (capacidade: 8 pessoas / 630 kg) — 13 pavimentos"** (QE 38) |
+| unidades por andar | 8 num prédio de 10 andares (QE 48, quadra vizinha); 2 numa cobertura de 190 m² (QI 33) |
+| área útil | 48–104 m² (3 quartos: 59–98); mediana ≈ 70 |
+| contorno das torres | camada "Pavimento" do cadastro: torres antigas (QIs 23, 25, 27, 31; 8–9 pav.) com 46–60 × 30–40 m, contorno recortado em H, 1.100–1.850 m² por andar; lâminas novas (Via Blanc, Via Verano, Up Life, Jardins Life, Superquadra Atlântica; 11–16 pav.) com 18–22 m de profundidade e 25–61 m de comprimento, 500–730 m² por andar |
+
+A cabine de 630 kg (8 pessoas) da norma de elevadores tem 1,10 × 1,40 m;
+com folgas, o poço tem ~1,6 × 1,9 m, aqui arredondado para 2 blocos de
+largura.
+
+**Modelo** (`bloco_residencial.rs`, `PlantaTorre`). Torre é todo prédio do
+registro com mais de 5 cotas de laje. O andar é desenhado no eixo da torre,
+com núcleos de 6,8 × 4,6 m ao longo do comprimento — escada de um lance por
+andar, hall e **dois poços de elevador** com porta para o hall —, cada um
+servindo **4 apartamentos** (dois de cada lado, um de frente e um de fundos).
+O número de núcleos é o que dá ~92 m² brutos por apartamento (≈ 80 úteis), com
+um núcleo a cada 17 m no máximo; torres com mais de 26 m de profundidade têm
+duas fileiras de núcleos (uma em cada metade). O apartamento é o mesmo dos
+blocos (§71), com um corredor de entrada: a porta abre do núcleo para um
+corredor que leva à circulação, à cozinha e aos quartos. Os poços ficam
+vazios em toda a altura, atravessando as lajes.
+
+**A projeção começa acima do térreo.** As torres são a camada "Pavimento",
+que começa no 1º andar; o térreo é outro elemento (a base do lote). Antes, o
+primeiro andar da projeção era tratado como térreo, e a escada e os
+elevadores paravam no 1º andar. Agora o primeiro andar da projeção já tem
+apartamentos, e o núcleo desce até o piso do térreo por um pavimento extra,
+com a mesma conta de altura que `buildings.rs` usa para a base da projeção
+(`min_level_to_offset`, agora `pub(crate)`). No recorte da QI 23 (Resid.
+Monalisa), as portas de elevador ficam na cota −58, sobre o piso do térreo
+(−59), e em cada andar de −48 a −28.
+
+**Calibração** (área útil do modelo; nas torres em H a área real da
+projeção é menor que a do retângulo, por causa dos poços de luz):
+
+| Torre | Planta | Núcleos | Unid./andar | Útil (modelo) |
+|---|---|---|---|---|
+| Via Verano (lâmina) | 40,3 × 19,1 | 2 | 8 | 77 |
+| Up Life | 41,6 × 18,7 | 2 | 8 | 78 |
+| Superquadra Atlântica | 61,0 × 20,6 | 3 | 12 | 84 |
+| Via Blanc | 26,0 × 22,0 | 1 | 4 | 118 |
+| Resid. Monalisa (H) | 47,9 × 40,1 | 2 × 2 | 16 | 98 no retângulo; ≈ 65 pela área real (1.298 m²) |
+| Ed. Tocantins | 48,3 × 30,4 | 2 × 2 | 16 | 73 |
+
+As lâminas acertam a faixa dos anúncios (59–98 m² nos de 3 quartos) e as 8
+unidades por andar. A Via Blanc (uma torre curta de 26 m) sai com apartamento
+de 118 m², acima da faixa. Nas torres em H, um núcleo pode cair num poço de
+luz: no Monalisa, 3 dos 4 núcleos ficam dentro da planta.
+
+**Regressão pega no render.** Na reescrita para servir aos dois tipos, o
+filtro do térreo ("só o núcleo") passou a usar "posição sem cômodo", e as
+paredes internas dos apartamentos também não têm cômodo: no v55, o pilotis do
+Ed. Del Rey e o da QI 11 Bl A ganharam paredes brancas. O filtro voltou a ser
+pela posição (`Tipo::no_nucleo`), com asserção no teste; o v55 foi descartado
+e o mundo regenerado (v56).
+
+**O que não está documentado.** A posição real dos núcleos e a divisão
+interna de cada torre não vêm de planta: é o mesmo programa de apartamento
+dos blocos, distribuído por regra. Isso fica explícito no código e aqui.
+
+## Validação do §72
+
+`cargo fmt --check`; `clippy -D warnings` nos dois modos; `cargo test`, com o
+teste novo `towers_get_cores_with_two_lifts_and_documented_units` (lâmina com
+2 núcleos e 8 unidades, torre larga com duas fileiras, cômodos, 4 degraus,
+portas, poços e portas de elevador) e
+`every_unit_has_its_rooms_and_a_door_to_the_stair` conferindo que o bloco
+baixo não tem poço e que as paredes dos apartamentos não contam como núcleo.
+Recortes da QI 23 e geração completa v56. Defeitos do v56 iguais aos do v54 (`buraco` 1.496,
+`tronco_em_piso` 77, `piso_flutuando` 231.736). Testes: 203 e 196, mais 2
+ignorados.
