@@ -4237,3 +4237,115 @@ A8); gerações completas v71 e v72.
   do cadastro).
 - Defeitos do v72 iguais aos do v70 (`buraco` 1.477, `agua_flutuando` 0,
   `piso_flutuando` 231.873, `tronco_em_piso` 85).
+
+## 81. Cercas do tipo 5; palmeiras dos lotes sem grade; o Polo de Modas e a QE 40
+
+### O `cm_tipo` 5
+
+O §79 deixou o tipo 5 sem conferir (1.062 OUTROS, 797 METAL, 116
+MADEIRA). No Street View:
+- OUTROS 967693 (27 m, Setor de Mansões IAPI): uma **cerca viva** de ~3 m;
+- OUTROS 1065655 (15 m, QE 2): uma **sebe baixa** (~0,7 m) na frente de
+  uma casa;
+- METAL 1065404 (27 m, SOF Sul): **alambrado de arame**, com montante verde
+  no mato de um lote vago.
+
+Na ortofoto, numa amostra de 25 trechos de cada grupo, os de tipo 5 são os
+mais verdes (METAL 0,53 da linha sobre vegetação, OUTROS 0,35; o muro de
+concreto, 0,09). A amostra não separa sozinha a sebe da grade coberta de
+trepadeira, mas confirma a diferença.
+
+**Correção** (`geojson_provider.rs`): tipo 5 OUTROS vira `barrier=hedge`
+(cerca viva, 1,5 m); tipo 5 METAL vira alambrado (`chain_link`, 2 m). O
+alambrado não entra na cor da grade nem nas palmeiras dos condomínios
+(`grade_de_metal`). O tipo 1 METAL, trechos de 3 a 4 m, é o portão (QE 32,
+§79) e continua grade. O tipo 3 (82 trechos de concreto) continua muro,
+sem conferir.
+
+### Palmeiras dos lotes sem grade de frente
+
+No v72, 5 dos 38 condomínios com palmeiras observadas não tinham nenhuma.
+Na contagem por condomínio, eram 8 (QE 7 Bl L, QE 2 Bl B, QE 18 Bl I,
+Ilhas Maurício, Rio Negro, Plínio Cantanhede, Jardins Life, Belize): sem
+grade de metal traçada de frente para uma via e sem jardim do cadastro.
+Para esses, as palmeiras vão ao longo da divisa do lote que dá para uma via
+(ponto médio a até 20 m de um eixo), a cada 8 m. No lote-projeção (as
+edificações cobrem ≥ 80 % do lote: o bloco do Guará I) ficam 3 m para fora,
+na área verde; no lote de verdade (Guará II), 2 m para dentro.
+
+**O canteiro e a calçada.** O canteiro do §80 trocava o piso urbano por
+grama sob a palmeira. O mesmo andesito é a calçada, e uma palmeira de
+fallback poderia ir parar na calçada. O canteiro passou a exigir chão que
+não seja de via (`is_road_written_surface`). No v73 isso derrubou palmeiras
+que existiam (QELC QE 2 A8, B11, A10, Hapoma). Na QELC a calçada do
+cadastro é pintada até o prédio, então a faixa atrás da grade, que na foto
+é gramado, contava como via. A palmeira plantada **dentro da grade**
+(`pincelism:dentro_da_grade`) tem chão do lote por construção e faz o
+canteiro de qualquer forma. Só as de fallback respeitam a calçada.
+
+No v74, todos os condomínios com palmeiras observadas têm palmeiras,
+menos 3:
+- **QE 7 Bl L:** a divisa fica a 4,7 m do eixo da via, e os "3 m para
+  fora" caem na calçada ou no leito, onde a muda não pega.
+- **Jardins Life:** a faixa 2 m para dentro do lote é construída (pódio), e
+  a palmeira não nasce na planta de prédio.
+- **QE 2 Bl B:** nenhuma via a até 20 m da divisa.
+
+Ficam anotados, sem forçar posição.
+
+### O Polo de Modas e a QE 40: térreo de lojas
+
+**O tamanho do que falta.** Fora do registro há 920 edificações de 4 ou
+mais pavimentos (277 dentro). 482 estão em lotes de uso misto (`pn_uso`
+CSIIR 1, LUOS), e 435 delas na QE 40 e no Polo de Modas: prédios estreitos
+de 4 a 7 pavimentos, colados uns nos outros.
+
+**Amostra.** 14 prédios sorteados entre os 435. Para cada um, o ponto mais
+próximo do eixo da via e o rumo até o centroide da edificação, para que o
+prédio fique no centro do Street View. Dois foram descartados (copa de
+árvore na frente; pano de interior de loja). Dos 12 válidos, **10 têm lojas
+no térreo** (portas de enrolar, vitrines, letreiros), um tem entrada
+residencial (Rua 21 Lote 42) e um tem térreo gradeado de garagem (Rua 20
+Lote 16). Os vizinhos nas mesmas fotos seguem o padrão.
+
+**Regra do bairro** (`condominios::mixed_use_lots`). A edificação de 2 ou
+mais pavimentos em lote CSIIR da QE 40 ou do Polo de Modas ganha térreo de
+lojas (`pincelism:terreo_lojas`). É a mesma vitrine entre pilares, com
+testeira colorida, das lojas de rua (`buildings.rs`), agora em prédio de
+qualquer altura. Observação contrária no registro (`terreo_lojas: false`)
+prevalece.
+
+**Registro.** Os 12 prédios válidos e o da Rua 13 Lote 2 (o de pastilha
+azul-marinho da primeira foto, identificado na ortofoto pelo toldo de
+telha) entram no registro: cor da fachada, térreo de lojas ou não, e a
+fonte (pano, rumo, data). Mais dois vizinhos identificados nas mesmas fotos
+pela posição na tela (Rua 21, Lotes 46 e 38). Agora são 285 entradas. Ao entrarem, recebem
+também o andar-tipo de apartamentos e as janelas pela planta (§71, §77).
+A identificação pelo rumo ao centroide fica anotada em cada fonte. A
+ferramenta `quem_na_foto.py` (scratchpad) lista as edificações no quadro
+do Street View, com a posição na tela e a distância.
+
+**Verificação.** Recorte do Polo de Modas, da mesma vista da primeira foto
+(Rua 12, rumo 0): o prédio sai azul-marinho, com o térreo de vitrines e a
+testeira, como na foto. Antes ele era cinza, com o térreo igual aos
+pavimentos.
+
+## Validação do §81
+
+`cargo fmt --check`; `clippy -D warnings` nos dois modos; `cargo test` (212
+e 205, mais 2 ignorados). Recorte do Polo de Modas; gerações completas v73,
+v74 e v75 (v75 com o registro final, 285 entradas).
+
+| | v72 | v75 |
+|---|---|---|
+| piscinas / quadras dos lotes do registro | 70/70, 44/45 | 70/70, 44/45 |
+| condomínios com palmeiras observadas sem nenhuma palmeira | 5 | 3 (explicados acima) |
+| colunas de tronco de palmeira a até 20 m dos lotes | 216 | 265 (v74) |
+| `buraco` | 1.477 | 1.477 |
+| `agua_flutuando` | 0 | 0 |
+| `piso_flutuando` | 231.873 | 231.880 |
+| `tronco_em_piso` | 85 | 85 |
+
+Na vista do Street View da Rua 21 do Polo de Modas (rumo 270), o prédio
+escuro do Lote 42, de entrada residencial, fica entre os vizinhos com
+térreo de vitrines e testeiras coloridas, como na foto.

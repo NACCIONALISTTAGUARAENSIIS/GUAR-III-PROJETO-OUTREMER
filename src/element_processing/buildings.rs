@@ -1189,6 +1189,9 @@ struct BuildingConfig {
     /// cada coluna da parede externa, do cômodo que está atrás dela. Colunas
     /// fora do mapa são parede cega.
     janelas_planta: Option<HashMap<(i32, i32), Janela>>,
+    /// Térreo de lojas sob apartamentos (`pincelism:terreo_lojas`, §81): a
+    /// mesma vitrine e testeira das lojas de rua, em prédio de qualquer altura.
+    terreo_lojas: bool,
     /// Posição observada da faixa colorida em relação aos vãos da planta
     /// (`pincelism:faixas_em`, §78); `None` = faixa periódica.
     faixas_em: Option<FaixasEm>,
@@ -2695,7 +2698,9 @@ fn determine_wall_block_at_position(
     // acima da vitrine — a mesma paleta `VITRINE_COLORS` das galerias internas
     // dos shoppings, escolhida por prédio. Os andares de cima seguem a grade
     // comercial normal (uso misto: loja embaixo, escritório/apartamento em cima).
-    if config.category == BuildingCategory::Commercial && !config.is_tall_building {
+    if (config.category == BuildingCategory::Commercial && !config.is_tall_building)
+        || config.terreo_lojas
+    {
         let rel_h = h - config.start_y_offset;
         if (1..=3).contains(&rel_h) {
             let is_pier = s.rem_euclid(5) == 0;
@@ -3783,6 +3788,10 @@ pub fn generate_buildings(
             .is_some_and(|v| v == "sim"),
         ribbon_windows,
         janelas_planta,
+        terreo_lojas: element
+            .tags
+            .get(crate::providers::condominios::SHOP_GROUND_TAG)
+            .is_some_and(|v| v == "sim"),
         faixas_em: element
             .tags
             .get(crate::providers::condominios::BAND_MODE_TAG)

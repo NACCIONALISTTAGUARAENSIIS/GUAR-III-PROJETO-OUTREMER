@@ -15,6 +15,10 @@ use std::collections::HashMap;
 
 /// Cor das faixas verticais da fachada (`buildings.rs`).
 pub const BAND_COLOUR_TAG: &str = "pincelism:cor_faixas";
+/// Palmeira plantada dentro da grade do lote (`garden_palms`, §81).
+pub const INSIDE_RAILING_TAG: &str = "pincelism:dentro_da_grade";
+/// Térreo de lojas sob apartamentos (`torres.terreo_lojas`, §81).
+pub const SHOP_GROUND_TAG: &str = "pincelism:terreo_lojas";
 /// Posição da faixa em relação aos vãos (`vaos` | `cegas`), ver `Torres`.
 pub const BAND_MODE_TAG: &str = "pincelism:faixas_em";
 /// Cobertura de entrada desenhada como pórtico de concreto (`buildings.rs`).
@@ -174,6 +178,34 @@ const GRADIL_ALCANCE_M: f64 = 12.0;
 /// Célula (graus) do índice dos lotes.
 const GRADIL_CELULA: f64 = 0.0005;
 
+/// Grade de metal do cadastro (`cercas_muros`, `cm_mat` METAL), fora o
+/// alambrado de arame (`cm_tipo` 5, §81).
+fn grade_de_metal(p: &Value) -> bool {
+    p.get("_gdf_layer").and_then(Value::as_str) == Some("cercas_muros")
+        && p.get("cm_mat").and_then(Value::as_str) == Some("METAL")
+        && p.get("cm_tipo").and_then(Value::as_i64) != Some(5)
+}
+
+/// Lotes de uso misto (`pn_uso` CSIIR, LUOS) da QE 40 e do Polo de Modas: o
+/// térreo dos prédios é de lojas. Na amostra do Street View (12 prédios
+/// sorteados entre os 435 de 4+ pavimentos dessas quadras, 05/10/2026), 10
+/// têm lojas no térreo (§81).
+pub fn mixed_use_lots(features: &[Value]) -> std::collections::HashSet<&str> {
+    features
+        .iter()
+        .filter_map(|f| {
+            let p = f.get("properties")?;
+            if p.get("_gdf_layer")?.as_str()? != "lotes" {
+                return None;
+            }
+            let uso = p.get("pn_uso")?.as_str()?;
+            let end = p.get("pu_end_usual")?.as_str()?;
+            (uso.starts_with("CSIIR") && (end.contains("QE 40") || end.contains("POLO DE MODAS")))
+                .then_some(p.get("pu_ciu")?.as_str()?)
+        })
+        .collect()
+}
+
 /// Anéis `[lon, lat]` externos de uma feição GeoJSON (Polygon/MultiPolygon).
 fn aneis(f: &Value) -> Vec<Vec<[f64; 2]>> {
     let Some(g) = f.get("geometry") else {
@@ -282,9 +314,7 @@ pub fn railing_colours<'a>(registry: &'a Registry, features: &[Value]) -> HashMa
     let indice = IndiceLotes::de(features);
     for (i, f) in features.iter().enumerate() {
         let p = f.get("properties").unwrap_or(&Value::Null);
-        if p.get("_gdf_layer").and_then(Value::as_str) != Some("cercas_muros")
-            || p.get("cm_mat").and_then(Value::as_str) != Some("METAL")
-        {
+        if !grade_de_metal(p) {
             continue;
         }
         let pts: Vec<[f64; 2]> = f
@@ -356,6 +386,11 @@ fn distancia_linha_m(pts: &[[f64; 2]], x: f64, y: f64, kx: f64, ky: f64) -> f64 
     best
 }
 
+/// Palmeira de condomínio: posição `[lon, lat]`, nome do condomínio e se ela
+/// está dentro da grade do lote (então o chão é do lote, mesmo onde o
+/// pincel da calçada chegou até o prédio).
+pub type Palmeira<'a> = ([f64; 2], &'a str, bool);
+
 /// Palmeiras dos condomínios com palmeiras observadas
 /// (`palmeiras_no_jardim`, §80). As fontes as põem "na frente", junto da
 /// grade ("palmeiras e grade", "gradil e palmeiras na frente"); os jardins
@@ -366,7 +401,7 @@ fn distancia_linha_m(pts: &[[f64; 2]], x: f64, y: f64, kx: f64, ky: f64) -> f64 
 ///   15 m de um eixo de `arruamento`), a 2 m para dentro, uma a cada 8 m nos
 ///   trechos de pelo menos 6 m;
 /// - e nos jardins do cadastro do lote, no eixo comprido.
-pub fn garden_palms<'a>(registry: &'a Registry, features: &[Value]) -> Vec<([f64; 2], &'a str)> {
+pub fn garden_palms<'a>(registry: &'a Registry, features: &[Value]) -> Vec<Palmeira<'a>> {
     let com: HashMap<&str, &str> = registry
         .condominios
         .iter()
@@ -400,9 +435,7 @@ pub fn garden_palms<'a>(registry: &'a Registry, features: &[Value]) -> Vec<([f64
     }
     for f in features {
         let p = f.get("properties").unwrap_or(&Value::Null);
-        if p.get("_gdf_layer").and_then(Value::as_str) != Some("cercas_muros")
-            || p.get("cm_mat").and_then(Value::as_str) != Some("METAL")
-        {
+        if !grade_de_metal(p) {
             continue;
         }
         let pts = linha(f);
@@ -470,11 +503,86 @@ pub fn garden_palms<'a>(registry: &'a Registry, features: &[Value]) -> Vec<([f64
                     ux * t + nx * PALMEIRA_RECUO_M,
                     uy * t + ny * PALMEIRA_RECUO_M,
                 );
-                out.push(([w[0][0] + px / kx, w[0][1] + py / ky], *nome));
+                out.push(([w[0][0] + px / kx, w[0][1] + py / ky], *nome, true));
             }
         }
     }
-    out.extend(jardim_palms(&com, &indice, features));
+    out.extend(
+        jardim_palms(&com, &indice, features)
+            .into_iter()
+            .map(|(ll, n)| (ll, n, false)),
+    );
+    // Sem grade de frente nem jardim do cadastro: ao longo da divisa do lote
+    // que dá para uma via. No lote-projeção (Guará I) a palmeira fica 3 m
+    // para fora, na área verde do bloco; no lote de verdade (Guará II), 2 m
+    // para dentro.
+    let com_palmeira: std::collections::HashSet<&str> = out.iter().map(|(_, n, _)| *n).collect();
+    let mut area_construida: HashMap<&str, f64> = HashMap::new();
+    for f in features {
+        let p = f.get("properties").unwrap_or(&Value::Null);
+        if p.get("_gdf_layer").and_then(Value::as_str) != Some("edificacao") {
+            continue;
+        }
+        if let Some(ciu) = p.get("ed_ciu").and_then(Value::as_str) {
+            *area_construida.entry(ciu).or_default() +=
+                p.get("ed_area").and_then(Value::as_f64).unwrap_or(0.0);
+        }
+    }
+    for (ciu, r) in &indice.lotes {
+        let Some(ciu) = ciu else { continue };
+        let Some(nome) = com.get(ciu) else { continue };
+        if com_palmeira.contains(nome) || r.len() < 4 {
+            continue;
+        }
+        let n = r.len() as f64;
+        let (cx, cy) = (
+            r.iter().map(|q| q[0]).sum::<f64>() / n,
+            r.iter().map(|q| q[1]).sum::<f64>() / n,
+        );
+        let kx = 111_320.0 * cy.to_radians().cos();
+        let ky = 110_574.0;
+        let m: Vec<(f64, f64)> = r
+            .iter()
+            .map(|q| ((q[0] - cx) * kx, (q[1] - cy) * ky))
+            .collect();
+        let area_lote = m
+            .windows(2)
+            .map(|w| w[0].0 * w[1].1 - w[1].0 * w[0].1)
+            .sum::<f64>()
+            .abs()
+            / 2.0;
+        let projecao =
+            area_lote > 0.0 && area_construida.get(ciu).copied().unwrap_or(0.0) >= 0.8 * area_lote;
+        let recuo = if projecao { -3.0 } else { PALMEIRA_RECUO_M };
+        for w in r.windows(2) {
+            let (dx, dy) = ((w[1][0] - w[0][0]) * kx, (w[1][1] - w[0][1]) * ky);
+            let comp = dx.hypot(dy);
+            if comp < 6.0 {
+                continue;
+            }
+            let (mx, my) = ((w[0][0] + w[1][0]) / 2.0, (w[0][1] + w[1][1]) / 2.0);
+            let (gx, gy) = (IndiceLotes::celula(mx), IndiceLotes::celula(my));
+            let frente = (-1..=1)
+                .flat_map(|a| (-1..=1).map(move |b| (gx + a, gy + b)))
+                .filter_map(|c| vias.get(&c))
+                .flatten()
+                .any(|&k| distancia_linha_m(&linhas[k], mx, my, kx, ky) <= 20.0);
+            if !frente {
+                continue;
+            }
+            let (ux, uy) = (dx / comp, dy / comp);
+            let (ix, iy) = ((cx - w[0][0]) * kx, (cy - w[0][1]) * ky);
+            let sinal = if -uy * ix + ux * iy >= 0.0 { 1.0 } else { -1.0 };
+            let (nx, ny) = (-uy * sinal, ux * sinal);
+            let qtd = (comp / PALMEIRA_PASSO_M).floor().max(1.0) as usize;
+            let sobra = comp - (qtd - 1) as f64 * PALMEIRA_PASSO_M;
+            for k in 0..qtd {
+                let t = sobra / 2.0 + k as f64 * PALMEIRA_PASSO_M;
+                let (px, py) = (ux * t + nx * recuo, uy * t + ny * recuo);
+                out.push(([w[0][0] + px / kx, w[0][1] + py / ky], *nome, false));
+            }
+        }
+    }
     out
 }
 
@@ -761,6 +869,11 @@ pub struct Towers {
     /// Térreo aberto sobre pilares.
     #[serde(default)]
     pub pilotis: bool,
+    /// Térreo de lojas (vitrines e testeira) sob os pavimentos de
+    /// apartamentos: os prédios de uso misto do Polo de Modas e da QE 40
+    /// (§81). `false` observado anula a regra do bairro (`mixed_use_lots`).
+    #[serde(default)]
+    pub terreo_lojas: Option<bool>,
 }
 
 #[derive(Debug, Deserialize)]
@@ -895,6 +1008,10 @@ pub fn apply(
             // quando há projeções de andares em cima).
             if t.pilotis && layer == "edificacao" {
                 tags.insert(PILOTIS_TAG.to_string(), "sim".to_string());
+            }
+            if let (Some(lojas), "edificacao") = (t.terreo_lojas, layer) {
+                let v = if lojas { "sim" } else { "nao" };
+                tags.insert(SHOP_GROUND_TAG.to_string(), v.to_string());
             }
             // Pavimentos acima do térreo: da projeção, ou do cadastro da
             // edificação.
@@ -1057,7 +1174,7 @@ mod tests {
         ];
         let p = garden_palms(&r, &feats);
         assert_eq!(p.len(), 4, "32 m de jardim, uma a cada 8 m: {p:?}");
-        assert!(p.iter().all(|(ll, n)| *n == "P" && ll[0] < -47.9796));
+        assert!(p.iter().all(|(ll, n, _)| *n == "P" && ll[0] < -47.9796));
 
         // Grade da frente: 17 m de grade de metal a 4 m ao norte do lote, com
         // a via a 8 m dela → 2 palmeiras, 2 m para dentro (sul) da grade. A
@@ -1071,12 +1188,27 @@ mod tests {
         assert_eq!(p.len(), 2, "{p:?}");
         assert!(
             p.iter()
-                .all(|(ll, _)| ll[1] < -15.829664 && ll[1] > -15.8297),
+                .all(|(ll, _, grade)| *grade && ll[1] < -15.829664 && ll[1] > -15.8297),
             "{p:?}"
         );
         assert!(
-            garden_palms(&r, &[lote, grade]).is_empty(),
+            garden_palms(&r, &[lote.clone(), grade]).is_empty(),
             "sem via, não é a frente"
+        );
+
+        // Sem grade e sem jardim: lote-projeção (edificação cobre o lote) com
+        // a via a 10 m ao norte → palmeiras 3 m para fora, ao norte.
+        let ed = json!({"type": "Feature", "properties": {"_gdf_layer": "edificacao", "ed_ciu": "L1", "ed_area": 1000.0},
+            "geometry": {"type": "Polygon", "coordinates": [[[-47.98, -15.83], [-47.9797, -15.83],
+                [-47.9797, -15.8297], [-47.98, -15.8297], [-47.98, -15.83]]]}});
+        let via_n = json!({"type": "Feature", "properties": {"_gdf_layer": "arruamento"},
+            "geometry": {"type": "LineString", "coordinates": [[-47.9805, -15.82961], [-47.9792, -15.82961]]}});
+        let p = garden_palms(&r, &[lote, ed, via_n]);
+        assert!(!p.is_empty(), "palmeiras na frente do bloco");
+        assert!(
+            p.iter()
+                .all(|(ll, _, grade)| !*grade && ll[1] > -15.8297 && ll[1] < -15.82965),
+            "a 3 m para fora, do lado da via: {p:?}"
         );
     }
 

@@ -1125,18 +1125,31 @@ impl GeoJsonProvider {
                         .get("cm_mat")
                         .and_then(Value::as_str)
                         .unwrap_or("");
-                    match mat {
-                        "CONCRETO" | "ALVENARIA" | "METAL E CONCRETO" => {
+                    let tipo = properties.get("cm_tipo").and_then(Value::as_i64);
+                    match (tipo, mat) {
+                        // `cm_tipo` 5 é a cerca que não é grade nem muro (§81):
+                        // OUTROS é cerca viva (Street View: sebe de 3 m no Setor
+                        // de Mansões IAPI, sebe baixa na QE 2), METAL é alambrado
+                        // de arame (lote vago no SOF Sul).
+                        (Some(5), "OUTROS") => {
+                            tags.insert("barrier".to_string(), "hedge".to_string());
+                        }
+                        (Some(5), "METAL") => {
+                            tags.insert("barrier".to_string(), "fence".to_string());
+                            tags.insert("fence_type".to_string(), "chain_link".to_string());
+                            tags.insert("height".to_string(), "2.0".to_string());
+                        }
+                        (_, "CONCRETO" | "ALVENARIA" | "METAL E CONCRETO") => {
                             tags.insert("barrier".to_string(), "wall".to_string());
                             tags.insert("material".to_string(), "plaster".to_string());
                             tags.insert("height".to_string(), "2.0".to_string());
                             tags.insert(GDF_WALL_TAG.to_string(), "sim".to_string());
                         }
-                        "MADEIRA" => {
+                        (_, "MADEIRA") => {
                             tags.insert("barrier".to_string(), "fence".to_string());
                             tags.insert("fence_type".to_string(), "wood".to_string());
                         }
-                        "METAL" => {
+                        (_, "METAL") => {
                             tags.insert("barrier".to_string(), "fence".to_string());
                             tags.insert("fence_type".to_string(), "railing".to_string());
                         }
@@ -1453,6 +1466,7 @@ impl DataProvider for GeoJsonProvider {
         let road_widths = measured_road_widths(feature_array, &duplicates);
         let condos = crate::providers::condominios::registry();
         let railings = crate::providers::condominios::railing_colours(condos, feature_array);
+        let lojas_no_terreo = crate::providers::condominios::mixed_use_lots(feature_array);
         println!(
             "[INFO] Registro de condomínios: {} condomínio(s), {} fonte(s) documental(is), {} com posições observadas.",
             condos.condominios.len(),
@@ -1593,6 +1607,15 @@ impl DataProvider for GeoJsonProvider {
                     floors,
                     &mut tags,
                 );
+            }
+            // Térreo de lojas do bairro de uso misto (§81), salvo observação
+            // contrária no registro.
+            if layer == Some("edificacao")
+                && int_prop(properties, "ed_num_pav").unwrap_or(0) >= 2
+                && str_prop(properties, "ed_ciu").is_some_and(|c| lojas_no_terreo.contains(c))
+            {
+                tags.entry(crate::providers::condominios::SHOP_GROUND_TAG.to_string())
+                    .or_insert_with(|| "sim".to_string());
             }
             if let Some(cor) = railings.get(&feat_idx) {
                 tags.insert(
@@ -1823,11 +1846,12 @@ impl DataProvider for GeoJsonProvider {
         // e dos jardins dos condomínios com palmeiras observadas (§80).
         let palmeiras = crate::providers::condominios::praca_palms(condos, feature_array)
             .into_iter()
+            .map(|(ll, n)| (ll, n, false))
             .chain(crate::providers::condominios::garden_palms(
                 condos,
                 feature_array,
             ));
-        for (ll, name) in palmeiras {
+        for (ll, name, dentro_da_grade) in palmeiras {
             let id = next_id;
             next_id += 1;
             let mut is_completely_outside = true;
@@ -1844,6 +1868,12 @@ impl DataProvider for GeoJsonProvider {
                 tags.insert("source".to_string(), "GDF_GeoJSON".to_string());
                 tags.insert("natural".to_string(), "tree".to_string());
                 tags.insert("species".to_string(), "palmeira".to_string());
+                if dentro_da_grade {
+                    tags.insert(
+                        crate::providers::condominios::INSIDE_RAILING_TAG.to_string(),
+                        "sim".to_string(),
+                    );
+                }
                 tags.insert(
                     crate::providers::condominios::CONDO_TAG.to_string(),
                     name.to_string(),
@@ -2446,6 +2476,14 @@ mod tests {
         assert_eq!(grade.get("fence_type").map(String::as_str), Some("railing"));
         let madeira = t(json!({"_gdf_layer": "cercas_muros", "cm_tipo": 5, "cm_mat": "MADEIRA"}));
         assert_eq!(madeira.get("fence_type").map(String::as_str), Some("wood"));
+        // `cm_tipo` 5 (§81): OUTROS é cerca viva, METAL é alambrado.
+        let sebe = t(json!({"_gdf_layer": "cercas_muros", "cm_tipo": 5, "cm_mat": "OUTROS"}));
+        assert_eq!(sebe.get("barrier").map(String::as_str), Some("hedge"));
+        let arame = t(json!({"_gdf_layer": "cercas_muros", "cm_tipo": 5, "cm_mat": "METAL"}));
+        assert_eq!(
+            arame.get("fence_type").map(String::as_str),
+            Some("chain_link")
+        );
     }
 
     /// A camada de edificações continua gerando prédio mesmo sem pavimentos.

@@ -1,5 +1,22 @@
 ATENÇÃO: aqui serão dispostos todos os changelogs, tudo o que foi mudado, por que, razão etc de forma extremamente documentada
 
+## 2026-10-06 — Cerca viva e alambrado do cadastro; palmeiras dos lotes sem grade; térreo de lojas no Polo de Modas e na QE 40
+
+Detalhes em `docs/QUALIDADE_GERACAO.md` (§81).
+
+1. **`cm_tipo` 5** (conferido no Street View): OUTROS → cerca viva; METAL →
+   alambrado de arame (fora da cor das grades e das palmeiras).
+2. **Palmeiras**: lote sem grade de frente nem jardim → ao longo da divisa
+   que dá para a via (3 m para fora no lote-projeção, 2 m para dentro no
+   lote de verdade). Canteiro não vai para a calçada, salvo a palmeira
+   plantada dentro da grade.
+3. **Polo de Modas e QE 40**: amostra de 12 prédios (10 com lojas no
+   térreo); regra do bairro dá térreo de lojas aos prédios de uso misto
+   (CSIIR); 15 prédios observados entram no registro (285 entradas), com cor
+   e térreo.
+4. **Testes**: tipo 5 em `translate_attributes`; fallback e "dentro da
+   grade" em `garden_palms_follow_the_lot_gardens`.
+
 ## 2026-10-05 — Palmeiras: a que virava acácia; palmeiras na frente de 28 condomínios
 
 Detalhes em `docs/QUALIDADE_GERACAO.md` (§80).

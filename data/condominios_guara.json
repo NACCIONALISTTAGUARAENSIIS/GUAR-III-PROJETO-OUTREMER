@@ -4953,6 +4953,201 @@
         "vidro": "escuro",
         "min_pavimentos": 2
       }
+    },
+    {
+      "nome": "Guará II Polo de Modas Rua 13 Lote 2 (QE 40)",
+      "endereco": "Polo de Modas Rua 13 Lote 2 (QE 40)",
+      "ciu": "00152I6A0586",
+      "fontes": [
+        "Google Street View, \"22 Sria II Pólo de Moda Rua 12\" (−15,84879, −47,97787, rumos 0 e 80), 05/2026: prédio de 6 pavimentos revestido de pastilha azul-marinho com molduras brancas nas janelas; térreo de lojas sob toldo de telha cerâmica, muro com grafite (lido em 05/10/2026; prédio identificado pelo rumo do pano ao centroide da edificação do cadastro, §81)"
+      ],
+      "torres": {
+        "min_pavimentos": 2,
+        "cor": "#2c3e73",
+        "terreo_lojas": true
+      }
+    },
+    {
+      "nome": "Guará II QE 40 CJ J Lote 17",
+      "endereco": "QE 40 CJ J Lote 17",
+      "ciu": "00152I5A0102",
+      "fontes": [
+        "Google Street View, \"24 Sria II Qe 40 Conjunto J M\" (−15,84478, −47,98487, rumo 333), 02/2023: prédio branco-acinzentado com sacadas de gradil branco; térreo de lojas (lido em 05/10/2026; prédio identificado pelo rumo do pano ao centroide da edificação do cadastro, §81)"
+      ],
+      "torres": {
+        "min_pavimentos": 2,
+        "cor": "#dcdcd8",
+        "terreo_lojas": true
+      }
+    },
+    {
+      "nome": "Guará II Polo de Modas Rua 21 Lote 42 (QE 40)",
+      "endereco": "Polo de Modas Rua 21 Lote 42 (QE 40)",
+      "ciu": "00152I6C0146",
+      "fontes": [
+        "Google Street View, \"42 Sria II Pólo de Moda Rua 21\" (−15,85155, −47,97548, rumo 270), 05/2026: prédio cinza-azulado escuro de 7 pavimentos; térreo de entrada residencial (sem loja), entre vizinhos com lojas (lido em 05/10/2026; prédio identificado pelo rumo do pano ao centroide da edificação do cadastro, §81)"
+      ],
+      "torres": {
+        "min_pavimentos": 2,
+        "cor": "#4d5a6b",
+        "terreo_lojas": false
+      }
+    },
+    {
+      "nome": "Guará II QE 40 CJ Q Lote 3",
+      "endereco": "QE 40 CJ Q Lote 3",
+      "ciu": "00152I5B0382",
+      "fontes": [
+        "Google Street View, \"3 Sria II Qe 40 Conjunto P Q\" (−15,84476, −47,98240, rumo 224), 02/2023: prédio branco e cinza de 5 pavimentos; térreo de lojas com portas de enrolar (lido em 05/10/2026; prédio identificado pelo rumo do pano ao centroide da edificação do cadastro, §81)"
+      ],
+      "torres": {
+        "min_pavimentos": 2,
+        "cor": "#e0e0dc",
+        "terreo_lojas": true
+      }
+    },
+    {
+      "nome": "Guará II QE 40 CJ M Lote 16",
+      "endereco": "QE 40 CJ M Lote 16",
+      "ciu": "00152I5A0110",
+      "fontes": [
+        "Google Street View, \"24 Sria II Qe 40 Conjunto J M\" (−15,84492, −47,98523, rumo 166), 02/2023: prédio de esquina salmão com sacadas de gradil em arco; térreo de loja (adega) de fachada vermelha (lido em 05/10/2026; prédio identificado pelo rumo do pano ao centroide da edificação do cadastro, §81)"
+      ],
+      "torres": {
+        "min_pavimentos": 2,
+        "cor": "#e4a68a",
+        "terreo_lojas": true
+      }
+    },
+    {
+      "nome": "Guará II QE 40 CJ E Lote 14",
+      "endereco": "QE 40 CJ E Lote 14",
+      "ciu": "00152I2C0147",
+      "fontes": [
+        "Google Street View, Street View (−15,84261, −47,98566, rumo 76), 2024: prédio branco-gelo envelhecido com sacadas; térreo com portas de enrolar cinza (lido em 05/10/2026; prédio identificado pelo rumo do pano ao centroide da edificação do cadastro, §81)"
+      ],
+      "torres": {
+        "min_pavimentos": 2,
+        "cor": "#cfcac0",
+        "terreo_lojas": true
+      }
+    },
+    {
+      "nome": "Guará II Polo de Modas Rua 21 Lote 40 (QE 40)",
+      "endereco": "Polo de Modas Rua 21 Lote 40 (QE 40)",
+      "ciu": "00152I6C0311",
+      "fontes": [
+        "Google Street View, \"40 Sria II Pólo de Moda Rua 21\" (−15,85146, −47,97548, rumo 270), 05/2026: prédio de pedra bege e cinza; térreo com loja (lido em 05/10/2026; prédio identificado pelo rumo do pano ao centroide da edificação do cadastro, §81)"
+      ],
+      "torres": {
+        "min_pavimentos": 2,
+        "cor": "#bdb3a2",
+        "terreo_lojas": true
+      }
+    },
+    {
+      "nome": "Guará II Polo de Modas Rua 18 Lote 17 (QE 40)",
+      "endereco": "Polo de Modas Rua 18 Lote 17 (QE 40)",
+      "ciu": "00152I6C0232",
+      "fontes": [
+        "Google Street View, \"1 R. 18 (Pólo de Modas)\" (−15,84958, −47,97656, rumo 6), 05/2026: prédio ocre-bege; térreo de lojas com portas de enrolar (lido em 05/10/2026; prédio identificado pelo rumo do pano ao centroide da edificação do cadastro, §81)"
+      ],
+      "torres": {
+        "min_pavimentos": 2,
+        "cor": "#c9a97a",
+        "terreo_lojas": true
+      }
+    },
+    {
+      "nome": "Guará II Polo de Modas Rua 20 Lote 16 (QE 40)",
+      "endereco": "Polo de Modas Rua 20 Lote 16 (QE 40)",
+      "ciu": "00152I6C0166",
+      "fontes": [
+        "Google Street View, \"5 Sria II Pólo de Moda Rua 17\" (−15,85032, −47,97701, rumo 98), 05/2026: prédio verde-claro de 5 pavimentos; térreo gradeado (pilotis/garagem), sem loja (lido em 05/10/2026; prédio identificado pelo rumo do pano ao centroide da edificação do cadastro, §81)"
+      ],
+      "torres": {
+        "min_pavimentos": 2,
+        "cor": "#c8d89a",
+        "terreo_lojas": false
+      }
+    },
+    {
+      "nome": "Guará II Polo de Modas Rua 21 Lote 24 (QE 40)",
+      "endereco": "Polo de Modas Rua 21 Lote 24 (QE 40)",
+      "ciu": "00152I6C0052",
+      "fontes": [
+        "Google Street View, \"27 R. 20\" (−15,85025, −47,97572, rumo 5), 05/2026: prédio creme de 7 pavimentos com sacadas; térreo revestido de granito cinza com vitrines (lido em 05/10/2026; prédio identificado pelo rumo do pano ao centroide da edificação do cadastro, §81)"
+      ],
+      "torres": {
+        "min_pavimentos": 2,
+        "cor": "#e9e4d8",
+        "terreo_lojas": true
+      }
+    },
+    {
+      "nome": "Guará II QE 40 CJ H Lote 3",
+      "endereco": "QE 40 CJ H Lote 3",
+      "ciu": "00152I2D0607",
+      "fontes": [
+        "Google Street View, \"3 Sria II Qe 40 Conjunto H\" (−15,84334, −47,98265, rumo 243), 06/2024: térreo de loja de calçados (letreiro azul); pavimentos de cima claros (lido em 05/10/2026; prédio identificado pelo rumo do pano ao centroide da edificação do cadastro, §81)"
+      ],
+      "torres": {
+        "min_pavimentos": 2,
+        "cor": "#d9d1c0",
+        "terreo_lojas": true
+      }
+    },
+    {
+      "nome": "Guará II QE 40 CJ R Lote 23",
+      "endereco": "QE 40 CJ R Lote 23",
+      "ciu": "00152I5B0233",
+      "fontes": [
+        "Google Street View, \"22 Sria II Qe 40 Conjunto R\" (−15,84569, −47,98315, rumo 37), 06/2024: prédio de pastilha azul com sacadas de gradil branco; térreo de loja (lido em 05/10/2026; prédio identificado pelo rumo do pano ao centroide da edificação do cadastro, §81)"
+      ],
+      "torres": {
+        "min_pavimentos": 2,
+        "cor": "#3e5a8a",
+        "terreo_lojas": true
+      }
+    },
+    {
+      "nome": "Guará II QE 40 CJ Q Lote 15",
+      "endereco": "QE 40 CJ Q Lote 15",
+      "ciu": "00152I5B0211",
+      "fontes": [
+        "Google Street View, \"12 Sria II Qe 40 Conjunto R\" (−15,84560, −47,98224, rumo 38), 06/2024: prédio estreito branco-acinzentado com sacadas; térreo com portas de enrolar cinza (lido em 05/10/2026; prédio identificado pelo rumo do pano ao centroide da edificação do cadastro, §81)"
+      ],
+      "torres": {
+        "min_pavimentos": 2,
+        "cor": "#d8d8d4",
+        "terreo_lojas": true
+      }
+    },
+    {
+      "nome": "Guará II Polo de Modas Rua 21 Lote 46 (QE 40)",
+      "endereco": "Polo de Modas Rua 21 Lote 46 (QE 40)",
+      "ciu": "00152I6C0144",
+      "fontes": [
+        "Google Street View, \"42 Sria II Pólo de Moda Rua 21\" (−15,85155, −47,97548, rumo 270, à esquerda), 05/2026: torre ocre de 8 pavimentos com janelas de vidro escuro; térreo de lojas (restaurante e loja de fachada laranja) (lido em 05/10/2026; prédio identificado pela posição na tela, quem_na_foto.py, §81)"
+      ],
+      "torres": {
+        "min_pavimentos": 2,
+        "cor": "#d6b07a",
+        "terreo_lojas": true
+      }
+    },
+    {
+      "nome": "Guará II Polo de Modas Rua 21 Lote 38 (QE 40)",
+      "endereco": "Polo de Modas Rua 21 Lote 38 (QE 40)",
+      "ciu": "00152I6C0147",
+      "fontes": [
+        "Google Street View, \"40 Sria II Pólo de Moda Rua 21\" (−15,85146, −47,97548, rumo 270, à direita), 05/2026: prédio branco de 4 pavimentos com floreiras vermelhas nas sacadas; térreo de loja com letreiro azul (lido em 05/10/2026; prédio identificado pela posição na tela, quem_na_foto.py, §81)"
+      ],
+      "torres": {
+        "min_pavimentos": 2,
+        "cor": "#ebe8e2",
+        "terreo_lojas": true
+      }
     }
   ]
 }

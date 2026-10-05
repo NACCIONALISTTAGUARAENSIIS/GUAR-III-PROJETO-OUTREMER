@@ -315,9 +315,17 @@ pub fn generate_natural(
                 // §80) sobre o piso urbano do lote: o lote é gramado ali (nas
                 // fotos, gramado entre a grade e o bloco), e a muda ganha o seu
                 // canteiro em vez de ser recusada.
+                // Calçada escrita por via não vira canteiro (o mesmo andesito),
+                // salvo a palmeira plantada dentro da grade do lote: ali o chão
+                // é do lote, mesmo onde o pincel da calçada chegou até o prédio
+                // (QELC, §81).
+                let dentro_da_grade = element
+                    .tags()
+                    .contains_key(crate::providers::condominios::INSIDE_RAILING_TAG);
                 if element
                     .tags()
                     .contains_key(crate::providers::condominios::CONDO_TAG)
+                    && (dentro_da_grade || !editor.is_road_written_surface(x, z))
                     && editor.check_for_block_absolute(
                         x,
                         ground_y,
