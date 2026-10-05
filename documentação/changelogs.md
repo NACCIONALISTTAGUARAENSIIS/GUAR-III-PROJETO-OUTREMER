@@ -1,5 +1,28 @@
 ATENÇÃO: aqui serão dispostos todos os changelogs, tudo o que foi mudado, por que, razão etc de forma extremamente documentada
 
+## 2026-10-05 — Janelas pela planta; pérgola no pódio; espelhos d'água; parquinhos do Living e do Ilhas Maurício
+
+Detalhes em `docs/QUALIDADE_GERACAO.md` (§77).
+
+1. **Janelas pela planta** (`bloco_residencial::janela_da_fachada`,
+   `buildings.rs`): nos prédios de apartamentos do registro, cada coluna da
+   parede externa recebe o vão do cômodo que está atrás dela (sala larga,
+   quarto e cozinha médios, serviço e escada estreitos, banheiro com
+   basculante alto, circulação e empena do bloco cegas), centrado na frente
+   do cômodo. Antes, um vão de 3 × 2 a cada 6 blocos em todo prédio.
+2. **Faixa de cor nas prumadas**: com planta, a cor `cor_faixas` vai para a
+   coluna dos vãos (varandas empilhadas), e não a um período fixo. Ponta da
+   torre do Guará Master: colunas vermelhas recuadas entre panos brancos,
+   como no Street View.
+3. **Pérgola no pódio** (`leisure=pergola`): cota tirada uma vez no centro,
+   na laje do pódio (Resid. Essencial).
+4. **Espelho d'água** (`natural=water` + `water=reflecting_pool`): lâmina de
+   água com cerca viva; dois no Living Superquadras.
+5. **Parquinhos**: Living (27 × 14 m, zoom 21) e um segundo no Ilhas
+   Maurício; o "parquinho" da Via Blanc era a piscina na sombra (retirado).
+6. **Comparação com o Street View**: o `90y` da URL é o campo de visão
+   vertical (129° na horizontal numa tela 1366 × 647).
+
 ## 2026-10-05 — Piso urbano sob o lazer de condomínio; SGCV e SMAS; solários com guarda-sóis
 
 Detalhes em `docs/QUALIDADE_GERACAO.md` (§76).

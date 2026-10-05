@@ -360,6 +360,11 @@ fn dispatch_element(
             } else if way.tags.contains_key("landuse") {
                 landuse::generate_landuse(editor, way, args, flood_fill_cache, building_footprints);
                 dispatched_modules.push("landuse");
+            } else if way.tags.get("water").map(String::as_str) == Some("reflecting_pool") {
+                // Espelho d'água de condomínio (registro, §77): o `natural.rs`
+                // não pinta água sobre o piso urbano do lote.
+                leisure::generate_espelho_dagua(editor, way, args, flood_fill_cache);
+                dispatched_modules.push("leisure::espelho_dagua");
             } else if way.tags.contains_key("natural") {
                 natural::generate_natural(
                     editor,

@@ -2,6 +2,7 @@ use crate::args::Args;
 use crate::block_definitions::*;
 use crate::bresenham::bresenham_line;
 use crate::clipping::clip_way_to_bbox;
+use crate::element_processing::subprocessor::bloco_residencial::{self, Janela};
 use crate::element_processing::subprocessor::buildings_interior::VITRINE_COLORS;
 // 🚨 BESM-6: Importações de cores e spatial_seed corrigidas
 use crate::colors::{
@@ -1184,6 +1185,13 @@ struct BuildingConfig {
     /// Janela em faixa contínua por pavimento com peitoril de parede
     /// (`pincelism:janelas=faixa`).
     ribbon_windows: bool,
+    /// Janelas pela planta (prédio de apartamentos do registro, §77): o vão de
+    /// cada coluna da parede externa, do cômodo que está atrás dela. Colunas
+    /// fora do mapa são parede cega.
+    janelas_planta: Option<HashMap<(i32, i32), Janela>>,
+    /// A planta vale também no térreo (torre que começa acima do térreo); no
+    /// bloco baixo o térreo segue o padrão anterior (pilotis, portaria).
+    planta_no_terreo: bool,
 }
 
 /// Espaçamento (blocos, ao longo da parede) dos pilares do pilotis (~4,5 m).
@@ -2529,6 +2537,58 @@ fn is_window_row(config: &BuildingConfig, h: i32) -> bool {
     wall_row(config, h) >= 2
 }
 
+/// Parede com as janelas da planta (§77): laje e peitoril de parede; o vão
+/// nas fiadas de janela (o basculante do banheiro só na de cima). No térreo
+/// do bloco baixo, o padrão regular de antes.
+fn janela_pela_planta(
+    config: &BuildingConfig,
+    mapa: &HashMap<(i32, i32), Janela>,
+    bx: i32,
+    h: i32,
+    bz: i32,
+    s: i32,
+) -> Block {
+    let rel = h - config.start_y_offset;
+    let extra = ground_floor_extra(config.building_height);
+    let terreo = rel < extra + FLOOR_PITCH_BLOCKS;
+    let row = wall_row(config, h);
+    if terreo && !config.planta_no_terreo {
+        return if is_window_row(config, h) && s.rem_euclid(6) < 3 {
+            config.window_block
+        } else {
+            config.wall_block
+        };
+    }
+    // Prumada do vão na cor da faixa observada (`cor_faixas`): na ponta da
+    // torre do Guará Master (Street View, 06/2024), as varandas empilhadas
+    // são colunas vermelhas recuadas com as janelas dentro, entre panos
+    // brancos cegos. A coluna do vão e a vizinha de cada lado, do 1º
+    // pavimento ao topo, laje incluída.
+    let na_prumada = || {
+        [(0, 0), (1, 0), (-1, 0), (0, 1), (0, -1)]
+            .iter()
+            .any(|&(dx, dz)| mapa.contains_key(&(bx + dx, bz + dz)))
+    };
+    let parede = match config.band_block {
+        Some(band) if na_prumada() => band,
+        _ => config.wall_block,
+    };
+    if is_slab_row(config, h) && config.use_accent_lines && parede == config.wall_block {
+        return config.accent_block;
+    }
+    let topo = if terreo {
+        extra + FLOOR_PITCH_BLOCKS - 1
+    } else {
+        FLOOR_PITCH_BLOCKS - 1
+    };
+    match mapa.get(&(bx, bz)) {
+        Some(Janela::Alta) if row == topo => config.window_block,
+        Some(Janela::Alta) | None => parede,
+        Some(_) if is_window_row(config, h) => config.window_block,
+        Some(_) => parede,
+    }
+}
+
 /// Fileira de laje (faixa entre pavimentos, peitoril externo, sacada).
 fn is_slab_row(config: &BuildingConfig, h: i32) -> bool {
     h > config.start_y_offset + 1 && wall_row(config, h) == 0
@@ -2586,7 +2646,10 @@ fn determine_wall_block_at_position(
 
     // Faixa vertical observada (registro de condomínios): do térreo ao topo,
     // por cima de janela e laje.
-    if let Some(band) = config.band_block {
+    // Com as janelas pela planta (§77), a cor da faixa vai para as prumadas
+    // dos vãos (`janela_pela_planta`), e não a um período fixo.
+    let faixa_periodica = config.janelas_planta.is_none() || config.ribbon_windows;
+    if let (true, Some(band)) = (faixa_periodica, config.band_block) {
         if h > config.start_y_offset && s.rem_euclid(FACADE_BAND_PERIOD) == FACADE_BAND_PHASE {
             return band;
         }
@@ -2638,7 +2701,9 @@ fn determine_wall_block_at_position(
 
     let above_floor = h > config.start_y_offset + 1;
 
-    let base_block = if config.ribbon_windows {
+    let base_block = if let (false, Some(mapa)) = (config.ribbon_windows, &config.janelas_planta) {
+        janela_pela_planta(config, mapa, bx, h, bz, s)
+    } else if config.ribbon_windows {
         // Janela em faixa de prédio residencial (registro de condomínios):
         // laje na cor da laje, peitoril de parede e a faixa de vidro de
         // ponta a ponta — no bloco da QI 16 (Street View, 06/2024), peitoril
@@ -3630,6 +3695,30 @@ pub fn generate_buildings(
         .tags
         .get(crate::providers::condominios::WINDOWS_TAG)
         .is_some_and(|v| v == "faixa");
+    // Janelas pela planta: prédio de apartamentos do registro de condomínios,
+    // com o mesmo andar-tipo do interior (`bloco_residencial`, §71–§72, §77).
+    let planta = (element
+        .tags
+        .contains_key(crate::providers::condominios::CONDO_TAG)
+        && element.tags.get("building").map(String::as_str) != Some("retail"))
+    .then(|| {
+        let cotas = calculate_floor_levels(start_y_offset, building_height).len();
+        bloco_residencial::tipo_do_elemento(element, cotas)
+    })
+    .flatten();
+    let planta_no_terreo =
+        min_level > 0 || matches!(planta, Some((_, bloco_residencial::Tipo::Torre(_))));
+    let janelas_planta = planta.map(|(frame, tipo)| {
+        let mut mapa = HashMap::new();
+        for w in element.nodes.windows(2) {
+            for (x, _, z) in bresenham_line(w[0].x, 0, w[0].z, w[1].x, 0, w[1].z) {
+                if let Some(j) = bloco_residencial::janela_da_fachada(&frame, &tipo, x, z) {
+                    mapa.insert((x, z), j);
+                }
+            }
+        }
+        mapa
+    });
     let config = BuildingConfig {
         min_level,
         building_height,
@@ -3669,6 +3758,8 @@ pub fn generate_buildings(
             .get(crate::providers::condominios::PILOTIS_TAG)
             .is_some_and(|v| v == "sim"),
         ribbon_windows,
+        janelas_planta,
+        planta_no_terreo,
     };
 
     // Generate walls, pass whether this building will have a sloped roof

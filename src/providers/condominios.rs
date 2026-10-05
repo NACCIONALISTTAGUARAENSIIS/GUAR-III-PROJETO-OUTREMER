@@ -69,8 +69,9 @@ pub struct Condo {
     pub estacionamentos: Vec<Vec<[f64; 2]>>,
 }
 
-/// Item de lazer posicionado por observação: `parquinho`, `quadra` ou
-/// `deck` (polígono), ou `pergola` (centro e diâmetro).
+/// Item de lazer posicionado por observação: `parquinho`, `quadra`, `deck`,
+/// `espelho` ou `pergola` (polígono), ou `pergola` redonda (centro e
+/// diâmetro).
 #[derive(Debug, Deserialize)]
 pub struct Lazer {
     pub tipo: String,
@@ -198,6 +199,13 @@ pub fn extra_areas(registry: &Registry) -> Vec<ExtraArea> {
                     }
                     out.push((close(item.poligono.clone()), base(t)));
                 }
+                // Espelho d'água (tag do OSM para lago ornamental).
+                "espelho" if item.poligono.len() >= 3 => {
+                    let mut t = HashMap::new();
+                    t.insert("natural".to_string(), "water".to_string());
+                    t.insert("water".to_string(), "reflecting_pool".to_string());
+                    out.push((close(item.poligono.clone()), base(t)));
+                }
                 // Quadra construída depois da restituição do cadastro.
                 "quadra" if item.poligono.len() >= 3 => {
                     let mut t = HashMap::new();
@@ -210,6 +218,13 @@ pub fn extra_areas(registry: &Registry) -> Vec<ExtraArea> {
                     if let Some(c) = &item.cor {
                         t.insert("surface:colour".to_string(), c.clone());
                     }
+                    out.push((close(item.poligono.clone()), base(t)));
+                }
+                // Pérgola retangular desenhada pelo contorno: vai para o
+                // `leisure.rs`, depois dos prédios, e assenta na laje (§77).
+                "pergola" if item.poligono.len() >= 3 => {
+                    let mut t = HashMap::new();
+                    t.insert("leisure".to_string(), "pergola".to_string());
                     out.push((close(item.poligono.clone()), base(t)));
                 }
                 "pergola" => {
@@ -636,12 +651,22 @@ mod tests {
             r#"{"condominios": [{"nome": "C", "ciu": "X1",
               "lazer": [
                 {"tipo": "parquinho", "poligono": [[0,0],[1,0],[1,1],[0,1]], "piso": "rubber", "cor": "gray"},
-                {"tipo": "pergola", "centro": [-47.98, -15.83], "diametro_m": 6.0}],
+                {"tipo": "pergola", "centro": [-47.98, -15.83], "diametro_m": 6.0},
+                {"tipo": "pergola", "poligono": [[0,0],[1,0],[1,1],[0,1]]},
+                {"tipo": "espelho", "poligono": [[0,0],[3,0],[3,1],[0,1]]},
+                {"tipo": "deck", "poligono": [[0,0],[2,0],[2,2],[0,2]], "piso": "madeira",
+                 "guarda_sois": 2, "cores": ["orange", "white"]}],
               "estacionamentos": [[[0,0],[2,0],[2,2]]]}]}"#,
         )
         .unwrap();
         let areas = extra_areas(&r);
-        assert_eq!(areas.len(), 3);
+        assert_eq!(areas.len(), 6);
+        // Pérgola desenhada pelo contorno vai para o lazer (assenta na laje).
+        assert_eq!(areas[2].1["leisure"], "pergola");
+        assert_eq!(areas[3].1["water"], "reflecting_pool");
+        assert_eq!(areas[4].1["leisure"], "sunbathing");
+        assert_eq!(areas[4].1["surface"], "wood");
+        assert_eq!(areas[4].1["pincelism:cores_guarda_sol"], "orange;white");
         for (ring, _) in &areas {
             assert_eq!(ring.first(), ring.last(), "anel fechado");
         }
@@ -649,7 +674,7 @@ mod tests {
         assert_eq!(areas[0].1["surface:colour"], "gray");
         assert_eq!(areas[1].1[PERGOLA_TAG], "sim");
         assert_eq!(areas[1].0.len(), 9, "octógono");
-        assert_eq!(areas[2].1["amenity"], "parking");
+        assert_eq!(areas[5].1["amenity"], "parking");
     }
 
     /// Bloco do Guará I: pilotis só na edificação (o térreo), pavimentos do

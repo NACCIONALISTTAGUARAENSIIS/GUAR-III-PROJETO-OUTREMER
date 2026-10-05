@@ -3523,7 +3523,7 @@
       "fontes": [
         "Google Street View, \"11 SRIA II QI 25\", data não exibida (−15,83673, −47,97935, rumo 161; 32 m, por cima do muro): duas torres brancas de 15 pavimentos com prumada central de sacadas envidraçadas em verde-água",
         "Ortofoto do GDF de 2021 (0,5 m, lida em 04/10/2026) com o contorno do cadastro sobreposto: cor da quadra 2738 (green)",
-        "Google Maps satélite (2026), zoom 20: brinquedos pequenos vermelhos e azuis num jardim junto à piscina (na sombra da torre), a oeste da quadra verde 2738; leitura incerta (cerca de 6 × 2 m); posição pela quadra 2738 (deslocamento −38, 0 px) (lido em 04/10/2026)"
+        "Google Maps satélite (2026), zoom 20: brinquedos pequenos vermelhos e azuis num jardim junto à piscina (na sombra da torre), a oeste da quadra verde 2738; leitura incerta (cerca de 6 × 2 m). REVISTA em 05/10/2026 no zoom 21: o quadrado escuro é a piscina 43208 na sombra da torre e os objetos vermelho e azuis estão na borda dela (mobiliário/boia); não é parquinho, item retirado; posição pela quadra 2738 (deslocamento −38, 0 px) (lido em 04/10/2026)"
       ],
       "torres": {
         "cor": "#e8e9e6",
@@ -3535,31 +3535,6 @@
         {
           "objectid": 2738,
           "cor": "green"
-        }
-      ],
-      "lazer": [
-        {
-          "tipo": "parquinho",
-          "piso": "rubber",
-          "cor": "gray",
-          "poligono": [
-            [
-              -47.9793177,
-              -15.8370824
-            ],
-            [
-              -47.9792439,
-              -15.8370824
-            ],
-            [
-              -47.9792439,
-              -15.8371175
-            ],
-            [
-              -47.9793177,
-              -15.8371175
-            ]
-          ]
         }
       ]
     },
@@ -4021,7 +3996,8 @@
       "endereco": "Guará II QI 31, Lote 8",
       "ciu": "00152I3D0451",
       "fontes": [
-        "Google Street View, 06/2026, \"42 SRIA II CL Conjunto N\", letreiro \"Essencial\" (−15,84019, −47,97388, rumo 173): torre de 17 pavimentos cinza-clara com varandas de vidro verde, molduras cinza-escuras e faixa central de pele de vidro; portaria envidraçada"
+        "Google Street View, 06/2026, \"42 SRIA II CL Conjunto N\", letreiro \"Essencial\" (−15,84019, −47,97388, rumo 173): torre de 17 pavimentos cinza-clara com varandas de vidro verde, molduras cinza-escuras e faixa central de pele de vidro; portaria envidraçada",
+        "Google Maps satélite (2026), zoom 20 (lido em 04/10/2026, print salvo relido em 05/10/2026): pérgola retangular de ripas de madeira no terraço, a oeste da piscina do pódio, cerca de 8 × 8 m; posição pelo contorno das piscinas do cadastro (deslocamento −50, −15 px)"
       ],
       "torres": {
         "cor": "#e9eae8",
@@ -4032,7 +4008,30 @@
           "a_cada": 2
         },
         "min_pavimentos": 10
-      }
+      },
+      "lazer": [
+        {
+          "tipo": "pergola",
+          "poligono": [
+            [
+              -47.9739815,
+              -15.8403694
+            ],
+            [
+              -47.9739037,
+              -15.8403694
+            ],
+            [
+              -47.9739037,
+              -15.8404435
+            ],
+            [
+              -47.9739815,
+              -15.8404435
+            ]
+          ]
+        }
+      ]
     },
     {
       "nome": "Guará II QI 31 Lote 9 (Edifício Rio Verde)",
@@ -4199,7 +4198,8 @@
       "fontes": [
         "Google Street View, 06/2024, \"SGCV Lt 23/26\" (−15,82781, −47,95440, rumo 191): torres brancas de 14 pavimentos com varandas de vidro verde; portaria com marquise, palmeiras",
         "Ortofoto do GDF de 2021 (0,5 m, lida em 04/10/2026) com o contorno do cadastro sobreposto: cor da quadra 6259 (green)",
-        "Ortofoto do GDF de 2021 (0,5 m, lida em 04/10/2026) com o contorno do cadastro: piso emborrachado vermelho de contorno curvo ao sul da quadra 6259, visto também no recorte do Prime vizinho; o Google Maps travou nesse trecho (SGCV) e os brinquedos não foram vistos de perto"
+        "Ortofoto do GDF de 2021 (0,5 m, lida em 04/10/2026) com o contorno do cadastro: piso emborrachado vermelho de contorno curvo ao sul da quadra 6259, visto também no recorte do Prime vizinho; o Google Maps travou nesse trecho (SGCV) e os brinquedos não foram vistos de perto",
+        "Google Maps satélite (2026), zoom 21 (lido em 05/10/2026): segundo parquinho, a nordeste da piscina, em piso emborrachado vermelho — um caminho curvo ligando dois círculos amarelos com brinquedos, e mais brinquedos no gramado ao lado; posição pela piscina redonda 26445 do cadastro (deslocamento −40, −8 px no zoom 21, ≈ 2,9 m). O primeiro, ao sul da quadra 6259, confirmado no zoom 19"
       ],
       "torres": {
         "cor": "#eceeec",
@@ -4247,6 +4247,53 @@
               -15.8284988
             ]
           ]
+        },
+        {
+          "tipo": "parquinho",
+          "piso": "rubber",
+          "cor": "red",
+          "poligono": [
+            [
+              -47.9542874,
+              -15.8281527
+            ],
+            [
+              -47.9540648,
+              -15.8281553
+            ],
+            [
+              -47.9540634,
+              -15.8281832
+            ],
+            [
+              -47.9540983,
+              -15.8281916
+            ],
+            [
+              -47.9540996,
+              -15.8282351
+            ],
+            [
+              -47.9541385,
+              -15.8282644
+            ],
+            [
+              -47.9541754,
+              -15.8282481
+            ],
+            [
+              -47.9541989,
+              -15.8281994
+            ],
+            [
+              -47.9542257,
+              -15.8281877
+            ],
+            [
+              -47.9542726,
+              -15.8281832
+            ]
+          ]
         }
       ]
     },
@@ -4256,7 +4303,9 @@
       "ciu": "0136IV5C0001",
       "fontes": [
         "Google Street View, 06/2024, \"27 SGCV\" (−15,82875, −47,95689, rumo 189; vista distante, cerca de 170 m): torres brancas de 12 pavimentos com varandas de vidro; palmeiras e terreno aberto na frente",
-        "Ortofoto do GDF de 2021 (0,5 m, lida em 04/10/2026) com o contorno do cadastro sobreposto: cor da quadra 3028 (blue), 4953 (blue)"
+        "Ortofoto do GDF de 2021 (0,5 m, lida em 04/10/2026) com o contorno do cadastro sobreposto: cor da quadra 3028 (blue), 4953 (blue)",
+        "Google Maps satélite (2026), zoom 21 (lido em 05/10/2026): parquinho de cerca de 27 × 14 m, piso emborrachado verde-escuro com placas vermelhas sob três torres de brinquedo, no pátio a noroeste da piscina, entre o gramado e a calçada curva (na ortofoto de 2021, na sombra das torres); posição pelo canto da projeção da torre vizinha (deslocamento −39, +20 px no zoom 21, ≈ 2,8 m)",
+        "Google Maps satélite (2026), zoom 19 (lido em 05/10/2026): dois espelhos d'água alongados, com borda de cerca viva, nas ruas internas ao sul da piscina (cerca de 30 × 12 m cada; posição pela quadra 3605 do cadastro, deslocamento −45, −5 px no zoom 19, conferida na ortofoto de 2021: 41 m a leste e 10 a 12 m ao norte da quadra nas duas imagens)"
       ],
       "torres": {
         "cor": "#eceeec",
@@ -4271,6 +4320,109 @@
         {
           "objectid": 4953,
           "cor": "blue"
+        }
+      ],
+      "lazer": [
+        {
+          "tipo": "parquinho",
+          "piso": "rubber",
+          "cor": "green",
+          "poligono": [
+            [
+              -47.9584489,
+              -15.8299065
+            ],
+            [
+              -47.9581988,
+              -15.8299156
+            ],
+            [
+              -47.9582041,
+              -15.8299662
+            ],
+            [
+              -47.9582611,
+              -15.8300312
+            ],
+            [
+              -47.9584442,
+              -15.8300279
+            ]
+          ]
+        },
+        {
+          "tipo": "espelho",
+          "poligono": [
+            [
+              -47.9581782,
+              -15.8303767
+            ],
+            [
+              -47.95813,
+              -15.8303299
+            ],
+            [
+              -47.9580227,
+              -15.8303169
+            ],
+            [
+              -47.95791,
+              -15.8303377
+            ],
+            [
+              -47.9578832,
+              -15.8303767
+            ],
+            [
+              -47.9579288,
+              -15.8304156
+            ],
+            [
+              -47.9580361,
+              -15.8304312
+            ],
+            [
+              -47.9581434,
+              -15.8304182
+            ]
+          ]
+        },
+        {
+          "tipo": "espelho",
+          "poligono": [
+            [
+              -47.9571322,
+              -15.8305325
+            ],
+            [
+              -47.9570839,
+              -15.8304884
+            ],
+            [
+              -47.9569766,
+              -15.8304754
+            ],
+            [
+              -47.9568559,
+              -15.8304936
+            ],
+            [
+              -47.9568291,
+              -15.8305325
+            ],
+            [
+              -47.9568747,
+              -15.8305715
+            ],
+            [
+              -47.956982,
+              -15.8305845
+            ],
+            [
+              -47.9570946,
+              -15.8305715
+            ]
+          ]
         }
       ]
     },

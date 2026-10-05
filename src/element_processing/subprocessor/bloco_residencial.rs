@@ -522,6 +522,108 @@ impl Tipo {
     }
 }
 
+/// Janela que a planta põe numa coluna da parede externa (§77): o vão
+/// segue o cômodo que está atrás da fachada, centrado na frente dele.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Janela {
+    /// Sala: vão largo (3 blocos ≈ 2,3 m).
+    Larga,
+    /// Quarto e cozinha: 2 blocos (≈ 1,5 m).
+    Media,
+    /// Serviço, dependência e escada: 1 bloco.
+    Estreita,
+    /// Banheiro: 1 bloco, só na fiada de cima (basculante alto).
+    Alta,
+}
+
+/// O que há logo atrás de um ponto da fachada, para achar o vão do cômodo.
+#[derive(Debug, Clone, Copy, PartialEq)]
+enum Atras {
+    Escada,
+    Comodo(Comodo),
+    Fechado,
+}
+
+fn atras(tipo: &Tipo, um: f64, vm: f64) -> Atras {
+    if tipo.no_nucleo(um, vm) {
+        return match tipo {
+            Tipo::Bloco(_) => Atras::Escada,
+            // Núcleo de torre (escada e elevadores) não chega à fachada.
+            Tipo::Torre(_) => Atras::Fechado,
+        };
+    }
+    match tipo.celula(um, vm) {
+        (Celula::Livre, Some(c)) => Atras::Comodo(c),
+        _ => Atras::Fechado,
+    }
+}
+
+/// Janela da coluna (`x`, `z`) da parede externa, ou `None` (parede cega).
+/// Nos blocos baixos as empenas (testeiras) são cegas, como nos blocos do
+/// Guará I; nas torres a ponta também tem cômodos.
+pub fn janela_da_fachada(frame: &OrientedFrame, tipo: &Tipo, x: i32, z: i32) -> Option<Janela> {
+    const PASSO: f64 = 0.2;
+    const DENTRO: f64 = 0.9;
+    let (u, v) = frame.local(x, z);
+    let (um, vm) = (u / H, v / H);
+    let (hl, hw) = (frame.half_len / H, frame.half_wid / H);
+    let fachada_longa = hw - vm.abs() <= hl - um.abs();
+    if !fachada_longa && matches!(tipo, Tipo::Bloco(_)) {
+        return None;
+    }
+    // Ponto logo atrás da parede e direção ao longo da fachada.
+    let (pu, pv, eu, ev) = if fachada_longa {
+        (um, vm - vm.signum() * DENTRO, 1.0, 0.0)
+    } else {
+        (um - um.signum() * DENTRO, vm, 0.0, 1.0)
+    };
+    let alvo = atras(tipo, pu, pv);
+    let janela = match alvo {
+        Atras::Fechado => return None,
+        Atras::Escada => Janela::Estreita,
+        Atras::Comodo(c) => match c {
+            Comodo::Sala => Janela::Larga,
+            Comodo::Quarto(_) | Comodo::Cozinha => Janela::Media,
+            Comodo::Servico | Comodo::Dependencia => Janela::Estreita,
+            Comodo::Banheiro => Janela::Alta,
+            Comodo::Circulacao => return None,
+        },
+    };
+    // Vão do cômodo ao longo da fachada: até onde o que está atrás muda.
+    let alcance = |sinal: f64| -> f64 {
+        let mut t = 0.0;
+        while t < 15.0 {
+            let n = t + PASSO;
+            let (qu, qv) = (pu + sinal * eu * n, pv + sinal * ev * n);
+            // A planta é uma fórmula sem borda: o vão para na parede externa.
+            if qu.abs() > hl - ESP || qv.abs() > hw - ESP || atras(tipo, qu, qv) != alvo {
+                break;
+            }
+            t = n;
+        }
+        t
+    };
+    let (a, b) = (alcance(-1.0), alcance(1.0));
+    // Deslocamento do centro do vão, em blocos.
+    let d = ((b - a) / 2.0 * H).abs();
+    // Largura do vão em blocos, a que cabe deixando meio bloco de parede de
+    // cada lado (no bloco de 40 m os quartos têm 2 a 3 blocos de frente: a
+    // janela de 1,2 m vira 1 bloco).
+    let vao = (a + b + PASSO) * H;
+    let desejada: f64 = match janela {
+        Janela::Larga => 3.0,
+        Janela::Media => 2.0,
+        Janela::Estreita | Janela::Alta => 1.0,
+    };
+    let largura = desejada.min((vao - 0.5).floor());
+    if largura < 1.0 {
+        return None;
+    }
+    // Folga de ¼ de bloco: num cômodo de largura par, as duas colunas do meio
+    // ficam a meio bloco do centro e o vão de 1 bloco sairia vazio.
+    (d < largura / 2.0 + 0.25).then_some(janela)
+}
+
 /// Monta a planta a partir do contorno do prédio (coordenadas de bloco):
 /// bloco baixo com até `pav_max_bloco` cotas de laje, torre acima disso.
 pub fn tipo_do_elemento(element: &ProcessedWay, cotas: usize) -> Option<(OrientedFrame, Tipo)> {
@@ -916,6 +1018,98 @@ mod tests {
         }
         assert_eq!(degraus, (0..4).collect(), "lance de 4 degraus");
         assert!(portas > 0 && pocos > 0 && portas_elev > 0);
+    }
+}
+
+#[cfg(test)]
+mod fachada {
+    use super::*;
+
+    /// Sequência das janelas ao longo de uma parede reta de (x0, z) a (x1, z).
+    fn linha(frame: &OrientedFrame, tipo: &Tipo, x0: i32, x1: i32, z: i32) -> String {
+        (x0..=x1)
+            .map(|x| match janela_da_fachada(frame, tipo, x, z) {
+                Some(Janela::Larga) => 'L',
+                Some(Janela::Media) => 'M',
+                Some(Janela::Estreita) => 'e',
+                Some(Janela::Alta) => 'a',
+                None => '-',
+            })
+            .collect()
+    }
+
+    /// Bloco de 40 × 14,2 m (2 escadas, 8 apartamentos): na fachada, por
+    /// escada, janela estreita da escada no eixo, a sala larga de cada lado e
+    /// os quartos médios; nos fundos, cozinha, basculante do banheiro e
+    /// serviço; empenas cegas; nunca vão encostado em parede interna.
+    #[test]
+    fn fachada_do_bloco_segue_a_planta() {
+        let (l, d) = ((40.0 * H).round() as i32, (14.2 * H).round() as i32);
+        let ring = vec![(0, 0), (l, 0), (l, d), (0, d), (0, 0)];
+        let frame = OrientedFrame::from_polygon(&ring).unwrap();
+        let tipo = Tipo::Bloco(Planta::de(40.0, 14.2).unwrap());
+        let frente = linha(&frame, &tipo, 0, l, 0);
+        let fundos = linha(&frame, &tipo, 0, l, d);
+        println!("{frente}\n{fundos}");
+        // Vãos (grupos contíguos) de cada tipo.
+        let vaos = |s: &str, c: char| s.split(|x: char| x != c).filter(|g| !g.is_empty()).count();
+        let (f, b) = (frente.as_str(), fundos.as_str());
+        // 2 escadas e 4 unidades por fachada (2 por escada): uma sala e dois
+        // quartos por unidade, a janela estreita de cada escada; cozinha,
+        // banheiro e serviço ficam no miolo (planta do §71), e as duas
+        // fachadas compridas são iguais.
+        assert_eq!(vaos(f, 'L'), 4, "{f}");
+        assert_eq!(vaos(f, 'M'), 8, "{f}");
+        assert_eq!(vaos(f, 'e'), 2, "{f}");
+        assert_eq!(f, b, "frente e fundos simétricos");
+        // A fachada da frente é a de v < 0 ou > 0 conforme o referencial;
+        // as duas compridas têm vão e as empenas não.
+        for z in 1..d {
+            assert!(
+                janela_da_fachada(&frame, &tipo, 0, z).is_none(),
+                "empena cega"
+            );
+            assert!(
+                janela_da_fachada(&frame, &tipo, l, z).is_none(),
+                "empena cega"
+            );
+        }
+        // Proporção de vão: entre 25 % e 60 % das colunas da fachada.
+        let vao = |s: &str| s.chars().filter(|&c| c != '-').count() as f64 / s.len() as f64;
+        assert!((0.25..0.6).contains(&vao(f)), "{f}");
+    }
+}
+
+#[cfg(test)]
+mod fachada_torre {
+    use super::*;
+
+    /// Lâmina de 40,3 × 19,1 m (Via Verano): vãos nas quatro faces, núcleo
+    /// sem vão, proporção de vão plausível.
+    #[test]
+    fn fachada_da_torre_tem_vaos_nas_quatro_faces() {
+        let (l, d) = ((40.3 * H).round() as i32, (19.1 * H).round() as i32);
+        let ring = vec![(0, 0), (l, 0), (l, d), (0, d), (0, 0)];
+        let frame = OrientedFrame::from_polygon(&ring).unwrap();
+        let tipo = Tipo::Torre(PlantaTorre::de(40.3, 19.1).unwrap());
+        let face = |pts: Vec<(i32, i32)>| -> String {
+            pts.into_iter()
+                .map(|(x, z)| match janela_da_fachada(&frame, &tipo, x, z) {
+                    Some(Janela::Larga) => 'L',
+                    Some(Janela::Media) => 'M',
+                    Some(Janela::Estreita) => 'e',
+                    Some(Janela::Alta) => 'a',
+                    None => '-',
+                })
+                .collect()
+        };
+        let frente = face((0..=l).map(|x| (x, 0)).collect());
+        let ponta = face((0..=d).map(|z| (0, z)).collect());
+        println!("{frente}\n{ponta}");
+        let vao = |s: &str| s.chars().filter(|&c| c != '-').count() as f64 / s.len() as f64;
+        assert!((0.25..0.65).contains(&vao(&frente)), "{frente}");
+        assert!(frente.contains('L') && frente.contains('M'), "{frente}");
+        assert!(vao(&ponta) > 0.0, "a ponta da torre tem cômodos: {ponta}");
     }
 }
 

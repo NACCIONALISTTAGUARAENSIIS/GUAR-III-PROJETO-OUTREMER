@@ -147,6 +147,103 @@ fn parquinho_condominio(
     }
 }
 
+/// Pérgola de madeira de condomínio (registro, polígono; §77): pilaretes
+/// nos cantos e a cada 3 blocos do contorno, ripas alternadas a 4 blocos do
+/// piso. A cota sai uma vez, no centro, antes de qualquer escrita: a
+/// cobertura da própria pérgola esconderia a laje das colunas seguintes. Na
+/// laje do pódio quando a pérgola está sobre o embasamento (terraço do Resid.
+/// Essencial), em vez de pilaretes atravessando a garagem.
+fn pergola_na_laje(
+    editor: &mut WorldEditor,
+    way: &ProcessedWay,
+    flood_fill_cache: &FloodFillCache,
+    args: &Args,
+    footprints: &BuildingFootprintBitmap,
+) {
+    let area = flood_fill_cache.get_or_compute(way, args.timeout.as_ref());
+    if area.is_empty() {
+        return;
+    }
+    let n = area.len() as i64;
+    let cx = (area.iter().map(|p| p.0 as i64).sum::<i64>() / n) as i32;
+    let cz = (area.iter().map(|p| p.1 as i64).sum::<i64>() / n) as i32;
+    let base = piso_parquinho(editor, footprints, cx, cz);
+    const ALTURA: i32 = 4;
+    // Ripas: uma linha sim, outra não, no sentido do maior lado.
+    let (mut x0, mut x1, mut z0, mut z1) = (i32::MAX, i32::MIN, i32::MAX, i32::MIN);
+    for &(x, z) in &area {
+        x0 = x0.min(x);
+        x1 = x1.max(x);
+        z0 = z0.min(z);
+        z1 = z1.max(z);
+    }
+    let ripas_em_x = (x1 - x0) >= (z1 - z0);
+    for &(x, z) in &area {
+        let ripa = if ripas_em_x {
+            (x - x0) % 2 == 0
+        } else {
+            (z - z0) % 2 == 0
+        };
+        if ripa {
+            editor.set_block_absolute(DARK_OAK_SLAB, x, base + ALTURA, z, None, None);
+        }
+    }
+    let mut pilares: Vec<(i32, i32)> = Vec::new();
+    for w in way.nodes.windows(2) {
+        let pts = bresenham_line(w[0].x, 0, w[0].z, w[1].x, 0, w[1].z);
+        for (i, &(x, _, z)) in pts.iter().enumerate() {
+            if i % 3 == 0 || i + 1 == pts.len() {
+                pilares.push((x, z));
+            }
+            editor.set_block_absolute(DARK_OAK_SLAB, x, base + ALTURA, z, None, None);
+        }
+    }
+    for (x, z) in pilares {
+        for dy in 1..ALTURA {
+            editor.set_block_absolute(DARK_OAK_FENCE, x, base + dy, z, None, None);
+        }
+    }
+}
+
+/// Espelho d'água (`natural=water` + `water=reflecting_pool`): lâmina de
+/// água de um bloco sobre fundo de concreto e cerca viva baixa no contorno
+/// (Living Superquadras: dois espelhos alongados com borda de arbusto nas
+/// ruas internas; §77). Sobrescreve o piso urbano do lote.
+pub fn generate_espelho_dagua(
+    editor: &mut WorldEditor,
+    way: &ProcessedWay,
+    args: &Args,
+    flood_fill_cache: &FloodFillCache,
+) {
+    let area = flood_fill_cache.get_or_compute(way, args.timeout.as_ref());
+    let piso: &[Block] = &[
+        GRASS_BLOCK,
+        DIRT,
+        SAND,
+        STONE,
+        GRAVEL,
+        PODZOL,
+        POLISHED_ANDESITE,
+        SMOOTH_STONE,
+    ];
+    let mut contorno: std::collections::HashSet<(i32, i32)> = std::collections::HashSet::new();
+    for w in way.nodes.windows(2) {
+        for (x, _, z) in bresenham_line(w[0].x, 0, w[0].z, w[1].x, 0, w[1].z) {
+            contorno.insert((x, z));
+        }
+    }
+    for &(x, z) in &area {
+        let y = editor.get_ground_level(x, z);
+        if contorno.contains(&(x, z)) {
+            editor.set_block_absolute(GRASS_BLOCK, x, y, z, Some(piso), None);
+            editor.set_block_absolute(AZALEA_LEAVES, x, y + 1, z, None, None);
+        } else {
+            editor.set_block_absolute(SMOOTH_STONE, x, y - 1, z, None, Some(&[]));
+            editor.set_block_absolute(WATER, x, y, z, Some(piso), None);
+        }
+    }
+}
+
 /// Guarda-sóis de um solário de condomínio (`pincelism:guarda_sois` = n,
 /// cores em `pincelism:cores_guarda_sol`, separadas por `;`): haste de
 /// madeira e copa de lã 3 × 3, distribuídos ao longo do eixo do polígono
@@ -266,6 +363,10 @@ fn generate_leisure_area(
     building_footprints: &BuildingFootprintBitmap,
     area: Option<Vec<(i32, i32)>>,
 ) {
+    if element.tags.get("leisure").map(String::as_str) == Some("pergola") {
+        pergola_na_laje(editor, element, flood_fill_cache, args, building_footprints);
+        return;
+    }
     if let Some(leisure_type) = element.tags.get("leisure") {
         let name = element
             .tags

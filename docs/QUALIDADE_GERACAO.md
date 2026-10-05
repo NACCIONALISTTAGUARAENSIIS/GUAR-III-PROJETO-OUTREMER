@@ -3871,3 +3871,150 @@ guarda-sóis). Recortes do Prime e da QI 25; geração completa v65:
 
 Os 9 parquinhos do registro (com o do Ilhas Maurício) têm piso e conjunto
 no mundo.
+
+## 77. Pérgola no pódio, espelhos d'água, parquinhos do SGCV/SMAS; janelas pela planta
+
+### Pendências do §76
+
+**Pérgola no pódio** (`leisure.rs`, `pergola_na_laje`). A pérgola de
+polígono do registro vira `leisure=pergola` e é desenhada pelo lazer, depois
+dos prédios. A cota sai **uma vez**, no centro do polígono, antes de
+qualquer escrita: medida coluna a coluna, a cobertura da própria pérgola
+escondia a laje das colunas seguintes. Ela tem pilaretes de madeira nos
+cantos e a cada 3 blocos do contorno, e ripas alternadas a 4 blocos do piso,
+sobre a laje quando há embasamento. A pérgola redonda (centro e diâmetro, a
+do Dolce Vitta) continua como antes. No Resid. Essencial, a pérgola de ripas
+do terraço (Google Maps, print do §75 relido em 3×) fica sobre o pódio: topo
+em −47, pilaretes de −46 a −44, ripas em −43, nada atravessando a garagem.
+
+**Via Blanc.** No zoom 21 (com o navegador de volta), o "parquinho incerto"
+do §75 é a **piscina** 43208 na sombra da torre, com objetos vermelho e
+azuis na borda (mobiliário, boia). O item foi retirado do registro, e a
+fonte ficou anotada com a revisão.
+
+**SGCV e SMAS, de novo no Google Maps.** O Maps voltou a responder (zoom 19
+e 21). Achados:
+- **Living Superquadras:** um parquinho grande, de cerca de 27 × 14 m, com
+  piso emborrachado verde-escuro e placas vermelhas sob três torres de
+  brinquedo, no pátio a noroeste da piscina. Na ortofoto ele está na sombra,
+  e por isso não tinha sido visto. Há também **dois espelhos d'água**
+  alongados, com borda de cerca viva, nas ruas internas.
+- **Ilhas Maurício:** um **segundo** parquinho, a nordeste da piscina: um
+  caminho emborrachado vermelho ligando dois círculos amarelos, com
+  brinquedos no gramado ao lado. O primeiro, ao sul da quadra 6259, foi
+  confirmado no zoom 19.
+- **Prime Residence:** piscinas e quadras; nenhum parquinho.
+
+**Fontes de imagem diferentes por zoom.** O Maps troca a imagem com o zoom:
+no zoom 19, Airbus/Maxar; no zoom 21, Vexcel. Cada uma tem o seu
+deslocamento em relação ao cadastro. No Living, a imagem do zoom 19 está
+cerca de 13 m a oeste (quadra 3605: −45 px); a do zoom 21 está cerca de 3 m
+(piscina 26445 do Ilhas: −40, −8 px). Cada item foi convertido com o
+deslocamento medido na própria imagem, e o parquinho do Living (sem feição
+do cadastro no print) foi conferido na ortofoto: o polígono cabe no pátio
+entre o gramado e a calçada curva. Os scripts de sobreposição (`g_ov_all.py`
+e `g_overlay.py`) aceitam o zoom (`Z=19|20|21`).
+
+**Espelho d'água** (`leisure.rs`, `generate_espelho_dagua`). Item `espelho`
+do registro, com a tag do OSM `natural=water` + `water=reflecting_pool`. O
+`natural.rs` não pinta água sobre o piso urbano do lote, então o espelho tem
+um despacho próprio: lâmina de um bloco sobre fundo de pedra e cerca viva
+(azaleia) no contorno. No recorte do Living, a água preenche quase todo o
+polígono. Na borda leste, o leito e o meio-fio da rua interna (desenhados
+antes, com precedência) ocupam o contorno e a cerca viva não sai: no mundo
+a rua passa um pouco mais perto do que na imagem.
+
+### Janelas pela planta
+
+**O que havia.** Toda parede de prédio "regular" tinha o mesmo padrão: vão
+de 3 × 2 blocks (≈ 2,3 × 1,7 m) a cada 6 blocos, nos pavimentos acima do
+térreo. Nos blocos do Guará I (Street View, QI 7 Bl G, 06/2024) as janelas
+são menores, aos pares ou isoladas, seguindo os cômodos, e a caixa de escada
+tem uma janela estreita. O interior desses prédios já tinha o andar-tipo
+documentado (`bloco_residencial`, §71–§72), mas a fachada o ignorava.
+
+**Correção.** Para os prédios de apartamentos do registro (os mesmos que
+recebem o andar-tipo), a fachada lê a planta. Para cada coluna da parede
+externa (`janela_da_fachada`), olha-se o que está 0,9 m para dentro, e o
+vão é centrado na frente do cômodo, limitada à parede externa:
+
+| Atrás da fachada | Vão |
+|---|---|
+| sala | largo, 3 blocos |
+| quarto, cozinha | médio, 2 blocos (1 quando o cômodo é estreito) |
+| serviço, dependência, escada do bloco | estreito, 1 bloco |
+| banheiro | basculante: 1 bloco, só na fiada de cima |
+| circulação, parede interna, núcleo da torre | parede cega |
+| empena do bloco baixo | cega (como nos blocos do Guará I) |
+
+O vão deixa meio bloco de parede de cada lado. Num cômodo de largura par,
+as duas colunas do meio ficam a meio bloco do centro, e por isso o teste do
+centro tem uma folga de ¼ de bloco. No térreo do bloco baixo continua o
+padrão anterior (pilotis, portaria, lojas). Na torre, a planta vale em
+todos os pavimentos. A janela em faixa observada (`janelas=faixa`, 68
+condomínios) continua com precedência.
+
+**Testes.**
+- `fachada_do_bloco_segue_a_planta`: bloco de 40 × 14,2 m, com, em cada
+  fachada comprida, 4 salas, 8 quartos e as 2 janelas estreitas das
+  escadas; empenas cegas; frente e fundos iguais (cada apartamento tem a sua
+  faixa de fachada). A sequência é
+  `--M--M--LLL--e--LLLL-MM--M--MM-MM-LLLL--e--LLL--M--M--`.
+- `fachada_da_torre_tem_vaos_nas_quatro_faces`: lâmina de 40,3 × 19,1 m.
+
+Erros de percurso, pegos pelo teste:
+1. o vão de 2 blocos não cabia nos quartos de 2 a 3 blocos (ficavam sem
+   janela);
+2. o alcance do cômodo media um passo a menos;
+3. a busca do vão passava da parede externa (a planta é uma fórmula sem
+   borda), o que deslocava o centro do quarto da ponta para fora do prédio.
+
+**Comparação com o Street View: o campo de visão.** O `render_view.py`
+recebe o campo de visão **horizontal**, mas o parâmetro `y` da URL do
+Street View é o **vertical**. Com 90° vertical numa tela de 1366 × 647, o
+horizontal é 129°. Comparando com 90° horizontal, os prédios do mundo
+pareciam 2 a 3 vezes maiores e "mais perto" do que na foto. Na QI 7, isso
+chegou a sugerir um bloco fora do lugar, mas a ortofoto e o cadastro
+confirmaram a posição. Com 129°, a vista da QI 25 casa com a foto: o bloco
+comprido à esquerda, a ponta da torre no centro e a torre à direita, em
+tamanhos comparáveis.
+
+**A cor das faixas nas prumadas dos vãos.** Na ponta da torre do Guará
+Master (QI 25), a foto mostra duas colunas largas vermelhas e recuadas (as
+varandas empilhadas), com as janelas dentro, entre panos brancos cegos. O
+mundo desenhava 7 faixas finas laranja, porque a faixa do registro
+(`cor_faixas`, §70) é periódica (`FACADE_BAND_PERIOD`). Quando o prédio tem
+janelas pela planta, a cor da faixa vai para a **prumada dos vãos**: a
+coluna do vão e a vizinha de cada lado, do 1º pavimento ao topo, laje
+incluída. Sem planta, ou com janela em faixa, continua periódica. No recorte
+da QI 25, a ponta da torre passa a ter as colunas laranja em volta das
+pilhas de janelas, entre panos brancos, como na foto. A torre vizinha tem
+as colunas azuis do registro.
+
+**O navegador.** As "travadas" do Google Maps sobre o SGCV (§76) e as do
+Street View não têm a ver com o lugar: o navegador roda na máquina do
+usuário (não no servidor da geração), deixa de responder à captura de tela
+por alguns minutos, até em páginas simples, e volta sozinho. A primeira
+hipótese, a CPU saturada pela geração, foi descartada: com o Chrome travado,
+a carga do servidor estava em 0,2. O SGCV abriu normalmente depois.
+
+## Validação do §77
+
+`cargo fmt --check`; `clippy -D warnings` nos dois modos; `cargo test` (210
+e 203, mais 2 ignorados; novos: `fachada_do_bloco_segue_a_planta`,
+`fachada_da_torre_tem_vaos_nas_quatro_faces`, e as asserções de pérgola,
+espelho e solário em `extra_areas`). Recortes do Essencial, do Living, da
+QI 7 e da QI 25; gerações completas v66, v67 e v68:
+
+| | v65 | v68 |
+|---|---|---|
+| piscinas dos lotes do registro | 70 de 70 | 70 de 70 |
+| quadras dos lotes do registro | 44 de 45 | 44 de 45 |
+| quadras com a cor registrada | 38 de 38 | 38 de 38 |
+| parquinhos do registro no mundo | 9 | 11 (−1 Via Blanc, +1 Living, +1 Ilhas Maurício) |
+| defeitos (`buraco`, `agua_flutuando`, `piso_flutuando`, `tronco_em_piso`) | 1.487, 0, 231.882, 84 | **idênticos** |
+
+As fachadas pela planta não mexem em geometria (só no bloco de cada coluna
+da parede), e os defeitos não mudaram. A comparação visual foi feita na QI
+7 (bloco do Guará I, vista aérea antes e depois) e na QI 25 (vista do
+Street View com 129°, antes e depois).
