@@ -3691,11 +3691,17 @@ pub fn generate_buildings(
     );
 
     // Detect abandoned buildings
+    // Obra parada do registro (§83): vãos abertos, sem vidro nem interior.
+    let inacabado = element
+        .tags
+        .get(crate::providers::condominios::UNFINISHED_TAG)
+        .is_some_and(|v| v == "sim");
     let is_abandoned_building = element
         .tags
         .get("abandoned")
         .is_some_and(|value| value == "yes")
-        || element.tags.contains_key("abandoned:building");
+        || element.tags.contains_key("abandoned:building")
+        || inacabado;
 
     // Telhado da cor OBSERVADA na ortofoto (ver `observed_roof_block`) quando
     // nem o dado (`roof:colour`/`roof:material`) nem o preset do tipo
@@ -3756,11 +3762,17 @@ pub fn generate_buildings(
         abs_terrain_offset,
         wall_block: style.wall_block,
         floor_block: style.floor_block,
-        window_block: element
-            .tags
-            .get(crate::providers::condominios::GLASS_TAG)
-            .and_then(|g| glass_for(g))
-            .unwrap_or(style.window_block),
+        // Na obra parada o vão fica aberto: o AR não sobrescreve nada
+        // (`set_block_absolute` sem lista só escreve em posição vazia).
+        window_block: if inacabado {
+            AIR
+        } else {
+            element
+                .tags
+                .get(crate::providers::condominios::GLASS_TAG)
+                .and_then(|g| glass_for(g))
+                .unwrap_or(style.window_block)
+        },
         accent_block: slab_band.unwrap_or(style.accent_block),
         roof_block: observed_roof.or(style.roof_block),
         flat_top_block: observed_roof.unwrap_or(style.floor_block),
@@ -3857,10 +3869,11 @@ pub fn generate_buildings(
 
         // Generate interior features
         if args.interior {
-            let skip_interior = matches!(
-                building_type,
-                "garage" | "shed" | "parking" | "roof" | "bridge"
-            );
+            let skip_interior = inacabado
+                || matches!(
+                    building_type,
+                    "garage" | "shed" | "parking" | "roof" | "bridge"
+                );
 
             if !skip_interior && cached_floor_area.len() > 100 {
                 let floor_levels = calculate_floor_levels(start_y_offset, building_height);

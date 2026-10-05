@@ -4464,3 +4464,91 @@ com a foto:
   do Lote 23, à esquerda. No v77, o ocre de janelas em arco (Lote 23) fica
   à esquerda e o azul (Lote 22) à direita dele, na ordem da foto. O Lote 24
   saiu branco-gelo.
+
+## 83. Faixas de cor na laje; a obra parada; mais 7 prédios da QE 40
+
+### Faixas observadas viram a faixa da laje
+
+No §82, a cor de cada prédio foi a de maior área. Os frisos e as faixas de
+outra cor ficaram só na descrição da fonte. O registro já tinha
+`torres.cor_lajes`, uma fileira de bloco na laje de cada pavimento
+(`buildings.rs`, `slab_band_block`). Ela serve para os prédios cujas
+faixas de outra cor correm na horizontal, andar a andar. 10 prédios do §82
+são assim e receberam a faixa:
+
+| prédio | parede | faixa da laje |
+|---|---|---|
+| Rua 12 Lote 26 | branco | vermelho (frisos horizontais) |
+| Rua 12 Lote 18 | branco | azul (frisos) |
+| QE 40 CJ D Lote 12 | branco | azul-escuro (pastilha entre as faixas de vidro) |
+| Rua 15 Lote 58 | pastilha azul-escura | branco (faixas de losangos) |
+| Rua 15 Lote 56 (Ed. Arthur David) | cerâmica marrom | branco |
+| Rua 15 Lote 52 | branco (antes, a média salmão) | salmão |
+| QE 40 CJ D Lote 17 | pastilha cinza | branco |
+| QE 40 CJ R Lote 6 | pastilha branca | laranja (molduras e frisos) |
+| Rua 24 Lotes 29 e 71 | branco | azul (arremates de pastilha) |
+
+Na Rua 15 Lote 52, as faixas de cerâmica salmão e branca se alternam. No
+§82, a cor do prédio era a média das duas (#ecc0ac, arenito liso). Agora a
+parede é branca e a laje, salmão.
+
+Ficam de fora as faixas verticais e os painéis: o painel vermelho do vão
+central da Rua 12 Lote 20 e os frisos escuros verticais da Rua 24 Lote 79.
+O `cor_faixas` dá faixas verticais periódicas, que não caem nos mesmos
+lugares da foto.
+
+### Obra parada
+
+A Rua 12 Lote 14 é um prédio de 7 pavimentos inacabado: reboco cru, vãos
+sem esquadria, térreo fechado com tapume. No §82 ele saiu com a cor do
+reboco, mas com janelas de vidro e com interior mobiliado. Agora o
+registro marca `torres.inacabado` (tag `pincelism:inacabado`, na
+edificação e nas projeções), e `buildings.rs` gera esse prédio assim:
+
+- o bloco de janela é AR. Como o AR não sobrescreve nada
+  (`set_block_absolute` sem lista só escreve em posição vazia), o vão fica
+  aberto até as lajes de dentro;
+- não há interior (`skip_interior`);
+- a luz do teto é teia, como nos prédios abandonados
+  (`is_abandoned_building`).
+
+Num recorte do Polo, renderizado pelo pano da foto (rumo 180), os vãos
+saem escuros e abertos, como na foto. Antes eram vidro azul-claro.
+
+Teste: `block_features_reach_the_ground_floor_and_the_facade` (a marca
+vai para a edificação e para a projeção; sem `inacabado`, não há marca).
+
+### Mais 7 prédios
+
+Da rodada do §82 sobraram 7 prédios observados: o Lote 1 (verde-claro,
+aparência de desocupado), o 24 (ocre) e o 23 (branco, bufê) do CJ M; o
+Lote 10/11 do CJ K; e os Lotes 9, 8 e 6 do CJ I. Fotos de 02/2023 e de
+06/2024. Os Lotes 1 e 24 do CJ M têm térreo dúbio (porta em arco,
+grades) e ficam sem `terreo_lojas`. O verde-claro do Lote 1 (#cfdfc8) cai
+no diorito polido: não há bloco liso verde-pálido. Registro: 389 entradas.
+
+Um pano do CJ I caiu numa foto 360° enviada por usuário (11/2024). Foi
+descartado: o rumo e a posição dessas fotos não são confiáveis para
+identificar o prédio.
+
+## Validação do §83
+
+`cargo fmt --check`; `clippy -D warnings` nos dois modos; `cargo test`
+(212 e 205, mais 2 ignorados). Geração completa v78 (389 entradas).
+
+| | v77 | v78 |
+|---|---|---|
+| piscinas / quadras dos lotes do registro | 70/70, 44/45 | 70/70, 44/45 |
+| `buraco` | 1.477 | 1.477 |
+| `agua_flutuando` | 0 | 0 |
+| `piso_flutuando` | 231.880 | 231.880 |
+| `tronco_em_piso` | 85 | 85 |
+
+Vistas renderizadas no v78 com a lente do Street View:
+
+- **Rua 12, rumo 180.** A obra parada tem os vãos abertos e escuros, como
+  na foto. No v77 eram vidro. O Lote 18, à esquerda, tem a faixa azul em
+  cada laje.
+- **Rua 15, rumo 270.** O Edifício Arthur David sai marrom com as faixas
+  brancas, e o vizinho, de pastilha azul (Nossa Senhora Aparecida), sai
+  azul, na ordem da foto.

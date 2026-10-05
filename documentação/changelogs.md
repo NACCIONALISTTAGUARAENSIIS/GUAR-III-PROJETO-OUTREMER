@@ -1,5 +1,20 @@
 ATENÇÃO: aqui serão dispostos todos os changelogs, tudo o que foi mudado, por que, razão etc de forma extremamente documentada
 
+## 2026-10-05 — Faixas de cor na laje; a obra parada; mais 7 prédios da QE 40
+
+Detalhes em `docs/QUALIDADE_GERACAO.md` (§83).
+
+1. **Faixas** (`data/condominios_guara.json`): 10 prédios do §82 com
+   faixas horizontais de outra cor (frisos vermelhos ou azuis, pastilha
+   azul-escura, faixas brancas ou salmão, molduras laranja) passam a ter
+   `cor_lajes`, a faixa na laje de cada pavimento.
+2. **Obra parada** (`condominios.rs`, `buildings.rs`): `torres.inacabado`
+   deixa os vãos abertos (o bloco de janela é AR), tira o interior e põe
+   teia no lugar da luz do teto. Vale para a Rua 12 Lote 14 do Polo de
+   Modas, um prédio de 7 pavimentos em reboco cru.
+3. **Registro**: mais 7 prédios da QE 40 (CJ M, K e I), 389 entradas.
+4. **Teste**: a marca de obra parada chega à edificação e à projeção.
+
 ## 2026-10-05 — Polo de Modas e QE 40: 97 prédios observados; a fachada da frente na tela
 
 Detalhes em `docs/QUALIDADE_GERACAO.md` (§82).

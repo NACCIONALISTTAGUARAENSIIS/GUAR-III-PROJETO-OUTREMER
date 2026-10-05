@@ -37,6 +37,9 @@ pub const SLAB_COLOUR_TAG: &str = "pincelism:cor_lajes";
 pub const WINDOWS_TAG: &str = "pincelism:janelas";
 /// Cor do vidro: `azul`, `escuro`, `verde` (ciano), `claro`.
 pub const GLASS_TAG: &str = "pincelism:vidro";
+/// Obra parada (`torres.inacabado`, §83): vãos sem esquadria nem vidro e
+/// sem interior (`buildings.rs`).
+pub const UNFINISHED_TAG: &str = "pincelism:inacabado";
 
 #[derive(Debug, Deserialize)]
 pub struct Registry {
@@ -874,6 +877,10 @@ pub struct Towers {
     /// (§81). `false` observado anula a regra do bairro (`mixed_use_lots`).
     #[serde(default)]
     pub terreo_lojas: Option<bool>,
+    /// Obra parada, em reboco cru e sem esquadrias (Polo de Modas Rua 12
+    /// Lote 14, §83): os vãos ficam abertos e o prédio não tem interior.
+    #[serde(default)]
+    pub inacabado: bool,
 }
 
 #[derive(Debug, Deserialize)]
@@ -1008,6 +1015,9 @@ pub fn apply(
             // quando há projeções de andares em cima).
             if t.pilotis && layer == "edificacao" {
                 tags.insert(PILOTIS_TAG.to_string(), "sim".to_string());
+            }
+            if t.inacabado {
+                tags.insert(UNFINISHED_TAG.to_string(), "sim".to_string());
             }
             if let (Some(lojas), "edificacao") = (t.terreo_lojas, layer) {
                 let v = if lojas { "sim" } else { "nao" };
@@ -1377,6 +1387,26 @@ mod tests {
         apply(&r, "pavimento", &json!({"pv_ciu": "L1"}), Some(3), &mut p);
         assert!(!p.contains_key(PILOTIS_TAG), "pilotis é do térreo");
         assert_eq!(p[WINDOWS_TAG], "faixa");
+        assert!(
+            !t.contains_key(UNFINISHED_TAG),
+            "sem `inacabado`, obra pronta"
+        );
+
+        // Obra parada (§83): a marca vai para a edificação e as projeções.
+        let r = parse(
+            r##"{"condominios": [{"nome": "O", "ciu": "L2", "fontes": ["f"],
+              "torres": {"min_pavimentos": 2, "cor": "#b6ab9a", "terreo_lojas": false,
+                         "inacabado": true}}]}"##,
+        )
+        .unwrap();
+        for (layer, props) in [
+            ("edificacao", json!({"ed_ciu": "L2", "ed_num_pav": 7})),
+            ("pavimento", json!({"pv_ciu": "L2"})),
+        ] {
+            let mut t = HashMap::new();
+            apply(&r, layer, &props, Some(6), &mut t);
+            assert_eq!(t[UNFINISHED_TAG], "sim", "{layer}");
+        }
     }
 
     #[test]
