@@ -63,6 +63,9 @@ pub struct Condo {
     /// Quadras (camada Campos e Quadras) com a cor observada do piso.
     #[serde(default)]
     pub quadras: Vec<Quadra>,
+    /// Cor observada da grade (gradil) do lote (§79).
+    #[serde(default)]
+    pub gradil: Option<Gradil>,
     /// Itens do lazer sem feição no cadastro, posicionados por observação.
     #[serde(default)]
     pub lazer: Vec<Lazer>,
@@ -149,6 +152,179 @@ fn feature_centroid(features: &[Value], layer: &str, oid: i64) -> Option<[f64; 2
 
 /// Anel `[lon, lat]` fechado e as tags de uma área do registro.
 pub type ExtraArea = (Vec<[f64; 2]>, HashMap<String, String>);
+
+/// Grade do lote: `branco`, `verde`, `vermelho`, `marrom`, `azul`, `bege`,
+/// `preto` ou `cinza` (§79).
+#[derive(Debug, Deserialize)]
+pub struct Gradil {
+    pub cor: String,
+}
+
+/// Cor observada da grade (`pincelism:cor_gradil`).
+pub const RAILING_COLOUR_TAG: &str = "pincelism:cor_gradil";
+
+/// Distância máxima (m) de uma grade do cadastro ao lote do condomínio. No
+/// Guará I o "lote" do bloco é a projeção do prédio, e a grade cerca a área
+/// verde em volta: no registro, mediana de 4 m e 90 % a menos de 8,7 m (§79).
+const GRADIL_ALCANCE_M: f64 = 12.0;
+
+/// Célula (graus) do índice dos lotes.
+const GRADIL_CELULA: f64 = 0.0005;
+
+/// Grades de metal do cadastro (`cercas_muros`, `cm_mat` METAL) de um lote do
+/// registro com a cor da grade observada: índice da feição → cor. O cadastro
+/// não liga a grade ao lote (não há CIU na camada): a grade é do lote **mais
+/// próximo** do ponto médio dela, se ele for do registro, tiver a cor e
+/// estiver a até 12 m. A grade de casa fica na divisa do próprio lote
+/// (distância ≈ 0) e não pega a cor do condomínio vizinho (§79).
+pub fn railing_colours<'a>(registry: &'a Registry, features: &[Value]) -> HashMap<usize, &'a str> {
+    let ring_of = |f: &Value| -> Vec<Vec<[f64; 2]>> {
+        let Some(g) = f.get("geometry") else {
+            return Vec::new();
+        };
+        let polys: Vec<&Value> = match g.get("type").and_then(Value::as_str) {
+            Some("Polygon") => vec![g.get("coordinates").unwrap_or(&Value::Null)],
+            Some("MultiPolygon") => g
+                .get("coordinates")
+                .and_then(Value::as_array)
+                .map(|a| a.iter().collect())
+                .unwrap_or_default(),
+            _ => Vec::new(),
+        };
+        polys
+            .into_iter()
+            .filter_map(|p| p.get(0)?.as_array())
+            .map(|r| {
+                r.iter()
+                    .filter_map(|c| Some([c.get(0)?.as_f64()?, c.get(1)?.as_f64()?]))
+                    .collect()
+            })
+            .collect()
+    };
+    let cor_por_ciu: HashMap<&str, &str> = registry
+        .condominios
+        .iter()
+        .filter_map(|c| Some((c.ciu.as_str(), c.gradil.as_ref()?.cor.as_str())))
+        .collect();
+    let mut out = HashMap::new();
+    if cor_por_ciu.is_empty() {
+        return out;
+    }
+    // Todos os lotes (os de fora do registro também: são eles que seguram a
+    // grade das casas), indexados numa grade de células.
+    let mut lotes: Vec<(Option<&'a str>, Vec<[f64; 2]>)> = Vec::new();
+    let mut grade: HashMap<(i64, i64), Vec<usize>> = HashMap::new();
+    let celula = |v: f64| (v / GRADIL_CELULA).floor() as i64;
+    for f in features {
+        let p = f.get("properties").unwrap_or(&Value::Null);
+        if p.get("_gdf_layer").and_then(Value::as_str) != Some("lotes") {
+            continue;
+        }
+        let cor = p
+            .get("pu_ciu")
+            .and_then(Value::as_str)
+            .and_then(|c| cor_por_ciu.get(c).copied());
+        for r in ring_of(f) {
+            if r.is_empty() {
+                continue;
+            }
+            let k = lotes.len();
+            let (mut x0, mut y0, mut x1, mut y1) = (f64::MAX, f64::MAX, f64::MIN, f64::MIN);
+            for q in &r {
+                x0 = x0.min(q[0]);
+                y0 = y0.min(q[1]);
+                x1 = x1.max(q[0]);
+                y1 = y1.max(q[1]);
+            }
+            for i in celula(x0) - 1..=celula(x1) + 1 {
+                for j in celula(y0) - 1..=celula(y1) + 1 {
+                    grade.entry((i, j)).or_default().push(k);
+                }
+            }
+            lotes.push((cor, r));
+        }
+    }
+    for (i, f) in features.iter().enumerate() {
+        let p = f.get("properties").unwrap_or(&Value::Null);
+        if p.get("_gdf_layer").and_then(Value::as_str) != Some("cercas_muros")
+            || p.get("cm_mat").and_then(Value::as_str) != Some("METAL")
+        {
+            continue;
+        }
+        let pts: Vec<[f64; 2]> = f
+            .get("geometry")
+            .and_then(|g| g.get("coordinates"))
+            .and_then(Value::as_array)
+            .map(|a| {
+                a.iter()
+                    .filter_map(|c| Some([c.get(0)?.as_f64()?, c.get(1)?.as_f64()?]))
+                    .collect()
+            })
+            .unwrap_or_default();
+        if pts.is_empty() {
+            continue;
+        }
+        let n = pts.len() as f64;
+        let (x, y) = (
+            pts.iter().map(|q| q[0]).sum::<f64>() / n,
+            pts.iter().map(|q| q[1]).sum::<f64>() / n,
+        );
+        let kx = 111_320.0 * y.to_radians().cos();
+        let ky = 110_574.0;
+        let Some(cands) = grade.get(&(celula(x), celula(y))) else {
+            continue;
+        };
+        let mais_proximo = cands
+            .iter()
+            .map(|&k| {
+                let (cor, r) = &lotes[k];
+                let d = if dentro(r, x, y) {
+                    0.0
+                } else {
+                    distancia_m(r, x, y, kx, ky)
+                };
+                (d, *cor)
+            })
+            .min_by(|a, b| a.0.total_cmp(&b.0));
+        if let Some((d, Some(cor))) = mais_proximo {
+            if d <= GRADIL_ALCANCE_M {
+                out.insert(i, cor);
+            }
+        }
+    }
+    out
+}
+
+fn dentro(r: &[[f64; 2]], x: f64, y: f64) -> bool {
+    let mut c = false;
+    let n = r.len();
+    for i in 0..n {
+        let (a, b) = (r[i], r[(i + n - 1) % n]);
+        if (a[1] > y) != (b[1] > y) && x < (b[0] - a[0]) * (y - a[1]) / (b[1] - a[1]) + a[0] {
+            c = !c;
+        }
+    }
+    c
+}
+
+/// Menor distância (m) do ponto ao contorno do anel.
+fn distancia_m(r: &[[f64; 2]], x: f64, y: f64, kx: f64, ky: f64) -> f64 {
+    let mut best = f64::MAX;
+    for w in r.windows(2) {
+        let (ax, ay) = ((w[0][0] - x) * kx, (w[0][1] - y) * ky);
+        let (bx, by) = ((w[1][0] - x) * kx, (w[1][1] - y) * ky);
+        let (dx, dy) = (bx - ax, by - ay);
+        let l2 = dx * dx + dy * dy;
+        let t = if l2 > 0.0 {
+            (-(ax * dx + ay * dy) / l2).clamp(0.0, 1.0)
+        } else {
+            0.0
+        };
+        let (px, py) = (ax + t * dx, ay + t * dy);
+        best = best.min((px * px + py * py).sqrt());
+    }
+    best
+}
 
 /// Áreas do registro sem feição no cadastro: anel `[lon, lat]` (fechado) e
 /// tags — parquinho, pérgola (octógono em volta do centro) e estacionamento.
@@ -552,6 +728,52 @@ mod tests {
                 }
             }
         }
+    }
+
+    /// Toda cor de grade do registro é uma das que `barriers.rs` desenha, e a
+    /// grade de metal na divisa do lote recebe a cor; a de outro lote não.
+    #[test]
+    fn railing_colours_reach_the_lot_fences() {
+        const CORES: [&str; 8] = [
+            "branco", "verde", "vermelho", "marrom", "azul", "bege", "preto", "cinza",
+        ];
+        for c in &registry().condominios {
+            if let Some(g) = &c.gradil {
+                assert!(CORES.contains(&g.cor.as_str()), "{}: {}", c.nome, g.cor);
+            }
+        }
+        let r =
+            parse(r#"{"condominios": [{"nome": "G", "ciu": "L1", "gradil": {"cor": "branco"}}]}"#)
+                .unwrap();
+        let lote = json!({"type": "Feature", "properties": {"_gdf_layer": "lotes", "pu_ciu": "L1"},
+            "geometry": {"type": "Polygon", "coordinates": [[[-47.98, -15.83], [-47.979, -15.83],
+                [-47.979, -15.829], [-47.98, -15.829], [-47.98, -15.83]]]}});
+        let cerca = |mat: &str, lat: f64| {
+            json!({"type": "Feature",
+            "properties": {"_gdf_layer": "cercas_muros", "cm_mat": mat},
+            "geometry": {"type": "LineString", "coordinates": [[-47.9798, lat], [-47.9792, lat]]}})
+        };
+        // Casa ao sul, a ~11 m do lote (lote fora do registro).
+        let casa = json!({"type": "Feature", "properties": {"_gdf_layer": "lotes", "pu_ciu": "CASA"},
+            "geometry": {"type": "Polygon", "coordinates": [[[-47.98, -15.8301], [-47.979, -15.8301],
+                [-47.979, -15.8302], [-47.98, -15.8302], [-47.98, -15.8301]]]}});
+        // A 4 m para fora do lote (área verde do bloco), dentro, muro de
+        // concreto, na divisa da casa, longe de tudo.
+        let feats = vec![
+            lote,
+            casa,
+            cerca("METAL", -15.830_036),
+            cerca("METAL", -15.8295),
+            cerca("CONCRETO", -15.8295),
+            cerca("METAL", -15.830_15),
+            cerca("METAL", -15.8335),
+        ];
+        let m = railing_colours(&r, &feats);
+        assert_eq!(m.get(&2), Some(&"branco"), "grade da área verde do bloco");
+        assert_eq!(m.get(&3), Some(&"branco"));
+        assert!(!m.contains_key(&4), "muro não é grade");
+        assert!(!m.contains_key(&5), "grade da casa vizinha");
+        assert!(!m.contains_key(&6), "longe");
     }
 
     /// Nenhuma cor de fachada do registro cai numa chave técnica de chão (o

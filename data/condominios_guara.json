@@ -197,13 +197,17 @@
       "endereco": "Guará I, QI 16, Bloco G",
       "ciu": "136III2C0107",
       "fontes": [
-        "Google Street View, 06/2026, \"98 SRIA I QI 16\" (−15,82163, −47,98526, rumo 158): fachada salmão-amarronzada com painéis brancos, janelas isoladas; térreo em pilotis com carros atrás de grade escura"
+        "Google Street View, 06/2026, \"98 SRIA I QI 16\" (−15,82163, −47,98526, rumo 158): fachada salmão-amarronzada com painéis brancos, janelas isoladas; térreo em pilotis com carros atrás de grade escura",
+        "Cor da grade (gradil) tirada da leitura do Street View já registrada acima (\"grade escura\"), em 05/10/2026; aplicada às grades de metal do cadastro (cercas_muros, cm_mat METAL) na divisa do lote"
       ],
       "torres": {
         "cor": "#9f7663",
         "vidro": "escuro",
         "pilotis": true,
         "min_pavimentos": 2
+      },
+      "gradil": {
+        "cor": "preto"
       }
     },
     {
@@ -591,12 +595,16 @@
       "endereco": "Guará I, QI 3, Bloco E",
       "ciu": "136III3A0618",
       "fontes": [
-        "Google Street View, 06/2026, \"10 SRIA I QI 3 Conjunto F\" (−15,81546, −47,97543, rumo 250): paredes brancas, painéis de cobogó na caixa de escada; grade marrom-avermelhada na frente"
+        "Google Street View, 06/2026, \"10 SRIA I QI 3 Conjunto F\" (−15,81546, −47,97543, rumo 250): paredes brancas, painéis de cobogó na caixa de escada; grade marrom-avermelhada na frente",
+        "Cor da grade (gradil) tirada da leitura do Street View já registrada acima (\"grade marrom-avermelhada\"), em 05/10/2026; aplicada às grades de metal do cadastro (cercas_muros, cm_mat METAL) na divisa do lote"
       ],
       "torres": {
         "cor": "#e8e6e0",
         "vidro": "escuro",
         "min_pavimentos": 2
+      },
+      "gradil": {
+        "cor": "vermelho"
       }
     },
     {
@@ -604,12 +612,16 @@
       "endereco": "Guará I, QI 3, Bloco G",
       "ciu": "136III3A0362",
       "fontes": [
-        "Google Street View, 06/2024, \"16 SRIA I QE 3 QI 3 Conjunto I O\" (−15,81555, −47,97485, rumo 249): paredes brancas, janelas isoladas; estacionamento atrás da grade marrom"
+        "Google Street View, 06/2024, \"16 SRIA I QE 3 QI 3 Conjunto I O\" (−15,81555, −47,97485, rumo 249): paredes brancas, janelas isoladas; estacionamento atrás da grade marrom",
+        "Cor da grade (gradil) tirada da leitura do Street View já registrada acima (\"grade marrom\"), em 05/10/2026; aplicada às grades de metal do cadastro (cercas_muros, cm_mat METAL) na divisa do lote"
       ],
       "torres": {
         "cor": "#ecebe6",
         "vidro": "escuro",
         "min_pavimentos": 2
+      },
+      "gradil": {
+        "cor": "marrom"
       }
     },
     {
@@ -643,12 +655,16 @@
       "endereco": "Guará I, QI 3, Bloco P",
       "ciu": "136III3A0055",
       "fontes": [
-        "Google Street View, 06/2026 (−15,81633, −47,97697, rumo 70): paredes creme, painéis de cobogó amarelados, venezianas de madeira marrom-avermelhada; grade marrom na frente"
+        "Google Street View, 06/2026 (−15,81633, −47,97697, rumo 70): paredes creme, painéis de cobogó amarelados, venezianas de madeira marrom-avermelhada; grade marrom na frente",
+        "Cor da grade (gradil) tirada da leitura do Street View já registrada acima (\"grade marrom\"), em 05/10/2026; aplicada às grades de metal do cadastro (cercas_muros, cm_mat METAL) na divisa do lote"
       ],
       "torres": {
         "cor": "#e6dcc6",
         "vidro": "escuro",
         "min_pavimentos": 2
+      },
+      "gradil": {
+        "cor": "marrom"
       }
     },
     {
@@ -697,12 +713,16 @@
       "endereco": "Guará I, QI 4, Bloco G",
       "ciu": "136III2B0113",
       "fontes": [
-        "Google Street View, 06/2026, \"5 QI 4 B. G\" (−15,81582, −47,98259, rumo 249): paredes brancas com painéis de cobogó, toldos verdes no térreo; grade bege"
+        "Google Street View, 06/2026, \"5 QI 4 B. G\" (−15,81582, −47,98259, rumo 249): paredes brancas com painéis de cobogó, toldos verdes no térreo; grade bege",
+        "Cor da grade (gradil) tirada da leitura do Street View já registrada acima (\"grade bege\"), em 05/10/2026; aplicada às grades de metal do cadastro (cercas_muros, cm_mat METAL) na divisa do lote"
       ],
       "torres": {
         "cor": "#e9e5da",
         "vidro": "escuro",
         "min_pavimentos": 2
+      },
+      "gradil": {
+        "cor": "bege"
       }
     },
     {
@@ -710,13 +730,17 @@
       "endereco": "Guará I, QI 4, Bloco H (Cond. Terra Nova)",
       "ciu": "136III2B0192",
       "fontes": [
-        "Google Street View, 06/2024, \"2 SRIA I QI 4 Conjunto L\" (−15,81648, −47,98333, rumo 355): pastilha branca com prumadas de pastilha verde-água; grade vermelha"
+        "Google Street View, 06/2024, \"2 SRIA I QI 4 Conjunto L\" (−15,81648, −47,98333, rumo 355): pastilha branca com prumadas de pastilha verde-água; grade vermelha",
+        "Cor da grade (gradil) tirada da leitura do Street View já registrada acima (\"grade vermelha\"), em 05/10/2026; aplicada às grades de metal do cadastro (cercas_muros, cm_mat METAL) na divisa do lote"
       ],
       "torres": {
         "cor": "#ecedea",
         "cor_faixas": "#4e9a8c",
         "vidro": "escuro",
         "min_pavimentos": 2
+      },
+      "gradil": {
+        "cor": "vermelho"
       }
     },
     {
@@ -738,12 +762,16 @@
       "endereco": "Guará I, QI 4, Bloco P",
       "ciu": "136III2A0374",
       "fontes": [
-        "Google Street View, 06/2024, \"114 SRIA I QI 4 Conjunto R\" (−15,81659, −47,98471, rumo 69): paredes bege-rosadas, esquadrias escuras; portão de grade marrom em arco"
+        "Google Street View, 06/2024, \"114 SRIA I QI 4 Conjunto R\" (−15,81659, −47,98471, rumo 69): paredes bege-rosadas, esquadrias escuras; portão de grade marrom em arco",
+        "Cor da grade (gradil) tirada da leitura do Street View já registrada acima (\"grade marrom\"), em 05/10/2026; aplicada às grades de metal do cadastro (cercas_muros, cm_mat METAL) na divisa do lote"
       ],
       "torres": {
         "cor": "#dcc8b8",
         "vidro": "escuro",
         "min_pavimentos": 2
+      },
+      "gradil": {
+        "cor": "marrom"
       }
     },
     {
@@ -836,13 +864,17 @@
       "endereco": "Guará I, QI 5, Bloco P",
       "ciu": "136III3C0192",
       "fontes": [
-        "Google Street View, 06/2026, \"70 SRIA I QI 5 Conjunto D\" (−15,81844, −47,97498, rumo 249): faixas de janela em ocre entre largos pilares creme; portaria com telhadinho de telha cerâmica, grade verde"
+        "Google Street View, 06/2026, \"70 SRIA I QI 5 Conjunto D\" (−15,81844, −47,97498, rumo 249): faixas de janela em ocre entre largos pilares creme; portaria com telhadinho de telha cerâmica, grade verde",
+        "Cor da grade (gradil) tirada da leitura do Street View já registrada acima (\"grade verde\"), em 05/10/2026; aplicada às grades de metal do cadastro (cercas_muros, cm_mat METAL) na divisa do lote"
       ],
       "torres": {
         "cor": "#c2b071",
         "cor_faixas": "#e6dfcc",
         "vidro": "escuro",
         "min_pavimentos": 2
+      },
+      "gradil": {
+        "cor": "verde"
       }
     },
     {
@@ -891,13 +923,17 @@
       "endereco": "Guará I, QI 6, Bloco E",
       "ciu": "136III2A0222",
       "fontes": [
-        "Google Street View, 06/2024, \"10 SRIA I QI 6 Conjunto F\" (−15,81598, −47,98608, rumo 250): paredes creme com prumadas verde-claras, pintura desgastada; grade vermelha"
+        "Google Street View, 06/2024, \"10 SRIA I QI 6 Conjunto F\" (−15,81598, −47,98608, rumo 250): paredes creme com prumadas verde-claras, pintura desgastada; grade vermelha",
+        "Cor da grade (gradil) tirada da leitura do Street View já registrada acima (\"grade vermelha\"), em 05/10/2026; aplicada às grades de metal do cadastro (cercas_muros, cm_mat METAL) na divisa do lote"
       ],
       "torres": {
         "cor": "#d8d5c6",
         "cor_faixas": "#9fb3a0",
         "vidro": "escuro",
         "min_pavimentos": 2
+      },
+      "gradil": {
+        "cor": "vermelho"
       }
     },
     {
@@ -905,13 +941,17 @@
       "endereco": "Guará I, QI 6, Bloco G",
       "ciu": "136III2A0223",
       "fontes": [
-        "Google Street View, 06/2024, rótulo \"44 QI 4 Cj. U\" a 18 m do lote (−15,81607, −47,98549, rumo 249): alas brancas e prumadas centrais verde-oliva claro; grade branca, estacionamento na frente"
+        "Google Street View, 06/2024, rótulo \"44 QI 4 Cj. U\" a 18 m do lote (−15,81607, −47,98549, rumo 249): alas brancas e prumadas centrais verde-oliva claro; grade branca, estacionamento na frente",
+        "Cor da grade (gradil) tirada da leitura do Street View já registrada acima (\"grade branca\"), em 05/10/2026; aplicada às grades de metal do cadastro (cercas_muros, cm_mat METAL) na divisa do lote"
       ],
       "torres": {
         "cor": "#e6e4dc",
         "cor_faixas": "#a9b48c",
         "vidro": "escuro",
         "min_pavimentos": 2
+      },
+      "gradil": {
+        "cor": "branco"
       }
     },
     {
@@ -919,13 +959,17 @@
       "endereco": "Guará I, QI 6, Bloco O",
       "ciu": "136III2A0221",
       "fontes": [
-        "Google Street View, 06/2023, \"5 SRIA I QI 6\" (−15,81751, −47,98666, rumo 69): paredes brancas com caixas de janela e sacadas rosa-avermelhadas, toldos; térreo atrás de grade vermelha entre os pilares"
+        "Google Street View, 06/2023, \"5 SRIA I QI 6\" (−15,81751, −47,98666, rumo 69): paredes brancas com caixas de janela e sacadas rosa-avermelhadas, toldos; térreo atrás de grade vermelha entre os pilares",
+        "Cor da grade (gradil) tirada da leitura do Street View já registrada acima (\"grade vermelha\"), em 05/10/2026; aplicada às grades de metal do cadastro (cercas_muros, cm_mat METAL) na divisa do lote"
       ],
       "torres": {
         "cor": "#ecebe6",
         "cor_faixas": "#c46a5c",
         "vidro": "escuro",
         "min_pavimentos": 2
+      },
+      "gradil": {
+        "cor": "vermelho"
       }
     },
     {
@@ -933,13 +977,17 @@
       "endereco": "Guará I, QI 6, Bloco P",
       "ciu": "136III2A0358",
       "fontes": [
-        "Google Street View, 06/2024, \"208 SRIA I QI 6 Conjunto R\" (−15,81684, −47,98762, rumo 69): paredes amarelo-mostarda com largos pilares creme; grade marrom"
+        "Google Street View, 06/2024, \"208 SRIA I QI 6 Conjunto R\" (−15,81684, −47,98762, rumo 69): paredes amarelo-mostarda com largos pilares creme; grade marrom",
+        "Cor da grade (gradil) tirada da leitura do Street View já registrada acima (\"grade marrom\"), em 05/10/2026; aplicada às grades de metal do cadastro (cercas_muros, cm_mat METAL) na divisa do lote"
       ],
       "torres": {
         "cor": "#d4b060",
         "cor_faixas": "#ebe5d5",
         "vidro": "escuro",
         "min_pavimentos": 2
+      },
+      "gradil": {
+        "cor": "marrom"
       }
     },
     {
@@ -947,13 +995,17 @@
       "endereco": "Guará I, QI 6, Bloco S",
       "ciu": "136III2A0419",
       "fontes": [
-        "Google Street View, 05/2024, rótulo \"24 QI 10 Cj. I\" a 19 m do lote (−15,81675, −47,98822, rumo 69): centro branco e prumadas laterais marrom-acinzentadas; portaria com telhadinho, grade marrom"
+        "Google Street View, 05/2024, rótulo \"24 QI 10 Cj. I\" a 19 m do lote (−15,81675, −47,98822, rumo 69): centro branco e prumadas laterais marrom-acinzentadas; portaria com telhadinho, grade marrom",
+        "Cor da grade (gradil) tirada da leitura do Street View já registrada acima (\"grade marrom\"), em 05/10/2026; aplicada às grades de metal do cadastro (cercas_muros, cm_mat METAL) na divisa do lote"
       ],
       "torres": {
         "cor": "#e8e6e0",
         "cor_faixas": "#7b5e50",
         "vidro": "escuro",
         "min_pavimentos": 2
+      },
+      "gradil": {
+        "cor": "marrom"
       }
     },
     {
@@ -961,12 +1013,16 @@
       "endereco": "Guará I, QI 6, Bloco T",
       "ciu": "136III2A0781",
       "fontes": [
-        "Google Street View, 10/2018, \"26 QI 6 Cj. W\" (−15,81609, −47,98747, rumo 171): paredes bege-acinzentadas com faixas de peitoril mais escuras; grade branca"
+        "Google Street View, 10/2018, \"26 QI 6 Cj. W\" (−15,81609, −47,98747, rumo 171): paredes bege-acinzentadas com faixas de peitoril mais escuras; grade branca",
+        "Cor da grade (gradil) tirada da leitura do Street View já registrada acima (\"grade branca\"), em 05/10/2026; aplicada às grades de metal do cadastro (cercas_muros, cm_mat METAL) na divisa do lote"
       ],
       "torres": {
         "cor": "#cbbca3",
         "vidro": "escuro",
         "min_pavimentos": 2
+      },
+      "gradil": {
+        "cor": "branco"
       }
     },
     {
@@ -1002,12 +1058,16 @@
       "endereco": "Guará I, QI 7, Bloco G",
       "ciu": "136III3A0098",
       "fontes": [
-        "Google Street View, 06/2024, \"11 SRIA I QI 7 QI 3 Bl B Conjunto I\" (−15,81723, −47,97717, rumo 249): pintura cinza-média com trechos mais claros; grade cinza, estacionamento na frente"
+        "Google Street View, 06/2024, \"11 SRIA I QI 7 QI 3 Bl B Conjunto I\" (−15,81723, −47,97717, rumo 249): pintura cinza-média com trechos mais claros; grade cinza, estacionamento na frente",
+        "Cor da grade (gradil) tirada da leitura do Street View já registrada acima (\"grade cinza\"), em 05/10/2026; aplicada às grades de metal do cadastro (cercas_muros, cm_mat METAL) na divisa do lote"
       ],
       "torres": {
         "cor": "#b8bbbc",
         "vidro": "escuro",
         "min_pavimentos": 2
+      },
+      "gradil": {
+        "cor": "cinza"
       }
     },
     {
@@ -1015,13 +1075,17 @@
       "endereco": "Guará I, QI 7, Bloco H",
       "ciu": "136III3C0426",
       "fontes": [
-        "Google Street View, 06/2026, \"15 SRIA I QI 7 Conjunto J L\" (−15,81789, −47,97792, rumo 359): alas salmão com caixa de escada branca e painéis de cobogó; térreo atrás de grade azul"
+        "Google Street View, 06/2026, \"15 SRIA I QI 7 Conjunto J L\" (−15,81789, −47,97792, rumo 359): alas salmão com caixa de escada branca e painéis de cobogó; térreo atrás de grade azul",
+        "Cor da grade (gradil) tirada da leitura do Street View já registrada acima (\"grade azul\"), em 05/10/2026; aplicada às grades de metal do cadastro (cercas_muros, cm_mat METAL) na divisa do lote"
       ],
       "torres": {
         "cor": "#d4906e",
         "cor_faixas": "#ecebe6",
         "vidro": "escuro",
         "min_pavimentos": 2
+      },
+      "gradil": {
+        "cor": "azul"
       }
     },
     {
@@ -1044,13 +1108,17 @@
       "endereco": "Guará I, QI 7, Bloco S (Resid. José Hipólito Filho)",
       "ciu": "136III2D0007",
       "fontes": [
-        "Google Street View, 06/2026, \"SRIA I QI 7 QE 7\" (−15,81790, −47,97991, rumo 69): paredes brancas com janelas em faixa contínua de vidro escuro espelhado; portaria com telhadinho, grade de madeira marrom"
+        "Google Street View, 06/2026, \"SRIA I QI 7 QE 7\" (−15,81790, −47,97991, rumo 69): paredes brancas com janelas em faixa contínua de vidro escuro espelhado; portaria com telhadinho, grade de madeira marrom",
+        "Cor da grade (gradil) tirada da leitura do Street View já registrada acima (\"grade de madeira marrom\"), em 05/10/2026; aplicada às grades de metal do cadastro (cercas_muros, cm_mat METAL) na divisa do lote"
       ],
       "torres": {
         "cor": "#ecebe7",
         "janelas": "faixa",
         "vidro": "escuro",
         "min_pavimentos": 2
+      },
+      "gradil": {
+        "cor": "marrom"
       }
     },
     {
@@ -1212,13 +1280,17 @@
       "endereco": "Guará I, QI 9, Bloco T",
       "ciu": "136III3C0253",
       "fontes": [
-        "Google Street View, 06/2024, \"33 QI 9\" (−15,81951, −47,97741, rumo 162): paredes creme com molduras cor de vinho e painéis de cobogó brancos; grade branca"
+        "Google Street View, 06/2024, \"33 QI 9\" (−15,81951, −47,97741, rumo 162): paredes creme com molduras cor de vinho e painéis de cobogó brancos; grade branca",
+        "Cor da grade (gradil) tirada da leitura do Street View já registrada acima (\"grade branca\"), em 05/10/2026; aplicada às grades de metal do cadastro (cercas_muros, cm_mat METAL) na divisa do lote"
       ],
       "torres": {
         "cor": "#e8dcc7",
         "cor_faixas": "#8c3a40",
         "vidro": "escuro",
         "min_pavimentos": 2
+      },
+      "gradil": {
+        "cor": "branco"
       }
     },
     {
@@ -1242,7 +1314,8 @@
       "ciu": "136III2A0359",
       "fontes": [
         "Google Street View, 06/2024, \"114 SRIA I QI 10 Conjunto D\" (−15,81634, −47,98925, rumo 69): pilares e peitoris rosa-salmão, janelas basculantes; térreo atrás de grade vermelha",
-        "Ortofoto do GDF de 2021 (0,5 m, lida em 04/10/2026) com o contorno do cadastro sobreposto: cor da quadra 3037 (green)"
+        "Ortofoto do GDF de 2021 (0,5 m, lida em 04/10/2026) com o contorno do cadastro sobreposto: cor da quadra 3037 (green)",
+        "Cor da grade (gradil) tirada da leitura do Street View já registrada acima (\"grade vermelha\"), em 05/10/2026; aplicada às grades de metal do cadastro (cercas_muros, cm_mat METAL) na divisa do lote"
       ],
       "torres": {
         "cor": "#d7a497",
@@ -1254,14 +1327,18 @@
           "objectid": 3037,
           "cor": "green"
         }
-      ]
+      ],
+      "gradil": {
+        "cor": "vermelho"
+      }
     },
     {
       "nome": "Guará I QI 10 Bloco G",
       "endereco": "Guará I, QI 10, Bloco G",
       "ciu": "136III2A0245",
       "fontes": [
-        "Google Street View, 05/2024, \"34 SRIA I QI 6 QI 10 Conjunto U\" (−15,81635, −47,98838, rumo 249): peitoris vermelho-tijolo com janelas em faixa de vidro escuro entre pilares brancos; grade escura"
+        "Google Street View, 05/2024, \"34 SRIA I QI 6 QI 10 Conjunto U\" (−15,81635, −47,98838, rumo 249): peitoris vermelho-tijolo com janelas em faixa de vidro escuro entre pilares brancos; grade escura",
+        "Cor da grade (gradil) tirada da leitura do Street View já registrada acima (\"grade escura\"), em 05/10/2026; aplicada às grades de metal do cadastro (cercas_muros, cm_mat METAL) na divisa do lote"
       ],
       "torres": {
         "cor": "#b8644d",
@@ -1269,6 +1346,9 @@
         "janelas": "faixa",
         "vidro": "escuro",
         "min_pavimentos": 2
+      },
+      "gradil": {
+        "cor": "preto"
       }
     },
     {
@@ -1415,7 +1495,8 @@
       "endereco": "Guará I, QI 12, Bloco G",
       "ciu": "136III2C0482",
       "fontes": [
-        "Google Street View, 06/2024, \"202 SRIA I QI 12 QE 12 Conjunto F\" (−15,81911, −47,98813, rumo 249): paredes brancas com janelas em arco e sacadas cor de vinho; térreo em arcadas atrás de grade vermelha"
+        "Google Street View, 06/2024, \"202 SRIA I QI 12 QE 12 Conjunto F\" (−15,81911, −47,98813, rumo 249): paredes brancas com janelas em arco e sacadas cor de vinho; térreo em arcadas atrás de grade vermelha",
+        "Cor da grade (gradil) tirada da leitura do Street View já registrada acima (\"grade vermelha\"), em 05/10/2026; aplicada às grades de metal do cadastro (cercas_muros, cm_mat METAL) na divisa do lote"
       ],
       "torres": {
         "cor": "#ecebe6",
@@ -1423,6 +1504,9 @@
         "vidro": "escuro",
         "pilotis": true,
         "min_pavimentos": 2
+      },
+      "gradil": {
+        "cor": "vermelho"
       }
     },
     {
@@ -1473,13 +1557,17 @@
       "endereco": "Guará I, QI 14, Bloco E",
       "ciu": "136III2C0361",
       "fontes": [
-        "Google Street View, 03/2022, \"94 SRIA I QI 14 Conjunto F\" (−15,82185, −47,98845, rumo 249): paredes bege-rosadas com peitoris e molduras verdes em cada pavimento; marquise em arco e grade verdes"
+        "Google Street View, 03/2022, \"94 SRIA I QI 14 Conjunto F\" (−15,82185, −47,98845, rumo 249): paredes bege-rosadas com peitoris e molduras verdes em cada pavimento; marquise em arco e grade verdes",
+        "Cor da grade (gradil) tirada da leitura do Street View já registrada acima (\"marquise em arco e grade verdes\"), em 05/10/2026; aplicada às grades de metal do cadastro (cercas_muros, cm_mat METAL) na divisa do lote"
       ],
       "torres": {
         "cor": "#c8b3a6",
         "cor_lajes": "#6f8f6a",
         "vidro": "escuro",
         "min_pavimentos": 2
+      },
+      "gradil": {
+        "cor": "verde"
       }
     },
     {
@@ -1580,13 +1668,17 @@
       "endereco": "Guará I, QI 18, Bloco G",
       "ciu": "136III5A0021",
       "fontes": [
-        "Google Street View, 06/2023, \"103 SRIA I QI 22 QI 18 Conjunto U\" (−15,82474, −47,98759, rumo 249): alas brancas e prumadas centrais marrom-chocolate; grade escura"
+        "Google Street View, 06/2023, \"103 SRIA I QI 22 QI 18 Conjunto U\" (−15,82474, −47,98759, rumo 249): alas brancas e prumadas centrais marrom-chocolate; grade escura",
+        "Cor da grade (gradil) tirada da leitura do Street View já registrada acima (\"grade escura\"), em 05/10/2026; aplicada às grades de metal do cadastro (cercas_muros, cm_mat METAL) na divisa do lote"
       ],
       "torres": {
         "cor": "#e7e2d8",
         "cor_faixas": "#4f3c36",
         "vidro": "escuro",
         "min_pavimentos": 2
+      },
+      "gradil": {
+        "cor": "preto"
       }
     },
     {
@@ -1634,13 +1726,17 @@
       "endereco": "Guará I, QI 18, Bloco T (Edifício Ouro Verde)",
       "ciu": "136III5A0049",
       "fontes": [
-        "Google Street View, 10/2018, \"33 SRIA I QI 18 Conjunto V X\" (−15,82477, −47,98956, rumo 179): paredes cinza-rosadas claras com faixas cor de vinho nas lajes e sacadas verdes; grade verde"
+        "Google Street View, 10/2018, \"33 SRIA I QI 18 Conjunto V X\" (−15,82477, −47,98956, rumo 179): paredes cinza-rosadas claras com faixas cor de vinho nas lajes e sacadas verdes; grade verde",
+        "Cor da grade (gradil) tirada da leitura do Street View já registrada acima (\"grade verde\"), em 05/10/2026; aplicada às grades de metal do cadastro (cercas_muros, cm_mat METAL) na divisa do lote"
       ],
       "torres": {
         "cor": "#d8d2cf",
         "cor_lajes": "#8c3a3c",
         "vidro": "escuro",
         "min_pavimentos": 2
+      },
+      "gradil": {
+        "cor": "verde"
       }
     },
     {
@@ -1703,7 +1799,8 @@
       "endereco": "Guará I, QI 22, Bloco O",
       "ciu": "136III5A0164",
       "fontes": [
-        "Google Street View, 06/2026, \"15 SRIA I QI 22 Conjunto Q\" (−15,82591, −47,98587, rumo 69): pastilha bege com pastilha verde-escura em volta das janelas; térreo em pilotis com carros atrás da grade verde"
+        "Google Street View, 06/2026, \"15 SRIA I QI 22 Conjunto Q\" (−15,82591, −47,98587, rumo 69): pastilha bege com pastilha verde-escura em volta das janelas; térreo em pilotis com carros atrás da grade verde",
+        "Cor da grade (gradil) tirada da leitura do Street View já registrada acima (\"grade verde\"), em 05/10/2026; aplicada às grades de metal do cadastro (cercas_muros, cm_mat METAL) na divisa do lote"
       ],
       "torres": {
         "cor": "#ddd3c2",
@@ -1711,6 +1808,9 @@
         "vidro": "escuro",
         "pilotis": true,
         "min_pavimentos": 2
+      },
+      "gradil": {
+        "cor": "verde"
       }
     },
     {
@@ -1732,12 +1832,16 @@
       "endereco": "Guará I, QI 22, Bloco S",
       "ciu": "136III5A0156",
       "fontes": [
-        "Google Street View, 06/2023, \"15 SRIA I QI 22 QI 18 Conjunto I\" (−15,82517, −47,98742, rumo 69): paredes off-white lisas; grade bege"
+        "Google Street View, 06/2023, \"15 SRIA I QI 22 QI 18 Conjunto I\" (−15,82517, −47,98742, rumo 69): paredes off-white lisas; grade bege",
+        "Cor da grade (gradil) tirada da leitura do Street View já registrada acima (\"grade bege\"), em 05/10/2026; aplicada às grades de metal do cadastro (cercas_muros, cm_mat METAL) na divisa do lote"
       ],
       "torres": {
         "cor": "#e6e3dc",
         "vidro": "escuro",
         "min_pavimentos": 2
+      },
+      "gradil": {
+        "cor": "bege"
       }
     },
     {
@@ -1785,13 +1889,17 @@
       "endereco": "Guará I, QE 18, Bloco G (Edifício Marcier)",
       "ciu": "136III5A0148",
       "fontes": [
-        "Google Street View, 03/2022, \"33 SRIA I QE 18 QI 18 Conjunto M\" (−15,82624, −47,98816, rumo 158): pilares creme-amarelados com paredes de tijolo aparente entre eles; grade branca"
+        "Google Street View, 03/2022, \"33 SRIA I QE 18 QI 18 Conjunto M\" (−15,82624, −47,98816, rumo 158): pilares creme-amarelados com paredes de tijolo aparente entre eles; grade branca",
+        "Cor da grade (gradil) tirada da leitura do Street View já registrada acima (\"grade branca\"), em 05/10/2026; aplicada às grades de metal do cadastro (cercas_muros, cm_mat METAL) na divisa do lote"
       ],
       "torres": {
         "cor": "#e2d09e",
         "cor_faixas": "#b8673f",
         "vidro": "escuro",
         "min_pavimentos": 2
+      },
+      "gradil": {
+        "cor": "branco"
       }
     },
     {
@@ -1841,7 +1949,8 @@
       "fontes": [
         "Google Street View, 06/2026 (−15,81544, −47,98034, rumo 159; 22 m): bloco longo com pilhas de sacadas brancas alternadas com prumadas terracota; térreo em pilotis atrás do gradil, palmeiras",
         "Ortofoto do GDF de 2021 (0,5 m, lida em 04/10/2026) com o contorno do cadastro sobreposto: cor da quadra 4998 (green)",
-        "Google Street View, 06/2026, \"32 QI 2\" (−15,81543, −47,98032, rumo 159; lido em 05/10/2026): baias brancas com as janelas e sacadas de gradil (guarda-corpo de grade fina), separadas por panos terracota cegos de ~3 m que vão do 1º pavimento ao topo; térreo em pilotis atrás de gradil branco, com jardim — a faixa terracota está nos panos cegos (faixas_em = cegas)"
+        "Google Street View, 06/2026, \"32 QI 2\" (−15,81543, −47,98032, rumo 159; lido em 05/10/2026): baias brancas com as janelas e sacadas de gradil (guarda-corpo de grade fina), separadas por panos terracota cegos de ~3 m que vão do 1º pavimento ao topo; térreo em pilotis atrás de gradil branco, com jardim — a faixa terracota está nos panos cegos (faixas_em = cegas)",
+        "Cor da grade (gradil) tirada da leitura do Street View já registrada acima (\"gradil branco\"), em 05/10/2026; aplicada às grades de metal do cadastro (cercas_muros, cm_mat METAL) na divisa do lote"
       ],
       "torres": {
         "cor": "#ecebe6",
@@ -1860,7 +1969,10 @@
           "objectid": 4998,
           "cor": "green"
         }
-      ]
+      ],
+      "gradil": {
+        "cor": "branco"
+      }
     },
     {
       "nome": "Guará I QE 3 Bloco K (Cond. Saint Marino)",
@@ -1882,7 +1994,8 @@
       "ciu": "136III2C0001",
       "fontes": [
         "Google Street View, 06/2026, \"37 QE 4 B. B\" (−15,81773, −47,98483, rumo 249): paredes cinza-claras com janelas em faixa contínua de vidro escuro e cantos arredondados; jardim com primaveras atrás de grade verde",
-        "Ortofoto do GDF de 2021 (0,5 m, lida em 04/10/2026) com o contorno do cadastro sobreposto: cor da quadra 5162 (orange)"
+        "Ortofoto do GDF de 2021 (0,5 m, lida em 04/10/2026) com o contorno do cadastro sobreposto: cor da quadra 5162 (orange)",
+        "Cor da grade (gradil) tirada da leitura do Street View já registrada acima (\"grade verde\"), em 05/10/2026; aplicada às grades de metal do cadastro (cercas_muros, cm_mat METAL) na divisa do lote"
       ],
       "torres": {
         "cor": "#e3e5e5",
@@ -1895,7 +2008,10 @@
           "objectid": 5162,
           "cor": "orange"
         }
-      ]
+      ],
+      "gradil": {
+        "cor": "verde"
+      }
     },
     {
       "nome": "Guará I QE 20 Bloco G",
@@ -2037,13 +2153,17 @@
       "endereco": "QELC QE 1, Bloco A11",
       "ciu": "00136I5C0153",
       "fontes": [
-        "Google Street View, 06/2026, \"108 EPTG QE 1 B. A-12\" (−15,80861, −47,98569, rumo 261): paredes bege desgastadas com faixas terracota nas lajes e nas quinas; grade vermelha"
+        "Google Street View, 06/2026, \"108 EPTG QE 1 B. A-12\" (−15,80861, −47,98569, rumo 261): paredes bege desgastadas com faixas terracota nas lajes e nas quinas; grade vermelha",
+        "Cor da grade (gradil) tirada da leitura do Street View já registrada acima (\"grade vermelha\"), em 05/10/2026; aplicada às grades de metal do cadastro (cercas_muros, cm_mat METAL) na divisa do lote"
       ],
       "torres": {
         "cor": "#d8cdb9",
         "cor_lajes": "#b0634c",
         "vidro": "escuro",
         "min_pavimentos": 2
+      },
+      "gradil": {
+        "cor": "vermelho"
       }
     },
     {
@@ -2091,13 +2211,17 @@
       "endereco": "QELC QE 1, Bloco A3",
       "ciu": "00136I5C0016",
       "fontes": [
-        "Google Street View, 06/2026, \"670 QELC QE 1\" (−15,81036, −47,98606, rumo 295): paredes cinza-claras com prumadas cinza-médio; portaria com telhadinho, grade vermelha"
+        "Google Street View, 06/2026, \"670 QELC QE 1\" (−15,81036, −47,98606, rumo 295): paredes cinza-claras com prumadas cinza-médio; portaria com telhadinho, grade vermelha",
+        "Cor da grade (gradil) tirada da leitura do Street View já registrada acima (\"grade vermelha\"), em 05/10/2026; aplicada às grades de metal do cadastro (cercas_muros, cm_mat METAL) na divisa do lote"
       ],
       "torres": {
         "cor": "#e2e3e2",
         "cor_faixas": "#8a9097",
         "vidro": "escuro",
         "min_pavimentos": 2
+      },
+      "gradil": {
+        "cor": "vermelho"
       }
     },
     {
@@ -2133,12 +2257,16 @@
       "endereco": "QELC QE 1, Bloco A7 (Cond. A7)",
       "ciu": "00136I5C0050",
       "fontes": [
-        "Google Street View, 06/2026, \"670 QELC QE 1\" (−15,80975, −47,98575, rumo 295): fachada inteira verde-limão; portaria com cobertura, grade bege"
+        "Google Street View, 06/2026, \"670 QELC QE 1\" (−15,80975, −47,98575, rumo 295): fachada inteira verde-limão; portaria com cobertura, grade bege",
+        "Cor da grade (gradil) tirada da leitura do Street View já registrada acima (\"grade bege\"), em 05/10/2026; aplicada às grades de metal do cadastro (cercas_muros, cm_mat METAL) na divisa do lote"
       ],
       "torres": {
         "cor": "#93b26f",
         "vidro": "escuro",
         "min_pavimentos": 2
+      },
+      "gradil": {
+        "cor": "bege"
       }
     },
     {
@@ -2240,13 +2368,17 @@
       "endereco": "QELC QE 1, Bloco B4 (Edifício Castilho I)",
       "ciu": "00136I5C0107",
       "fontes": [
-        "Google Street View, 06/2026, \"87 QELC QE 1\" (−15,80991, −47,98665, rumo 261): pastilha branca com faixas de pastilha azul-cobalto nas lajes; grade azul"
+        "Google Street View, 06/2026, \"87 QELC QE 1\" (−15,80991, −47,98665, rumo 261): pastilha branca com faixas de pastilha azul-cobalto nas lajes; grade azul",
+        "Cor da grade (gradil) tirada da leitura do Street View já registrada acima (\"grade azul\"), em 05/10/2026; aplicada às grades de metal do cadastro (cercas_muros, cm_mat METAL) na divisa do lote"
       ],
       "torres": {
         "cor": "#eeeeec",
         "cor_lajes": "#34509e",
         "vidro": "escuro",
         "min_pavimentos": 2
+      },
+      "gradil": {
+        "cor": "azul"
       }
     },
     {
@@ -2267,13 +2399,17 @@
       "endereco": "QELC QE 1, Bloco B6 (Edifício Castilha II)",
       "ciu": "00136I5C0015",
       "fontes": [
-        "Google Street View, 06/2026, \"37 QELC QE 1\" (−15,80957, −47,98671, rumo 261): paredes brancas com listras de pastilha amarelo-clara nas lajes; grade branca"
+        "Google Street View, 06/2026, \"37 QELC QE 1\" (−15,80957, −47,98671, rumo 261): paredes brancas com listras de pastilha amarelo-clara nas lajes; grade branca",
+        "Cor da grade (gradil) tirada da leitura do Street View já registrada acima (\"grade branca\"), em 05/10/2026; aplicada às grades de metal do cadastro (cercas_muros, cm_mat METAL) na divisa do lote"
       ],
       "torres": {
         "cor": "#ecebe6",
         "cor_lajes": "#e6cf7a",
         "vidro": "escuro",
         "min_pavimentos": 2
+      },
+      "gradil": {
+        "cor": "branco"
       }
     },
     {
@@ -2281,13 +2417,17 @@
       "endereco": "QELC QE 2, Bloco A1 (Cond. Valencia)",
       "ciu": "00136I5C0046",
       "fontes": [
-        "Google Street View, 06/2026, \"EPTG QE 2\" (−15,81050, −47,98765, rumo 98): sacadas curvas brancas e vidro escuro; térreo aberto em pilotis com gramado atrás de grade marrom"
+        "Google Street View, 06/2026, \"EPTG QE 2\" (−15,81050, −47,98765, rumo 98): sacadas curvas brancas e vidro escuro; térreo aberto em pilotis com gramado atrás de grade marrom",
+        "Cor da grade (gradil) tirada da leitura do Street View já registrada acima (\"grade marrom\"), em 05/10/2026; aplicada às grades de metal do cadastro (cercas_muros, cm_mat METAL) na divisa do lote"
       ],
       "torres": {
         "cor": "#ecebe8",
         "vidro": "escuro",
         "pilotis": true,
         "min_pavimentos": 2
+      },
+      "gradil": {
+        "cor": "marrom"
       }
     },
     {
@@ -2295,13 +2435,17 @@
       "endereco": "QELC QE 2, Bloco A10",
       "ciu": "00136I5C0070",
       "fontes": [
-        "Google Street View, 06/2024, \"11 EPTG QE 2\" (−15,80839, −47,98717, rumo 261): pastilha bege-rosada em peitoris contínuos com janelas em faixa de vidro azul; palmeiras e grade marrom"
+        "Google Street View, 06/2024, \"11 EPTG QE 2\" (−15,80839, −47,98717, rumo 261): pastilha bege-rosada em peitoris contínuos com janelas em faixa de vidro azul; palmeiras e grade marrom",
+        "Cor da grade (gradil) tirada da leitura do Street View já registrada acima (\"grade marrom\"), em 05/10/2026; aplicada às grades de metal do cadastro (cercas_muros, cm_mat METAL) na divisa do lote"
       ],
       "torres": {
         "cor": "#cdbba6",
         "janelas": "faixa",
         "vidro": "azul",
         "min_pavimentos": 2
+      },
+      "gradil": {
+        "cor": "marrom"
       }
     },
     {
@@ -2309,13 +2453,17 @@
       "endereco": "QELC QE 2, Bloco A13 (Edifício Rio Nilo)",
       "ciu": "00136I5C0088",
       "fontes": [
-        "Google Street View, 06/2024, \"13 EPTG QE 2 B. A-12\" (−15,80810, −47,98721, rumo 81; o panorama fica entre o A12 e o A13): paredes brancas com janelas em faixa contínua de vidro azul; jardim e grade verde"
+        "Google Street View, 06/2024, \"13 EPTG QE 2 B. A-12\" (−15,80810, −47,98721, rumo 81; o panorama fica entre o A12 e o A13): paredes brancas com janelas em faixa contínua de vidro azul; jardim e grade verde",
+        "Cor da grade (gradil) tirada da leitura do Street View já registrada acima (\"grade verde\"), em 05/10/2026; aplicada às grades de metal do cadastro (cercas_muros, cm_mat METAL) na divisa do lote"
       ],
       "torres": {
         "cor": "#eceeef",
         "janelas": "faixa",
         "vidro": "azul",
         "min_pavimentos": 2
+      },
+      "gradil": {
+        "cor": "verde"
       }
     },
     {
@@ -2323,13 +2471,17 @@
       "endereco": "QELC QE 2, Bloco A14 (Edifício Recanto das Pedras)",
       "ciu": "00136I5C0009",
       "fontes": [
-        "Google Street View, 06/2024, \"1 EPTG QE 2\" (−15,80768, −47,98723, rumo 98): paredes brancas com janelas em faixa contínua de vidro azul; palmeiras e grade branca"
+        "Google Street View, 06/2024, \"1 EPTG QE 2\" (−15,80768, −47,98723, rumo 98): paredes brancas com janelas em faixa contínua de vidro azul; palmeiras e grade branca",
+        "Cor da grade (gradil) tirada da leitura do Street View já registrada acima (\"grade branca\"), em 05/10/2026; aplicada às grades de metal do cadastro (cercas_muros, cm_mat METAL) na divisa do lote"
       ],
       "torres": {
         "cor": "#eceeef",
         "janelas": "faixa",
         "vidro": "azul",
         "min_pavimentos": 2
+      },
+      "gradil": {
+        "cor": "branco"
       }
     },
     {
@@ -2337,7 +2489,8 @@
       "endereco": "QELC QE 2, Bloco A2 (Cond. Resid. Sevilla)",
       "ciu": "00136I5C0106",
       "fontes": [
-        "Google Street View, 06/2026, \"12 EPTG QE 2\" (−15,81014, −47,98752, rumo 112): torres de cantos curvos com faixas marrom-telha nas lajes e caixas de vidro escuro contínuas; jardim e grade marrom"
+        "Google Street View, 06/2026, \"12 EPTG QE 2\" (−15,81014, −47,98752, rumo 112): torres de cantos curvos com faixas marrom-telha nas lajes e caixas de vidro escuro contínuas; jardim e grade marrom",
+        "Cor da grade (gradil) tirada da leitura do Street View já registrada acima (\"grade marrom\"), em 05/10/2026; aplicada às grades de metal do cadastro (cercas_muros, cm_mat METAL) na divisa do lote"
       ],
       "torres": {
         "cor": "#e5ddd0",
@@ -2345,6 +2498,9 @@
         "janelas": "faixa",
         "vidro": "escuro",
         "min_pavimentos": 2
+      },
+      "gradil": {
+        "cor": "marrom"
       }
     },
     {
@@ -2365,7 +2521,8 @@
       "endereco": "QELC QE 2, Bloco A4 (Edifício Praia de Juriê)",
       "ciu": "00136I5C0048",
       "fontes": [
-        "Google Street View, 06/2026, \"44 EPTG QE 2\" (−15,80981, −47,98737, rumo 116): pastilha branca com frisos vermelhos nas lajes e janelas em faixa de vidro escuro; térreo em pilotis atrás de grade vermelha"
+        "Google Street View, 06/2026, \"44 EPTG QE 2\" (−15,80981, −47,98737, rumo 116): pastilha branca com frisos vermelhos nas lajes e janelas em faixa de vidro escuro; térreo em pilotis atrás de grade vermelha",
+        "Cor da grade (gradil) tirada da leitura do Street View já registrada acima (\"grade vermelha\"), em 05/10/2026; aplicada às grades de metal do cadastro (cercas_muros, cm_mat METAL) na divisa do lote"
       ],
       "torres": {
         "cor": "#ecebe8",
@@ -2374,6 +2531,9 @@
         "vidro": "escuro",
         "pilotis": true,
         "min_pavimentos": 2
+      },
+      "gradil": {
+        "cor": "vermelho"
       }
     },
     {
@@ -2424,7 +2584,8 @@
       "endereco": "QELC QE 2, Bloco A8",
       "ciu": "00136I5C0071",
       "fontes": [
-        "Google Street View, 06/2024, \"112 EPTG QE 2\" (−15,80873, −47,98711, rumo 261): pastilha branca com frisos vermelhos nas lajes e janelas em faixa de vidro azul; palmeiras e grade branca"
+        "Google Street View, 06/2024, \"112 EPTG QE 2\" (−15,80873, −47,98711, rumo 261): pastilha branca com frisos vermelhos nas lajes e janelas em faixa de vidro azul; palmeiras e grade branca",
+        "Cor da grade (gradil) tirada da leitura do Street View já registrada acima (\"grade branca\"), em 05/10/2026; aplicada às grades de metal do cadastro (cercas_muros, cm_mat METAL) na divisa do lote"
       ],
       "torres": {
         "cor": "#ecebe8",
@@ -2432,6 +2593,9 @@
         "janelas": "faixa",
         "vidro": "azul",
         "min_pavimentos": 2
+      },
+      "gradil": {
+        "cor": "branco"
       }
     },
     {
@@ -2439,13 +2603,17 @@
       "endereco": "QELC QE 2, Bloco A9",
       "ciu": "00136I5C0021",
       "fontes": [
-        "Google Street View, 06/2024, \"11 EPTG QE 2\" (−15,80878, −47,98711, rumo 81): pastilha branca com janelas em faixa de vidro azul-arroxeado; palmeiras e grade branca"
+        "Google Street View, 06/2024, \"11 EPTG QE 2\" (−15,80878, −47,98711, rumo 81): pastilha branca com janelas em faixa de vidro azul-arroxeado; palmeiras e grade branca",
+        "Cor da grade (gradil) tirada da leitura do Street View já registrada acima (\"grade branca\"), em 05/10/2026; aplicada às grades de metal do cadastro (cercas_muros, cm_mat METAL) na divisa do lote"
       ],
       "torres": {
         "cor": "#eceeee",
         "janelas": "faixa",
         "vidro": "azul",
         "min_pavimentos": 2
+      },
+      "gradil": {
+        "cor": "branco"
       }
     },
     {
@@ -2481,13 +2649,17 @@
       "endereco": "QELC QE 2, Bloco B11",
       "ciu": "00136I5C0013",
       "fontes": [
-        "Google Street View, 06/2024, \"106 EPTG QE 2 B. B-12\" (−15,80827, −47,98789, rumo 115): paredes brancas com janelas em faixa sob toldos cinza; jardim com palmeiras e grade marrom"
+        "Google Street View, 06/2024, \"106 EPTG QE 2 B. B-12\" (−15,80827, −47,98789, rumo 115): paredes brancas com janelas em faixa sob toldos cinza; jardim com palmeiras e grade marrom",
+        "Cor da grade (gradil) tirada da leitura do Street View já registrada acima (\"grade marrom\"), em 05/10/2026; aplicada às grades de metal do cadastro (cercas_muros, cm_mat METAL) na divisa do lote"
       ],
       "torres": {
         "cor": "#ecebe7",
         "janelas": "faixa",
         "vidro": "escuro",
         "min_pavimentos": 2
+      },
+      "gradil": {
+        "cor": "marrom"
       }
     },
     {
@@ -2652,7 +2824,8 @@
       "endereco": "QELC QE 3, Bloco A1 (Edifício Rio Solimões)",
       "ciu": "00136I5C0038",
       "fontes": [
-        "Google Street View, 06/2026, \"2 EPTG QE 03\" (−15,81030, −47,98913, rumo 99): peitoris brancos desgastados com janelas em faixa de vidro escuro; térreo em pilotis atrás de grade branca"
+        "Google Street View, 06/2026, \"2 EPTG QE 03\" (−15,81030, −47,98913, rumo 99): peitoris brancos desgastados com janelas em faixa de vidro escuro; térreo em pilotis atrás de grade branca",
+        "Cor da grade (gradil) tirada da leitura do Street View já registrada acima (\"grade branca\"), em 05/10/2026; aplicada às grades de metal do cadastro (cercas_muros, cm_mat METAL) na divisa do lote"
       ],
       "torres": {
         "cor": "#e6e6e2",
@@ -2660,6 +2833,9 @@
         "vidro": "escuro",
         "pilotis": true,
         "min_pavimentos": 2
+      },
+      "gradil": {
+        "cor": "branco"
       }
     },
     {
@@ -2667,13 +2843,17 @@
       "endereco": "QELC QE 3, Bloco A13 (Edifício Luxemburgu)",
       "ciu": "00136I5C0036",
       "fontes": [
-        "Google Street View, 06/2026, \"45 EPTG QE 03\" (−15,80784, −47,98870, rumo 261): peitoris brancos com janelas em faixa de vidro escuro, base de pastilha rosada; portaria com telhadinho, grade vinho"
+        "Google Street View, 06/2026, \"45 EPTG QE 03\" (−15,80784, −47,98870, rumo 261): peitoris brancos com janelas em faixa de vidro escuro, base de pastilha rosada; portaria com telhadinho, grade vinho",
+        "Cor da grade (gradil) tirada da leitura do Street View já registrada acima (\"grade vinho\"), em 05/10/2026; aplicada às grades de metal do cadastro (cercas_muros, cm_mat METAL) na divisa do lote"
       ],
       "torres": {
         "cor": "#e9e8e4",
         "janelas": "faixa",
         "vidro": "escuro",
         "min_pavimentos": 2
+      },
+      "gradil": {
+        "cor": "vermelho"
       }
     },
     {
@@ -2755,7 +2935,8 @@
       "endereco": "QELC QE 3, Bloco A7",
       "ciu": "00136I5C0165",
       "fontes": [
-        "Google Street View, miniatura do panorama, data não exibida, \"3 EPTG QE 03\" (−15,80933, −47,98871, rumo 296): paredes bege-rosadas com pilastras marrom-telha e janelas em faixa de vidro escuro; jardim e gradil branco"
+        "Google Street View, miniatura do panorama, data não exibida, \"3 EPTG QE 03\" (−15,80933, −47,98871, rumo 296): paredes bege-rosadas com pilastras marrom-telha e janelas em faixa de vidro escuro; jardim e gradil branco",
+        "Cor da grade (gradil) tirada da leitura do Street View já registrada acima (\"gradil branco\"), em 05/10/2026; aplicada às grades de metal do cadastro (cercas_muros, cm_mat METAL) na divisa do lote"
       ],
       "torres": {
         "cor": "#d6bfae",
@@ -2763,6 +2944,9 @@
         "janelas": "faixa",
         "vidro": "escuro",
         "min_pavimentos": 2
+      },
+      "gradil": {
+        "cor": "branco"
       }
     },
     {
@@ -2770,7 +2954,8 @@
       "endereco": "QELC QE 3, Bloco B1 (Edifício Augustus)",
       "ciu": "00136I4D0033",
       "fontes": [
-        "Google Street View, 06/2026, \"1 EPTG QE 03\" (−15,81025, −47,98954, rumo 278): pastilha branca com faixas vermelhas em ziguezague nas lajes e janelas em faixa de vidro escuro; jardim e gradil azul"
+        "Google Street View, 06/2026, \"1 EPTG QE 03\" (−15,81025, −47,98954, rumo 278): pastilha branca com faixas vermelhas em ziguezague nas lajes e janelas em faixa de vidro escuro; jardim e gradil azul",
+        "Cor da grade (gradil) tirada da leitura do Street View já registrada acima (\"gradil azul\"), em 05/10/2026; aplicada às grades de metal do cadastro (cercas_muros, cm_mat METAL) na divisa do lote"
       ],
       "torres": {
         "cor": "#ecebe8",
@@ -2778,6 +2963,9 @@
         "janelas": "faixa",
         "vidro": "escuro",
         "min_pavimentos": 2
+      },
+      "gradil": {
+        "cor": "azul"
       }
     },
     {
@@ -2814,7 +3002,8 @@
       "endereco": "QELC QE 3, Bloco B12 (lote 00136I5C0035)",
       "ciu": "00136I5C0035",
       "fontes": [
-        "Google Street View, 06/2024, \"46 EPTG QE 03\" (−15,80776, −47,98922, rumo 116): pastilha branca com frisos vermelho-escuros nas lajes e janelas em faixa de vidro escuro; jardim e grade marrom"
+        "Google Street View, 06/2024, \"46 EPTG QE 03\" (−15,80776, −47,98922, rumo 116): pastilha branca com frisos vermelho-escuros nas lajes e janelas em faixa de vidro escuro; jardim e grade marrom",
+        "Cor da grade (gradil) tirada da leitura do Street View já registrada acima (\"grade marrom\"), em 05/10/2026; aplicada às grades de metal do cadastro (cercas_muros, cm_mat METAL) na divisa do lote"
       ],
       "torres": {
         "cor": "#ecebe8",
@@ -2822,6 +3011,9 @@
         "janelas": "faixa",
         "vidro": "escuro",
         "min_pavimentos": 2
+      },
+      "gradil": {
+        "cor": "marrom"
       }
     },
     {
@@ -2829,13 +3021,17 @@
       "endereco": "QELC QE 3, Bloco B12 (Edifício Rio Claro)",
       "ciu": "00136I5C0116",
       "fontes": [
-        "Google Street View, 06/2026, \"45 EPTG QE 03\" (−15,80823, −47,98864, rumo 81): peitoris bege-claros com janelas em faixa de vidro escuro; portaria coberta e grade vermelha"
+        "Google Street View, 06/2026, \"45 EPTG QE 03\" (−15,80823, −47,98864, rumo 81): peitoris bege-claros com janelas em faixa de vidro escuro; portaria coberta e grade vermelha",
+        "Cor da grade (gradil) tirada da leitura do Street View já registrada acima (\"grade vermelha\"), em 05/10/2026; aplicada às grades de metal do cadastro (cercas_muros, cm_mat METAL) na divisa do lote"
       ],
       "torres": {
         "cor": "#e2d7bf",
         "janelas": "faixa",
         "vidro": "escuro",
         "min_pavimentos": 2
+      },
+      "gradil": {
+        "cor": "vermelho"
       }
     },
     {
@@ -2843,13 +3039,17 @@
       "endereco": "QELC QE 3, Bloco B14 (lote 00136I5C0029)",
       "ciu": "00136I5C0029",
       "fontes": [
-        "Google Street View, 06/2026, \"45 EPTG QE 03\" (−15,80787, −47,98869, rumo 81): paredes claras com caixas de janela salientes bege-amareladas e vidro escuro; jardim e grade vermelha"
+        "Google Street View, 06/2026, \"45 EPTG QE 03\" (−15,80787, −47,98869, rumo 81): paredes claras com caixas de janela salientes bege-amareladas e vidro escuro; jardim e grade vermelha",
+        "Cor da grade (gradil) tirada da leitura do Street View já registrada acima (\"grade vermelha\"), em 05/10/2026; aplicada às grades de metal do cadastro (cercas_muros, cm_mat METAL) na divisa do lote"
       ],
       "torres": {
         "cor": "#ece9e2",
         "cor_faixas": "#dfcda6",
         "vidro": "escuro",
         "min_pavimentos": 2
+      },
+      "gradil": {
+        "cor": "vermelho"
       }
     },
     {
@@ -2857,7 +3057,8 @@
       "endereco": "QELC QE 3, Bloco B14 (Resid. Miranda Castro)",
       "ciu": "00136I5C0108",
       "fontes": [
-        "Google Street View, 06/2026, \"EPTG QE 03\" (−15,80743, −47,98911, rumo 279): pastilha cinza-clara com frisos azul-cobalto nas lajes e janelas em faixa de vidro escuro; gradil azul"
+        "Google Street View, 06/2026, \"EPTG QE 03\" (−15,80743, −47,98911, rumo 279): pastilha cinza-clara com frisos azul-cobalto nas lajes e janelas em faixa de vidro escuro; gradil azul",
+        "Cor da grade (gradil) tirada da leitura do Street View já registrada acima (\"gradil azul\"), em 05/10/2026; aplicada às grades de metal do cadastro (cercas_muros, cm_mat METAL) na divisa do lote"
       ],
       "torres": {
         "cor": "#e6e7e8",
@@ -2865,6 +3066,9 @@
         "janelas": "faixa",
         "vidro": "escuro",
         "min_pavimentos": 2
+      },
+      "gradil": {
+        "cor": "azul"
       }
     },
     {
@@ -2872,13 +3076,17 @@
       "endereco": "QELC QE 3, Bloco B15 (Edifício Brasil II)",
       "ciu": "00136I5C0073",
       "fontes": [
-        "Google Street View, 06/2026, \"EPTG QE 03\" (−15,80749, −47,98870, rumo 98): peitoris salmão com janelas em faixa contínua de vidro escuro; gramado e gradil branco"
+        "Google Street View, 06/2026, \"EPTG QE 03\" (−15,80749, −47,98870, rumo 98): peitoris salmão com janelas em faixa contínua de vidro escuro; gramado e gradil branco",
+        "Cor da grade (gradil) tirada da leitura do Street View já registrada acima (\"gradil branco\"), em 05/10/2026; aplicada às grades de metal do cadastro (cercas_muros, cm_mat METAL) na divisa do lote"
       ],
       "torres": {
         "cor": "#c97d73",
         "janelas": "faixa",
         "vidro": "escuro",
         "min_pavimentos": 2
+      },
+      "gradil": {
+        "cor": "branco"
       }
     },
     {
@@ -2886,13 +3094,17 @@
       "endereco": "QELC QE 3, Bloco B2 (Edifício Atalaia)",
       "ciu": "00136I4D0034",
       "fontes": [
-        "Google Street View, 06/2024, \"2 QELC QE 3/4\" (−15,80983, −47,98955, rumo 261): peitoris de pastilha cinza com frisos brancos e janelas em faixa de vidro azul; grade verde"
+        "Google Street View, 06/2024, \"2 QELC QE 3/4\" (−15,80983, −47,98955, rumo 261): peitoris de pastilha cinza com frisos brancos e janelas em faixa de vidro azul; grade verde",
+        "Cor da grade (gradil) tirada da leitura do Street View já registrada acima (\"grade verde\"), em 05/10/2026; aplicada às grades de metal do cadastro (cercas_muros, cm_mat METAL) na divisa do lote"
       ],
       "torres": {
         "cor": "#9b9fa4",
         "janelas": "faixa",
         "vidro": "azul",
         "min_pavimentos": 2
+      },
+      "gradil": {
+        "cor": "verde"
       }
     },
     {
@@ -2900,7 +3112,8 @@
       "endereco": "QELC QE 3, Bloco B3 (Edifício Buriti Vermelho)",
       "ciu": "00136I5C0034",
       "fontes": [
-        "Google Street View, data não exibida (−15,80988, −47,98954, rumo 81): pastilha branca com frisos vermelhos nas lajes e em volta das janelas, janelas em faixa de vidro escuro; jardim com palmeira e grade verde"
+        "Google Street View, data não exibida (−15,80988, −47,98954, rumo 81): pastilha branca com frisos vermelhos nas lajes e em volta das janelas, janelas em faixa de vidro escuro; jardim com palmeira e grade verde",
+        "Cor da grade (gradil) tirada da leitura do Street View já registrada acima (\"grade verde\"), em 05/10/2026; aplicada às grades de metal do cadastro (cercas_muros, cm_mat METAL) na divisa do lote"
       ],
       "torres": {
         "cor": "#ecebe8",
@@ -2908,6 +3121,9 @@
         "janelas": "faixa",
         "vidro": "escuro",
         "min_pavimentos": 2
+      },
+      "gradil": {
+        "cor": "verde"
       }
     },
     {
@@ -2959,13 +3175,17 @@
       "endereco": "QELC QE 3, Bloco B7 (Edifício Marataízes)",
       "ciu": "00136I5C0032",
       "fontes": [
-        "Google Street View, 06/2024, \"201 QELC QE 3/4\" (−15,80921, −47,98965, rumo 81): paredes salmão com caixas de janela brancas de cantos curvos e vidro escuro; jardim e gradil azul"
+        "Google Street View, 06/2024, \"201 QELC QE 3/4\" (−15,80921, −47,98965, rumo 81): paredes salmão com caixas de janela brancas de cantos curvos e vidro escuro; jardim e gradil azul",
+        "Cor da grade (gradil) tirada da leitura do Street View já registrada acima (\"gradil azul\"), em 05/10/2026; aplicada às grades de metal do cadastro (cercas_muros, cm_mat METAL) na divisa do lote"
       ],
       "torres": {
         "cor": "#c97b6b",
         "cor_faixas": "#ecebe8",
         "vidro": "escuro",
         "min_pavimentos": 2
+      },
+      "gradil": {
+        "cor": "azul"
       }
     },
     {
@@ -2987,13 +3207,17 @@
       "endereco": "QELC QE 3, Bloco B9 (lote 00136I4D0040)",
       "ciu": "00136I4D0040",
       "fontes": [
-        "Google Street View, 06/2024, \"204 EPTG QE 03\" (−15,80843, −47,98955, rumo 295): peitoris de pastilha cinza-bege com janelas em faixa de vidro azul-escuro; grade marrom"
+        "Google Street View, 06/2024, \"204 EPTG QE 03\" (−15,80843, −47,98955, rumo 295): peitoris de pastilha cinza-bege com janelas em faixa de vidro azul-escuro; grade marrom",
+        "Cor da grade (gradil) tirada da leitura do Street View já registrada acima (\"grade marrom\"), em 05/10/2026; aplicada às grades de metal do cadastro (cercas_muros, cm_mat METAL) na divisa do lote"
       ],
       "torres": {
         "cor": "#a9a59d",
         "janelas": "faixa",
         "vidro": "azul",
         "min_pavimentos": 2
+      },
+      "gradil": {
+        "cor": "marrom"
       }
     },
     {
@@ -3001,7 +3225,8 @@
       "endereco": "QELC QE 3, Bloco B9 (Edifício Liberty)",
       "ciu": "00136I5C0031",
       "fontes": [
-        "Google Street View, 06/2026, \"3 EPTG QE 03\" (−15,80850, −47,98860, rumo 261): pastilha cinza-azulada clara com frisos azuis nas lajes e janelas em faixa de vidro escuro; portaria coberta, gradil azul"
+        "Google Street View, 06/2026, \"3 EPTG QE 03\" (−15,80850, −47,98860, rumo 261): pastilha cinza-azulada clara com frisos azuis nas lajes e janelas em faixa de vidro escuro; portaria coberta, gradil azul",
+        "Cor da grade (gradil) tirada da leitura do Street View já registrada acima (\"gradil azul\"), em 05/10/2026; aplicada às grades de metal do cadastro (cercas_muros, cm_mat METAL) na divisa do lote"
       ],
       "torres": {
         "cor": "#d9dee2",
@@ -3009,6 +3234,9 @@
         "janelas": "faixa",
         "vidro": "escuro",
         "min_pavimentos": 2
+      },
+      "gradil": {
+        "cor": "azul"
       }
     },
     {
@@ -3016,7 +3244,8 @@
       "endereco": "QELC QE 3, Bloco A8 (Edifício Vereda Grande)",
       "ciu": "00136I5C0150",
       "fontes": [
-        "Google Street View, data não exibida, \"1 EPTG QE 03\" (−15,80894, −47,98858, rumo 278): pastilha branca com pilastras e caixas de janela de pastilha azul, janelas em faixa; jardim e gradil azul"
+        "Google Street View, data não exibida, \"1 EPTG QE 03\" (−15,80894, −47,98858, rumo 278): pastilha branca com pilastras e caixas de janela de pastilha azul, janelas em faixa; jardim e gradil azul",
+        "Cor da grade (gradil) tirada da leitura do Street View já registrada acima (\"gradil azul\"), em 05/10/2026; aplicada às grades de metal do cadastro (cercas_muros, cm_mat METAL) na divisa do lote"
       ],
       "torres": {
         "cor": "#ecebe8",
@@ -3024,6 +3253,9 @@
         "janelas": "faixa",
         "vidro": "escuro",
         "min_pavimentos": 2
+      },
+      "gradil": {
+        "cor": "azul"
       }
     },
     {
@@ -3031,7 +3263,8 @@
       "endereco": "QELC QE 4, Bloco A10 (Cond. Edifício Praia de Imbituba)",
       "ciu": "00136I4D0039",
       "fontes": [
-        "Google Street View, 06/2026, \"114 QE 4\" (−15,80837, −47,99006, rumo 81): peitoris brancos com janelas em faixa, faixa e pilastras de pastilha verde-água; térreo em pilotis com carros sob o bloco, grade escura"
+        "Google Street View, 06/2026, \"114 QE 4\" (−15,80837, −47,99006, rumo 81): peitoris brancos com janelas em faixa, faixa e pilastras de pastilha verde-água; térreo em pilotis com carros sob o bloco, grade escura",
+        "Cor da grade (gradil) tirada da leitura do Street View já registrada acima (\"grade escura\"), em 05/10/2026; aplicada às grades de metal do cadastro (cercas_muros, cm_mat METAL) na divisa do lote"
       ],
       "torres": {
         "cor": "#ecebe8",
@@ -3040,6 +3273,9 @@
         "vidro": "escuro",
         "pilotis": true,
         "min_pavimentos": 2
+      },
+      "gradil": {
+        "cor": "preto"
       }
     },
     {
@@ -3105,13 +3341,17 @@
       "endereco": "QELC QE 2, Bloco A12 (Edifício Rio Tapajós)",
       "ciu": "00136I5C0004",
       "fontes": [
-        "Google Street View, panorama de baixa resolução, data não exibida (−15,80805, −47,98722, rumo 261): peitoris cinza-claros com janelas em faixa de vidro azul; marquise e grade verdes"
+        "Google Street View, panorama de baixa resolução, data não exibida (−15,80805, −47,98722, rumo 261): peitoris cinza-claros com janelas em faixa de vidro azul; marquise e grade verdes",
+        "Cor da grade (gradil) tirada da leitura do Street View já registrada acima (\"marquise e grade verdes\"), em 05/10/2026; aplicada às grades de metal do cadastro (cercas_muros, cm_mat METAL) na divisa do lote"
       ],
       "torres": {
         "cor": "#e6e6e3",
         "janelas": "faixa",
         "vidro": "azul",
         "min_pavimentos": 2
+      },
+      "gradil": {
+        "cor": "verde"
       }
     },
     {
@@ -3119,12 +3359,16 @@
       "endereco": "QELC QE 1, Bloco B7",
       "ciu": "00136I5C0063",
       "fontes": [
-        "Google Street View, 06/2024 (−15,80942, −47,98649, rumo 187; vista oblíqua da empena): peitoris ocre-alaranjados com janelas, caixa de escada de concreto cinza e lateral de pastilha azul; gradil azul"
+        "Google Street View, 06/2024 (−15,80942, −47,98649, rumo 187; vista oblíqua da empena): peitoris ocre-alaranjados com janelas, caixa de escada de concreto cinza e lateral de pastilha azul; gradil azul",
+        "Cor da grade (gradil) tirada da leitura do Street View já registrada acima (\"gradil azul\"), em 05/10/2026; aplicada às grades de metal do cadastro (cercas_muros, cm_mat METAL) na divisa do lote"
       ],
       "torres": {
         "cor": "#d8a46e",
         "vidro": "escuro",
         "min_pavimentos": 2
+      },
+      "gradil": {
+        "cor": "azul"
       }
     },
     {
@@ -3232,7 +3476,8 @@
       "fontes": [
         "Google Street View, 06/2026, \"3 SRIA II QI 23 Conjunto A\" (−15,82828, −47,98283, rumo 71): torre branca com alas laterais cinza-escuras e trecho central amarelo-ocre; grade marrom",
         "Ortofoto do GDF de 2021 (0,5 m, lida em 04/10/2026) com o contorno do cadastro sobreposto: quadra 2585 marrom-avermelhada, em parte na sombra (a primeira leitura, pela imagem de 2026, a tomou por azul-clara; ver a fonte seguinte)",
-        "Ortofoto do GDF de 2021 e Google Maps (2026): onde o cadastro tem a quadra 2585 (marrom-avermelhada em 2021) há hoje um parquinho de piso emborrachado cinza-escuro com escorregador azul e verde; a quadra poliesportiva azul-clara com fundos laranja foi construída a oeste dele, sem feição no cadastro (posição pelo print, alinhado ao contorno do lote sem deslocamento) (lido em 04/10/2026)"
+        "Ortofoto do GDF de 2021 e Google Maps (2026): onde o cadastro tem a quadra 2585 (marrom-avermelhada em 2021) há hoje um parquinho de piso emborrachado cinza-escuro com escorregador azul e verde; a quadra poliesportiva azul-clara com fundos laranja foi construída a oeste dele, sem feição no cadastro (posição pelo print, alinhado ao contorno do lote sem deslocamento) (lido em 04/10/2026)",
+        "Cor da grade (gradil) tirada da leitura do Street View já registrada acima (\"grade marrom\"), em 05/10/2026; aplicada às grades de metal do cadastro (cercas_muros, cm_mat METAL) na divisa do lote"
       ],
       "torres": {
         "cor": "#e4e4e0",
@@ -3271,7 +3516,10 @@
             ]
           ]
         }
-      ]
+      ],
+      "gradil": {
+        "cor": "marrom"
+      }
     },
     {
       "nome": "Guará II QI 23 Lote 8 (Edifício Monte Carlo)",
@@ -3302,7 +3550,8 @@
       "fontes": [
         "Google Street View, 06/2024, \"9 QI 23\" (−15,82959, −47,98153, rumo 251): blocos de pastilha bege em mosaico com caixas de escada cinza-azuladas; palmeiras e grade verde",
         "Ortofoto do GDF de 2021 (0,5 m, lida em 04/10/2026) com o contorno do cadastro sobreposto: cor da quadra 2704 (green)",
-        "Google Maps satélite (2026), zoom 20: parquinho de piso emborrachado azul-esverdeado com brinquedo vermelho e azul e caixa de areia, a noroeste da quadra laranja; posição pelo contorno da quadra 2622 do cadastro sobreposto ao print (deslocamento da imagem: −50, −10 px ≈ −7 m, −1,4 m) (lido em 04/10/2026)"
+        "Google Maps satélite (2026), zoom 20: parquinho de piso emborrachado azul-esverdeado com brinquedo vermelho e azul e caixa de areia, a noroeste da quadra laranja; posição pelo contorno da quadra 2622 do cadastro sobreposto ao print (deslocamento da imagem: −50, −10 px ≈ −7 m, −1,4 m) (lido em 04/10/2026)",
+        "Cor da grade (gradil) tirada da leitura do Street View já registrada acima (\"grade verde\"), em 05/10/2026; aplicada às grades de metal do cadastro (cercas_muros, cm_mat METAL) na divisa do lote"
       ],
       "torres": {
         "cor": "#cbbea6",
@@ -3340,7 +3589,10 @@
             ]
           ]
         }
-      ]
+      ],
+      "gradil": {
+        "cor": "verde"
+      }
     },
     {
       "nome": "Guará II QI 25 Lote 10 (Resid. Park)",
@@ -3348,7 +3600,8 @@
       "ciu": "00152I2B0237",
       "fontes": [
         "Google Street View, 05/2026, \"15 SRIA II QI 25\" (−15,83464, −47,97960, rumo 71; 41 m): torres bege com pilastras e molduras azul-marinho e trechos de tijolinho nas sacadas; palmeiras e gradil azul",
-        "Ortofoto do GDF de 2021 (0,5 m, lida em 04/10/2026) com o contorno do cadastro sobreposto: cor da quadra 6632 (blue)"
+        "Ortofoto do GDF de 2021 (0,5 m, lida em 04/10/2026) com o contorno do cadastro sobreposto: cor da quadra 6632 (blue)",
+        "Cor da grade (gradil) tirada da leitura do Street View já registrada acima (\"gradil azul\"), em 05/10/2026; aplicada às grades de metal do cadastro (cercas_muros, cm_mat METAL) na divisa do lote"
       ],
       "torres": {
         "cor": "#d8cab3",
@@ -3361,7 +3614,10 @@
           "objectid": 6632,
           "cor": "blue"
         }
-      ]
+      ],
+      "gradil": {
+        "cor": "azul"
+      }
     },
     {
       "nome": "Guará II QI 25 Lote 12/14 (Cond. Mediterrâneo)",
@@ -3369,7 +3625,8 @@
       "ciu": "00152I3A0082",
       "fontes": [
         "Google Street View, 05/2026, \"21 SRIA II QI 25\" (−15,83529, −47,97937, rumo 71; 42 m): torres creme com faixas verticais terracota nas quinas, sacadas envidraçadas e toldos verdes; palmeiras e gradil verde",
-        "Ortofoto do GDF de 2021 (0,5 m, lida em 04/10/2026) com o contorno do cadastro sobreposto: cor da quadra 6021 (green)"
+        "Ortofoto do GDF de 2021 (0,5 m, lida em 04/10/2026) com o contorno do cadastro sobreposto: cor da quadra 6021 (green)",
+        "Cor da grade (gradil) tirada da leitura do Street View já registrada acima (\"gradil verde\"), em 05/10/2026; aplicada às grades de metal do cadastro (cercas_muros, cm_mat METAL) na divisa do lote"
       ],
       "torres": {
         "cor": "#e5dccb",
@@ -3382,7 +3639,10 @@
           "objectid": 6021,
           "cor": "green"
         }
-      ]
+      ],
+      "gradil": {
+        "cor": "verde"
+      }
     },
     {
       "nome": "Guará II QI 25 Lote 2 (Resid. Santorini; no cadastro, Edifício Guará Master)",
@@ -3414,7 +3674,8 @@
         "Ortofoto do GDF de 2021 (0,5 m, lida em 04/10/2026) com o contorno do cadastro sobreposto: cor da quadra 2752 (green)",
         "Google Maps satélite (2026), zoom 20: parquinho de piso emborrachado azul-esverdeado com brinquedo laranja e caixa de areia, ao longo da torre, a leste da quadra verde do lote vizinho (Santorini); posição pelo contorno das quadras 2752, 2753 e 6060 (deslocamento −38, −5 px) (lido em 04/10/2026)",
         "Google Maps satélite (2026), zoom 20 (lido em 04/10/2026): solário de piso de pedra clara junto à torre, a leste, com quatro guarda-sóis laranja (cada um com a sombra escura ao lado); posição pelo contorno das quadras 2752, 2753 e 6060 (deslocamento −38, −5 px)",
-        "Google Street View, 06/2024, \"2 Sria II Qi 25\" (−15,83332, −47,98022, rumo 75; lido em 05/10/2026): na ponta da torre, duas colunas vermelhas recuadas com as janelas e varandas dentro, entre panos brancos cegos — a faixa vermelha está nos vãos (faixas_em = vaos)"
+        "Google Street View, 06/2024, \"2 Sria II Qi 25\" (−15,83332, −47,98022, rumo 75; lido em 05/10/2026): na ponta da torre, duas colunas vermelhas recuadas com as janelas e varandas dentro, entre panos brancos cegos — a faixa vermelha está nos vãos (faixas_em = vaos)",
+        "Cor da grade (gradil) tirada da leitura do Street View já registrada acima (\"grade verde\"), em 05/10/2026; aplicada às grades de metal do cadastro (cercas_muros, cm_mat METAL) na divisa do lote"
       ],
       "torres": {
         "cor": "#ecebe6",
@@ -3480,7 +3741,10 @@
             ]
           ]
         }
-      ]
+      ],
+      "gradil": {
+        "cor": "verde"
+      }
     },
     {
       "nome": "Guará II QI 25 Lote 6 (Resid. Garden)",
@@ -3509,7 +3773,8 @@
       "ciu": "00152I2B0648",
       "fontes": [
         "Google Street View, 05/2026, \"5 SRIA II QI 25\" (−15,83413, −47,98062, rumo 71): paredes vermelho-alaranjadas numa grelha de vigas e pilares de concreto bege, painéis de cobogó brancos no centro; grade vermelha",
-        "Ortofoto do GDF de 2021 (0,5 m, lida em 04/10/2026) com o contorno do cadastro sobreposto: cor da quadra 4605 (green)"
+        "Ortofoto do GDF de 2021 (0,5 m, lida em 04/10/2026) com o contorno do cadastro sobreposto: cor da quadra 4605 (green)",
+        "Cor da grade (gradil) tirada da leitura do Street View já registrada acima (\"grade vermelha\"), em 05/10/2026; aplicada às grades de metal do cadastro (cercas_muros, cm_mat METAL) na divisa do lote"
       ],
       "torres": {
         "cor": "#c45c42",
@@ -3522,7 +3787,10 @@
           "objectid": 4605,
           "cor": "green"
         }
-      ]
+      ],
+      "gradil": {
+        "cor": "vermelho"
+      }
     },
     {
       "nome": "Guará II QI 27 Lote 1 (Resid. Via Blanc)",
@@ -3606,7 +3874,8 @@
       "endereco": "Guará II QI 27, Lote 6 (Edifício Saint Etienne)",
       "ciu": "00152I3A0023",
       "fontes": [
-        "Google Street View, 05/2026, \"29 QE 17 Cj. P\" (−15,83746, −47,97791, rumo 251): torre de pastilha verde-água clara com quinas brancas e prumada de vidro azul-escuro na escada; térreo em pilotis com jardim e cerca viva, gradil verde"
+        "Google Street View, 05/2026, \"29 QE 17 Cj. P\" (−15,83746, −47,97791, rumo 251): torre de pastilha verde-água clara com quinas brancas e prumada de vidro azul-escuro na escada; térreo em pilotis com jardim e cerca viva, gradil verde",
+        "Cor da grade (gradil) tirada da leitura do Street View já registrada acima (\"gradil verde\"), em 05/10/2026; aplicada às grades de metal do cadastro (cercas_muros, cm_mat METAL) na divisa do lote"
       ],
       "torres": {
         "cor": "#a9cfc1",
@@ -3614,6 +3883,9 @@
         "vidro": "escuro",
         "pilotis": true,
         "min_pavimentos": 2
+      },
+      "gradil": {
+        "cor": "verde"
       }
     },
     {
@@ -3622,7 +3894,8 @@
       "ciu": "00152I3C0403",
       "fontes": [
         "Google Street View, 05/2026, \"17 SRIA II QI 27 QE 30 Conjunto T\", letreiro \"Residencial Jardins do Guará\" (−15,83885, −47,97889, rumo 62): torres brancas com prumadas de tijolinho alaranjado e sacadas terracota; jardim, grade vermelha e rampa da garagem",
-        "Ortofoto do GDF de 2021 (0,5 m, lida em 04/10/2026) com o contorno do cadastro sobreposto: cor da quadra 3554 (green)"
+        "Ortofoto do GDF de 2021 (0,5 m, lida em 04/10/2026) com o contorno do cadastro sobreposto: cor da quadra 3554 (green)",
+        "Cor da grade (gradil) tirada da leitura do Street View já registrada acima (\"grade vermelha\"), em 05/10/2026; aplicada às grades de metal do cadastro (cercas_muros, cm_mat METAL) na divisa do lote"
       ],
       "torres": {
         "cor": "#ece8de",
@@ -3635,7 +3908,10 @@
           "objectid": 3554,
           "cor": "green"
         }
-      ]
+      ],
+      "gradil": {
+        "cor": "vermelho"
+      }
     },
     {
       "nome": "Guará II QI 27 Lote 8 (Edifício Regional)",
@@ -3643,7 +3919,8 @@
       "ciu": "00152I3A0024",
       "fontes": [
         "Google Street View, 05/2026, \"3 SRIA II QI 27\" (−15,83815, −47,97835, rumo 68): torre de pastilha bege-acinzentada com prumadas de caixas de janela envidraçadas marrom-escuras; jardim em talude, escada e gradil verde",
-        "Ortofoto do GDF de 2021 (0,5 m, lida em 04/10/2026) com o contorno do cadastro sobreposto: cor da quadra 6912 (gray)"
+        "Ortofoto do GDF de 2021 (0,5 m, lida em 04/10/2026) com o contorno do cadastro sobreposto: cor da quadra 6912 (gray)",
+        "Cor da grade (gradil) tirada da leitura do Street View já registrada acima (\"gradil verde\"), em 05/10/2026; aplicada às grades de metal do cadastro (cercas_muros, cm_mat METAL) na divisa do lote"
       ],
       "torres": {
         "cor": "#c8bcab",
@@ -3656,7 +3933,10 @@
           "objectid": 6912,
           "cor": "gray"
         }
-      ]
+      ],
+      "gradil": {
+        "cor": "verde"
+      }
     },
     {
       "nome": "Guará II QI 29 Lote 2 a 8 (Cond. Superquadra Atlântica)",
@@ -3747,7 +4027,8 @@
       "fontes": [
         "Google Street View, 05/2026, \"2 SRIA II QI 31 Cl\" (−15,84080, −47,97326, rumo 353): paredes brancas com faixas azul-acinzentadas em volta das janelas; térreo em pilotis aberto para o jardim, gradil preto",
         "Ortofoto do GDF de 2021 (0,5 m, lida em 04/10/2026) com o contorno do cadastro sobreposto: cor da quadra 4740 (green)",
-        "Google Maps satélite (2026), zoom 20: quadra 4740 azul (na ortofoto de 2021, verde) e, a leste dela, parquinho de piso emborrachado verde com brinquedos laranja; posição pela quadra 4740 (deslocamento −40, −10 px) (lido em 04/10/2026)"
+        "Google Maps satélite (2026), zoom 20: quadra 4740 azul (na ortofoto de 2021, verde) e, a leste dela, parquinho de piso emborrachado verde com brinquedos laranja; posição pela quadra 4740 (deslocamento −40, −10 px) (lido em 04/10/2026)",
+        "Cor da grade (gradil) tirada da leitura do Street View já registrada acima (\"gradil preto\"), em 05/10/2026; aplicada às grades de metal do cadastro (cercas_muros, cm_mat METAL) na divisa do lote"
       ],
       "torres": {
         "cor": "#e8e9ea",
@@ -3786,7 +4067,10 @@
             ]
           ]
         }
-      ]
+      ],
+      "gradil": {
+        "cor": "preto"
+      }
     },
     {
       "nome": "Guará II QI 31 Lote 11 (Edifício Rio Negro)",
@@ -4100,7 +4384,8 @@
       "endereco": "Guará II QE 38 Bloco A",
       "ciu": "00152I6C0329",
       "fontes": [
-        "Google Street View, 06/2026, \"14 SRIA II QE 38 Conjunto P\" (−15,84930, −47,97434, rumo 193): pastilha branca com pilastras de pastilha verde-garrafa; térreo em pilotis atrás de grade branca"
+        "Google Street View, 06/2026, \"14 SRIA II QE 38 Conjunto P\" (−15,84930, −47,97434, rumo 193): pastilha branca com pilastras de pastilha verde-garrafa; térreo em pilotis atrás de grade branca",
+        "Cor da grade (gradil) tirada da leitura do Street View já registrada acima (\"grade branca\"), em 05/10/2026; aplicada às grades de metal do cadastro (cercas_muros, cm_mat METAL) na divisa do lote"
       ],
       "torres": {
         "cor": "#eeeeec",
@@ -4108,6 +4393,9 @@
         "vidro": "escuro",
         "pilotis": true,
         "min_pavimentos": 2
+      },
+      "gradil": {
+        "cor": "branco"
       }
     },
     {
@@ -4454,7 +4742,8 @@
       "endereco": "Guará I, QI 6, Bloco H",
       "ciu": "136III2A0224",
       "fontes": [
-        "Google Street View, 10/2018 (−15,81674, −47,98623, rumo 349; panorama que faltava na rodada anterior): paredes creme com caixas de janela salientes bege-rosadas; térreo em pilotis com carros atrás de grade marrom"
+        "Google Street View, 10/2018 (−15,81674, −47,98623, rumo 349; panorama que faltava na rodada anterior): paredes creme com caixas de janela salientes bege-rosadas; térreo em pilotis com carros atrás de grade marrom",
+        "Cor da grade (gradil) tirada da leitura do Street View já registrada acima (\"grade marrom\"), em 05/10/2026; aplicada às grades de metal do cadastro (cercas_muros, cm_mat METAL) na divisa do lote"
       ],
       "torres": {
         "cor": "#e2d6bc",
@@ -4462,6 +4751,9 @@
         "vidro": "escuro",
         "pilotis": true,
         "min_pavimentos": 2
+      },
+      "gradil": {
+        "cor": "marrom"
       }
     },
     {
@@ -4469,12 +4761,16 @@
       "endereco": "Guará I, QI 7, Bloco P",
       "ciu": "136III2D0245",
       "fontes": [
-        "Google Street View, 06/2024, \"31 SRIA I QI 7\" (−15,81796, −47,97932, rumo 69; em parte atrás de árvores): paredes brancas com painéis de cobogó, sacadas e toldos cinza; grade branca"
+        "Google Street View, 06/2024, \"31 SRIA I QI 7\" (−15,81796, −47,97932, rumo 69; em parte atrás de árvores): paredes brancas com painéis de cobogó, sacadas e toldos cinza; grade branca",
+        "Cor da grade (gradil) tirada da leitura do Street View já registrada acima (\"grade branca\"), em 05/10/2026; aplicada às grades de metal do cadastro (cercas_muros, cm_mat METAL) na divisa do lote"
       ],
       "torres": {
         "cor": "#e9e8e3",
         "vidro": "escuro",
         "min_pavimentos": 2
+      },
+      "gradil": {
+        "cor": "branco"
       }
     },
     {
@@ -4482,12 +4778,16 @@
       "endereco": "Guará I, QI 12, Bloco O",
       "ciu": "136III2C0210",
       "fontes": [
-        "Google Street View, 06/2024, \"15 SRIA I QI 12 Bl B Conjunto Q R\" (−15,82056, −47,98930, rumo 70; câmera próxima): paredes cinza-claras com janelas redondas na caixa de escada; base revestida de pedra e grade marrom"
+        "Google Street View, 06/2024, \"15 SRIA I QI 12 Bl B Conjunto Q R\" (−15,82056, −47,98930, rumo 70; câmera próxima): paredes cinza-claras com janelas redondas na caixa de escada; base revestida de pedra e grade marrom",
+        "Cor da grade (gradil) tirada da leitura do Street View já registrada acima (\"grade marrom\"), em 05/10/2026; aplicada às grades de metal do cadastro (cercas_muros, cm_mat METAL) na divisa do lote"
       ],
       "torres": {
         "cor": "#e6e6e4",
         "vidro": "escuro",
         "min_pavimentos": 2
+      },
+      "gradil": {
+        "cor": "marrom"
       }
     },
     {
@@ -4495,12 +4795,16 @@
       "endereco": "Guará I, QI 16, Bloco S",
       "ciu": "136III2C0417",
       "fontes": [
-        "Google Street View, 06/2026, \"5 SRIA I QI 16 QI 14 Conjunto U\" (−15,82216, −47,98759, rumos 110 a 210; só a empena, de perto): paredes bege com marquise de concreto sobre o térreo; grade branca"
+        "Google Street View, 06/2026, \"5 SRIA I QI 16 QI 14 Conjunto U\" (−15,82216, −47,98759, rumos 110 a 210; só a empena, de perto): paredes bege com marquise de concreto sobre o térreo; grade branca",
+        "Cor da grade (gradil) tirada da leitura do Street View já registrada acima (\"grade branca\"), em 05/10/2026; aplicada às grades de metal do cadastro (cercas_muros, cm_mat METAL) na divisa do lote"
       ],
       "torres": {
         "cor": "#dccfb4",
         "vidro": "escuro",
         "min_pavimentos": 2
+      },
+      "gradil": {
+        "cor": "branco"
       }
     },
     {
@@ -4521,12 +4825,16 @@
       "endereco": "Guará I, QI 11, Bloco S",
       "ciu": "136III2D0158",
       "fontes": [
-        "Google Street View, 06/2024 (−15,82165, −47,98039, rumo 159; à direita da via de acesso): paredes brancas com janelas isoladas; grade branca e estacionamento na frente"
+        "Google Street View, 06/2024 (−15,82165, −47,98039, rumo 159; à direita da via de acesso): paredes brancas com janelas isoladas; grade branca e estacionamento na frente",
+        "Cor da grade (gradil) tirada da leitura do Street View já registrada acima (\"grade branca\"), em 05/10/2026; aplicada às grades de metal do cadastro (cercas_muros, cm_mat METAL) na divisa do lote"
       ],
       "torres": {
         "cor": "#e9e8e3",
         "vidro": "escuro",
         "min_pavimentos": 2
+      },
+      "gradil": {
+        "cor": "branco"
       }
     },
     {

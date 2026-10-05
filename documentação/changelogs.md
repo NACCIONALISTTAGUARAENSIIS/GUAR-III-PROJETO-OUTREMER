@@ -1,5 +1,24 @@
 ATENÇÃO: aqui serão dispostos todos os changelogs, tudo o que foi mudado, por que, razão etc de forma extremamente documentada
 
+## 2026-10-05 — Muros e grades pelo material do cadastro; cor das grades dos condomínios
+
+Detalhes em `docs/QUALIDADE_GERACAO.md` (§79).
+
+1. **Material do cadastro** (`cm_mat` de `cercas_muros`, antes ignorado):
+   28 mil trechos de CONCRETO/ALVENARIA viram muro (`barrier=wall`, reboco,
+   2 m, sem concertina, que o cadastro não registra); METAL vira grade;
+   MADEIRA, cerca de madeira. Antes tudo era grade de ferro vazada.
+   Conferido no Street View (QI 7, QE 2, QE 32).
+2. **Cor da grade** (`gradil.cor` no registro): 77 condomínios, extraídos
+   das leituras do Street View já registradas, com regra estrita. A grade
+   de metal é do lote mais próximo a até 12 m (no Guará I a grade cerca a
+   área verde em volta da projeção do bloco). 75 condomínios com grade
+   colorida (399 trechos).
+3. **Blocos novos**: cercas de carvalho-pálido (branca), mangue (vermelha),
+   distorcida (verde/azul) e bétula (bege), ids 280 a 283.
+4. **Testes**: `railing_colours_reach_the_lot_fences`, muro/grade/madeira
+   em `translate_attributes`.
+
 ## 2026-10-05 — Faixa colorida nos vãos ou nos panos cegos; varandas na sala
 
 Detalhes em `docs/QUALIDADE_GERACAO.md` (§78).

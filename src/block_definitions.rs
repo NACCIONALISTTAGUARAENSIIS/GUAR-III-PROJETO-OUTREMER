@@ -379,6 +379,10 @@ impl Block {
             277 => Some("acacia_fence"),
             278 => Some("jungle_fence"),
             279 => Some("acacia_stairs"),
+            280 => Some("pale_oak_fence"),
+            281 => Some("mangrove_fence"),
+            282 => Some("warped_fence"),
+            283 => Some("birch_fence"),
             _ => None,
         }
     }
@@ -1036,6 +1040,14 @@ pub const JUNGLE_FENCE: Block = Block::new(278);
 /// Escada de acácia: o laranja da telha cerâmica ("colonial") que domina os
 /// telhados do Guará — ver `buildings::observed_roof_block`.
 pub const ACACIA_STAIRS: Block = Block::new(279);
+/// Cercas na cor observada das grades dos condomínios (§79): sem conexões,
+/// cada bloco é um montante fino, e a fila deles lê como as barras verticais
+/// do gradil. Carvalho-pálido (1.21.4) para a grade branca, mangue para a
+/// vermelha, distorcida para a verde/azul, bétula para a bege.
+pub const PALE_OAK_FENCE: Block = Block::new(280);
+pub const MANGROVE_FENCE: Block = Block::new(281);
+pub const WARPED_FENCE: Block = Block::new(282);
+pub const BIRCH_FENCE: Block = Block::new(283);
 
 #[inline]
 pub fn get_stair_block_for_material(material: Block) -> Block {

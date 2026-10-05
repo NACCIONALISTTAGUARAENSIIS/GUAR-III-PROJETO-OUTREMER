@@ -161,7 +161,9 @@ pub fn generate_barriers(editor: &mut WorldEditor, element: &ProcessedElement) {
                 barrier_height = 3.0;
             } else {
                 barrier_height = 2.5;
-                is_security_wall = true;
+                // Muro do cadastro: sem concertina (não documentada, §79).
+                is_security_wall =
+                    !tags.contains_key(crate::providers::geojson_provider::GDF_WALL_TAG);
             }
         }
         Some("ditch") => {
@@ -205,6 +207,20 @@ pub fn generate_barriers(editor: &mut WorldEditor, element: &ProcessedElement) {
             is_green_railing = true;
         }
     }
+
+    // Cor observada da grade do condomínio (registro, §79): cerca sem
+    // conexões, cada bloco um montante fino, como as barras do gradil.
+    let grade_colorida = tags
+        .get(crate::providers::condominios::RAILING_COLOUR_TAG)
+        .and_then(|c| match c.as_str() {
+            "branco" => Some(PALE_OAK_FENCE),
+            "marrom" => Some(DARK_OAK_FENCE),
+            "vermelho" => Some(MANGROVE_FENCE),
+            "verde" | "azul" => Some(WARPED_FENCE),
+            "bege" => Some(BIRCH_FENCE),
+            "preto" | "cinza" => Some(IRON_BARS),
+            _ => None,
+        });
 
     if let ProcessedElement::Way(way) = element {
         // Altura V_SCALE
@@ -406,6 +422,12 @@ pub fn generate_barriers(editor: &mut WorldEditor, element: &ProcessedElement) {
                         }
 
                         editor.set_block_absolute(final_mat, bx, absolute_y, bz, None, None);
+                    }
+                    // Grade de condomínio na cor observada (registro, §79):
+                    // mureta de pedra e as barras na cor.
+                    else if let (Some(barra), IRON_BARS) = (grade_colorida, barrier_material) {
+                        let bloco = if dy == 0 { SMOOTH_STONE } else { barra };
+                        editor.set_block_absolute(bloco, bx, absolute_y, bz, None, None);
                     }
                     // 4. L�gica de GRADES VERDES (NOVACAP) e ALAMBRADOS
                     else if barrier_material == IRON_BARS {

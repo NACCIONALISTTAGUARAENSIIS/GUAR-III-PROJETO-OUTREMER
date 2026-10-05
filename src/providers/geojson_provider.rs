@@ -29,6 +29,10 @@ pub fn cq_sport(code: i64) -> Option<&'static str> {
 /// descartada logo depois (`ProviderManager`, ver `is_replaced_envelope`).
 pub const REPLACED_ENVELOPE_TAG: &str = "gdf:envoltoria_substituida";
 
+/// Muro do cadastro (`cercas_muros` de concreto/alvenaria): sem concertina,
+/// que o cadastro não registra (`cm_elet` = 0 em todo o Guará).
+pub const GDF_WALL_TAG: &str = "gdf:muro";
+
 /// Diferença máxima (pavimentos) entre o total empilhado das projeções e o
 /// `ed_num_pav` da edificação para a substituição valer. Medido no Guará,
 /// nas 6.919 edificações de geometria exata com projeções, a fórmula
@@ -1111,8 +1115,35 @@ impl GeoJsonProvider {
                         tags.insert("sport".to_string(), sport.to_string());
                     }
                 }
+                // Cercas e muros: o material (`cm_mat`) decide. No Guará,
+                // 28.349 trechos de CONCRETO (`cm_tipo` 4: os muros das
+                // casas) e 14.467 de METAL (`cm_tipo` 2: as grades dos
+                // blocos), conferidos no Street View (QI 7 e QE 2). Antes
+                // tudo virava grade de ferro de 2 blocos (§79).
                 "cercas_muros" => {
-                    tags.insert("barrier".to_string(), "fence".to_string());
+                    let mat = properties
+                        .get("cm_mat")
+                        .and_then(Value::as_str)
+                        .unwrap_or("");
+                    match mat {
+                        "CONCRETO" | "ALVENARIA" | "METAL E CONCRETO" => {
+                            tags.insert("barrier".to_string(), "wall".to_string());
+                            tags.insert("material".to_string(), "plaster".to_string());
+                            tags.insert("height".to_string(), "2.0".to_string());
+                            tags.insert(GDF_WALL_TAG.to_string(), "sim".to_string());
+                        }
+                        "MADEIRA" => {
+                            tags.insert("barrier".to_string(), "fence".to_string());
+                            tags.insert("fence_type".to_string(), "wood".to_string());
+                        }
+                        "METAL" => {
+                            tags.insert("barrier".to_string(), "fence".to_string());
+                            tags.insert("fence_type".to_string(), "railing".to_string());
+                        }
+                        _ => {
+                            tags.insert("barrier".to_string(), "fence".to_string());
+                        }
+                    }
                 }
                 "arruamento" => {
                     tags.insert("highway".to_string(), "unclassified".to_string());
@@ -1421,6 +1452,7 @@ impl DataProvider for GeoJsonProvider {
         let fronts = plan_front_splits(feature_array, &duplicates);
         let road_widths = measured_road_widths(feature_array, &duplicates);
         let condos = crate::providers::condominios::registry();
+        let railings = crate::providers::condominios::railing_colours(condos, feature_array);
         println!(
             "[INFO] Registro de condomínios: {} condomínio(s), {} fonte(s) documental(is), {} com posições observadas.",
             condos.condominios.len(),
@@ -1560,6 +1592,12 @@ impl DataProvider for GeoJsonProvider {
                     properties,
                     floors,
                     &mut tags,
+                );
+            }
+            if let Some(cor) = railings.get(&feat_idx) {
+                tags.insert(
+                    crate::providers::condominios::RAILING_COLOUR_TAG.to_string(),
+                    cor.to_string(),
                 );
             }
             let is_part = part.is_some();
@@ -2392,6 +2430,15 @@ mod tests {
         assert_eq!(q.get("leisure").map(String::as_str), Some("pitch"));
         assert_eq!(q.get("sport").map(String::as_str), Some("tennis"));
         assert!(!t(json!({"_gdf_layer": "campos_quadras", "cq_tipo": 12})).contains_key("sport"));
+        // Cercas e muros pelo material (§79).
+        let muro = t(json!({"_gdf_layer": "cercas_muros", "cm_tipo": 4, "cm_mat": "CONCRETO"}));
+        assert_eq!(muro.get("barrier").map(String::as_str), Some("wall"));
+        assert!(muro.contains_key(GDF_WALL_TAG));
+        let grade = t(json!({"_gdf_layer": "cercas_muros", "cm_tipo": 2, "cm_mat": "METAL"}));
+        assert_eq!(grade.get("barrier").map(String::as_str), Some("fence"));
+        assert_eq!(grade.get("fence_type").map(String::as_str), Some("railing"));
+        let madeira = t(json!({"_gdf_layer": "cercas_muros", "cm_tipo": 5, "cm_mat": "MADEIRA"}));
+        assert_eq!(madeira.get("fence_type").map(String::as_str), Some("wood"));
     }
 
     /// A camada de edificações continua gerando prédio mesmo sem pavimentos.

@@ -4043,8 +4043,9 @@ varanda fica na frente do vão da sala. O Riachuelo ganhou
 Street View com 129°: no Riachuelo, as baias brancas com janelas e sacadas
 entre panos terracota; no Guará Master, as colunas vermelhas nos vãos. Os
 panos cegos do Riachuelo saem mais estreitos que os ~3 m reais, porque a
-planta deixa pouco trecho cego. `cargo test` 210 e 203; geração completa
-não rodada nesta seção.
+planta deixa pouco trecho cego. `cargo test` 210 e 203. Geração completa v69:
+piscinas 70 de 70, quadras 44 de 45, defeitos idênticos aos do v68 (1.487,
+0, 231.882, 84).
 
 **Pendências registradas.**
 - Térreo dos blocos do Guará I: só muda onde houver observação (55 com
@@ -4056,3 +4057,120 @@ não rodada nesta seção.
   verde ~14, azul 9, bege 3). O `barriers.rs` desenha toda grade do cadastro
   em barras de ferro escuras. O mundo declara DataVersion 4189 (1.21.4), que
   tem `pale_oak_fence` para a grade branca.
+
+## 79. Muros e grades: o material do cadastro e a cor observada da grade
+
+### O cadastro já dizia o que é muro
+
+**O que havia.** Toda feição da camada Cercas e Muros (46.026 no Guará) virava
+`barrier=fence` sem tipo e era desenhada como grade de ferro de 2 blocos. O
+cadastro tem o material (`cm_mat`, domínio publicado no serviço:
+ALVENARIA, CONCRETO, MADEIRA, METAL, METAL E CONCRETO, NÃO APLICÁVEL,
+OUTROS) e um tipo (`cm_tipo`, 1 a 5, sem domínio publicado), e nenhum dos
+dois era lido. No Guará:
+
+| `cm_tipo` | `cm_mat` | trechos | leitura |
+|---|---|---|---|
+| 4 | CONCRETO | 28.256 | muro (de casa, sobretudo) |
+| 2 | METAL | 11.927 | grade |
+| 1 | METAL | 1.743 | portão (trechos de 3 a 4 m) |
+| 1 | NÃO APLICÁVEL | 2.032 | geometria aproximada (`cm_geom_apr` 1) |
+| 5 | OUTROS / METAL / MADEIRA | 1.062 / 797 / 116 | outros |
+| 3 | CONCRETO | 82 | concreto (não conferido) |
+
+**Conferência no Street View.**
+- Da QI 7, a grade cinza de metal na frente do Bl G é a feição 1027040
+  (tipo 2, METAL, a 13 m do ponto da foto).
+- Da QE 2, a grade branca do Riachuelo é a 1029286 (tipo 2, METAL, 50 m), e
+  os trechos de concreto a 8–19 m são os muros de alvenaria das casas da
+  esquina.
+- Na QE 32 Conjunto B, um trecho tipo 1 de METAL com 3 m é o portão de
+  grade da garagem de uma casa.
+
+Ou seja, **28 mil trechos de muro** apareciam como grade vazada: as casas do
+Guará ficavam "abertas" para a rua.
+
+**Correção** (`geojson_provider.rs`).
+- CONCRETO, ALVENARIA e METAL E CONCRETO viram `barrier=wall`, de reboco
+  (`material=plaster`, concreto branco com o desgaste de sempre), com 2 m.
+  São marcados `gdf:muro`, e esse muro não ganha a concertina que o gerador
+  punha em todo muro "de segurança": o cadastro não registra cerca
+  elétrica (`cm_elet` = 0 em todos os trechos).
+- METAL vira `fence_type=railing`.
+- MADEIRA vira `fence_type=wood`.
+- O resto continua cerca genérica.
+
+A cor do muro não está no cadastro e continua branca.
+
+### A cor da grade dos condomínios
+
+As leituras do Street View das rodadas anteriores (§68–§70) já registravam
+nas fontes a cor da grade de muitos condomínios. Elas foram extraídas com
+uma regra estrita: a cor tem de qualificar "grade" ou "gradil"
+diretamente. Ficaram de fora, por exemplo, "portão de grade marrom" (só o
+portão), "pilares pretos atrás da grade" (a cor é dos pilares) e "muro
+branco e grade" (a cor é do muro). Mapeamento: "escura" → preto,
+"marrom-avermelhada" e "vinho" → vermelho. Resultado: **77 condomínios**
+com `gradil.cor`, sem conflito entre fontes (branca 16, marrom 15,
+vermelha 14, verde 14, azul 9, preta 5, bege 3, cinza 1). A frase de origem
+foi anotada em cada um.
+
+**Qual grade é do condomínio.** A camada de cercas não tem CIU. No Guará I,
+o "lote" do bloco é a projeção do prédio, e a grade cerca a área verde em
+volta, fora do lote: a do Riachuelo fica a 5,1 m dele. Com uma tolerância
+de 1,5 m da divisa, nenhuma grade do Guará I pegava a cor. A regra
+(`condominios::railing_colours`) dá a grade de metal ao lote **mais
+próximo** do ponto médio dela, se esse lote for do registro, tiver cor e
+estiver a até 12 m. A grade de casa fica na divisa do próprio lote
+(distância ≈ 0) e não pega a cor do condomínio vizinho. Simulação no
+cadastro inteiro (a mesma regra em Python):
+- 399 trechos de grade coloridos;
+- **75 dos 77 condomínios**: Belize e QE 38 Bl A não têm grade de metal
+  traçada perto;
+- distância mediana de 4 m, 90 % a menos de 8,7 m.
+
+**No mundo** (`barriers.rs`). A grade colorida tem mureta de pedra e as
+barras na cor, desenhadas com cercas de madeira sem conexão: cada bloco é
+um montante fino, e a fileira deles lê como as barras do gradil.
+- branca: carvalho-pálido (`pale_oak_fence`, 1.21.4; o mundo declara
+  DataVersion 4189);
+- marrom: carvalho-escuro;
+- vermelha: mangue;
+- verde e azul: distorcida (aproximação: o jogo não tem cerca verde nem
+  azul);
+- bege: bétula;
+- preta e cinza: barras de ferro.
+
+As quatro cercas novas entraram na tabela de blocos (ids 280 a 283).
+
+**Teste.**
+- `railing_colours_reach_the_lot_fences`: grade na área verde do bloco
+  (4 m fora do lote) e dentro dele recebem a cor; muro de concreto, grade
+  na divisa da casa vizinha e grade longe, não; toda cor do registro é
+  desenhável.
+- `translate_attributes`: muro, grade e madeira.
+
+**Verificação.** Recorte da QE 2, do ponto do Street View do Riachuelo:
+- a grade da frente sai branca, como na foto;
+- na rua da esquina, os muros das casas saem contínuos e claros, no lugar
+  das grades vazadas.
+
+## Validação do §79
+
+`cargo fmt --check`; `clippy -D warnings` nos dois modos; `cargo test` (211
+e 204, mais 2 ignorados). Recorte da QE 2; geração completa v70:
+
+| | v69 | v70 |
+|---|---|---|
+| piscinas / quadras dos lotes do registro | 70/70, 44/45 | 70/70, 44/45 |
+| `buraco` | 1.487 | 1.477 |
+| `agua_flutuando` | 0 | 0 |
+| `piso_flutuando` | 231.882 | 231.873 |
+| `tronco_em_piso` | 84 | 85 |
+
+**Pendências.**
+- A cor dos muros (o cadastro não a traz).
+- Os trechos `cm_tipo` 5 OUTROS e 3 CONCRETO não foram conferidos no Street
+  View.
+- A grade verde e a azul usam a mesma cerca (distorcida), por falta de
+  bloco melhor.
