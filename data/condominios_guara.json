@@ -229,7 +229,8 @@
       "endereco": "Guará I, QI 16, Bloco P",
       "ciu": "136III2C0167",
       "fontes": [
-        "Google Street View, 06/2026 (−15,82249, −47,98708, rumo 68): fachada branca com painéis de cobogó e molduras cinza-escuras verticais e horizontais; jardim com palmeira e grade sobre mureta na frente; térreo não visível (sem pilotis no registro)"
+        "Google Street View, 06/2026 (−15,82249, −47,98708, rumo 68): fachada branca com painéis de cobogó e molduras cinza-escuras verticais e horizontais; jardim com palmeira e grade sobre mureta na frente; térreo não visível (sem pilotis no registro)",
+        "Palmeiras no jardim da frente pela leitura do Street View já registrada acima (\"jardim com palmeira e grade sobre mureta na frente\"), em 05/10/2026; plantadas a 2 m para dentro da grade de metal do lote que dá para uma via, a cada 8 m, e nos jardins do cadastro do lote (posição de cada palmeira não observada; §80)"
       ],
       "torres": {
         "cor": "#f0f0ec",
@@ -237,7 +238,8 @@
         "cor_lajes": "#4f5357",
         "vidro": "escuro",
         "min_pavimentos": 2
-      }
+      },
+      "palmeiras_no_jardim": true
     },
     {
       "nome": "Guará I QI 16 Bloco T",
@@ -1907,13 +1909,15 @@
       "endereco": "Guará I, QE 18, Bloco I",
       "ciu": "136III5A0327",
       "fontes": [
-        "Google Street View, 06/2026, \"102 QE 18 B. I\" (−15,82623, −47,98700, rumo 249): paredes cinza-claras com sacadas de vidro e guarda-corpo escuros; palmeiras na frente, grade"
+        "Google Street View, 06/2026, \"102 QE 18 B. I\" (−15,82623, −47,98700, rumo 249): paredes cinza-claras com sacadas de vidro e guarda-corpo escuros; palmeiras na frente, grade",
+        "Palmeiras no jardim da frente pela leitura do Street View já registrada acima (\"palmeiras na frente, grade\"), em 05/10/2026; plantadas a 2 m para dentro da grade de metal do lote que dá para uma via, a cada 8 m, e nos jardins do cadastro do lote (posição de cada palmeira não observada; §80)"
       ],
       "torres": {
         "cor": "#e0e1de",
         "vidro": "escuro",
         "min_pavimentos": 2
-      }
+      },
+      "palmeiras_no_jardim": true
     },
     {
       "nome": "Guará I QE 2 Bloco F (Resid. San Juan)",
@@ -1934,13 +1938,15 @@
       "endereco": "Guará I, QE 2, Bloco G (Cond. do Edifício Ipanema)",
       "ciu": "136III2B0107",
       "fontes": [
-        "Google Street View, 06/2026, \"84 SRIA I QI 2 QE 2 Conjunto F\" (−15,81390, −47,98035, rumo 69; 32 m): empena bege-acinzentada com platibanda vermelha; palmeiras e grade na frente"
+        "Google Street View, 06/2026, \"84 SRIA I QI 2 QE 2 Conjunto F\" (−15,81390, −47,98035, rumo 69; 32 m): empena bege-acinzentada com platibanda vermelha; palmeiras e grade na frente",
+        "Palmeiras no jardim da frente pela leitura do Street View já registrada acima (\"palmeiras e grade na frente\"), em 05/10/2026; plantadas a 2 m para dentro da grade de metal do lote que dá para uma via, a cada 8 m, e nos jardins do cadastro do lote (posição de cada palmeira não observada; §80)"
       ],
       "torres": {
         "cor": "#c9c1ad",
         "vidro": "escuro",
         "min_pavimentos": 2
-      }
+      },
+      "palmeiras_no_jardim": true
     },
     {
       "nome": "Guará I QE 2 Bloco I (Edifício Riachuelo)",
@@ -1950,7 +1956,8 @@
         "Google Street View, 06/2026 (−15,81544, −47,98034, rumo 159; 22 m): bloco longo com pilhas de sacadas brancas alternadas com prumadas terracota; térreo em pilotis atrás do gradil, palmeiras",
         "Ortofoto do GDF de 2021 (0,5 m, lida em 04/10/2026) com o contorno do cadastro sobreposto: cor da quadra 4998 (green)",
         "Google Street View, 06/2026, \"32 QI 2\" (−15,81543, −47,98032, rumo 159; lido em 05/10/2026): baias brancas com as janelas e sacadas de gradil (guarda-corpo de grade fina), separadas por panos terracota cegos de ~3 m que vão do 1º pavimento ao topo; térreo em pilotis atrás de gradil branco, com jardim — a faixa terracota está nos panos cegos (faixas_em = cegas)",
-        "Cor da grade (gradil) tirada da leitura do Street View já registrada acima (\"gradil branco\"), em 05/10/2026; aplicada às grades de metal do cadastro (cercas_muros, cm_mat METAL) na divisa do lote"
+        "Cor da grade (gradil) tirada da leitura do Street View já registrada acima (\"gradil branco\"), em 05/10/2026; aplicada às grades de metal do cadastro (cercas_muros, cm_mat METAL) na divisa do lote",
+        "Palmeiras no jardim da frente pela leitura do Street View já registrada acima (\"térreo em pilotis atrás do gradil, palmeiras\"), em 05/10/2026; plantadas a 2 m para dentro da grade de metal do lote que dá para uma via, a cada 8 m, e nos jardins do cadastro do lote (posição de cada palmeira não observada; §80)"
       ],
       "torres": {
         "cor": "#ecebe6",
@@ -1972,21 +1979,24 @@
       ],
       "gradil": {
         "cor": "branco"
-      }
+      },
+      "palmeiras_no_jardim": true
     },
     {
       "nome": "Guará I QE 3 Bloco K (Cond. Saint Marino)",
       "endereco": "Guará I, QE 3, Bloco K (Cond. Saint Marino)",
       "ciu": "136III3B0228",
       "fontes": [
-        "Google Street View, 06/2024, \"320 QE 3 B. K\" (−15,81498, −47,97233, rumo 239): paredes vermelho-tijolo com caixas de janela brancas; palmeiras, portaria com marquise, grade"
+        "Google Street View, 06/2024, \"320 QE 3 B. K\" (−15,81498, −47,97233, rumo 239): paredes vermelho-tijolo com caixas de janela brancas; palmeiras, portaria com marquise, grade",
+        "Palmeiras no jardim da frente pela leitura do Street View já registrada acima (\"palmeiras, portaria com marquise, grade\"), em 05/10/2026; plantadas a 2 m para dentro da grade de metal do lote que dá para uma via, a cada 8 m, e nos jardins do cadastro do lote (posição de cada palmeira não observada; §80)"
       ],
       "torres": {
         "cor": "#b3624c",
         "cor_faixas": "#e8e6e0",
         "vidro": "escuro",
         "min_pavimentos": 2
-      }
+      },
+      "palmeiras_no_jardim": true
     },
     {
       "nome": "Guará I QE 4 Bloco B (Resid. Bosque dos Pinhais)",
@@ -2018,13 +2028,15 @@
       "endereco": "Guará I, QE 20, Bloco G",
       "ciu": "136III2D0308",
       "fontes": [
-        "Google Street View, 06/2026, \"SRIA I QI 20 QE 20 AE Conjunto B\" (−15,82016, −47,98301, rumo 341): bloco longo branco com pilhas centrais de sacadas escuras; palmeiras e gradil"
+        "Google Street View, 06/2026, \"SRIA I QI 20 QE 20 AE Conjunto B\" (−15,82016, −47,98301, rumo 341): bloco longo branco com pilhas centrais de sacadas escuras; palmeiras e gradil",
+        "Palmeiras no jardim da frente pela leitura do Street View já registrada acima (\"palmeiras e gradil\"), em 05/10/2026; plantadas a 2 m para dentro da grade de metal do lote que dá para uma via, a cada 8 m, e nos jardins do cadastro do lote (posição de cada palmeira não observada; §80)"
       ],
       "torres": {
         "cor": "#e9e9e6",
         "vidro": "escuro",
         "min_pavimentos": 2
-      }
+      },
+      "palmeiras_no_jardim": true
     },
     {
       "nome": "Guará I QE 20 Bloco J",
@@ -2044,14 +2056,16 @@
       "endereco": "Guará I, QE 7, Bloco L",
       "ciu": "136III2D0070",
       "fontes": [
-        "Google Street View, 06/2026 (−15,82022, −47,98012, rumo 37; 28 m, vista oblíqua): bloco bege-acinzentado com janelas em faixa contínua de vidro escuro; gradil e palmeiras na frente"
+        "Google Street View, 06/2026 (−15,82022, −47,98012, rumo 37; 28 m, vista oblíqua): bloco bege-acinzentado com janelas em faixa contínua de vidro escuro; gradil e palmeiras na frente",
+        "Palmeiras no jardim da frente pela leitura do Street View já registrada acima (\"gradil e palmeiras na frente\"), em 05/10/2026; plantadas a 2 m para dentro da grade de metal do lote que dá para uma via, a cada 8 m, e nos jardins do cadastro do lote (posição de cada palmeira não observada; §80)"
       ],
       "torres": {
         "cor": "#c8baa4",
         "janelas": "faixa",
         "vidro": "escuro",
         "min_pavimentos": 2
-      }
+      },
+      "palmeiras_no_jardim": true
     },
     {
       "nome": "QELC QE 1 Bloco 11",
@@ -2084,27 +2098,31 @@
       "endereco": "QELC QE 1, Bloco 14",
       "ciu": "00136I5C0117",
       "fontes": [
-        "Google Street View, 06/2026, \"105 QELC QE 1\" (−15,80821, −47,98628, rumo 296): bloco longo cinza-claro; portaria coberta, palmeiras e grade"
+        "Google Street View, 06/2026, \"105 QELC QE 1\" (−15,80821, −47,98628, rumo 296): bloco longo cinza-claro; portaria coberta, palmeiras e grade",
+        "Palmeiras no jardim da frente pela leitura do Street View já registrada acima (\"portaria coberta, palmeiras e grade\"), em 05/10/2026; plantadas a 2 m para dentro da grade de metal do lote que dá para uma via, a cada 8 m, e nos jardins do cadastro do lote (posição de cada palmeira não observada; §80)"
       ],
       "torres": {
         "cor": "#dfe0df",
         "vidro": "escuro",
         "min_pavimentos": 2
-      }
+      },
+      "palmeiras_no_jardim": true
     },
     {
       "nome": "QELC QE 1 Bloco 15",
       "endereco": "QELC QE 1, Bloco 15",
       "ciu": "00136I5C0091",
       "fontes": [
-        "Google Street View, 06/2026, \"17 QELC QE 1\" (−15,80786, −47,98615, rumo 284): peitoris amarelo-ocre em cada pavimento entre pilares brancos, platibanda azul; palmeiras e grade"
+        "Google Street View, 06/2026, \"17 QELC QE 1\" (−15,80786, −47,98615, rumo 284): peitoris amarelo-ocre em cada pavimento entre pilares brancos, platibanda azul; palmeiras e grade",
+        "Palmeiras no jardim da frente pela leitura do Street View já registrada acima (\"palmeiras e grade\"), em 05/10/2026; plantadas a 2 m para dentro da grade de metal do lote que dá para uma via, a cada 8 m, e nos jardins do cadastro do lote (posição de cada palmeira não observada; §80)"
       ],
       "torres": {
         "cor": "#dcb45f",
         "cor_faixas": "#ecebe6",
         "vidro": "escuro",
         "min_pavimentos": 2
-      }
+      },
+      "palmeiras_no_jardim": true
     },
     {
       "nome": "QELC QE 1 Bloco 9",
@@ -2139,14 +2157,16 @@
       "endereco": "QELC QE 1, Bloco A10",
       "ciu": "00136I5C0057",
       "fontes": [
-        "Google Street View, 06/2026, \"301 QELC QE 1\" (−15,80896, −47,98564, rumo 81): paredes creme com alas marrons; jardim com palmeiras na frente"
+        "Google Street View, 06/2026, \"301 QELC QE 1\" (−15,80896, −47,98564, rumo 81): paredes creme com alas marrons; jardim com palmeiras na frente",
+        "Palmeiras no jardim da frente pela leitura do Street View já registrada acima (\"jardim com palmeiras na frente\"), em 05/10/2026; plantadas a 2 m para dentro da grade de metal do lote que dá para uma via, a cada 8 m, e nos jardins do cadastro do lote (posição de cada palmeira não observada; §80)"
       ],
       "torres": {
         "cor": "#e7dfcd",
         "cor_faixas": "#7f5f4e",
         "vidro": "escuro",
         "min_pavimentos": 2
-      }
+      },
+      "palmeiras_no_jardim": true
     },
     {
       "nome": "QELC QE 1 Bloco A11",
@@ -2436,7 +2456,8 @@
       "ciu": "00136I5C0070",
       "fontes": [
         "Google Street View, 06/2024, \"11 EPTG QE 2\" (−15,80839, −47,98717, rumo 261): pastilha bege-rosada em peitoris contínuos com janelas em faixa de vidro azul; palmeiras e grade marrom",
-        "Cor da grade (gradil) tirada da leitura do Street View já registrada acima (\"grade marrom\"), em 05/10/2026; aplicada às grades de metal do cadastro (cercas_muros, cm_mat METAL) na divisa do lote"
+        "Cor da grade (gradil) tirada da leitura do Street View já registrada acima (\"grade marrom\"), em 05/10/2026; aplicada às grades de metal do cadastro (cercas_muros, cm_mat METAL) na divisa do lote",
+        "Palmeiras no jardim da frente pela leitura do Street View já registrada acima (\"palmeiras e grade marrom\"), em 05/10/2026; plantadas a 2 m para dentro da grade de metal do lote que dá para uma via, a cada 8 m, e nos jardins do cadastro do lote (posição de cada palmeira não observada; §80)"
       ],
       "torres": {
         "cor": "#cdbba6",
@@ -2446,7 +2467,8 @@
       },
       "gradil": {
         "cor": "marrom"
-      }
+      },
+      "palmeiras_no_jardim": true
     },
     {
       "nome": "QELC QE 2 Bloco A13 (Edifício Rio Nilo)",
@@ -2472,7 +2494,8 @@
       "ciu": "00136I5C0009",
       "fontes": [
         "Google Street View, 06/2024, \"1 EPTG QE 2\" (−15,80768, −47,98723, rumo 98): paredes brancas com janelas em faixa contínua de vidro azul; palmeiras e grade branca",
-        "Cor da grade (gradil) tirada da leitura do Street View já registrada acima (\"grade branca\"), em 05/10/2026; aplicada às grades de metal do cadastro (cercas_muros, cm_mat METAL) na divisa do lote"
+        "Cor da grade (gradil) tirada da leitura do Street View já registrada acima (\"grade branca\"), em 05/10/2026; aplicada às grades de metal do cadastro (cercas_muros, cm_mat METAL) na divisa do lote",
+        "Palmeiras no jardim da frente pela leitura do Street View já registrada acima (\"palmeiras e grade branca\"), em 05/10/2026; plantadas a 2 m para dentro da grade de metal do lote que dá para uma via, a cada 8 m, e nos jardins do cadastro do lote (posição de cada palmeira não observada; §80)"
       ],
       "torres": {
         "cor": "#eceeef",
@@ -2482,7 +2505,8 @@
       },
       "gradil": {
         "cor": "branco"
-      }
+      },
+      "palmeiras_no_jardim": true
     },
     {
       "nome": "QELC QE 2 Bloco A2 (Cond. Resid. Sevilla)",
@@ -2555,7 +2579,8 @@
       "endereco": "QELC QE 2, Bloco A6 (Edifício Hapoma)",
       "ciu": "00136I5C0045",
       "fontes": [
-        "Google Street View, 06/2026, \"44 EPTG QE 2\" (−15,80950, −47,98721, rumo 116): pastilha branca com janelas em faixa de vidro escuro; térreo em pilotis atrás da grade, palmeira"
+        "Google Street View, 06/2026, \"44 EPTG QE 2\" (−15,80950, −47,98721, rumo 116): pastilha branca com janelas em faixa de vidro escuro; térreo em pilotis atrás da grade, palmeira",
+        "Palmeiras no jardim da frente pela leitura do Street View já registrada acima (\"térreo em pilotis atrás da grade, palmeira\"), em 05/10/2026; plantadas a 2 m para dentro da grade de metal do lote que dá para uma via, a cada 8 m, e nos jardins do cadastro do lote (posição de cada palmeira não observada; §80)"
       ],
       "torres": {
         "cor": "#ecebe8",
@@ -2563,7 +2588,8 @@
         "vidro": "escuro",
         "pilotis": true,
         "min_pavimentos": 2
-      }
+      },
+      "palmeiras_no_jardim": true
     },
     {
       "nome": "QELC QE 2 Bloco A7",
@@ -2585,7 +2611,8 @@
       "ciu": "00136I5C0071",
       "fontes": [
         "Google Street View, 06/2024, \"112 EPTG QE 2\" (−15,80873, −47,98711, rumo 261): pastilha branca com frisos vermelhos nas lajes e janelas em faixa de vidro azul; palmeiras e grade branca",
-        "Cor da grade (gradil) tirada da leitura do Street View já registrada acima (\"grade branca\"), em 05/10/2026; aplicada às grades de metal do cadastro (cercas_muros, cm_mat METAL) na divisa do lote"
+        "Cor da grade (gradil) tirada da leitura do Street View já registrada acima (\"grade branca\"), em 05/10/2026; aplicada às grades de metal do cadastro (cercas_muros, cm_mat METAL) na divisa do lote",
+        "Palmeiras no jardim da frente pela leitura do Street View já registrada acima (\"palmeiras e grade branca\"), em 05/10/2026; plantadas a 2 m para dentro da grade de metal do lote que dá para uma via, a cada 8 m, e nos jardins do cadastro do lote (posição de cada palmeira não observada; §80)"
       ],
       "torres": {
         "cor": "#ecebe8",
@@ -2596,7 +2623,8 @@
       },
       "gradil": {
         "cor": "branco"
-      }
+      },
+      "palmeiras_no_jardim": true
     },
     {
       "nome": "QELC QE 2 Bloco A9",
@@ -2604,7 +2632,8 @@
       "ciu": "00136I5C0021",
       "fontes": [
         "Google Street View, 06/2024, \"11 EPTG QE 2\" (−15,80878, −47,98711, rumo 81): pastilha branca com janelas em faixa de vidro azul-arroxeado; palmeiras e grade branca",
-        "Cor da grade (gradil) tirada da leitura do Street View já registrada acima (\"grade branca\"), em 05/10/2026; aplicada às grades de metal do cadastro (cercas_muros, cm_mat METAL) na divisa do lote"
+        "Cor da grade (gradil) tirada da leitura do Street View já registrada acima (\"grade branca\"), em 05/10/2026; aplicada às grades de metal do cadastro (cercas_muros, cm_mat METAL) na divisa do lote",
+        "Palmeiras no jardim da frente pela leitura do Street View já registrada acima (\"palmeiras e grade branca\"), em 05/10/2026; plantadas a 2 m para dentro da grade de metal do lote que dá para uma via, a cada 8 m, e nos jardins do cadastro do lote (posição de cada palmeira não observada; §80)"
       ],
       "torres": {
         "cor": "#eceeee",
@@ -2614,7 +2643,8 @@
       },
       "gradil": {
         "cor": "branco"
-      }
+      },
+      "palmeiras_no_jardim": true
     },
     {
       "nome": "QELC QE 2 Bloco B1 (Cond. Rio Doce)",
@@ -2650,7 +2680,8 @@
       "ciu": "00136I5C0013",
       "fontes": [
         "Google Street View, 06/2024, \"106 EPTG QE 2 B. B-12\" (−15,80827, −47,98789, rumo 115): paredes brancas com janelas em faixa sob toldos cinza; jardim com palmeiras e grade marrom",
-        "Cor da grade (gradil) tirada da leitura do Street View já registrada acima (\"grade marrom\"), em 05/10/2026; aplicada às grades de metal do cadastro (cercas_muros, cm_mat METAL) na divisa do lote"
+        "Cor da grade (gradil) tirada da leitura do Street View já registrada acima (\"grade marrom\"), em 05/10/2026; aplicada às grades de metal do cadastro (cercas_muros, cm_mat METAL) na divisa do lote",
+        "Palmeiras no jardim da frente pela leitura do Street View já registrada acima (\"jardim com palmeiras e grade marrom\"), em 05/10/2026; plantadas a 2 m para dentro da grade de metal do lote que dá para uma via, a cada 8 m, e nos jardins do cadastro do lote (posição de cada palmeira não observada; §80)"
       ],
       "torres": {
         "cor": "#ecebe7",
@@ -2660,7 +2691,8 @@
       },
       "gradil": {
         "cor": "marrom"
-      }
+      },
+      "palmeiras_no_jardim": true
     },
     {
       "nome": "QELC QE 2 Bloco B12 (Edifício Bruna)",
@@ -2681,13 +2713,15 @@
       "endereco": "QELC QE 2, Bloco B13",
       "ciu": "00136I5C0072",
       "fontes": [
-        "Google Street View, 06/2024, \"307 EPTG QE 2\" (−15,80798, −47,98775, rumo 112): volumes brancos escalonados, janelas escuras; palmeiras, portaria coberta e grade"
+        "Google Street View, 06/2024, \"307 EPTG QE 2\" (−15,80798, −47,98775, rumo 112): volumes brancos escalonados, janelas escuras; palmeiras, portaria coberta e grade",
+        "Palmeiras no jardim da frente pela leitura do Street View já registrada acima (\"palmeiras, portaria coberta e grade\"), em 05/10/2026; plantadas a 2 m para dentro da grade de metal do lote que dá para uma via, a cada 8 m, e nos jardins do cadastro do lote (posição de cada palmeira não observada; §80)"
       ],
       "torres": {
         "cor": "#eeeeec",
         "vidro": "escuro",
         "min_pavimentos": 2
-      }
+      },
+      "palmeiras_no_jardim": true
     },
     {
       "nome": "QELC QE 2 Bloco B14 (Edifício Forest Hill II)",
@@ -2723,7 +2757,8 @@
       "endereco": "QELC QE 2, Bloco B2 (Edifício Flavia)",
       "ciu": "00136I5C0040",
       "fontes": [
-        "Google Street View, 06/2026, \"3 EPTG QE 2\" (−15,81003, −47,98807, rumo 261): pastilha branca com pilastras rosadas e janelas em faixa de vidro azul; jardim com palmeiras e grade"
+        "Google Street View, 06/2026, \"3 EPTG QE 2\" (−15,81003, −47,98807, rumo 261): pastilha branca com pilastras rosadas e janelas em faixa de vidro azul; jardim com palmeiras e grade",
+        "Palmeiras no jardim da frente pela leitura do Street View já registrada acima (\"jardim com palmeiras e grade\"), em 05/10/2026; plantadas a 2 m para dentro da grade de metal do lote que dá para uma via, a cada 8 m, e nos jardins do cadastro do lote (posição de cada palmeira não observada; §80)"
       ],
       "torres": {
         "cor": "#ecebe8",
@@ -2731,7 +2766,8 @@
         "janelas": "faixa",
         "vidro": "azul",
         "min_pavimentos": 2
-      }
+      },
+      "palmeiras_no_jardim": true
     },
     {
       "nome": "QELC QE 2 Bloco B3",
@@ -2752,28 +2788,32 @@
       "endereco": "QELC QE 2, Bloco B4/B6 (Edifício Vivenda dos Antúrios)",
       "ciu": "00136I5C0129",
       "fontes": [
-        "Google Street View, 06/2026, \"304 EPTG QE 2\" (−15,80971, −47,98812, rumo 261): pastilha rosa-malva em peitoris contínuos com janelas em faixa de vidro escuro, fachada em ziguezague; palmeiras e grade"
+        "Google Street View, 06/2026, \"304 EPTG QE 2\" (−15,80971, −47,98812, rumo 261): pastilha rosa-malva em peitoris contínuos com janelas em faixa de vidro escuro, fachada em ziguezague; palmeiras e grade",
+        "Palmeiras no jardim da frente pela leitura do Street View já registrada acima (\"palmeiras e grade\"), em 05/10/2026; plantadas a 2 m para dentro da grade de metal do lote que dá para uma via, a cada 8 m, e nos jardins do cadastro do lote (posição de cada palmeira não observada; §80)"
       ],
       "torres": {
         "cor": "#c99ea3",
         "janelas": "faixa",
         "vidro": "escuro",
         "min_pavimentos": 2
-      }
+      },
+      "palmeiras_no_jardim": true
     },
     {
       "nome": "QELC QE 2 Bloco B5",
       "endereco": "QELC QE 2, Bloco B5",
       "ciu": "00136I5C0043",
       "fontes": [
-        "Google Street View, 06/2026, \"3 EPTG QE 2\" (−15,80977, −47,98811, rumo 81): peitoris de pastilha branca com janelas em faixa de vidro escuro; jardim com palmeiras e grade"
+        "Google Street View, 06/2026, \"3 EPTG QE 2\" (−15,80977, −47,98811, rumo 81): peitoris de pastilha branca com janelas em faixa de vidro escuro; jardim com palmeiras e grade",
+        "Palmeiras no jardim da frente pela leitura do Street View já registrada acima (\"jardim com palmeiras e grade\"), em 05/10/2026; plantadas a 2 m para dentro da grade de metal do lote que dá para uma via, a cada 8 m, e nos jardins do cadastro do lote (posição de cada palmeira não observada; §80)"
       ],
       "torres": {
         "cor": "#ecebe8",
         "janelas": "faixa",
         "vidro": "escuro",
         "min_pavimentos": 2
-      }
+      },
+      "palmeiras_no_jardim": true
     },
     {
       "nome": "QELC QE 2 Bloco B7 (Edifício Porto Seguro)",
@@ -2809,7 +2849,8 @@
       "endereco": "QELC QE 2, Bloco B9 (Edifício Forest Hill)",
       "ciu": "00136I5C0104",
       "fontes": [
-        "Google Street View, 06/2024, \"EPTG QE 2\" (−15,80861, −47,98805, rumo 115): paredes brancas com frisos vermelho-escuros nas lajes e janelas em faixa de vidro escuro; palmeiras e grade"
+        "Google Street View, 06/2024, \"EPTG QE 2\" (−15,80861, −47,98805, rumo 115): paredes brancas com frisos vermelho-escuros nas lajes e janelas em faixa de vidro escuro; palmeiras e grade",
+        "Palmeiras no jardim da frente pela leitura do Street View já registrada acima (\"palmeiras e grade\"), em 05/10/2026; plantadas a 2 m para dentro da grade de metal do lote que dá para uma via, a cada 8 m, e nos jardins do cadastro do lote (posição de cada palmeira não observada; §80)"
       ],
       "torres": {
         "cor": "#ecebe8",
@@ -2817,7 +2858,8 @@
         "janelas": "faixa",
         "vidro": "escuro",
         "min_pavimentos": 2
-      }
+      },
+      "palmeiras_no_jardim": true
     },
     {
       "nome": "QELC QE 3 Bloco A1 (Edifício Rio Solimões)",
@@ -2892,7 +2934,8 @@
       "endereco": "QELC QE 3, Bloco A4 (Edifício Damasco)",
       "ciu": "00136I5C0105",
       "fontes": [
-        "Google Street View, miniatura do panorama, data não exibida, \"3 EPTG QE 3 B. A-5\" (−15,80961, −47,98885, rumo 116): paredes brancas com faixas azuis em ziguezague nas lajes e janelas em faixa de vidro escuro; palmeiras e gradil"
+        "Google Street View, miniatura do panorama, data não exibida, \"3 EPTG QE 3 B. A-5\" (−15,80961, −47,98885, rumo 116): paredes brancas com faixas azuis em ziguezague nas lajes e janelas em faixa de vidro escuro; palmeiras e gradil",
+        "Palmeiras no jardim da frente pela leitura do Street View já registrada acima (\"palmeiras e gradil\"), em 05/10/2026; plantadas a 2 m para dentro da grade de metal do lote que dá para uma via, a cada 8 m, e nos jardins do cadastro do lote (posição de cada palmeira não observada; §80)"
       ],
       "torres": {
         "cor": "#ecebe8",
@@ -2900,7 +2943,8 @@
         "janelas": "faixa",
         "vidro": "escuro",
         "min_pavimentos": 2
-      }
+      },
+      "palmeiras_no_jardim": true
     },
     {
       "nome": "QELC QE 3 Bloco A5 (Resid. Porto das Dunas)",
@@ -2988,14 +3032,16 @@
       "endereco": "QELC QE 3, Bloco B11 (Edifício Rio da Prata)",
       "ciu": "00136I5C0037",
       "fontes": [
-        "Google Street View, 06/2026, \"45 EPTG QE 03\" (−15,80817, −47,98865, rumo 261; em parte atrás de palmeiras): volumes cinza-claros com janelas em faixa de vidro escuro; jardim e gradil"
+        "Google Street View, 06/2026, \"45 EPTG QE 03\" (−15,80817, −47,98865, rumo 261; em parte atrás de palmeiras): volumes cinza-claros com janelas em faixa de vidro escuro; jardim e gradil",
+        "Palmeiras no jardim da frente pela leitura do Street View já registrada acima (\"em parte atrás de palmeiras\"), em 05/10/2026; plantadas a 2 m para dentro da grade de metal do lote que dá para uma via, a cada 8 m, e nos jardins do cadastro do lote (posição de cada palmeira não observada; §80)"
       ],
       "torres": {
         "cor": "#e3e4e4",
         "janelas": "faixa",
         "vidro": "escuro",
         "min_pavimentos": 2
-      }
+      },
+      "palmeiras_no_jardim": true
     },
     {
       "nome": "QELC QE 3 Bloco B12 (lote 00136I5C0035)",
@@ -3113,7 +3159,8 @@
       "ciu": "00136I5C0034",
       "fontes": [
         "Google Street View, data não exibida (−15,80988, −47,98954, rumo 81): pastilha branca com frisos vermelhos nas lajes e em volta das janelas, janelas em faixa de vidro escuro; jardim com palmeira e grade verde",
-        "Cor da grade (gradil) tirada da leitura do Street View já registrada acima (\"grade verde\"), em 05/10/2026; aplicada às grades de metal do cadastro (cercas_muros, cm_mat METAL) na divisa do lote"
+        "Cor da grade (gradil) tirada da leitura do Street View já registrada acima (\"grade verde\"), em 05/10/2026; aplicada às grades de metal do cadastro (cercas_muros, cm_mat METAL) na divisa do lote",
+        "Palmeiras no jardim da frente pela leitura do Street View já registrada acima (\"jardim com palmeira e grade verde\"), em 05/10/2026; plantadas a 2 m para dentro da grade de metal do lote que dá para uma via, a cada 8 m, e nos jardins do cadastro do lote (posição de cada palmeira não observada; §80)"
       ],
       "torres": {
         "cor": "#ecebe8",
@@ -3124,21 +3171,24 @@
       },
       "gradil": {
         "cor": "verde"
-      }
+      },
+      "palmeiras_no_jardim": true
     },
     {
       "nome": "QELC QE 3 Bloco B4 (Edifício Phoenix)",
       "endereco": "QELC QE 3, Bloco B4 (Edifício Phoenix)",
       "ciu": "00136I4D0038",
       "fontes": [
-        "Google Street View, data não exibida (−15,80951, −47,98960, rumo 261; em parte atrás de palmeiras): pastilha cinza-azulada clara com janelas em faixa de vidro azulado; gradil"
+        "Google Street View, data não exibida (−15,80951, −47,98960, rumo 261; em parte atrás de palmeiras): pastilha cinza-azulada clara com janelas em faixa de vidro azulado; gradil",
+        "Palmeiras no jardim da frente pela leitura do Street View já registrada acima (\"em parte atrás de palmeiras\"), em 05/10/2026; plantadas a 2 m para dentro da grade de metal do lote que dá para uma via, a cada 8 m, e nos jardins do cadastro do lote (posição de cada palmeira não observada; §80)"
       ],
       "torres": {
         "cor": "#cdd3d8",
         "janelas": "faixa",
         "vidro": "azul",
         "min_pavimentos": 2
-      }
+      },
+      "palmeiras_no_jardim": true
     },
     {
       "nome": "QELC QE 3 Bloco B5 (Cond. Resid. Lorena)",
@@ -3434,7 +3484,8 @@
       "ciu": "136III5D0424",
       "fontes": [
         "Google Street View, 09/2018 (−15,82969, −47,98056, rumo 209; 33 m, ao fundo): torres brancas com sacadas cinza; palmeiras imperiais na entrada",
-        "Ortofoto do GDF de 2021 (0,5 m, lida em 04/10/2026) com o contorno do cadastro sobreposto: cor da quadra 2629 (gray)"
+        "Ortofoto do GDF de 2021 (0,5 m, lida em 04/10/2026) com o contorno do cadastro sobreposto: cor da quadra 2629 (gray)",
+        "Palmeiras no jardim da frente pela leitura do Street View já registrada acima (\"palmeiras imperiais na entrada\"), em 05/10/2026; plantadas a 2 m para dentro da grade de metal do lote que dá para uma via, a cada 8 m, e nos jardins do cadastro do lote (posição de cada palmeira não observada; §80)"
       ],
       "torres": {
         "cor": "#e6e6e2",
@@ -3446,7 +3497,8 @@
           "objectid": 2629,
           "cor": "gray"
         }
-      ]
+      ],
+      "palmeiras_no_jardim": true
     },
     {
       "nome": "Guará II QI 23 Lote 2/6 (Cond. Guará Nobre)",
@@ -3551,7 +3603,8 @@
         "Google Street View, 06/2024, \"9 QI 23\" (−15,82959, −47,98153, rumo 251): blocos de pastilha bege em mosaico com caixas de escada cinza-azuladas; palmeiras e grade verde",
         "Ortofoto do GDF de 2021 (0,5 m, lida em 04/10/2026) com o contorno do cadastro sobreposto: cor da quadra 2704 (green)",
         "Google Maps satélite (2026), zoom 20: parquinho de piso emborrachado azul-esverdeado com brinquedo vermelho e azul e caixa de areia, a noroeste da quadra laranja; posição pelo contorno da quadra 2622 do cadastro sobreposto ao print (deslocamento da imagem: −50, −10 px ≈ −7 m, −1,4 m) (lido em 04/10/2026)",
-        "Cor da grade (gradil) tirada da leitura do Street View já registrada acima (\"grade verde\"), em 05/10/2026; aplicada às grades de metal do cadastro (cercas_muros, cm_mat METAL) na divisa do lote"
+        "Cor da grade (gradil) tirada da leitura do Street View já registrada acima (\"grade verde\"), em 05/10/2026; aplicada às grades de metal do cadastro (cercas_muros, cm_mat METAL) na divisa do lote",
+        "Palmeiras no jardim da frente pela leitura do Street View já registrada acima (\"palmeiras e grade verde\"), em 05/10/2026; plantadas a 2 m para dentro da grade de metal do lote que dá para uma via, a cada 8 m, e nos jardins do cadastro do lote (posição de cada palmeira não observada; §80)"
       ],
       "torres": {
         "cor": "#cbbea6",
@@ -3592,7 +3645,8 @@
       ],
       "gradil": {
         "cor": "verde"
-      }
+      },
+      "palmeiras_no_jardim": true
     },
     {
       "nome": "Guará II QI 25 Lote 10 (Resid. Park)",
@@ -3601,7 +3655,8 @@
       "fontes": [
         "Google Street View, 05/2026, \"15 SRIA II QI 25\" (−15,83464, −47,97960, rumo 71; 41 m): torres bege com pilastras e molduras azul-marinho e trechos de tijolinho nas sacadas; palmeiras e gradil azul",
         "Ortofoto do GDF de 2021 (0,5 m, lida em 04/10/2026) com o contorno do cadastro sobreposto: cor da quadra 6632 (blue)",
-        "Cor da grade (gradil) tirada da leitura do Street View já registrada acima (\"gradil azul\"), em 05/10/2026; aplicada às grades de metal do cadastro (cercas_muros, cm_mat METAL) na divisa do lote"
+        "Cor da grade (gradil) tirada da leitura do Street View já registrada acima (\"gradil azul\"), em 05/10/2026; aplicada às grades de metal do cadastro (cercas_muros, cm_mat METAL) na divisa do lote",
+        "Palmeiras no jardim da frente pela leitura do Street View já registrada acima (\"palmeiras e gradil azul\"), em 05/10/2026; plantadas a 2 m para dentro da grade de metal do lote que dá para uma via, a cada 8 m, e nos jardins do cadastro do lote (posição de cada palmeira não observada; §80)"
       ],
       "torres": {
         "cor": "#d8cab3",
@@ -3617,7 +3672,8 @@
       ],
       "gradil": {
         "cor": "azul"
-      }
+      },
+      "palmeiras_no_jardim": true
     },
     {
       "nome": "Guará II QI 25 Lote 12/14 (Cond. Mediterrâneo)",
@@ -3626,7 +3682,8 @@
       "fontes": [
         "Google Street View, 05/2026, \"21 SRIA II QI 25\" (−15,83529, −47,97937, rumo 71; 42 m): torres creme com faixas verticais terracota nas quinas, sacadas envidraçadas e toldos verdes; palmeiras e gradil verde",
         "Ortofoto do GDF de 2021 (0,5 m, lida em 04/10/2026) com o contorno do cadastro sobreposto: cor da quadra 6021 (green)",
-        "Cor da grade (gradil) tirada da leitura do Street View já registrada acima (\"gradil verde\"), em 05/10/2026; aplicada às grades de metal do cadastro (cercas_muros, cm_mat METAL) na divisa do lote"
+        "Cor da grade (gradil) tirada da leitura do Street View já registrada acima (\"gradil verde\"), em 05/10/2026; aplicada às grades de metal do cadastro (cercas_muros, cm_mat METAL) na divisa do lote",
+        "Palmeiras no jardim da frente pela leitura do Street View já registrada acima (\"palmeiras e gradil verde\"), em 05/10/2026; plantadas a 2 m para dentro da grade de metal do lote que dá para uma via, a cada 8 m, e nos jardins do cadastro do lote (posição de cada palmeira não observada; §80)"
       ],
       "torres": {
         "cor": "#e5dccb",
@@ -3642,7 +3699,8 @@
       ],
       "gradil": {
         "cor": "verde"
-      }
+      },
+      "palmeiras_no_jardim": true
     },
     {
       "nome": "Guará II QI 25 Lote 2 (Resid. Santorini; no cadastro, Edifício Guará Master)",
@@ -4078,7 +4136,8 @@
       "ciu": "00152I3C0085",
       "fontes": [
         "Google Street View, 05/2026, \"9 SRIA II QI 29\" (−15,84098, −47,97466, rumo 187): torre creme com sacadas gradeadas; jardim com palmeiras na frente",
-        "Google Maps (2026): quadra 3545 verde com círculos laranja (na ortofoto de 2021, na sombra); a oeste do bloco, uma segunda quadra poliesportiva cinza com borda vermelha, sem feição no cadastro (posição pela quadra 2647 do lote vizinho, deslocamento −38, 0 px) (lido em 04/10/2026)"
+        "Google Maps (2026): quadra 3545 verde com círculos laranja (na ortofoto de 2021, na sombra); a oeste do bloco, uma segunda quadra poliesportiva cinza com borda vermelha, sem feição no cadastro (posição pela quadra 2647 do lote vizinho, deslocamento −38, 0 px) (lido em 04/10/2026)",
+        "Palmeiras no jardim da frente pela leitura do Street View já registrada acima (\"jardim com palmeiras na frente\"), em 05/10/2026; plantadas a 2 m para dentro da grade de metal do lote que dá para uma via, a cada 8 m, e nos jardins do cadastro do lote (posição de cada palmeira não observada; §80)"
       ],
       "torres": {
         "cor": "#e4d8c0",
@@ -4115,7 +4174,8 @@
           "objectid": 3545,
           "cor": "green"
         }
-      ]
+      ],
+      "palmeiras_no_jardim": true
     },
     {
       "nome": "Guará II QI 31 Lote 13 (Edifício Rio Branco)",
@@ -4124,7 +4184,8 @@
       "fontes": [
         "Google Street View, 06/2026, \"SRIA II QE 34 EQ 32/34 QI 31 Conjunto S\" (−15,84165, −47,97422, rumo 1): torre bege-acinzentada com sacadas de guarda-corpo de vidro; base de pilares com hall envidraçado e jardim com palmeiras",
         "Ortofoto do GDF de 2021 (0,5 m, lida em 04/10/2026) com o contorno do cadastro sobreposto: cor da quadra 2653 (green)",
-        "Google Maps (2026): quadra 2647 verde com linhas de tênis/vôlei (na ortofoto de 2021, na sombra); a 2653 é de futebol, verde-escura (lido em 04/10/2026)"
+        "Google Maps (2026): quadra 2647 verde com linhas de tênis/vôlei (na ortofoto de 2021, na sombra); a 2653 é de futebol, verde-escura (lido em 04/10/2026)",
+        "Palmeiras no jardim da frente pela leitura do Street View já registrada acima (\"base de pilares com hall envidraçado e jardim com palmeiras\"), em 05/10/2026; plantadas a 2 m para dentro da grade de metal do lote que dá para uma via, a cada 8 m, e nos jardins do cadastro do lote (posição de cada palmeira não observada; §80)"
       ],
       "torres": {
         "cor": "#beb29d",
@@ -4140,7 +4201,8 @@
           "objectid": 2647,
           "cor": "green"
         }
-      ]
+      ],
+      "palmeiras_no_jardim": true
     },
     {
       "nome": "Guará II QI 31 Lote 15 (Resid. Guarapari)",
@@ -4148,7 +4210,8 @@
       "ciu": "00152I3D0454",
       "fontes": [
         "Google Street View, 06/2026, \"27 SRIA II QE 34 EQ 32/34 QI 31\" (−15,84162, −47,97371, rumo 353): torre cinza-clara com frisos azul-royal nas quinas e na laje do 1º pavimento; jardim e palmeiras",
-        "Ortofoto do GDF de 2021 (0,5 m, lida em 04/10/2026) com o contorno do cadastro sobreposto: cor da quadra 4564 (blue)"
+        "Ortofoto do GDF de 2021 (0,5 m, lida em 04/10/2026) com o contorno do cadastro sobreposto: cor da quadra 4564 (blue)",
+        "Palmeiras no jardim da frente pela leitura do Street View já registrada acima (\"jardim e palmeiras\"), em 05/10/2026; plantadas a 2 m para dentro da grade de metal do lote que dá para uma via, a cada 8 m, e nos jardins do cadastro do lote (posição de cada palmeira não observada; §80)"
       ],
       "torres": {
         "cor": "#d9d7d3",
@@ -4161,7 +4224,8 @@
           "objectid": 4564,
           "cor": "blue"
         }
-      ]
+      ],
+      "palmeiras_no_jardim": true
     },
     {
       "nome": "Guará II QI 31 Lote 3 (Edifício Plinio Cantanhede)",
@@ -4169,7 +4233,8 @@
       "ciu": "00152I3C0094",
       "fontes": [
         "Google Street View, 05/2026, \"3 SRIA II QI 29\" (−15,84046, −47,97641, rumo 208): torre branca com duas prumadas marrons; jardim com palmeiras e grade",
-        "Ortofoto do GDF de 2021 (0,5 m, lida em 04/10/2026) com o contorno do cadastro sobreposto: cor da quadra 2627 (orange)"
+        "Ortofoto do GDF de 2021 (0,5 m, lida em 04/10/2026) com o contorno do cadastro sobreposto: cor da quadra 2627 (orange)",
+        "Palmeiras no jardim da frente pela leitura do Street View já registrada acima (\"jardim com palmeiras e grade\"), em 05/10/2026; plantadas a 2 m para dentro da grade de metal do lote que dá para uma via, a cada 8 m, e nos jardins do cadastro do lote (posição de cada palmeira não observada; §80)"
       ],
       "torres": {
         "cor": "#ecebe6",
@@ -4182,14 +4247,16 @@
           "objectid": 2627,
           "cor": "orange"
         }
-      ]
+      ],
+      "palmeiras_no_jardim": true
     },
     {
       "nome": "Guará II QI 31 Lote 4 (Jardins Life Residence)",
       "endereco": "Guará II QI 31, Lote 4",
       "ciu": "00152I3C0083",
       "fontes": [
-        "Google Street View, 06/2026, \"6 SRIA II CL Conjunto N\" (−15,84003, −47,97496, rumo 193; 29 m): torres creme de 15 pavimentos com varandas de vidro verde; estacionamento e palmeiras na frente"
+        "Google Street View, 06/2026, \"6 SRIA II CL Conjunto N\" (−15,84003, −47,97496, rumo 193; 29 m): torres creme de 15 pavimentos com varandas de vidro verde; estacionamento e palmeiras na frente",
+        "Palmeiras no jardim da frente pela leitura do Street View já registrada acima (\"estacionamento e palmeiras na frente\"), em 05/10/2026; plantadas a 2 m para dentro da grade de metal do lote que dá para uma via, a cada 8 m, e nos jardins do cadastro do lote (posição de cada palmeira não observada; §80)"
       ],
       "torres": {
         "cor": "#e5dbc6",
@@ -4199,7 +4266,8 @@
           "a_cada": 2
         },
         "min_pavimentos": 10
-      }
+      },
+      "palmeiras_no_jardim": true
     },
     {
       "nome": "Guará II QI 31 Lote 5 (Edifício Rio Tapajós)",
@@ -4227,14 +4295,16 @@
       "endereco": "Guará II QI 31, Lote 6",
       "ciu": "00152I3C0082",
       "fontes": [
-        "Google Street View, 05/2026, \"2 SRIA II QI 31\" (−15,84088, −47,97429, rumo 1): paredes creme com torre cilíndrica de escada em tijolinho terracota e faixas de vidro escuro; base de muro e palmeiras"
+        "Google Street View, 05/2026, \"2 SRIA II QI 31\" (−15,84088, −47,97429, rumo 1): paredes creme com torre cilíndrica de escada em tijolinho terracota e faixas de vidro escuro; base de muro e palmeiras",
+        "Palmeiras no jardim da frente pela leitura do Street View já registrada acima (\"base de muro e palmeiras\"), em 05/10/2026; plantadas a 2 m para dentro da grade de metal do lote que dá para uma via, a cada 8 m, e nos jardins do cadastro do lote (posição de cada palmeira não observada; §80)"
       ],
       "torres": {
         "cor": "#e5ddc9",
         "cor_faixas": "#c06a50",
         "vidro": "escuro",
         "min_pavimentos": 2
-      }
+      },
+      "palmeiras_no_jardim": true
     },
     {
       "nome": "Guará II QI 31 Lote 7 (Edifício Renato de Sá Jr.)",
@@ -4495,7 +4565,8 @@
         "Google Street View, 06/2024, \"SGCV Lt 23/26\" (−15,82781, −47,95440, rumo 191): torres brancas de 14 pavimentos com varandas de vidro verde; portaria com marquise, palmeiras",
         "Ortofoto do GDF de 2021 (0,5 m, lida em 04/10/2026) com o contorno do cadastro sobreposto: cor da quadra 6259 (green)",
         "Ortofoto do GDF de 2021 (0,5 m, lida em 04/10/2026) com o contorno do cadastro: piso emborrachado vermelho de contorno curvo ao sul da quadra 6259, visto também no recorte do Prime vizinho; o Google Maps travou nesse trecho (SGCV) e os brinquedos não foram vistos de perto",
-        "Google Maps satélite (2026), zoom 21 (lido em 05/10/2026): segundo parquinho, a nordeste da piscina, em piso emborrachado vermelho — um caminho curvo ligando dois círculos amarelos com brinquedos, e mais brinquedos no gramado ao lado; posição pela piscina redonda 26445 do cadastro (deslocamento −40, −8 px no zoom 21, ≈ 2,9 m). O primeiro, ao sul da quadra 6259, confirmado no zoom 19"
+        "Google Maps satélite (2026), zoom 21 (lido em 05/10/2026): segundo parquinho, a nordeste da piscina, em piso emborrachado vermelho — um caminho curvo ligando dois círculos amarelos com brinquedos, e mais brinquedos no gramado ao lado; posição pela piscina redonda 26445 do cadastro (deslocamento −40, −8 px no zoom 21, ≈ 2,9 m). O primeiro, ao sul da quadra 6259, confirmado no zoom 19",
+        "Palmeiras no jardim da frente pela leitura do Street View já registrada acima (\"portaria com marquise, palmeiras\"), em 05/10/2026; plantadas a 2 m para dentro da grade de metal do lote que dá para uma via, a cada 8 m, e nos jardins do cadastro do lote (posição de cada palmeira não observada; §80)"
       ],
       "torres": {
         "cor": "#eceeec",
@@ -4591,7 +4662,8 @@
             ]
           ]
         }
-      ]
+      ],
+      "palmeiras_no_jardim": true
     },
     {
       "nome": "SMAS Trecho 1 Lote C (Living Superquadras Park Sul)",
@@ -4601,7 +4673,8 @@
         "Google Street View, 06/2024, \"27 SGCV\" (−15,82875, −47,95689, rumo 189; vista distante, cerca de 170 m): torres brancas de 12 pavimentos com varandas de vidro; palmeiras e terreno aberto na frente",
         "Ortofoto do GDF de 2021 (0,5 m, lida em 04/10/2026) com o contorno do cadastro sobreposto: cor da quadra 3028 (blue), 4953 (blue)",
         "Google Maps satélite (2026), zoom 21 (lido em 05/10/2026): parquinho de cerca de 27 × 14 m, piso emborrachado verde-escuro com placas vermelhas sob três torres de brinquedo, no pátio a noroeste da piscina, entre o gramado e a calçada curva (na ortofoto de 2021, na sombra das torres); posição pelo canto da projeção da torre vizinha (deslocamento −39, +20 px no zoom 21, ≈ 2,8 m)",
-        "Google Maps satélite (2026), zoom 19 (lido em 05/10/2026): dois espelhos d'água alongados, com borda de cerca viva, nas ruas internas ao sul da piscina (cerca de 30 × 12 m cada; posição pela quadra 3605 do cadastro, deslocamento −45, −5 px no zoom 19, conferida na ortofoto de 2021: 41 m a leste e 10 a 12 m ao norte da quadra nas duas imagens)"
+        "Google Maps satélite (2026), zoom 19 (lido em 05/10/2026): dois espelhos d'água alongados, com borda de cerca viva, nas ruas internas ao sul da piscina (cerca de 30 × 12 m cada; posição pela quadra 3605 do cadastro, deslocamento −45, −5 px no zoom 19, conferida na ortofoto de 2021: 41 m a leste e 10 a 12 m ao norte da quadra nas duas imagens)",
+        "Palmeiras no jardim da frente pela leitura do Street View já registrada acima (\"palmeiras e terreno aberto na frente\"), em 05/10/2026; plantadas a 2 m para dentro da grade de metal do lote que dá para uma via, a cada 8 m, e nos jardins do cadastro do lote (posição de cada palmeira não observada; §80)"
       ],
       "torres": {
         "cor": "#eceeec",
@@ -4720,7 +4793,8 @@
             ]
           ]
         }
-      ]
+      ],
+      "palmeiras_no_jardim": true
     },
     {
       "nome": "Guará I QI 5 Bloco O (Resid. Ariel)",
@@ -4842,14 +4916,16 @@
       "endereco": "Guará I, QE 2, Bloco B",
       "ciu": "136III2B0364",
       "fontes": [
-        "Google Street View, 06/2024, \"24 SRIA I QE 2 QI 2 Bl A Conjunto U\" (−15,81393, −47,98379, rumo 0, pelo lado de dentro da quadra) e 06/2024 pela marginal da EPTG (48 m): peitoris contínuos salmão-tijolo com janelas em faixa; palmeiras"
+        "Google Street View, 06/2024, \"24 SRIA I QE 2 QI 2 Bl A Conjunto U\" (−15,81393, −47,98379, rumo 0, pelo lado de dentro da quadra) e 06/2024 pela marginal da EPTG (48 m): peitoris contínuos salmão-tijolo com janelas em faixa; palmeiras",
+        "Palmeiras no jardim da frente pela leitura do Street View já registrada acima (\"palmeiras\"), em 05/10/2026; plantadas a 2 m para dentro da grade de metal do lote que dá para uma via, a cada 8 m, e nos jardins do cadastro do lote (posição de cada palmeira não observada; §80)"
       ],
       "torres": {
         "cor": "#b8735a",
         "janelas": "faixa",
         "vidro": "escuro",
         "min_pavimentos": 2
-      }
+      },
+      "palmeiras_no_jardim": true
     },
     {
       "nome": "Guará I QE 2 Bloco D",

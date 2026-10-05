@@ -1,5 +1,19 @@
 ATENÇÃO: aqui serão dispostos todos os changelogs, tudo o que foi mudado, por que, razão etc de forma extremamente documentada
 
+## 2026-10-05 — Palmeiras: a que virava acácia; palmeiras na frente de 28 condomínios
+
+Detalhes em `docs/QUALIDADE_GERACAO.md` (§80).
+
+1. **Correção** (`natural.rs`): nó de árvore com `species=palmeira` (ou
+   buriti) virava acácia, porque nenhuma regra casava; agora tem porte de
+   palmeira. Corrige também a praça do Dolce Vitta (§67).
+2. **Palmeiras na frente** (`condominios::garden_palms`): 38 condomínios com
+   palmeiras observadas (`palmeiras_no_jardim`); plantadas a 2 m para dentro
+   da grade de metal do lote que dá para uma via, a cada 8 m, e nos jardins
+   do cadastro do lote. 28 condomínios, cerca de 173 palmeiras.
+3. Os jardins e a massa arbórea do cadastro não têm atributo útil (todos
+   iguais); fica anotado.
+
 ## 2026-10-05 — Muros e grades pelo material do cadastro; cor das grades dos condomínios
 
 Detalhes em `docs/QUALIDADE_GERACAO.md` (§79).

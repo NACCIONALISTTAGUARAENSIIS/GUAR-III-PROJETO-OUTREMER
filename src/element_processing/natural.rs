@@ -280,6 +280,16 @@ pub fn generate_natural(
                     {
                         trees_ok_to_generate.push(TreeType::Barbatimao);
                     }
+                    // Palmeira (registro de condomínios: praça do Dolce Vitta,
+                    // jardins da frente) e buriti: o porte de palmeira. Antes
+                    // nenhuma regra casava, a lista ficava vazia e a palmeira
+                    // virava acácia (§80).
+                    if species_lower.contains("palmeira")
+                        || species_lower.contains("buriti")
+                        || species_lower.contains("mauritia")
+                    {
+                        trees_ok_to_generate.push(TreeType::Buriti);
+                    }
                 } else {
                     // Expurgagem de Espécies Exóticas: sorteia entre nativas do Cerrado
                     trees_ok_to_generate.push(TreeType::Sucupira);
@@ -300,6 +310,31 @@ pub fn generate_natural(
 
                 // BESM-6 Tweak: GROUND AWARE (Árvores não voam nem ficam soterradas)
                 let ground_y = editor.get_ground_level(x, z);
+
+                // Árvore de condomínio (registro: palmeiras do jardim da frente,
+                // §80) sobre o piso urbano do lote: o lote é gramado ali (nas
+                // fotos, gramado entre a grade e o bloco), e a muda ganha o seu
+                // canteiro em vez de ser recusada.
+                if element
+                    .tags()
+                    .contains_key(crate::providers::condominios::CONDO_TAG)
+                    && editor.check_for_block_absolute(
+                        x,
+                        ground_y,
+                        z,
+                        Some(&[POLISHED_ANDESITE]),
+                        None,
+                    )
+                {
+                    editor.set_block_absolute(
+                        GRASS_BLOCK,
+                        x,
+                        ground_y,
+                        z,
+                        Some(&[POLISHED_ANDESITE]),
+                        None,
+                    );
+                }
 
                 // Protege estradas e águas de receberem árvores se o OSM errar 1 metro
                 if !editor.check_for_block_absolute(

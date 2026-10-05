@@ -4174,3 +4174,66 @@ e 204, mais 2 ignorados). Recorte da QE 2; geração completa v70:
   View.
 - A grade verde e a azul usam a mesma cerca (distorcida), por falta de
   bloco melhor.
+
+## 80. Jardins e palmeiras: a palmeira que era acácia, palmeiras na frente dos blocos
+
+**O que o cadastro diz da vegetação.** A camada Jardins (4.647 feições) tem
+os mesmos atributos em todas (vegetação cultivada, rasteira, ornamental,
+"Flores"), e a Massa Arbórea (3.145) só tem a geometria. Fora o polígono,
+não há dado de espécie ou porte. A fonte para a vegetação dos condomínios é
+a observação do registro.
+
+**Palmeiras observadas.** As leituras do Street View registram palmeiras em
+39 condomínios ("palmeiras e grade", "jardim com palmeiras na frente",
+"gradil e palmeiras na frente"). Em 38 elas estão na frente do lote. No
+Dolce Vitta elas estão na praça central, já tratada no §67. Os 38 ganharam
+`palmeiras_no_jardim`, com a frase de origem anotada.
+
+**Onde plantar.** A primeira regra plantava as palmeiras nos jardins do
+cadastro ligados ao lote (lote mais próximo a até 12 m, como nas grades,
+§79). Só 5 dos 38 condomínios têm jardim do cadastro a essa distância: os
+jardins da camada são sobretudo públicos (canteiros, praças), e o jardim da
+frente do bloco está dentro da área verde não mapeada. As fontes, porém,
+põem as palmeiras junto da grade da frente. A regra final
+(`condominios::garden_palms`) planta ao longo da grade de metal do lote que
+**dá para uma via** (ponto médio a até 15 m de um eixo de `arruamento`), a
+2 m para dentro do lote, uma a cada 8 m nos trechos de pelo menos 6 m
+(Riachuelo: palmeiras a 8–10 m umas das outras). Os jardins do cadastro do
+lote também recebem as suas, no eixo comprido. Simulação no cadastro: 28
+dos 38 condomínios, 173 palmeiras (1 a 21 por condomínio). Os 10 restantes
+não têm grade de metal traçada de frente para uma via. A posição de cada
+palmeira não é observada, só a presença e o lado da grade.
+
+**A palmeira que era acácia.** O nó `natural=tree` com
+`species=palmeira` (as palmeiras da praça do Dolce Vitta, §67, e agora
+estas) passa por `natural.rs`, cuja lista de espécies não conhecia
+palmeira. A lista ficava vazia e o gerador punha uma **acácia**. Agora
+palmeira, buriti e *Mauritia* usam o porte de palmeira (`TreeType::Buriti`,
+tronco de 12 blocos). Na vista do Street View do Riachuelo, as palmeiras
+altas ficam atrás do gradil branco e chegam aos últimos pavimentos, como na
+foto.
+
+**O canteiro.** Na QELC QE 2 Bl A8 (Street View, 06/2024: gradil branco,
+gramado e palmeiras entre a grade e o bloco), as palmeiras não saíam. A
+muda só pega em solo natural, e a faixa entre a grade e o bloco é o piso
+urbano do lote (`POLISHED_ANDESITE`) no mundo. A árvore de condomínio (com
+a marca do registro) agora troca esse piso por grama na coluna do tronco
+antes de plantar. No recorte da QELC, a palmeira sai atrás do gradil
+branco, sobre o canteiro.
+
+**Teste.** `garden_palms_follow_the_lot_gardens`: jardim de 32 m do lote →
+4 palmeiras; jardim de casa vizinha → nenhuma; grade de 17 m de frente para
+a via → 2 palmeiras, a 2 m para dentro; a mesma grade sem via perto →
+nenhuma.
+
+## Validação do §80
+
+`cargo fmt --check`; `clippy -D warnings` nos dois modos; `cargo test` (212
+e 205, mais 2 ignorados). Recortes da QE 2 (Riachuelo) e da QELC QE 2 (Bl
+A8); gerações completas v71 e v72.
+- Troncos de palmeira (colunas de `jungle_log`) a até 20 m dos lotes com
+  `palmeiras_no_jardim`: **33 dos 38 condomínios**, 216 colunas (a
+  simulação no cadastro previa 28 condomínios pela grade, mais os jardins
+  do cadastro).
+- Defeitos do v72 iguais aos do v70 (`buraco` 1.477, `agua_flutuando` 0,
+  `piso_flutuando` 231.873, `tronco_em_piso` 85).

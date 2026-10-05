@@ -66,6 +66,9 @@ pub struct Condo {
     /// Cor observada da grade (gradil) do lote (§79).
     #[serde(default)]
     pub gradil: Option<Gradil>,
+    /// Palmeiras observadas no jardim do lote (§80).
+    #[serde(default)]
+    pub palmeiras_no_jardim: bool,
     /// Itens do lazer sem feição no cadastro, posicionados por observação.
     #[serde(default)]
     pub lazer: Vec<Lazer>,
@@ -171,6 +174,95 @@ const GRADIL_ALCANCE_M: f64 = 12.0;
 /// Célula (graus) do índice dos lotes.
 const GRADIL_CELULA: f64 = 0.0005;
 
+/// Anéis `[lon, lat]` externos de uma feição GeoJSON (Polygon/MultiPolygon).
+fn aneis(f: &Value) -> Vec<Vec<[f64; 2]>> {
+    let Some(g) = f.get("geometry") else {
+        return Vec::new();
+    };
+    let polys: Vec<&Value> = match g.get("type").and_then(Value::as_str) {
+        Some("Polygon") => vec![g.get("coordinates").unwrap_or(&Value::Null)],
+        Some("MultiPolygon") => g
+            .get("coordinates")
+            .and_then(Value::as_array)
+            .map(|a| a.iter().collect())
+            .unwrap_or_default(),
+        _ => Vec::new(),
+    };
+    polys
+        .into_iter()
+        .filter_map(|p| p.get(0)?.as_array())
+        .map(|r| {
+            r.iter()
+                .filter_map(|c| Some([c.get(0)?.as_f64()?, c.get(1)?.as_f64()?]))
+                .collect()
+        })
+        .collect()
+}
+
+/// Índice de todos os lotes do cadastro (os de fora do registro também: são
+/// eles que seguram a grade e o jardim das casas) numa grade de células.
+struct IndiceLotes<'f> {
+    lotes: Vec<(Option<&'f str>, Vec<[f64; 2]>)>,
+    celulas: HashMap<(i64, i64), Vec<usize>>,
+}
+
+impl<'f> IndiceLotes<'f> {
+    fn celula(v: f64) -> i64 {
+        (v / GRADIL_CELULA).floor() as i64
+    }
+
+    fn de(features: &'f [Value]) -> Self {
+        let mut lotes = Vec::new();
+        let mut celulas: HashMap<(i64, i64), Vec<usize>> = HashMap::new();
+        for f in features {
+            let p = f.get("properties").unwrap_or(&Value::Null);
+            if p.get("_gdf_layer").and_then(Value::as_str) != Some("lotes") {
+                continue;
+            }
+            let ciu = p.get("pu_ciu").and_then(Value::as_str);
+            for r in aneis(f) {
+                if r.is_empty() {
+                    continue;
+                }
+                let k = lotes.len();
+                let (mut x0, mut y0, mut x1, mut y1) = (f64::MAX, f64::MAX, f64::MIN, f64::MIN);
+                for q in &r {
+                    x0 = x0.min(q[0]);
+                    y0 = y0.min(q[1]);
+                    x1 = x1.max(q[0]);
+                    y1 = y1.max(q[1]);
+                }
+                for i in Self::celula(x0) - 1..=Self::celula(x1) + 1 {
+                    for j in Self::celula(y0) - 1..=Self::celula(y1) + 1 {
+                        celulas.entry((i, j)).or_default().push(k);
+                    }
+                }
+                lotes.push((ciu, r));
+            }
+        }
+        IndiceLotes { lotes, celulas }
+    }
+
+    /// CIU do lote mais próximo de (`x`, `y`) e a distância (m) até ele.
+    fn mais_proximo(&self, x: f64, y: f64) -> Option<(f64, Option<&'f str>)> {
+        let kx = 111_320.0 * y.to_radians().cos();
+        let ky = 110_574.0;
+        self.celulas
+            .get(&(Self::celula(x), Self::celula(y)))?
+            .iter()
+            .map(|&k| {
+                let (ciu, r) = &self.lotes[k];
+                let d = if dentro(r, x, y) {
+                    0.0
+                } else {
+                    distancia_m(r, x, y, kx, ky)
+                };
+                (d, *ciu)
+            })
+            .min_by(|a, b| a.0.total_cmp(&b.0))
+    }
+}
+
 /// Grades de metal do cadastro (`cercas_muros`, `cm_mat` METAL) de um lote do
 /// registro com a cor da grade observada: índice da feição → cor. O cadastro
 /// não liga a grade ao lote (não há CIU na camada): a grade é do lote **mais
@@ -178,29 +270,6 @@ const GRADIL_CELULA: f64 = 0.0005;
 /// estiver a até 12 m. A grade de casa fica na divisa do próprio lote
 /// (distância ≈ 0) e não pega a cor do condomínio vizinho (§79).
 pub fn railing_colours<'a>(registry: &'a Registry, features: &[Value]) -> HashMap<usize, &'a str> {
-    let ring_of = |f: &Value| -> Vec<Vec<[f64; 2]>> {
-        let Some(g) = f.get("geometry") else {
-            return Vec::new();
-        };
-        let polys: Vec<&Value> = match g.get("type").and_then(Value::as_str) {
-            Some("Polygon") => vec![g.get("coordinates").unwrap_or(&Value::Null)],
-            Some("MultiPolygon") => g
-                .get("coordinates")
-                .and_then(Value::as_array)
-                .map(|a| a.iter().collect())
-                .unwrap_or_default(),
-            _ => Vec::new(),
-        };
-        polys
-            .into_iter()
-            .filter_map(|p| p.get(0)?.as_array())
-            .map(|r| {
-                r.iter()
-                    .filter_map(|c| Some([c.get(0)?.as_f64()?, c.get(1)?.as_f64()?]))
-                    .collect()
-            })
-            .collect()
-    };
     let cor_por_ciu: HashMap<&str, &str> = registry
         .condominios
         .iter()
@@ -210,40 +279,7 @@ pub fn railing_colours<'a>(registry: &'a Registry, features: &[Value]) -> HashMa
     if cor_por_ciu.is_empty() {
         return out;
     }
-    // Todos os lotes (os de fora do registro também: são eles que seguram a
-    // grade das casas), indexados numa grade de células.
-    let mut lotes: Vec<(Option<&'a str>, Vec<[f64; 2]>)> = Vec::new();
-    let mut grade: HashMap<(i64, i64), Vec<usize>> = HashMap::new();
-    let celula = |v: f64| (v / GRADIL_CELULA).floor() as i64;
-    for f in features {
-        let p = f.get("properties").unwrap_or(&Value::Null);
-        if p.get("_gdf_layer").and_then(Value::as_str) != Some("lotes") {
-            continue;
-        }
-        let cor = p
-            .get("pu_ciu")
-            .and_then(Value::as_str)
-            .and_then(|c| cor_por_ciu.get(c).copied());
-        for r in ring_of(f) {
-            if r.is_empty() {
-                continue;
-            }
-            let k = lotes.len();
-            let (mut x0, mut y0, mut x1, mut y1) = (f64::MAX, f64::MAX, f64::MIN, f64::MIN);
-            for q in &r {
-                x0 = x0.min(q[0]);
-                y0 = y0.min(q[1]);
-                x1 = x1.max(q[0]);
-                y1 = y1.max(q[1]);
-            }
-            for i in celula(x0) - 1..=celula(x1) + 1 {
-                for j in celula(y0) - 1..=celula(y1) + 1 {
-                    grade.entry((i, j)).or_default().push(k);
-                }
-            }
-            lotes.push((cor, r));
-        }
-    }
+    let indice = IndiceLotes::de(features);
     for (i, f) in features.iter().enumerate() {
         let p = f.get("properties").unwrap_or(&Value::Null);
         if p.get("_gdf_layer").and_then(Value::as_str) != Some("cercas_muros")
@@ -269,26 +305,249 @@ pub fn railing_colours<'a>(registry: &'a Registry, features: &[Value]) -> HashMa
             pts.iter().map(|q| q[0]).sum::<f64>() / n,
             pts.iter().map(|q| q[1]).sum::<f64>() / n,
         );
-        let kx = 111_320.0 * y.to_radians().cos();
-        let ky = 110_574.0;
-        let Some(cands) = grade.get(&(celula(x), celula(y))) else {
+        if let Some((d, Some(ciu))) = indice.mais_proximo(x, y) {
+            if let (true, Some(cor)) = (d <= GRADIL_ALCANCE_M, cor_por_ciu.get(ciu)) {
+                out.insert(i, *cor);
+            }
+        }
+    }
+    out
+}
+
+/// Espaçamento (m) das palmeiras ao longo do jardim (Riachuelo, Street View
+/// 06/2026: palmeiras a 8–10 m umas das outras na frente do bloco).
+const PALMEIRA_PASSO_M: f64 = 8.0;
+
+/// Distância máxima (m) de uma via (`arruamento`) para a grade ser a da
+/// frente do lote.
+const FRENTE_ALCANCE_M: f64 = 15.0;
+
+/// Recuo (m) da palmeira para dentro da grade.
+const PALMEIRA_RECUO_M: f64 = 2.0;
+
+/// Pontos `[lon, lat]` de um LineString.
+fn linha(f: &Value) -> Vec<[f64; 2]> {
+    f.get("geometry")
+        .and_then(|g| g.get("coordinates"))
+        .and_then(Value::as_array)
+        .map(|a| {
+            a.iter()
+                .filter_map(|c| Some([c.get(0)?.as_f64()?, c.get(1)?.as_f64()?]))
+                .collect()
+        })
+        .unwrap_or_default()
+}
+
+/// Menor distância (m) do ponto a uma polilinha.
+fn distancia_linha_m(pts: &[[f64; 2]], x: f64, y: f64, kx: f64, ky: f64) -> f64 {
+    let mut best = f64::MAX;
+    for w in pts.windows(2) {
+        let (ax, ay) = ((w[0][0] - x) * kx, (w[0][1] - y) * ky);
+        let (bx, by) = ((w[1][0] - x) * kx, (w[1][1] - y) * ky);
+        let (dx, dy) = (bx - ax, by - ay);
+        let l2 = dx * dx + dy * dy;
+        let t = if l2 > 0.0 {
+            (-(ax * dx + ay * dy) / l2).clamp(0.0, 1.0)
+        } else {
+            0.0
+        };
+        best = best.min((ax + t * dx).hypot(ay + t * dy));
+    }
+    best
+}
+
+/// Palmeiras dos condomínios com palmeiras observadas
+/// (`palmeiras_no_jardim`, §80). As fontes as põem "na frente", junto da
+/// grade ("palmeiras e grade", "gradil e palmeiras na frente"); os jardins
+/// da frente dos blocos não estão na camada Jardins (só 5 dos 38
+/// condomínios têm jardim do cadastro a até 12 m do lote). Então:
+/// - ao longo da grade de metal do lote (a do lote mais próximo, a até 12 m,
+///   como na cor das grades, §79) que dá para uma via (ponto médio a até
+///   15 m de um eixo de `arruamento`), a 2 m para dentro, uma a cada 8 m nos
+///   trechos de pelo menos 6 m;
+/// - e nos jardins do cadastro do lote, no eixo comprido.
+pub fn garden_palms<'a>(registry: &'a Registry, features: &[Value]) -> Vec<([f64; 2], &'a str)> {
+    let com: HashMap<&str, &str> = registry
+        .condominios
+        .iter()
+        .filter(|c| c.palmeiras_no_jardim)
+        .map(|c| (c.ciu.as_str(), c.nome.as_str()))
+        .collect();
+    let mut out = Vec::new();
+    if com.is_empty() {
+        return out;
+    }
+    let indice = IndiceLotes::de(features);
+    // Vias, por célula.
+    let mut vias: HashMap<(i64, i64), Vec<usize>> = HashMap::new();
+    let mut linhas: Vec<Vec<[f64; 2]>> = Vec::new();
+    for f in features {
+        let p = f.get("properties").unwrap_or(&Value::Null);
+        if p.get("_gdf_layer").and_then(Value::as_str) != Some("arruamento") {
+            continue;
+        }
+        let l = linha(f);
+        if l.len() < 2 {
+            continue;
+        }
+        let k = linhas.len();
+        for q in &l {
+            vias.entry((IndiceLotes::celula(q[0]), IndiceLotes::celula(q[1])))
+                .or_default()
+                .push(k);
+        }
+        linhas.push(l);
+    }
+    for f in features {
+        let p = f.get("properties").unwrap_or(&Value::Null);
+        if p.get("_gdf_layer").and_then(Value::as_str) != Some("cercas_muros")
+            || p.get("cm_mat").and_then(Value::as_str) != Some("METAL")
+        {
+            continue;
+        }
+        let pts = linha(f);
+        if pts.len() < 2 {
+            continue;
+        }
+        let n = pts.len() as f64;
+        let (x, y) = (
+            pts.iter().map(|q| q[0]).sum::<f64>() / n,
+            pts.iter().map(|q| q[1]).sum::<f64>() / n,
+        );
+        let Some((d, Some(ciu))) = indice.mais_proximo(x, y) else {
             continue;
         };
-        let mais_proximo = cands
+        let Some(nome) = com.get(ciu) else { continue };
+        if d > GRADIL_ALCANCE_M {
+            continue;
+        }
+        let kx = 111_320.0 * y.to_radians().cos();
+        let ky = 110_574.0;
+        let (cx, cy) = (IndiceLotes::celula(x), IndiceLotes::celula(y));
+        let mut perto: Vec<usize> = (-1..=1)
+            .flat_map(|a| (-1..=1).map(move |b| (cx + a, cy + b)))
+            .filter_map(|c| vias.get(&c))
+            .flatten()
+            .copied()
+            .collect();
+        perto.sort_unstable();
+        perto.dedup();
+        let frente = perto
             .iter()
-            .map(|&k| {
-                let (cor, r) = &lotes[k];
-                let d = if dentro(r, x, y) {
-                    0.0
-                } else {
-                    distancia_m(r, x, y, kx, ky)
-                };
-                (d, *cor)
-            })
-            .min_by(|a, b| a.0.total_cmp(&b.0));
-        if let Some((d, Some(cor))) = mais_proximo {
-            if d <= GRADIL_ALCANCE_M {
-                out.insert(i, cor);
+            .any(|&k| distancia_linha_m(&linhas[k], x, y, kx, ky) <= FRENTE_ALCANCE_M);
+        if !frente {
+            continue;
+        }
+        // Centro do lote: para que lado é "dentro".
+        let lote = indice
+            .lotes
+            .iter()
+            .filter(|(c, _)| *c == Some(ciu))
+            .map(|(_, r)| r)
+            .next();
+        let Some(lote) = lote else { continue };
+        let ln = lote.len() as f64;
+        let (lx, ly) = (
+            lote.iter().map(|q| q[0]).sum::<f64>() / ln,
+            lote.iter().map(|q| q[1]).sum::<f64>() / ln,
+        );
+        for w in pts.windows(2) {
+            let (dx, dy) = ((w[1][0] - w[0][0]) * kx, (w[1][1] - w[0][1]) * ky);
+            let comp = dx.hypot(dy);
+            if comp < 6.0 {
+                continue;
+            }
+            let (ux, uy) = (dx / comp, dy / comp);
+            // Normal para o lado do lote.
+            let (mx, my) = ((lx - w[0][0]) * kx, (ly - w[0][1]) * ky);
+            let s = if -uy * mx + ux * my >= 0.0 { 1.0 } else { -1.0 };
+            let (nx, ny) = (-uy * s, ux * s);
+            let qtd = (comp / PALMEIRA_PASSO_M).floor().max(1.0) as usize;
+            let sobra = comp - (qtd - 1) as f64 * PALMEIRA_PASSO_M;
+            for k in 0..qtd {
+                let t = sobra / 2.0 + k as f64 * PALMEIRA_PASSO_M;
+                let (px, py) = (
+                    ux * t + nx * PALMEIRA_RECUO_M,
+                    uy * t + ny * PALMEIRA_RECUO_M,
+                );
+                out.push(([w[0][0] + px / kx, w[0][1] + py / ky], *nome));
+            }
+        }
+    }
+    out.extend(jardim_palms(&com, &indice, features));
+    out
+}
+
+/// Palmeiras dos jardins do cadastro (`jardins`) que são de um condomínio do
+/// registro com palmeiras observadas (`palmeiras_no_jardim`): o jardim é do
+/// lote mais próximo do centroide dele, a até 12 m (a mesma regra das
+/// grades, §79). No eixo comprido de cada jardim, uma a cada 8 m, a partir
+/// de meio passo da ponta, só onde o jardim tem pelo menos 1,5 m de largura
+/// (§80).
+fn jardim_palms<'a>(
+    com: &HashMap<&str, &'a str>,
+    indice: &IndiceLotes<'_>,
+    features: &[Value],
+) -> Vec<([f64; 2], &'a str)> {
+    let mut out = Vec::new();
+    for f in features {
+        let p = f.get("properties").unwrap_or(&Value::Null);
+        if p.get("_gdf_layer").and_then(Value::as_str) != Some("jardins") {
+            continue;
+        }
+        for r in aneis(f) {
+            if r.len() < 4 {
+                continue;
+            }
+            let n = r.len() as f64;
+            let (cx, cy) = (
+                r.iter().map(|q| q[0]).sum::<f64>() / n,
+                r.iter().map(|q| q[1]).sum::<f64>() / n,
+            );
+            let Some((d, Some(ciu))) = indice.mais_proximo(cx, cy) else {
+                continue;
+            };
+            let Some(nome) = com.get(ciu) else { continue };
+            if d > GRADIL_ALCANCE_M {
+                continue;
+            }
+            // Eixo comprido: a aresta mais longa do anel, em metros.
+            let kx = 111_320.0 * cy.to_radians().cos();
+            let ky = 110_574.0;
+            let m: Vec<(f64, f64)> = r
+                .iter()
+                .map(|q| ((q[0] - cx) * kx, (q[1] - cy) * ky))
+                .collect();
+            let (mut ux, mut uy, mut maior) = (1.0, 0.0, 0.0);
+            for w in m.windows(2) {
+                let (dx, dy) = (w[1].0 - w[0].0, w[1].1 - w[0].1);
+                let l = dx.hypot(dy);
+                if l > maior {
+                    (ux, uy, maior) = (dx / l, dy / l, l);
+                }
+            }
+            let (vx, vy) = (-uy, ux);
+            let (mut u0, mut u1, mut v0, mut v1) = (f64::MAX, f64::MIN, f64::MAX, f64::MIN);
+            for &(x, y) in &m {
+                let (u, v) = (x * ux + y * uy, x * vx + y * vy);
+                u0 = u0.min(u);
+                u1 = u1.max(u);
+                v0 = v0.min(v);
+                v1 = v1.max(v);
+            }
+            if v1 - v0 < 1.5 || u1 - u0 < PALMEIRA_PASSO_M / 2.0 {
+                continue;
+            }
+            let v = (v0 + v1) / 2.0;
+            let qtd = ((u1 - u0) / PALMEIRA_PASSO_M).floor().max(1.0) as usize;
+            let sobra = (u1 - u0) - (qtd - 1) as f64 * PALMEIRA_PASSO_M;
+            for k in 0..qtd {
+                let u = u0 + sobra / 2.0 + k as f64 * PALMEIRA_PASSO_M;
+                let (x, y) = (u * ux + v * vx, u * uy + v * vy);
+                let ll = [cx + x / kx, cy + y / ky];
+                if dentro(&r, ll[0], ll[1]) {
+                    out.push((ll, *nome));
+                }
             }
         }
     }
@@ -774,6 +1033,51 @@ mod tests {
         assert!(!m.contains_key(&4), "muro não é grade");
         assert!(!m.contains_key(&5), "grade da casa vizinha");
         assert!(!m.contains_key(&6), "longe");
+    }
+
+    /// Palmeiras no jardim do lote do condomínio com palmeiras observadas: no
+    /// eixo do jardim, a cada 8 m; jardim da casa vizinha fica sem.
+    #[test]
+    fn garden_palms_follow_the_lot_gardens() {
+        let r =
+            parse(r#"{"condominios": [{"nome": "P", "ciu": "L1", "palmeiras_no_jardim": true}]}"#)
+                .unwrap();
+        let poly = |w: f64, s: f64, e: f64, n: f64, layer: &str, ciu: &str| {
+            json!({"type": "Feature",
+            "properties": {"_gdf_layer": layer, "pu_ciu": ciu},
+            "geometry": {"type": "Polygon", "coordinates": [[[w, s], [e, s], [e, n], [w, n], [w, s]]]}})
+        };
+        // Lote (projeção do bloco) e jardim de ~32 × 3 m a 2 m dele; casa
+        // longe, com o seu jardim dentro.
+        let feats = vec![
+            poly(-47.9800, -15.8300, -47.9797, -15.8297, "lotes", "L1"),
+            poly(-47.9800, -15.83005, -47.9797, -15.83002, "jardins", ""),
+            poly(-47.9790, -15.8300, -47.9788, -15.8298, "lotes", "CASA"),
+            poly(-47.9790, -15.8300, -47.9789, -15.8299, "jardins", ""),
+        ];
+        let p = garden_palms(&r, &feats);
+        assert_eq!(p.len(), 4, "32 m de jardim, uma a cada 8 m: {p:?}");
+        assert!(p.iter().all(|(ll, n)| *n == "P" && ll[0] < -47.9796));
+
+        // Grade da frente: 17 m de grade de metal a 4 m ao norte do lote, com
+        // a via a 8 m dela → 2 palmeiras, 2 m para dentro (sul) da grade. A
+        // mesma grade sem via perto não ganha palmeira.
+        let lote = poly(-47.9800, -15.8300, -47.9797, -15.8297, "lotes", "L1");
+        let grade = json!({"type": "Feature", "properties": {"_gdf_layer": "cercas_muros", "cm_mat": "METAL"},
+            "geometry": {"type": "LineString", "coordinates": [[-47.97995, -15.829664], [-47.97979, -15.829664]]}});
+        let via = json!({"type": "Feature", "properties": {"_gdf_layer": "arruamento"},
+            "geometry": {"type": "LineString", "coordinates": [[-47.9802, -15.829592], [-47.9795, -15.829592]]}});
+        let p = garden_palms(&r, &[lote.clone(), grade.clone(), via]);
+        assert_eq!(p.len(), 2, "{p:?}");
+        assert!(
+            p.iter()
+                .all(|(ll, _)| ll[1] < -15.829664 && ll[1] > -15.8297),
+            "{p:?}"
+        );
+        assert!(
+            garden_palms(&r, &[lote, grade]).is_empty(),
+            "sem via, não é a frente"
+        );
     }
 
     /// Nenhuma cor de fachada do registro cai numa chave técnica de chão (o

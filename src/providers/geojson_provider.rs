@@ -1820,7 +1820,14 @@ impl DataProvider for GeoJsonProvider {
         }
         // Palmeiras da praça dos condomínios do registro
         // (`providers::condominios::praca_palms`).
-        for (ll, name) in crate::providers::condominios::praca_palms(condos, feature_array) {
+        // e dos jardins dos condomínios com palmeiras observadas (§80).
+        let palmeiras = crate::providers::condominios::praca_palms(condos, feature_array)
+            .into_iter()
+            .chain(crate::providers::condominios::garden_palms(
+                condos,
+                feature_array,
+            ));
+        for (ll, name) in palmeiras {
             let id = next_id;
             next_id += 1;
             let mut is_completely_outside = true;
