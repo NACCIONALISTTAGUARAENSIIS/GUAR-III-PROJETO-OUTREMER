@@ -1840,14 +1840,20 @@
       "ciu": "136III2B0105",
       "fontes": [
         "Google Street View, 06/2026 (−15,81544, −47,98034, rumo 159; 22 m): bloco longo com pilhas de sacadas brancas alternadas com prumadas terracota; térreo em pilotis atrás do gradil, palmeiras",
-        "Ortofoto do GDF de 2021 (0,5 m, lida em 04/10/2026) com o contorno do cadastro sobreposto: cor da quadra 4998 (green)"
+        "Ortofoto do GDF de 2021 (0,5 m, lida em 04/10/2026) com o contorno do cadastro sobreposto: cor da quadra 4998 (green)",
+        "Google Street View, 06/2026, \"32 QI 2\" (−15,81543, −47,98032, rumo 159; lido em 05/10/2026): baias brancas com as janelas e sacadas de gradil (guarda-corpo de grade fina), separadas por panos terracota cegos de ~3 m que vão do 1º pavimento ao topo; térreo em pilotis atrás de gradil branco, com jardim — a faixa terracota está nos panos cegos (faixas_em = cegas)"
       ],
       "torres": {
         "cor": "#ecebe6",
         "cor_faixas": "#cf6b4a",
         "vidro": "escuro",
         "pilotis": true,
-        "min_pavimentos": 2
+        "min_pavimentos": 2,
+        "faixas_em": "cegas",
+        "varandas": {
+          "guarda_corpo": "grade",
+          "a_cada": 1
+        }
       },
       "quadras": [
         {
@@ -3407,14 +3413,16 @@
         "Google Street View, 05/2026, \"29 QI 25\" (−15,83315, −47,97943, rumo 250): largos pilares brancos alternados com prumadas vermelhas de sacadas; base de muro vermelho; térreo em pilotis atrás de grade verde",
         "Ortofoto do GDF de 2021 (0,5 m, lida em 04/10/2026) com o contorno do cadastro sobreposto: cor da quadra 2752 (green)",
         "Google Maps satélite (2026), zoom 20: parquinho de piso emborrachado azul-esverdeado com brinquedo laranja e caixa de areia, ao longo da torre, a leste da quadra verde do lote vizinho (Santorini); posição pelo contorno das quadras 2752, 2753 e 6060 (deslocamento −38, −5 px) (lido em 04/10/2026)",
-        "Google Maps satélite (2026), zoom 20 (lido em 04/10/2026): solário de piso de pedra clara junto à torre, a leste, com quatro guarda-sóis laranja (cada um com a sombra escura ao lado); posição pelo contorno das quadras 2752, 2753 e 6060 (deslocamento −38, −5 px)"
+        "Google Maps satélite (2026), zoom 20 (lido em 04/10/2026): solário de piso de pedra clara junto à torre, a leste, com quatro guarda-sóis laranja (cada um com a sombra escura ao lado); posição pelo contorno das quadras 2752, 2753 e 6060 (deslocamento −38, −5 px)",
+        "Google Street View, 06/2024, \"2 Sria II Qi 25\" (−15,83332, −47,98022, rumo 75; lido em 05/10/2026): na ponta da torre, duas colunas vermelhas recuadas com as janelas e varandas dentro, entre panos brancos cegos — a faixa vermelha está nos vãos (faixas_em = vaos)"
       ],
       "torres": {
         "cor": "#ecebe6",
         "cor_faixas": "#c4443c",
         "vidro": "escuro",
         "pilotis": true,
-        "min_pavimentos": 2
+        "min_pavimentos": 2,
+        "faixas_em": "vaos"
       },
       "quadras": [
         {

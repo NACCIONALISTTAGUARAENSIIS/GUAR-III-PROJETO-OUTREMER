@@ -1189,9 +1189,21 @@ struct BuildingConfig {
     /// cada coluna da parede externa, do cômodo que está atrás dela. Colunas
     /// fora do mapa são parede cega.
     janelas_planta: Option<HashMap<(i32, i32), Janela>>,
+    /// Posição observada da faixa colorida em relação aos vãos da planta
+    /// (`pincelism:faixas_em`, §78); `None` = faixa periódica.
+    faixas_em: Option<FaixasEm>,
     /// A planta vale também no térreo (torre que começa acima do térreo); no
     /// bloco baixo o térreo segue o padrão anterior (pilotis, portaria).
     planta_no_terreo: bool,
+}
+
+/// Onde a cor da faixa vai, com as janelas pela planta (§78).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum FaixasEm {
+    /// Na prumada dos vãos: coluna colorida com as janelas dentro.
+    Vaos,
+    /// Nos panos cegos entre as baias de janela.
+    Cegas,
 }
 
 /// Espaçamento (blocos, ao longo da parede) dos pilares do pilotis (~4,5 m).
@@ -2569,8 +2581,11 @@ fn janela_pela_planta(
             .iter()
             .any(|&(dx, dz)| mapa.contains_key(&(bx + dx, bz + dz)))
     };
-    let parede = match config.band_block {
-        Some(band) if na_prumada() => band,
+    // Riachuelo (QE 2 Bl I, Street View 06/2026): o inverso — baias brancas
+    // com as janelas e panos terracota cegos entre elas.
+    let parede = match (config.band_block, config.faixas_em) {
+        (Some(band), Some(FaixasEm::Vaos)) if na_prumada() => band,
+        (Some(band), Some(FaixasEm::Cegas)) if !na_prumada() => band,
         _ => config.wall_block,
     };
     if is_slab_row(config, h) && config.use_accent_lines && parede == config.wall_block {
@@ -2648,7 +2663,8 @@ fn determine_wall_block_at_position(
     // por cima de janela e laje.
     // Com as janelas pela planta (§77), a cor da faixa vai para as prumadas
     // dos vãos (`janela_pela_planta`), e não a um período fixo.
-    let faixa_periodica = config.janelas_planta.is_none() || config.ribbon_windows;
+    let faixa_periodica =
+        config.janelas_planta.is_none() || config.ribbon_windows || config.faixas_em.is_none();
     if let (true, Some(band)) = (faixa_periodica, config.band_block) {
         if h > config.start_y_offset && s.rem_euclid(FACADE_BAND_PERIOD) == FACADE_BAND_PHASE {
             return band;
@@ -2874,7 +2890,15 @@ fn generate_tower_balconies(
         };
         for (bx, _, bz) in bresenham_line(x1, 0, z1, x2, 0, z2) {
             let s = along_wall(bx, bz, seg_dx, seg_dz);
-            if s.rem_euclid(6) >= 3 || s.div_euclid(6).rem_euclid(every) != 0 {
+            // Com as janelas pela planta (§78), a varanda fica na frente do
+            // vão da sala (e não num período fixo, que a punha diante de
+            // parede cega): no Riachuelo e no Guará Master as varandas
+            // empilhadas são as das salas.
+            let na_frente = match &config.janelas_planta {
+                Some(mapa) => mapa.get(&(bx, bz)) == Some(&Janela::Larga),
+                None => s.rem_euclid(6) < 3 && s.div_euclid(6).rem_euclid(every) == 0,
+            };
+            if !na_frente {
                 continue;
             }
             let (px, pz) = (bx + nx, bz + nz);
@@ -3759,6 +3783,14 @@ pub fn generate_buildings(
             .is_some_and(|v| v == "sim"),
         ribbon_windows,
         janelas_planta,
+        faixas_em: element
+            .tags
+            .get(crate::providers::condominios::BAND_MODE_TAG)
+            .and_then(|v| match v.as_str() {
+                "vaos" => Some(FaixasEm::Vaos),
+                "cegas" => Some(FaixasEm::Cegas),
+                _ => None,
+            }),
         planta_no_terreo,
     };
 

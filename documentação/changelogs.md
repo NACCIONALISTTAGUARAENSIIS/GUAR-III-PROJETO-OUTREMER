@@ -1,5 +1,16 @@
 ATENÇÃO: aqui serão dispostos todos os changelogs, tudo o que foi mudado, por que, razão etc de forma extremamente documentada
 
+## 2026-10-05 — Faixa colorida nos vãos ou nos panos cegos; varandas na sala
+
+Detalhes em `docs/QUALIDADE_GERACAO.md` (§78).
+
+1. `torres.faixas_em` (`vaos` | `cegas`) no registro: Guará Master com a cor
+   nas prumadas das janelas; Riachuelo com a cor nos panos cegos entre as
+   baias brancas (Street View 06/2026). Sem observação, faixa periódica
+   (corrige a generalização do §77).
+2. Varandas, com planta, na frente do vão da sala; Riachuelo com sacadas de
+   grade.
+
 ## 2026-10-05 — Janelas pela planta; pérgola no pódio; espelhos d'água; parquinhos do Living e do Ilhas Maurício
 
 Detalhes em `docs/QUALIDADE_GERACAO.md` (§77).

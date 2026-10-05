@@ -4018,3 +4018,41 @@ As fachadas pela planta não mexem em geometria (só no bloco de cada coluna
 da parede), e os defeitos não mudaram. A comparação visual foi feita na QI
 7 (bloco do Guará I, vista aérea antes e depois) e na QI 25 (vista do
 Street View com 129°, antes e depois).
+
+## 78. A faixa colorida: nos vãos ou nos panos cegos; varandas na sala
+
+**O erro do §77.** A regra "cor da faixa na prumada dos vãos" veio da ponta
+da torre do Guará Master. No Edifício Riachuelo (QE 2 Bl I, Street View
+06/2026) é o inverso: as baias brancas têm as janelas e as sacadas de
+gradil, e as faixas terracota são **panos cegos** de ~3 m entre elas. Com a
+regra do §77, a fachada do Riachuelo saía quase toda terracota.
+
+**Correção.** O registro diz o que a faixa é (`torres.faixas_em`): `vaos`
+(Guará Master) ou `cegas` (Riachuelo). Com planta e com a observação, a cor
+vai para a prumada dos vãos ou para a parede longe deles. Sem observação, a
+faixa volta a ser periódica, como antes do §77: os outros 92 condomínios
+com `cor_faixas` não tiveram esse ponto conferido. Tag
+`pincelism:faixas_em`; teste em `towers_shops_and_portico_get_their_tags`.
+
+**Varandas.** `generate_tower_balconies` punha a varanda num período fixo,
+que com as janelas pela planta caía diante de parede cega. Com planta, a
+varanda fica na frente do vão da sala. O Riachuelo ganhou
+`varandas: grade` no registro.
+
+**Verificação.** Recortes da QI 2 e da QI 25, renderizados do ponto do
+Street View com 129°: no Riachuelo, as baias brancas com janelas e sacadas
+entre panos terracota; no Guará Master, as colunas vermelhas nos vãos. Os
+panos cegos do Riachuelo saem mais estreitos que os ~3 m reais, porque a
+planta deixa pouco trecho cego. `cargo test` 210 e 203; geração completa
+não rodada nesta seção.
+
+**Pendências registradas.**
+- Térreo dos blocos do Guará I: só muda onde houver observação (55 com
+  pilotis no registro).
+- Blocos de 31 m: o modelo de 2 escadas fica, ver §73. Uma escada central
+  com 4 unidades daria ~96 m², longe da mediana de 48 m².
+- **Grades** (próxima rodada): as fontes do registro já citam a cor da
+  grade de cerca de 70 condomínios (marrom 15, vermelha 13, branca ~16,
+  verde ~14, azul 9, bege 3). O `barriers.rs` desenha toda grade do cadastro
+  em barras de ferro escuras. O mundo declara DataVersion 4189 (1.21.4), que
+  tem `pale_oak_fence` para a grade branca.

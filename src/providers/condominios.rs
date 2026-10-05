@@ -15,6 +15,8 @@ use std::collections::HashMap;
 
 /// Cor das faixas verticais da fachada (`buildings.rs`).
 pub const BAND_COLOUR_TAG: &str = "pincelism:cor_faixas";
+/// Posição da faixa em relação aos vãos (`vaos` | `cegas`), ver `Torres`.
+pub const BAND_MODE_TAG: &str = "pincelism:faixas_em";
 /// Cobertura de entrada desenhada como pórtico de concreto (`buildings.rs`).
 pub const PORTICO_TAG: &str = "pincelism:portico";
 /// Nome do condomínio no registro (proveniência).
@@ -303,6 +305,12 @@ pub struct Towers {
     /// Cor das faixas verticais (`#rrggbb`), se houver.
     #[serde(default)]
     pub cor_faixas: Option<String>,
+    /// O que a faixa é na fachada, quando observado (§78): `vaos` (coluna
+    /// colorida com as janelas dentro, varandas recuadas — Guará Master) ou
+    /// `cegas` (pano colorido cego entre as baias de janela — Riachuelo).
+    /// Sem observação, a faixa é periódica (§70).
+    #[serde(default)]
+    pub faixas_em: Option<String>,
     /// Varandas empilhadas, se houver.
     #[serde(default)]
     pub varandas: Option<Varandas>,
@@ -464,6 +472,9 @@ pub fn apply(
             if floors.is_some_and(|f| f >= t.min_pavimentos) {
                 if let Some(band) = &t.cor_faixas {
                     tags.insert(BAND_COLOUR_TAG.to_string(), band.clone());
+                    if let Some(em) = &t.faixas_em {
+                        tags.insert(BAND_MODE_TAG.to_string(), em.clone());
+                    }
                 }
                 if let Some(v) = &t.varandas {
                     tags.insert(
@@ -714,7 +725,7 @@ mod tests {
     fn towers_shops_and_portico_get_their_tags() {
         let r = parse(
             r##"{"condominios": [{"nome": "C", "ciu": "X1", "fontes": ["f"],
-              "torres": {"min_pavimentos": 10, "cor": "#dccab2", "cor_faixas": "#8c4b3b",
+              "torres": {"min_pavimentos": 10, "cor": "#dccab2", "cor_faixas": "#8c4b3b", "faixas_em": "cegas",
                          "varandas": {"guarda_corpo": "vidro", "a_cada": 2}},
               "lojas": [7], "portaria": {"telheiro": [9], "altura_m": 7.0},
               "cerca_viva": [11], "quadras": [{"objectid": 13, "cor": "red"},
@@ -735,6 +746,7 @@ mod tests {
         );
         assert_eq!(tower["building:colour"], "#dccab2");
         assert_eq!(tower[BAND_COLOUR_TAG], "#8c4b3b");
+        assert_eq!(tower[BAND_MODE_TAG], "cegas");
         let low = run("pavimento", json!({"pv_ciu": "X1", "objectid": 2}), Some(1));
         assert_eq!(low["building:colour"], "#dccab2");
         assert!(!low.contains_key(BAND_COLOUR_TAG), "faixa só na torre");
