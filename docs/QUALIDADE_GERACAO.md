@@ -4349,3 +4349,118 @@ v74 e v75 (v75 com o registro final, 285 entradas).
 Na vista do Street View da Rua 21 do Polo de Modas (rumo 270), o prédio
 escuro do Lote 42, de entrada residencial, fica entre os vizinhos com
 térreo de vitrines e testeiras coloridas, como na foto.
+
+## 82. Polo de Modas e QE 40: 97 prédios observados; a fachada da frente na tela
+
+O §81 deixou 920 prédios de 4 ou mais pavimentos fora do registro, 482 de
+uso misto (CSIIR), 435 deles no Polo de Modas e na QE 40. Esta rodada
+percorreu no Street View as Ruas 24, 15 e 12 do Polo e os Conjuntos D, J e
+R da QE 40: 38 panoramas, 97 prédios identificados, todos no registro com
+cor e térreo.
+
+### Que prédio está em que ponto da tela
+
+No §81, o prédio do centro da foto era o da edificação cujo centroide
+estava no rumo do pano. Nos lotes do Polo, compridos e estreitos (até 40 m
+de fundo para 10 m de frente), o centroide fica longe da fachada. Por isso
+o prédio do fundo e o vizinho de lado caem no mesmo rumo.
+`quem_na_foto.py` passou a dar, para cada edificação do quadro, a faixa da
+tela ocupada pela **fachada da frente**: os vértices até 4 m da menor
+profundidade, medida ao longo do rumo, projetados com a mesma lente do
+Street View (1366 px, campo vertical de 90°). Na prática essa faixa casa
+com as divisas da foto, com erro de 50 a 60 px quando o rumo do pano está
+uns 3° fora. Para desfazer a dúvida, conta-se os pavimentos do prédio e dos
+vizinhos e compara-se com o `ed_num_pav` do cadastro.
+
+**Erro do §81 corrigido.** Pela nova faixa, foram conferidos os 13 prédios
+que o §81 tinha identificado pelo centroide. Em 12, o prédio registrado é
+o mais próximo que cobre o centro da tela. O 13º era o "QE 40 CJ R
+Lote 23", de pastilha azul. No pano de 06/2024, o prédio azul tem 4
+pavimentos e o vizinho da direita, a loja Guaçu, 2. No cadastro, o Lote 22
+tem 4 pavimentos, o 21 tem 2 e o 23 tem 5. O de 5 é o prédio ocre de janelas
+em arco, à esquerda do azul. A entrada foi passada para o Lote 22, com a
+fonte explicando a correção, e o Lote 23 entrou com a sua cor.
+
+### O que se viu
+
+| trecho | prédios | foto |
+|---|---|---|
+| Polo, Rua 24 | 25 | 05/2026 (as do começo da rua, 06/2024) |
+| Polo, Rua 15 (e 2 da Rua 20) | 30 | 05/2026 e 06/2024 |
+| Polo, Rua 12 (e 1 da Rua 11) | 21 | 05/2026 e 06/2024 |
+| QE 40 CJ D | 7 | 06/2024 e 04/2019 |
+| QE 40 CJ J | 9 | 02/2023 |
+| QE 40 CJ R | 5 | 06/2024 |
+
+Datas das fotos: 60 de 05/2026, 25 de 06/2024, 9 de 02/2023 e 3 de 04/2019.
+A rua interna do CJ D só tem fotos de 2019. A data vai em cada fonte.
+
+- **Térreo.** 85 têm loja no térreo (portas de enrolar, vitrines, oficinas,
+  padarias, distribuidoras). 8 não têm loja para a rua: portaria
+  residencial gradeada, garagem, parede cega, ou obra fechada com tapume.
+  São os Lotes 23, 51, 89 e 107 da Rua 24; o Edifício Nossa Senhora
+  Aparecida, o Residencial do Edifício Vitória e o Lote 46 da Rua 15; e o
+  Lote 14 da Rua 12. Para esses 8, o registro desfaz a regra do bairro
+  (§81), que punha loja em todo térreo CSIIR. Em 4 o térreo é dúbio
+  (portões gradeados, igreja, garagem com área aberta) e fica sem
+  `terreo_lojas`: vale a regra do bairro.
+- **Cor.** Uma por prédio: a da maior área da fachada da frente. Os frisos
+  e as faixas (o branco de frisos vermelhos da Rua 12 Lote 26, o xadrez
+  preto e branco do CJ J Lote 3) ficam só na descrição da fonte. São
+  sobretudo brancos e cremes (WHITE_CONCRETE e SMOOTH_SANDSTONE). Os
+  destoantes são a pastilha azul do Edifício Nossa Senhora Aparecida e a
+  pastilha azul-escura da Rua 15 Lote 58, o grafite da Rua 24 Lote 61, o
+  vermelho-escuro do CJ D Lote 16, o mostarda do CJ J Lote 9, o laranja da
+  Rua 12 Lote 52, o rosa da Rua 15 Lote 5 e o marrom do CJ J Lote 6.
+
+### Duas chaves novas na tabela de cores
+
+`DEFINED_COLORS` (`block_definitions.rs`) escolhe o bloco pela chave mais
+próxima. Duas cores do levantamento caíam em blocos errados:
+
+- O grafite #4b4c4f caía na chave técnica da vegetação (85,95,65) e saía
+  em **grama**. O teste `registry_colours_never_map_to_ground_blocks`
+  acusou. Entrou a chave 8α, (75,76,80) → `GRAY_CONCRETE`.
+- O laranja de pintura #e07a4c caía na chave técnica (233,107,57) e saía em
+  tijolo, que tem junta de argamassa. Entrou a chave 8β, (222,128,85) →
+  `ORANGE_TERRACOTTA`.
+
+Das 425 cores do registro, só essas duas mudaram de bloco (comparação com a
+tabela anterior, `cor_bloco.py`).
+
+### Limites
+
+- O cadastro manda na altura. A Rua 15 Lote 44 e a Rua 12 Lote 30 têm 3
+  pavimentos no cadastro e 4 ou 5 na foto, e saem com 3.
+- A Rua 12 Lote 14 é uma obra parada, em reboco cru, sem esquadrias. Sai
+  com a cor do reboco, mas com janelas.
+- O azul-claro do CJ J Lote 12 (#c4dcea) cai no concreto branco: não há
+  bloco liso azul-pálido na tabela.
+- Cerca de 340 prédios de uso misto do Polo e da QE 40 seguem sem
+  observação. Para eles, vale a regra do bairro, com cor padrão.
+
+## Validação do §82
+
+`cargo fmt --check`; `clippy -D warnings` nos dois modos; `cargo test`
+(212 e 205, mais 2 ignorados). Gerações completas: v76 (só os 76 prédios
+do Polo) e v77 (as 382 entradas, com a correção do CJ R).
+
+| | v75 | v77 |
+|---|---|---|
+| entradas do registro | 285 | 382 |
+| piscinas / quadras dos lotes do registro | 70/70, 44/45 | 70/70, 44/45 |
+| `buraco` | 1.477 | 1.477 |
+| `agua_flutuando` | 0 | 0 |
+| `piso_flutuando` | 231.880 | 231.880 |
+| `tronco_em_piso` | 85 | 85 |
+
+Duas vistas foram renderizadas com a lente do Street View e comparadas
+com a foto:
+
+- **Rua 24, pano de rumo 45.** O Lote 61 era branco no v75 e é grafite no
+  v76, como na foto. O vizinho da esquerda (Lote 57) saiu creme e o da
+  direita (Lote 65) bege; no v75 eram cinza.
+- **QE 40 CJ R, pano de rumo 35.** No v75, o prédio azul estava no lugar
+  do Lote 23, à esquerda. No v77, o ocre de janelas em arco (Lote 23) fica
+  à esquerda e o azul (Lote 22) à direita dele, na ordem da foto. O Lote 24
+  saiu branco-gelo.

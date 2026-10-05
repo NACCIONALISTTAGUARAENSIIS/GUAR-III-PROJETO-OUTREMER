@@ -1,6 +1,24 @@
 ATENÇÃO: aqui serão dispostos todos os changelogs, tudo o que foi mudado, por que, razão etc de forma extremamente documentada
 
-## 2026-10-06 — Cerca viva e alambrado do cadastro; palmeiras dos lotes sem grade; térreo de lojas no Polo de Modas e na QE 40
+## 2026-10-05 — Polo de Modas e QE 40: 97 prédios observados; a fachada da frente na tela
+
+Detalhes em `docs/QUALIDADE_GERACAO.md` (§82).
+
+1. **Registro** (`data/condominios_guara.json`, 382 entradas): 97 prédios
+   observados no Street View, com cor e térreo e uma fonte cada (pano,
+   rumo, posição na tela, data da foto). São das Ruas 24, 15 e 12 do Polo
+   de Modas e dos Conjuntos D, J e R da QE 40. 85 têm loja no térreo e 8
+   não têm; nestes 8, o registro desfaz a regra do bairro do §81.
+2. **Correção do §81**: o prédio de pastilha azul do CJ R era o Lote 22,
+   não o 23. O Lote 23 é o ocre de janelas em arco. A identificação passou
+   a usar a fachada da frente na tela e a conferir os pavimentos dos
+   vizinhos. Os outros 12 prédios do §81 foram conferidos e estão certos.
+3. **Cores** (`block_definitions.rs`): duas chaves novas. Grafite →
+   concreto cinza (antes saía em grama); laranja de pintura → terracota
+   laranja (antes, tijolo). Das 425 cores do registro, só essas duas
+   mudaram de bloco.
+
+## 2026-10-05 — Cerca viva e alambrado do cadastro; palmeiras dos lotes sem grade; térreo de lojas no Polo de Modas e na QE 40
 
 Detalhes em `docs/QUALIDADE_GERACAO.md` (§81).
 

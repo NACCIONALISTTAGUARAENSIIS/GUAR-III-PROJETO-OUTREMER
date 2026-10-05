@@ -1286,6 +1286,14 @@ static DEFINED_COLORS: &[ColorBlockMapping] = &[
     // 8z. Verde-garrafa de pastilha (QE 38 Bloco A, Guará II): sem esta
     // entrada, caía na chave técnica da vegetação (3) e saía em grama.
     ((47, 107, 76), &[GREEN_CONCRETE]),
+    // 8α. Cinza-grafite de pintura (Polo de Modas Rua 24 Lote 61, Street View
+    // 05/2026): sem esta entrada, caía na chave técnica da vegetação (3) e
+    // saía em grama.
+    ((75, 76, 80), &[GRAY_CONCRETE]),
+    // 8β. Laranja de pintura (Polo de Modas Rua 12 Lote 52, Street View
+    // 05/2026): sem esta entrada, caía na chave técnica (233,107,57) e saía em
+    // tijolo, que tem junta de argamassa.
+    ((222, 128, 85), &[ORANGE_TERRACOTTA]),
     // 9. Casas Pastel Amarelo Clássico. Idem às entradas 4 e 5: a terracota
     // amarela (186,133,35) é ocre-escura; o tijolo de pedra do fim
     // (218,224,162) é o amarelo-pastel (QI 11 Bloco E).
