@@ -3406,7 +3406,8 @@
       "fontes": [
         "Google Street View, 05/2026, \"29 QI 25\" (−15,83315, −47,97943, rumo 250): largos pilares brancos alternados com prumadas vermelhas de sacadas; base de muro vermelho; térreo em pilotis atrás de grade verde",
         "Ortofoto do GDF de 2021 (0,5 m, lida em 04/10/2026) com o contorno do cadastro sobreposto: cor da quadra 2752 (green)",
-        "Google Maps satélite (2026), zoom 20: parquinho de piso emborrachado azul-esverdeado com brinquedo laranja e caixa de areia, ao longo da torre, a leste da quadra verde do lote vizinho (Santorini); posição pelo contorno das quadras 2752, 2753 e 6060 (deslocamento −38, −5 px) (lido em 04/10/2026)"
+        "Google Maps satélite (2026), zoom 20: parquinho de piso emborrachado azul-esverdeado com brinquedo laranja e caixa de areia, ao longo da torre, a leste da quadra verde do lote vizinho (Santorini); posição pelo contorno das quadras 2752, 2753 e 6060 (deslocamento −38, −5 px) (lido em 04/10/2026)",
+        "Google Maps satélite (2026), zoom 20 (lido em 04/10/2026): solário de piso de pedra clara junto à torre, a leste, com quatro guarda-sóis laranja (cada um com a sombra escura ao lado); posição pelo contorno das quadras 2752, 2753 e 6060 (deslocamento −38, −5 px)"
       ],
       "torres": {
         "cor": "#ecebe6",
@@ -3442,6 +3443,32 @@
             [
               -47.9798422,
               -15.8330311
+            ]
+          ]
+        },
+        {
+          "tipo": "deck",
+          "piso": "pedra",
+          "guarda_sois": 4,
+          "cores": [
+            "orange"
+          ],
+          "poligono": [
+            [
+              -47.979641,
+              -15.833313
+            ],
+            [
+              -47.9795203,
+              -15.8332649
+            ],
+            [
+              -47.9794868,
+              -15.8333195
+            ],
+            [
+              -47.9796075,
+              -15.8333715
             ]
           ]
         }
@@ -4171,7 +4198,8 @@
       "ciu": "0136IV5C0004",
       "fontes": [
         "Google Street View, 06/2024, \"SGCV Lt 23/26\" (−15,82781, −47,95440, rumo 191): torres brancas de 14 pavimentos com varandas de vidro verde; portaria com marquise, palmeiras",
-        "Ortofoto do GDF de 2021 (0,5 m, lida em 04/10/2026) com o contorno do cadastro sobreposto: cor da quadra 6259 (green)"
+        "Ortofoto do GDF de 2021 (0,5 m, lida em 04/10/2026) com o contorno do cadastro sobreposto: cor da quadra 6259 (green)",
+        "Ortofoto do GDF de 2021 (0,5 m, lida em 04/10/2026) com o contorno do cadastro: piso emborrachado vermelho de contorno curvo ao sul da quadra 6259, visto também no recorte do Prime vizinho; o Google Maps travou nesse trecho (SGCV) e os brinquedos não foram vistos de perto"
       ],
       "torres": {
         "cor": "#eceeec",
@@ -4186,6 +4214,39 @@
         {
           "objectid": 6259,
           "cor": "green"
+        }
+      ],
+      "lazer": [
+        {
+          "tipo": "parquinho",
+          "piso": "rubber",
+          "cor": "red",
+          "poligono": [
+            [
+              -47.9549263,
+              -15.8284364
+            ],
+            [
+              -47.9548405,
+              -15.828413
+            ],
+            [
+              -47.9547547,
+              -15.828452
+            ],
+            [
+              -47.9547625,
+              -15.8285066
+            ],
+            [
+              -47.9548717,
+              -15.8285222
+            ],
+            [
+              -47.9549341,
+              -15.8284988
+            ]
+          ]
         }
       ]
     },

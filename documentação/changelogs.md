@@ -1,5 +1,24 @@
 ATENÇÃO: aqui serão dispostos todos os changelogs, tudo o que foi mudado, por que, razão etc de forma extremamente documentada
 
+## 2026-10-05 — Piso urbano sob o lazer de condomínio; SGCV e SMAS; solários com guarda-sóis
+
+Detalhes em `docs/QUALIDADE_GERACAO.md` (§76).
+
+1. **Quadra, parquinho e solário de condomínio** (`leisure.rs`): o piso
+   urbano do lote (`POLISHED_ANDESITE`) não bloqueia mais o preenchimento e
+   é sobrescrito. Metade da quadra 4836 do Prime saía em pedra. Fora dos
+   lotes do registro, o bloqueio continua protegendo as calçadas. Quadras
+   com a cor registrada: 38 de 38.
+2. **Medidor de cor**: ignora linhas, alambrado, faixa lateral e garrafão.
+3. **SGCV e SMAS**: o Google Maps trava sobre as torres do SGCV; o
+   levantamento usou a ortofoto. Parquinho vermelho no Ilhas Maurício; nada
+   distinguível no Prime e no Living. Via Blanc continua incerto.
+4. **Solário** (`leisure=sunbathing`, item `deck` no registro): deque ou
+   piso de pedra com guarda-sóis (haste e copa de lã 3 × 3 nas cores
+   registradas), na laje quando sobre o embasamento. Guará Master: quatro
+   guarda-sóis laranja (a primeira leitura, oito, contava as sombras).
+5. **Não feito**: pérgolas sobre pódio (pilaretes atravessariam a garagem).
+
 ## 2026-10-04 — Piscinas em anel, envoltórias sem CIU, mureta na beira da laje; parquinhos e quadras dos condomínios
 
 Detalhes em `docs/QUALIDADE_GERACAO.md` (§75).

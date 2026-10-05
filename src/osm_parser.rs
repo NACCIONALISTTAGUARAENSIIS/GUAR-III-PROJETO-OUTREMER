@@ -452,7 +452,7 @@ pub fn get_priority(element: &ProcessedElement) -> usize {
         6
     } else if matches!(
         t.get("leisure").map(String::as_str),
-        Some("pitch" | "track" | "playground" | "swimming_pool" | "fitness_station")
+        Some("pitch" | "track" | "playground" | "swimming_pool" | "fitness_station" | "sunbathing")
     ) || is("amenity", "parking")
         || has("sport")
     {

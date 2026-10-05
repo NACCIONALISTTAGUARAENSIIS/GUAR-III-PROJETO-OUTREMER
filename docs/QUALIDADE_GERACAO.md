@@ -3788,3 +3788,86 @@ que explica a subida de v62 para v63. As cores das quadras com registro:
 linhas brancas de quadras pequenas ganham a contagem. Os 8 parquinhos do
 registro têm piso e conjunto (torre, escorregador e balanço) no mundo
 (`lazer_itens_check.py`).
+
+## 76. Pendências do §75: o piso urbano sob a quadra, SGCV e SMAS, solários com guarda-sóis
+
+### O medidor de cor e a quadra 4836
+
+O `quadra_cor_check.py` contava o bloco do topo, e as linhas brancas das
+quadras pequenas ganhavam a contagem. Agora o piso é o bloco mais alto que
+não é marcação nem equipamento (linha branca, alambrado, faixa lateral
+cinza, garrafão laranja), salvo quando é a própria cor registrada: 37 de 38
+quadras com a cor certa.
+
+A que sobrou, 4836 (Prime Residence), tinha **metade do piso em pedra**.
+Ali o lote tem o piso urbano (`POLISHED_ANDESITE`) no chão, e o
+preenchimento da quadra trata esse piso como bloqueio (para não pintar
+calçada) e só sobrescreve grama, terra, areia, pedra, cascalho e podzol.
+Para a piscina isso já tinha sido resolvido (§73). Para quadra, parquinho e
+solário **de condomínio** (com a marca do registro), o piso urbano do lote
+agora também não bloqueia e é sobrescrito. Fora dos lotes do registro, o
+bloqueio continua protegendo as calçadas. No recorte do Prime, as quadras
+4836, 3043, 3549 e 3550 ficam inteiras na cor e a 7517 inteira em grama.
+
+### SGCV e SMAS
+
+O Google Maps trava sobre as torres do SGCV, também numa aba nova (o
+navegador deixou de responder à captura de tela), e depois parou de
+responder também na QI 27 e no Street View. O levantamento desses lotes foi
+feito na ortofoto de 2021 (0,5 m) com o contorno do cadastro:
+
+- **Ilhas Maurício:** piso emborrachado vermelho, de contorno curvo, ao sul
+  da quadra 6259. Aparece também no recorte do Prime vizinho, na mesma
+  posição. É um parquinho; os brinquedos não se veem a 0,5 m, e o conjunto
+  padrão do §75 é usado.
+- **Prime Residence:** piscinas, quadras e uma praça circular de pedra;
+  nenhum parquinho visível na ortofoto nem na imagem do Google de antes do
+  travamento.
+- **Living Superquadras:** a piscina grande, a fonte circular da entrada e
+  as quadras na faixa sul; nenhum parquinho distinguível.
+- **Via Blanc:** a leitura do §75 continua incerta. Na ortofoto, o ponto
+  cai na sombra da torre, junto à piscina, e o Google Maps não respondeu
+  para um zoom 21.
+
+### Solário com guarda-sóis
+
+O terraço do Guará Master (QI 25 Lote 4), relido no print salvo em escala
+3×, tem piso de pedra clara e **quatro guarda-sóis laranja**. A primeira
+leitura contou oito: cada guarda-sol aparece com a sombra escura ao lado,
+e as sombras tinham sido contadas como guarda-sóis escuros.
+
+**Registro** (`condominios.rs`). Item `deck`: polígono, `piso` (`madeira`
+ou `pedra`), `guarda_sois` e `cores`. Vira `leisure=sunbathing` (a tag de
+solário do OSM), com a mesma precedência das piscinas e quadras.
+
+**Mundo** (`leisure.rs`, `guarda_sois`).
+- O piso é de abeto (deque) ou de pedra lisa, na laje quando o solário está
+  sobre o embasamento.
+- Os guarda-sóis têm haste de cerca de carvalho (2 blocos) e copa de lã
+  3 × 3 nas cores registradas, distribuídos no eixo do polígono, em duas
+  fileiras quando o solário é largo.
+- No recorte da QI 25, o solário fica na laje (cota −54), com as 4 hastes e
+  as 36 copas de lã laranja.
+
+**Não feito.** As pérgolas de madeira do terraço do Resid. Essencial ficam
+sobre o pódio (o topo dele está a 15 blocos). A pérgola do registro (§67)
+assenta os pilaretes no chão, e uma pérgola no pódio teria os pilaretes
+atravessando a garagem. Fica para quando a pérgola souber subir à laje.
+
+## Validação do §76
+
+`cargo fmt --check`; `clippy -D warnings` nos dois modos; `cargo test` (208
+e 201, mais 2 ignorados; o teste de cores do registro cobre as copas dos
+guarda-sóis). Recortes do Prime e da QI 25; geração completa v65:
+
+| | v64 | v65 |
+|---|---|---|
+| piscinas dos lotes do registro | 70 de 70 | 70 de 70 |
+| quadras dos lotes do registro | 44 de 45 | 44 de 45 (a 2585 é parquinho) |
+| quadras com a cor registrada | 32 de 38 (medidor antigo) | **38 de 38** |
+| piso da quadra nova do Milão | 300 colunas | 425 |
+| piso do parquinho do Uruguaiana | 172 colunas | 293 |
+| defeitos (`buraco`, `agua_flutuando`, `piso_flutuando`, `tronco_em_piso`) | 1.487, 0, 231.882, 84 | **idênticos** |
+
+Os 9 parquinhos do registro (com o do Ilhas Maurício) têm piso e conjunto
+no mundo.

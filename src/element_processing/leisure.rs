@@ -147,6 +147,77 @@ fn parquinho_condominio(
     }
 }
 
+/// Guarda-sóis de um solário de condomínio (`pincelism:guarda_sois` = n,
+/// cores em `pincelism:cores_guarda_sol`, separadas por `;`): haste de
+/// madeira e copa de lã 3 × 3, distribuídos ao longo do eixo do polígono
+/// (terraço do Guará Master: oito guarda-sóis, seis escuros e dois laranja;
+/// §76).
+fn guarda_sois(editor: &mut WorldEditor, way: &ProcessedWay, footprints: &BuildingFootprintBitmap) {
+    let n: usize = way
+        .tags
+        .get("pincelism:guarda_sois")
+        .and_then(|v| v.parse().ok())
+        .unwrap_or(0);
+    if n == 0 {
+        return;
+    }
+    let ring: Vec<(i32, i32)> = way.nodes.iter().map(|n| (n.x, n.z)).collect();
+    let Some(frame) = OrientedFrame::from_polygon(&ring) else {
+        return;
+    };
+    let cores: Vec<Block> = way
+        .tags
+        .get("pincelism:cores_guarda_sol")
+        .map(|c| {
+            c.split(';')
+                .map(|k| match k.trim() {
+                    "orange" => ORANGE_WOOL,
+                    "red" => RED_WOOL,
+                    "white" => WHITE_WOOL,
+                    "blue" => BLUE_WOOL,
+                    "green" => GREEN_WOOL,
+                    "yellow" => YELLOW_WOOL,
+                    _ => BROWN_WOOL,
+                })
+                .collect()
+        })
+        .filter(|v: &Vec<Block>| !v.is_empty())
+        .unwrap_or_else(|| vec![WHITE_WOOL]);
+    // Duas fileiras quando o solário é largo; o passo ao longo do eixo divide
+    // o comprimento igualmente.
+    let fileiras = if frame.half_wid >= 3.0 && n >= 4 {
+        2
+    } else {
+        1
+    };
+    let por_fileira = n.div_ceil(fileiras);
+    let mut k = 0;
+    for f in 0..fileiras {
+        let v = if fileiras == 2 {
+            (f as f64 - 0.5) * frame.half_wid
+        } else {
+            0.0
+        };
+        for i in 0..por_fileira {
+            if k >= n {
+                break;
+            }
+            let u = -frame.half_len + (i as f64 + 0.5) * 2.0 * frame.half_len / por_fileira as f64;
+            let (x, z) = frame.world(u, v);
+            let y = piso_parquinho(editor, footprints, x, z);
+            editor.set_block_absolute(OAK_FENCE, x, y + 1, z, None, None);
+            editor.set_block_absolute(OAK_FENCE, x, y + 2, z, None, None);
+            let copa = cores[k % cores.len()];
+            for dx in -1..=1 {
+                for dz in -1..=1 {
+                    editor.set_block_absolute(copa, x + dx, y + 3, z + dz, None, None);
+                }
+            }
+            k += 1;
+        }
+    }
+}
+
 /// Piso de parquinho em placas emborrachadas coloridas (2 × 2 blocos): a cor
 /// de cada placa sai do hash da placa, estável entre gerações.
 fn placa_colorida(x: i32, z: i32) -> Block {
@@ -319,6 +390,12 @@ fn generate_leisure_area(
                 }
             }
             "swimming_pool" | "swimming_area" => WATER,
+            // Solário/deck de condomínio (registro, §76): deque de madeira ou
+            // piso de pedra.
+            "sunbathing" => match element.tags.get("surface").map(String::as_str) {
+                Some("wood") => SPRUCE_PLANKS,
+                _ => SMOOTH_STONE,
+            },
             "bathing_place" => SMOOTH_SANDSTONE,
             "outdoor_seating" => POLISHED_ANDESITE,
             "water_park" | "slipway" => LIGHT_BLUE_TERRACOTTA,
@@ -503,7 +580,13 @@ fn generate_leisure_area(
                 // concreto em volta) é justamente onde ela fica. Com o bloqueio
                 // completo, só 14% da área das piscinas do cadastro do Guará
                 // virava água no mundo (o OSM tem 871 delas).
-                let blockers: &[Block] = if block_type == WATER {
+                // Quadra e parquinho de condomínio idem: o piso urbano do lote
+                // (`POLISHED_ANDESITE`) é onde eles ficam; com o bloqueio
+                // completo, metade da quadra 4836 do Prime ficava no piso
+                // de pedra (§76).
+                let blockers: &[Block] = if block_type == WATER
+                    || (no_condominio && matches!(leisure_type.as_str(), "pitch" | "playground"))
+                {
                     &[BLACK_CONCRETE, POLISHED_BASALT, YELLOW_CONCRETE]
                 } else {
                     &[
@@ -529,7 +612,8 @@ fn generate_leisure_area(
                 if block_type == WATER && sob_estrutura && !no_condominio {
                     continue;
                 }
-                if (block_type == WATER || matches!(leisure_type.as_str(), "pitch" | "playground"))
+                if (block_type == WATER
+                    || matches!(leisure_type.as_str(), "pitch" | "playground" | "sunbathing"))
                     && no_condominio
                     && sob_estrutura
                 {
@@ -594,12 +678,26 @@ fn generate_leisure_area(
                     z,
                     block_type,
                 );
+                let lazer_de_condominio = no_condominio
+                    && matches!(leisure_type.as_str(), "pitch" | "playground" | "sunbathing");
                 editor.set_block_absolute(
                     fill_block,
                     x,
                     ground_y,
                     z,
-                    Some(&[GRASS_BLOCK, DIRT, SAND, STONE, GRAVEL, PODZOL]),
+                    if lazer_de_condominio {
+                        Some(&[
+                            GRASS_BLOCK,
+                            DIRT,
+                            SAND,
+                            STONE,
+                            GRAVEL,
+                            PODZOL,
+                            POLISHED_ANDESITE,
+                        ])
+                    } else {
+                        Some(&[GRASS_BLOCK, DIRT, SAND, STONE, GRAVEL, PODZOL])
+                    },
                     None,
                 );
 
@@ -877,6 +975,9 @@ fn generate_leisure_area(
             // 40 m² saía vazio. Este tem o conjunto que se vê nas fotos.
             if leisure_type == "playground" && no_condominio {
                 parquinho_condominio(editor, element, building_footprints);
+            }
+            if leisure_type == "sunbathing" && no_condominio {
+                guarda_sois(editor, element, building_footprints);
             }
         }
     }

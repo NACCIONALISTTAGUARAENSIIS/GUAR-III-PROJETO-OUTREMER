@@ -69,8 +69,8 @@ pub struct Condo {
     pub estacionamentos: Vec<Vec<[f64; 2]>>,
 }
 
-/// Item de lazer posicionado por observação: `parquinho` ou `quadra`
-/// (polígono), ou `pergola` (centro e diâmetro).
+/// Item de lazer posicionado por observação: `parquinho`, `quadra` ou
+/// `deck` (polígono), ou `pergola` (centro e diâmetro).
 #[derive(Debug, Deserialize)]
 pub struct Lazer {
     pub tipo: String,
@@ -88,6 +88,11 @@ pub struct Lazer {
     /// Modalidade da `quadra` sem feição no cadastro (`multi`, `tennis`…).
     #[serde(default)]
     pub esporte: Option<String>,
+    /// `deck`: número de guarda-sóis e as cores das copas.
+    #[serde(default)]
+    pub guarda_sois: usize,
+    #[serde(default)]
+    pub cores: Vec<String>,
 }
 
 #[derive(Debug, Deserialize)]
@@ -169,6 +174,27 @@ pub fn extra_areas(registry: &Registry) -> Vec<ExtraArea> {
                     }
                     if let Some(c) = &item.cor {
                         t.insert("surface:colour".to_string(), c.clone());
+                    }
+                    out.push((close(item.poligono.clone()), base(t)));
+                }
+                // Solário (deque de madeira ou piso de pedra) com guarda-sóis.
+                "deck" if item.poligono.len() >= 3 => {
+                    let mut t = HashMap::new();
+                    t.insert("leisure".to_string(), "sunbathing".to_string());
+                    let piso = match item.piso.as_deref() {
+                        Some("madeira") => "wood",
+                        _ => "stone",
+                    };
+                    t.insert("surface".to_string(), piso.to_string());
+                    if item.guarda_sois > 0 {
+                        t.insert(
+                            "pincelism:guarda_sois".to_string(),
+                            item.guarda_sois.to_string(),
+                        );
+                        t.insert(
+                            "pincelism:cores_guarda_sol".to_string(),
+                            item.cores.join(";"),
+                        );
                     }
                     out.push((close(item.poligono.clone()), base(t)));
                 }
@@ -480,6 +506,15 @@ mod tests {
                         "{}: quadra {:?}",
                         c.nome,
                         it.cor
+                    ),
+                    "deck" => assert!(
+                        it.cores.iter().all(|k| {
+                            ["orange", "red", "white", "blue", "green", "yellow"]
+                                .contains(&k.as_str())
+                        }),
+                        "{}: guarda-sóis {:?}",
+                        c.nome,
+                        it.cores
                     ),
                     "parquinho" => assert!(
                         it.cor.as_deref().is_none_or(|k| PISOS.contains(&k)),
