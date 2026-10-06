@@ -33,6 +33,26 @@ pub const REPLACED_ENVELOPE_TAG: &str = "gdf:envoltoria_substituida";
 /// que o cadastro não registra (`cm_elet` = 0 em todo o Guará).
 pub const GDF_WALL_TAG: &str = "gdf:muro";
 
+/// Paredes-meias da edificação (`party_walls`): trechos do contorno colados
+/// à edificação de outro lote, como `x0,z0,x1,z1;…` em blocos do mundo. A
+/// fachada nesses trechos é cega (`buildings.rs`).
+pub const PARTY_WALL_TAG: &str = "gdf:paredes_meias";
+/// Distância máxima (m) entre o contorno e a edificação vizinha para o
+/// trecho contar como parede-meia. No cadastro, as arestas coladas ficam a
+/// 0–0,2 m da vizinha (2.755 das 10.794 arestas dos prédios de ≥ 4
+/// pavimentos); de 0,2 m em diante a contagem cresce devagar, com os
+/// afastamentos de verdade.
+const PARTY_WALL_GAP_M: f64 = 0.5;
+/// Comprimento mínimo (m) de um trecho de parede-meia.
+const PARTY_WALL_MIN_M: f64 = 2.0;
+/// Pegada máxima (m²) do prédio com parede-meia. As edificações de 1.500 m²
+/// ou mais são, no Guará, o embasamento de torre do Guará II desenhado como
+/// envoltória do lote (QI 23 Lote 12: um polígono de ~2.700 m² e 9
+/// pavimentos, com a torre de verdade recuada no meio): os lados dela no
+/// limite do lote não são a fachada da torre. Nos prédios do registro com
+/// menos de 8 pavimentos, a maior pegada é de ~1.130 m² (bloco do Guará I).
+const PARTY_WALL_MAX_FOOTPRINT_M2: f64 = 1_500.0;
+
 /// Diferença máxima (pavimentos) entre o total empilhado das projeções e o
 /// `ed_num_pav` da edificação para a substituição valer. Medido no Guará,
 /// nas 6.919 edificações de geometria exata com projeções, a fórmula
@@ -267,6 +287,146 @@ fn style_seed_for(owner_idx: usize) -> String {
 /// (cópias idênticas: no Guará, 591 edificações, 219 lotes e 1.217 cercas);
 /// a cópia de uma edificação ficava desenhada inteira ao lado do térreo em
 /// que a original se transformava (`plan_projections`).
+/// Paredes-meias: para cada edificação e projeção de andares (`pavimento`),
+/// os trechos do contorno externo (pares de pontos `[lon, lat]`) a até
+/// `PARTY_WALL_GAP_M` do contorno de uma edificação de OUTRO lote (outro
+/// CIU). Os prédios do Polo de Modas e da QE 40 ocupam lotes de 10 m de
+/// frente colados uns aos outros: a frente dá para a rua e os lados são
+/// empenas cegas (Street View, 05/2026, §84). Antes as janelas iam para
+/// todas as arestas, também as encostadas no vizinho.
+fn party_walls(
+    feature_array: &[Value],
+    duplicates: &HashSet<usize>,
+) -> HashMap<usize, Vec<[LonLat; 2]>> {
+    const CELL_M: f64 = 30.0;
+    let kx = 111_320.0 * (-15.83f64).to_radians().cos();
+    let ky = 110_574.0;
+    let m = |(lon, lat): LonLat| (lon * kx, lat * ky);
+    let ciu = |props: &Value| {
+        ["ed_ciu", "pv_ciu"]
+            .iter()
+            .find_map(|k| str_prop(props, k))
+            .map(str::to_string)
+    };
+    // Vizinhas: os contornos das edificações (a pegada inteira do prédio).
+    // Aresta da vizinha: CIU e pontas em metros.
+    type Aresta = (String, (f64, f64), (f64, f64));
+    let mut segs: Vec<Aresta> = Vec::new();
+    let mut grid: HashMap<(i64, i64), Vec<usize>> = HashMap::new();
+    for (i, feat) in feature_array.iter().enumerate() {
+        let props = feat.get("properties").unwrap_or(&Value::Null);
+        // Vizinha sem CIU (anexo, guarita) é do próprio lote ou de lote
+        // desconhecido; a de geometria aproximada (`ed_geom_apr` = 1) é a
+        // envoltória do lote, não a parede.
+        if duplicates.contains(&i)
+            || str_prop(props, "_gdf_layer") != Some("edificacao")
+            || int_prop(props, "ed_geom_apr") == Some(1)
+        {
+            continue;
+        }
+        let Some(c) = ciu(props) else {
+            continue;
+        };
+        for ring in outer_rings_lonlat(feat) {
+            for w in ring.windows(2) {
+                let (a, b) = (m(w[0]), m(w[1]));
+                let k = segs.len();
+                segs.push((c.clone(), a, b));
+                let (x0, x1) = (a.0.min(b.0), a.0.max(b.0));
+                let (y0, y1) = (a.1.min(b.1), a.1.max(b.1));
+                for cx in (x0 / CELL_M).floor() as i64..=(x1 / CELL_M).floor() as i64 {
+                    for cy in (y0 / CELL_M).floor() as i64..=(y1 / CELL_M).floor() as i64 {
+                        grid.entry((cx, cy)).or_default().push(k);
+                    }
+                }
+            }
+        }
+    }
+    let dist = |p: (f64, f64), a: (f64, f64), b: (f64, f64)| {
+        let (vx, vy) = (b.0 - a.0, b.1 - a.1);
+        let l2 = (vx * vx + vy * vy).max(1e-12);
+        let t = (((p.0 - a.0) * vx + (p.1 - a.1) * vy) / l2).clamp(0.0, 1.0);
+        (p.0 - a.0 - t * vx).hypot(p.1 - a.1 - t * vy)
+    };
+    let colada = |p: (f64, f64), proprio: &Option<String>| {
+        let (cx, cy) = ((p.0 / CELL_M).floor() as i64, (p.1 / CELL_M).floor() as i64);
+        (-1..=1).any(|dx| {
+            (-1..=1).any(|dy| {
+                grid.get(&(cx + dx, cy + dy)).is_some_and(|ks| {
+                    ks.iter().any(|&k| {
+                        let (c, a, b) = &segs[k];
+                        Some(c) != proprio.as_ref() && dist(p, *a, *b) <= PARTY_WALL_GAP_M
+                    })
+                })
+            })
+        })
+    };
+    let mut out: HashMap<usize, Vec<[LonLat; 2]>> = HashMap::new();
+    for (i, feat) in feature_array.iter().enumerate() {
+        let props = feat.get("properties").unwrap_or(&Value::Null);
+        if duplicates.contains(&i)
+            || !matches!(
+                str_prop(props, "_gdf_layer"),
+                Some("edificacao") | Some("pavimento")
+            )
+        {
+            continue;
+        }
+        let proprio = ciu(props);
+        for ring in outer_rings_lonlat(feat).into_iter().take(1) {
+            let area = ring
+                .windows(2)
+                .map(|w| {
+                    let (a, b) = (m(w[0]), m(w[1]));
+                    a.0 * b.1 - b.0 * a.1
+                })
+                .sum::<f64>()
+                .abs()
+                / 2.0;
+            if area >= PARTY_WALL_MAX_FOOTPRINT_M2 {
+                continue;
+            }
+            for w in ring.windows(2) {
+                let (a, b) = (m(w[0]), m(w[1]));
+                let len = (b.0 - a.0).hypot(b.1 - a.1);
+                if len < PARTY_WALL_MIN_M {
+                    continue;
+                }
+                // Amostra a cada metro; os trechos contínuos colados viram
+                // paredes-meias (a aresta inteira, quando toda colada, sai
+                // com os próprios vértices).
+                let n = len.ceil() as usize;
+                let at = |t: f64| (a.0 + (b.0 - a.0) * t, a.1 + (b.1 - a.1) * t);
+                let ok: Vec<bool> = (0..n)
+                    .map(|k| colada(at((k as f64 + 0.5) / n as f64), &proprio))
+                    .collect();
+                let mut k = 0;
+                while k < n {
+                    if !ok[k] {
+                        k += 1;
+                        continue;
+                    }
+                    let ini = k;
+                    while k < n && ok[k] {
+                        k += 1;
+                    }
+                    if (k - ini) as f64 * len / n as f64 >= PARTY_WALL_MIN_M {
+                        let lerp = |t: f64| {
+                            (
+                                w[0].0 + (w[1].0 - w[0].0) * t,
+                                w[0].1 + (w[1].1 - w[0].1) * t,
+                            )
+                        };
+                        let (t0, t1) = (ini as f64 / n as f64, k as f64 / n as f64);
+                        out.entry(i).or_default().push([lerp(t0), lerp(t1)]);
+                    }
+                }
+            }
+        }
+    }
+    out
+}
+
 fn duplicate_features(feature_array: &[Value]) -> HashSet<usize> {
     let mut seen: HashSet<(String, i64)> = HashSet::new();
     let mut dup = HashSet::new();
@@ -1467,6 +1627,12 @@ impl DataProvider for GeoJsonProvider {
         let condos = crate::providers::condominios::registry();
         let railings = crate::providers::condominios::railing_colours(condos, feature_array);
         let lojas_no_terreo = crate::providers::condominios::mixed_use_lots(feature_array);
+        let paredes_meias = party_walls(feature_array, &duplicates);
+        println!(
+            "[INFO] Paredes-meias do cadastro: {} edificação(ões)/projeção(ões), {} trecho(s) de empena cega.",
+            paredes_meias.len(),
+            paredes_meias.values().map(Vec::len).sum::<usize>()
+        );
         println!(
             "[INFO] Registro de condomínios: {} condomínio(s), {} fonte(s) documental(is), {} com posições observadas.",
             condos.condominios.len(),
@@ -1622,6 +1788,26 @@ impl DataProvider for GeoJsonProvider {
                     crate::providers::condominios::RAILING_COLOUR_TAG.to_string(),
                     cor.to_string(),
                 );
+            }
+            // Paredes-meias, em blocos do mundo (a casa com frente de lote
+            // troca de contorno e fica de fora).
+            if let (Some(trechos), false) =
+                (paredes_meias.get(&feat_idx), fronts.contains_key(&feat_idx))
+            {
+                let mut fora = true;
+                let xz = |(lon, lat): LonLat, fora: &mut bool| {
+                    Self::parse_coord(&serde_json::json!([lon, lat]), bbox, &transformer, fora)
+                };
+                let v: Vec<String> = trechos
+                    .iter()
+                    .filter_map(|[a, b]| {
+                        let (p, q) = (xz(*a, &mut fora)?, xz(*b, &mut fora)?);
+                        Some(format!("{},{},{},{}", p.x, p.z, q.x, q.z))
+                    })
+                    .collect();
+                if !v.is_empty() {
+                    tags.insert(PARTY_WALL_TAG.to_string(), v.join(";"));
+                }
             }
             let is_part = part.is_some();
             let is_base = plan.ground_floor_bases.contains(&feat_idx);
@@ -1923,6 +2109,66 @@ impl DataProvider for GeoJsonProvider {
 mod tests {
     use super::*;
     use serde_json::json;
+
+    /// Paredes-meias (§84): a aresta colada ao prédio de outro lote sai
+    /// inteira (com os próprios vértices); a colada ao prédio do MESMO lote
+    /// e a afastada 2 m não saem; a aresta colada só em parte sai só no
+    /// trecho colado.
+    #[test]
+    fn party_walls_are_the_edges_touching_another_lot() {
+        // ~1 m em graus, perto do Guará.
+        let (gx, gy) = (
+            1.0 / (111_320.0 * (-15.83f64).to_radians().cos()),
+            1.0 / 110_574.0,
+        );
+        let rect = |x0: f64, y0: f64, x1: f64, y1: f64| {
+            let (a, b, c, d) = (
+                -47.97 + x0 * gx,
+                -47.97 + x1 * gx,
+                -15.85 + y0 * gy,
+                -15.85 + y1 * gy,
+            );
+            json!({"type": "Polygon", "coordinates": [[[a, c], [b, c], [b, d], [a, d], [a, c]]]})
+        };
+        let ed = |ciu: &str, g: Value| json!({"properties": {"_gdf_layer": "edificacao", "ed_ciu": ciu}, "geometry": g});
+        let feats = vec![
+            ed("A", rect(0.0, 0.0, 10.0, 30.0)),
+            ed("B", rect(10.0, 0.0, 20.0, 30.0)), // colado em A (x = 10)
+            ed("A", rect(-10.0, 0.0, 0.0, 30.0)), // mesmo lote de A
+            ed("C", rect(0.0, 32.0, 10.0, 40.0)), // 2 m acima de A
+            ed("D", rect(20.0, 10.0, 30.0, 20.0)), // cola 10 m dos 30 de B
+            json!({"properties": {"_gdf_layer": "edificacao"},  // sem CIU, colado em A
+                   "geometry": rect(0.0, -5.0, 10.0, 0.0)}),
+            ed("E", rect(2.0, 30.0, 8.0, 31.5)), // envoltória aproximada: cola em A e a 0,5 m de C
+            ed("F", rect(30.0, 0.0, 80.0, 40.0)), // 2.000 m², colado em B fora de D
+        ];
+        let mut feats = feats;
+        feats[6]["properties"]["ed_geom_apr"] = json!(1);
+        let pm = party_walls(&feats, &HashSet::new());
+        let m = |(lon, lat): LonLat| (((lon + 47.97) / gx).round(), ((lat + 15.85) / gy).round());
+        let trechos = |i: usize| -> Vec<((f64, f64), (f64, f64))> {
+            pm.get(&i)
+                .map(|v| v.iter().map(|[a, b]| (m(*a), m(*b))).collect())
+                .unwrap_or_default()
+        };
+        // A: só a aresta x = 10 (de (10,0) a (10,30)), inteira.
+        assert_eq!(trechos(0), vec![((10.0, 0.0), (10.0, 30.0))]);
+        // B: a aresta x = 10 inteira e, na x = 20, só o trecho de D.
+        let b = trechos(1);
+        assert_eq!(b.len(), 2, "{b:?}");
+        assert!(b.contains(&((10.0, 30.0), (10.0, 0.0))), "{b:?}");
+        assert!(
+            b.iter().any(|&((x0, y0), (x1, y1))| x0 == 20.0
+                && x1 == 20.0
+                && (9.0..=11.0).contains(&y0.min(y1))
+                && (19.0..=21.0).contains(&y0.max(y1))),
+            "{b:?}"
+        );
+        // A do mesmo lote e C a 2 m: nada.
+        assert!(trechos(2).is_empty() && trechos(3).is_empty());
+        // F (2.000 m²) é envoltória de torre: sem parede-meia, mesmo colado.
+        assert!(trechos(7).is_empty());
+    }
 
     /// Faixa de passeio sem calçada construída não é prédio (eram 2.317 no Guará).
     #[test]

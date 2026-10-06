@@ -1,5 +1,23 @@
 ATENÇÃO: aqui serão dispostos todos os changelogs, tudo o que foi mudado, por que, razão etc de forma extremamente documentada
 
+## 2026-10-06 — Paredes-meias: empena cega onde o prédio encosta no do lote vizinho
+
+Detalhes em `docs/QUALIDADE_GERACAO.md` (§84).
+
+1. **Cadastro** (`geojson_provider::party_walls`): os trechos do contorno
+   de edificações e projeções a até 0,5 m da edificação de outro lote (CIU
+   diferente) viram paredes-meias (tag `gdf:paredes_meias`, em blocos do
+   mundo). Ficam de fora: a vizinha sem CIU, a vizinha de geometria
+   aproximada e o prédio de 1.500 m² ou mais (a envoltória das torres do
+   Guará II). No Guará, 27.726 edificações e projeções, com 82.108 trechos.
+2. **Desenho** (`buildings.rs`): na parede-meia não vai janela, vitrine,
+   faixa, varanda, veneziana nem peitoril, e a porta e o portão vão para
+   outro trecho. Base: as fotos do Polo de Modas e o art. 1.301 do Código
+   Civil (nada de janela a menos de 1,5 m do terreno vizinho).
+3. **Medida**: na amostra de 30 prédios, as arestas coladas foram de 12,5%
+   para 2,3% de vidro; as livres ficaram em 14%.
+4. **Teste**: `party_walls_are_the_edges_touching_another_lot`.
+
 ## 2026-10-05 — Faixas de cor na laje; a obra parada; mais 7 prédios da QE 40
 
 Detalhes em `docs/QUALIDADE_GERACAO.md` (§83).

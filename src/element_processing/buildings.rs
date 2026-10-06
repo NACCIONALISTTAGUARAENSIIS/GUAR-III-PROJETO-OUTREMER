@@ -1195,6 +1195,9 @@ struct BuildingConfig {
     /// Posição observada da faixa colorida em relação aos vãos da planta
     /// (`pincelism:faixas_em`, §78); `None` = faixa periódica.
     faixas_em: Option<FaixasEm>,
+    /// Colunas de parede-meia (`gdf:paredes_meias`, §84): empena cega, sem
+    /// janela, vitrine nem faixa.
+    paredes_meias: HashSet<(i32, i32)>,
     /// A planta vale também no térreo (torre que começa acima do térreo); no
     /// bloco baixo o térreo segue o padrão anterior (pilotis, portaria).
     planta_no_terreo: bool,
@@ -2265,11 +2268,9 @@ fn generate_special_doors(
             let segment_len = dx.max(dz);
 
             // Need at least 2 blocks for double door
-            if segment_len >= 2 {
-                // Place doors in the middle of this segment
-                let mid_x = (x1 + x2) / 2;
-                let mid_z = (z1 + z2) / 2;
-
+            // (e fora da parede-meia, §84: o portão dá para a rua)
+            let (mid_x, mid_z) = ((x1 + x2) / 2, (z1 + z2) / 2);
+            if segment_len >= 2 && !config.paredes_meias.contains(&(mid_x, mid_z)) {
                 // Determine door offset based on wall orientation
                 let (door1_x, door1_z, door2_x, door2_z) = if dx > dz {
                     // Wall runs along X axis
@@ -2320,9 +2321,15 @@ fn generate_special_doors(
     } else if config.has_single_door {
         // Place a single oak door somewhere on the wall
         // Pick a random position from the wall outline
-        if !wall_outline.is_empty() {
-            let door_idx = rng.random_range(0..wall_outline.len());
-            let (door_x, door_z) = wall_outline[door_idx];
+        // Fora da parede-meia (§84).
+        let livres: Vec<(i32, i32)> = wall_outline
+            .iter()
+            .copied()
+            .filter(|p| !config.paredes_meias.contains(p))
+            .collect();
+        if !livres.is_empty() {
+            let door_idx = rng.random_range(0..livres.len());
+            let (door_x, door_z) = livres[door_idx];
 
             // Place single oak door (empty blacklist to overwrite wall blocks)
             editor.set_block_absolute(OAK_DOOR, door_x, door_y, door_z, None, Some(&[]));
@@ -2648,6 +2655,11 @@ fn determine_wall_block_at_position(
     // 2. PROCEDURAL FALLBACK (Modo Legado)
     // ==========================================
 
+    // Parede-meia (§84): empena cega encostada no prédio do lote vizinho.
+    if config.paredes_meias.contains(&(bx, bz)) {
+        return config.wall_block;
+    }
+
     // Pilotis observado (registro de condomínios): o térreo é aberto, só os
     // pilares — no bloco da QI 16 (Street View, 06/2024), carros estacionados
     // sob os três pavimentos.
@@ -2903,7 +2915,7 @@ fn generate_tower_balconies(
                 Some(mapa) => mapa.get(&(bx, bz)) == Some(&Janela::Larga),
                 None => s.rem_euclid(6) < 3 && s.div_euclid(6).rem_euclid(every) == 0,
             };
-            if !na_frente {
+            if !na_frente || config.paredes_meias.contains(&(bx, bz)) {
                 continue;
             }
             let (px, pz) = (bx + nx, bz + nz);
@@ -3031,6 +3043,11 @@ fn generate_residential_window_decorations(
             for (bx, _, bz) in &points {
                 let bx = *bx;
                 let bz = *bz;
+                // Empena cega (parede-meia, §84): sem janela, sem veneziana
+                // nem peitoril.
+                if config.paredes_meias.contains(&(bx, bz)) {
+                    continue;
+                }
 
                 // Mesma fase das janelas (`along_wall`).
                 let s = along_wall(bx, bz, seg_dx, seg_dz);
@@ -3743,10 +3760,36 @@ pub fn generate_buildings(
     .flatten();
     let planta_no_terreo =
         min_level > 0 || matches!(planta, Some((_, bloco_residencial::Tipo::Torre(_))));
+    // Paredes-meias (§84): os trechos do contorno colados ao prédio do lote
+    // vizinho. A rasterização do trecho pode sair um bloco ao lado da parede
+    // quando as pontas são do meio da aresta; a vizinhança 3×3 cobre isso.
+    let paredes_meias: HashSet<(i32, i32)> = element
+        .tags
+        .get(crate::providers::geojson_provider::PARTY_WALL_TAG)
+        .map(|v| {
+            let mut set = HashSet::new();
+            for trecho in v.split(';') {
+                let n: Vec<i32> = trecho.split(',').filter_map(|t| t.parse().ok()).collect();
+                if let [x0, z0, x1, z1] = n[..] {
+                    for (x, _, z) in bresenham_line(x0, 0, z0, x1, 0, z1) {
+                        for dx in -1..=1 {
+                            for dz in -1..=1 {
+                                set.insert((x + dx, z + dz));
+                            }
+                        }
+                    }
+                }
+            }
+            set
+        })
+        .unwrap_or_default();
     let janelas_planta = planta.map(|(frame, tipo)| {
         let mut mapa = HashMap::new();
         for w in element.nodes.windows(2) {
             for (x, _, z) in bresenham_line(w[0].x, 0, w[0].z, w[1].x, 0, w[1].z) {
+                if paredes_meias.contains(&(x, z)) {
+                    continue;
+                }
                 if let Some(j) = bloco_residencial::janela_da_fachada(&frame, &tipo, x, z) {
                     mapa.insert((x, z), j);
                 }
@@ -3813,6 +3856,7 @@ pub fn generate_buildings(
                 _ => None,
             }),
         planta_no_terreo,
+        paredes_meias,
     };
 
     // Generate walls, pass whether this building will have a sloped roof

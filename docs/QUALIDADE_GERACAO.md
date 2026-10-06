@@ -4552,3 +4552,123 @@ Vistas renderizadas no v78 com a lente do Street View:
 - **Rua 15, rumo 270.** O Edifício Arthur David sai marrom com as faixas
   brancas, e o vizinho, de pastilha azul (Nossa Senhora Aparecida), sai
   azul, na ordem da foto.
+
+## 84. Paredes-meias: empena cega onde o prédio encosta no do lote vizinho
+
+### O erro
+
+Os prédios do Polo de Modas e da QE 40 ocupam lotes de cerca de 10 m de
+frente por até 40 m de fundo, colados uns aos outros. A frente dá para a
+rua; os lados são empenas cegas encostadas no vizinho. Nas fotos do §82,
+nenhum prédio tem janela na parede que encosta no do lote ao lado, nem
+acima de um vizinho mais baixo. A lei diz o mesmo: o Código Civil (art.
+1.301) proíbe abrir janela a menos de metro e meio do terreno vizinho.
+
+O motor punha janelas em todas as arestas do contorno. Pela planta dos
+§77/§78, os prédios do registro levavam as janelas para os lados compridos
+(o andar-tipo do bloco do Guará I), justamente as paredes encostadas no
+vizinho. No v78, em três prédios da Rua 24 (Lotes 61, 65 e 67), as arestas
+coladas no vizinho tinham 10 a 22% de vidro, tanto quanto a frente. Numa
+amostra de 30 prédios de 2 ou mais pavimentos sorteados no Guará inteiro
+(`fachada_vidro.py`), as arestas a até 1,5 m de outra edificação tinham
+13,0% de vidro, e as livres, 14,4%.
+
+### O cadastro
+
+Nos prédios de 4 ou mais pavimentos, das 10.794 arestas de 3 m ou mais,
+2.755 ficam a até 0,2 m de outra edificação. São as paredes coladas, com o
+mesmo traço nos dois polígonos. De 0,2 m em diante a contagem cresce
+devagar (25, 21, 33, 60… por faixa de 0,2 m): já são os afastamentos.
+
+### A regra (`geojson_provider::party_walls`)
+
+Um trecho do contorno externo de uma edificação ou de uma projeção de
+andares (`pavimento`) é **parede-meia** quando fica a até 0,5 m do
+contorno de uma edificação de **outro lote** (outro CIU). O contorno é
+amostrado a cada metro. Os trechos contínuos de 2 m ou mais saem com as
+pontas: a aresta toda colada sai com os próprios vértices, e a aresta
+colada só em parte sai só no trecho colado. As pontas vão em blocos do
+mundo na tag `gdf:paredes_meias`.
+
+Ficam de fora:
+
+- **a vizinha sem CIU** (anexo, guarita): é do mesmo lote, ou de lote
+  desconhecido;
+- **a vizinha de geometria aproximada** (`ed_geom_apr` = 1): é a
+  envoltória do lote, não a parede;
+- **o prédio de 1.500 m² ou mais de pegada.** No Guará II, a edificação de
+  várias torres é o embasamento desenhado como envoltória do lote. Na QI 23
+  Lote 12, é um polígono de ~2.700 m² e 9 pavimentos, com a torre de
+  verdade recuada no meio (ortofoto 2021). A camada Pavimento não tem as
+  projeções das torres dessas quadras (só o térreo e pedaços de 30 a 50
+  m²), então o motor desenha a envoltória com a altura toda. Os lados dela
+  no limite do lote não são a fachada da torre. Nos prédios do registro
+  com menos de 8 pavimentos, a maior pegada é de ~1.130 m² (bloco do Guará
+  I); nos de 8 ou mais, a mediana é de ~2.400 m².
+- **a casa com frente de lote** (`plan_front_splits`), que troca de
+  contorno.
+
+### No desenho (`buildings.rs`)
+
+Os trechos são rasterizados com a mesma linha das paredes, mais a
+vizinhança de 1 bloco: a ponta de um trecho parcial cai no meio da aresta,
+e a linha dele pode sair um bloco ao lado. Nessas colunas:
+
+- a parede é cega, do térreo ao topo: sem janela, sem vitrine de loja, sem
+  faixa;
+- a coluna sai do mapa de janelas da planta, e a varanda (que fica na
+  frente do vão da sala) não vai para ela;
+- sem veneziana nem peitoril (`generate_residential_window_decorations`),
+  nem varanda periódica;
+- o portão de garagem e a porta avulsa (`generate_special_doors`) vão para
+  uma aresta ou um ponto fora da parede-meia. Sem parede-meia, a lista de
+  pontos é a mesma de antes, e o sorteio da porta também.
+
+Teste: `party_walls_are_the_edges_touching_another_lot`. Cobre a aresta
+colada inteira; a colada só em parte; o prédio do mesmo lote; o prédio a
+2 m; a vizinha sem CIU; a envoltória aproximada a 0,5 m; e o prédio de
+2.000 m². Com o filtro do `ed_geom_apr` removido, o teste falha.
+
+No Guará inteiro, 27.726 edificações e projeções têm parede-meia (82.108
+trechos). A maioria são casas geminadas e blocos encostados: a QELC e o
+Polo.
+
+## Validação do §84
+
+`cargo fmt --check`; `clippy -D warnings` nos dois modos; `cargo test`
+(213 e 206, mais 2 ignorados). Geração completa v79.
+
+| | v78 | v79 |
+|---|---|---|
+| piscinas / quadras dos lotes do registro | 70/70, 44/45 | 70/70, 44/45 |
+| `buraco` | 1.477 | 1.477 |
+| `agua_flutuando` | 0 | 0 |
+| `piso_flutuando` | 231.880 | 231.872 |
+| `tronco_em_piso` | 85 | 85 |
+
+**Vidro por aresta.** A medida é a fração de vidro na faixa de 3 blocos
+ao longo da aresta, nos 12 blocos de cima de cada prédio
+(`fachada_vidro.py`). Amostra: os mesmos 30 prédios sorteados (semente 84)
+de 2 ou mais pavimentos e menos de 1.500 m², no Guará inteiro.
+
+| arestas | n | v78 | v79 |
+|---|---|---|---|
+| coladas pela regra (≤ 0,5 m, outro lote) | 67 | 12,5% | 2,3% |
+| a 0,5–1,5 m de outra edificação, ou fora da regra | 32 | 14,2% | 12,0% |
+| livres | 130 | 14,4% | 13,9% |
+
+Nos três prédios da Rua 24, as arestas coladas foram de 10–22% de vidro a
+0%. A frente continua com 17–22%.
+
+O que sobra nas coladas (2,3%) fica na própria linha da aresta, 6 a 10
+blocos por aresta nos casos olhados. Vem de dois lugares:
+
+- **das pontas dos trechos parciais**;
+- **de vizinhas fora da regra.** São as casas com frente de lote, que
+  trocam de contorno, e os prédios de 1.500 m² ou mais. Elas desenham as
+  janelas delas na mesma linha; onde a parede é a mesma, fica o bloco de
+  quem foi desenhado primeiro.
+
+Na vista da Rua 24, a lateral do Lote 61, acima do vizinho de 2
+pavimentos, tinha janelas até o topo no v78. No v79 é empena cega, como
+nos prédios do Polo nas fotos.
