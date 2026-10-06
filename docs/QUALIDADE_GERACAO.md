@@ -4824,3 +4824,68 @@ Registro: 509 entradas. A Rua 3 Lote 8 tem piscina no cadastro (objectid
 `buraco` 1.477, `agua_flutuando` 0, `piso_flutuando` 231.874 (v80:
 231.872), `tronco_em_piso` 85. Piscinas 71/71: a nova é a da Rua 3 Lote
 8. Quadras 44/45.
+
+## 87. EQ 42/44 e o resto da QE 40: mais 40 prédios; letreiros e números que confirmam a posição
+
+### Levantamento
+
+40 prédios novos:
+
+- **EQ 42/44 Conjunto A (16).** São duas fileiras de prédios estreitos de
+  4 e 5 pavimentos, de costas uma para a outra, em lotes de 50 a 260 m².
+  Os Lotes 15 a 25 dão para a rua do norte e os Lotes 1 a 14 para a do sul
+  (ortofoto). Na foto de 06/2026, cada prédio tem uma cor: cinza, laranja,
+  creme, verde-claro, rosa-salmão, branco, e uma pele de vidro azul no
+  Lote 14. Quase todos têm loja no térreo.
+- **QE 40, Conjuntos J, D, I, Q e E (18)**, e **Ruas 12, 17 e 11 do Polo
+  (6)**.
+
+As fotos são 18 de 06/2024, 16 de 06/2026, 3 de 02/2023 e 3 de 05/2026. 32
+têm loja no térreo e 2 não têm: o Edifício Elio Moulin (Rua 12 Lote 11) e a
+Rua 17 Lote 3, com portaria residencial e jardim de vasos. Em 6 o térreo é
+dúbio.
+
+Inacabado: a Rua 12 Lote 19 tem 6 pavimentos, os de cima em tijolo sem
+reboco nem esquadria. A contagem de pavimentos bate com o cadastro.
+
+### Confirmações por letreiro e número
+
+Além da faixa de fachada na tela, três identificações têm prova escrita na
+própria foto:
+
+- **QE 40 CJ J Lote 24.** O número "24" está pintado na fachada do prédio
+  salmão do salão Afrodite. Pela faixa estimada, esse prédio fica entre
+  599 e 944 px, onde está na foto.
+- **QE 40 CJ J Lote 34A/35.** O pano se chama "34 QE 40 Conj. J" e mostra no
+  centro um sobrado de 2 pavimentos. O cadastro dá 2 pavimentos ao Lote
+  34A/35. Os vizinhos de 4 e 5 pavimentos são os Lotes 36 e 34B.
+- **QE 40 CJ I Lote 16.** Uma foto 360° de usuário (Higor Francis,
+  11/2024), descartada para posição, mostra o letreiro da drogaria: "QE 40
+  CONJ I LOTE 16 LOJA 04". O prédio é o cinza-claro de faixas de vidro e
+  faixa terracota no 1º andar, já identificado pela Vitória Auto Center.
+  Duas fontes independentes dão o mesmo prédio.
+
+### Descartes
+
+- Um pano do CJ C, coberto por copas de árvore.
+- Um pano do CJ M, com os prédios a 40 m atrás de árvores.
+- A Rua 3 Lote 8 já estava no registro (§86).
+- O CJ E Lote 10 tem os dois pavimentos de baixo rebocados em creme e os
+  dois de cima em tijolo aparente com esquadrias. Ficou fora: não há uma
+  cor da fachada.
+
+Registro: 549 entradas.
+
+## Validação do §87
+
+`cargo fmt --check`; `clippy -D warnings` nos dois modos; `cargo test`
+(213 e 206, mais 2 ignorados). Geração completa v82 (549 entradas). Igual
+ao v81: `buraco` 1.477, `agua_flutuando` 0, `piso_flutuando` 231.874,
+`tronco_em_piso` 85; piscinas 71/71, quadras 44/45.
+
+**O que falta.** Dos 482 prédios de uso misto de 4 ou mais pavimentos, 225
+estão fora do registro e das observações. 108 ficam nos Conjuntos da QE 40
+e 79 nas ruas do Polo, a maioria atrás de árvores ou longe de um pano. Os
+outros 38 são os blocos comerciais locais (CL) das QIs do Guará I, as
+lojas da QE 38, da QELC e da QE 40 fora dos conjuntos, e um sem endereço.
+Os panos deles já estão planejados (`plano_panos.py`).

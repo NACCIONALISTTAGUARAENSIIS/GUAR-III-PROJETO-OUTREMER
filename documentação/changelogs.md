@@ -1,5 +1,18 @@
 ATENÇÃO: aqui serão dispostos todos os changelogs, tudo o que foi mudado, por que, razão etc de forma extremamente documentada
 
+## 2026-10-06 — EQ 42/44 e o resto da QE 40: mais 40 prédios
+
+Detalhes em `docs/QUALIDADE_GERACAO.md` (§87).
+
+1. **Registro** (549 entradas): os 16 prédios estreitos da EQ 42/44
+   Conjunto A (Street View 06/2026), 18 da QE 40 (Conjuntos J, D, I, Q, E)
+   e 6 das Ruas 12, 17 e 11 do Polo. Mais uma obra em tijolo (Rua 12 Lote
+   19) e uma faixa verde de laje (Rua 11 Lote 30).
+2. **Confirmações**: o número "24" pintado na fachada, o nome do pano
+   ("34 QE 40 Conj. J") com o sobrado de 2 pavimentos do cadastro, e o
+   letreiro "QE 40 CONJ I LOTE 16 LOJA 04", que confirma por outra fonte
+   um prédio já identificado.
+
 ## 2026-10-06 — Mais 61 prédios do Polo e da QE 40; o pano servido; azul-acinzentado
 
 Detalhes em `docs/QUALIDADE_GERACAO.md` (§86).
