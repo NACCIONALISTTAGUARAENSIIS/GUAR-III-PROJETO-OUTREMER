@@ -4771,3 +4771,56 @@ Na vista da Rua 20 (rumo 8, lente do Street View), o v79 tinha cinzas e
 bege genéricos. O v80 tem, na ordem da foto, o azul-acinzentado do Lote 19
 (lojas Support e Nina), o vermelho-salmão da igreja IBCR (Lote 21), o bege
 acinzentado do Lote 23 e a menta do Lote 25.
+
+## 86. Mais 61 prédios do Polo e da QE 40; o pano servido; uma chave para o azul-acinzentado
+
+### Levantamento
+
+61 prédios novos: no Polo de Modas, das Ruas 1, 3, 4, 7, 10, 14, 16 e 22,
+e mais 1 da Rua 5; na QE 40, dos Conjuntos F, H, N e Q. Fotos: 31 de
+06/2024, 16 de 02/2023 e 14 de 05/2026. 50 têm loja no térreo e 3 não
+têm, por serem portaria residencial (CJ H Lote 20, CJ N Lotes 13 e 2). Em
+8 o térreo é dúbio: igrejas, um térreo em reforma, portões gradeados.
+
+Campos além da cor:
+
+- **faixa de laje** em 3 prédios: vermelho na Rua 22 Lote 8, preto (o
+  xadrez preto e branco das lajes) na Rua 3 Lote 10 e vermelho-tijolo na
+  Rua 16 Lote 11;
+- **pele de vidro azul** (janela em faixa e vidro azul) em 2: Rua 3 Lote 7
+  e Edifício Serra Negra (Rua 4 Lote 6).
+
+### O pano servido não é o pedido
+
+`map_action=pano&viewpoint=…` devolve o pano mais perto do ponto pedido,
+não um pano no ponto exato. A diferença foi de até 25 m. A posição do pano
+servido está na URL da página (`@lat,lon,…`). Em 7 vistas, a identificação
+tinha sido feita pela posição pedida, ou pela ordem dos prédios quando a
+faixa estimada não batia. Cada uma foi refeita com a posição servida
+(Rua 22, Rua 3, Rua 10, CJ F, Rua 1, Rua 21 e Rua 17). Nas 7, a faixa de
+fachada de cada prédio passou a bater com a foto, e as atribuições pela
+ordem continuaram certas. `fix_pano.py` trocou a posição gravada nas
+fontes pela do pano servido. Daqui em diante, a posição usada é sempre a
+da URL.
+
+Três panos caíram em fotos 360° de usuário, todas do interior de lojas (um
+armarinho, um showroom de móveis e uma loja), e foram descartados.
+
+### Chave 8η
+
+A pastilha azul-acinzentada (#9eabc6) da Rua 1 Lote 15 caía na pedra lisa
+cinza. A chave 8η, (155,170,198) → argila, guarda o matiz (a argila é
+(160,166,179)). Das 496 cores do registro e das observações, mudaram 2:
+essa e as faixas do **Edifício Belize** (QI 23, #8fa1b8), "caixas de
+escada cinza-azuladas" na fonte, que saem agora em argila.
+
+Registro: 509 entradas. A Rua 3 Lote 8 tem piscina no cadastro (objectid
+73506) e passou a contar entre as piscinas dos lotes do registro.
+
+## Validação do §86
+
+`cargo fmt --check`; `clippy -D warnings` nos dois modos; `cargo test`
+(213 e 206, mais 2 ignorados). Geração completa v81 (509 entradas).
+`buraco` 1.477, `agua_flutuando` 0, `piso_flutuando` 231.874 (v80:
+231.872), `tronco_em_piso` 85. Piscinas 71/71: a nova é a da Rua 3 Lote
+8. Quadras 44/45.

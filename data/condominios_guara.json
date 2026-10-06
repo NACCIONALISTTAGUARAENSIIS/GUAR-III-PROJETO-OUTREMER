@@ -7278,6 +7278,798 @@
         "cor": "#ecebe4",
         "terreo_lojas": false
       }
+    },
+    {
+      "nome": "Guará II Polo de Modas Rua 22 Lote 14 (QE 40)",
+      "endereco": "Polo de Modas Rua 22 Lote 14 (QE 40)",
+      "ciu": "00152I6C0097",
+      "fontes": [
+        "Google Street View (−15,85183, −47,97583, rumo 179, à esquerda), 05/2026: prédio creme de 5 pavimentos; térreo de portas de enrolar (lido em 05/10/2026; prédio identificado pela posição na tela, quem_na_foto.py, §86)"
+      ],
+      "torres": {
+        "min_pavimentos": 2,
+        "cor": "#e8dcc4",
+        "terreo_lojas": true
+      }
+    },
+    {
+      "nome": "Guará II Polo de Modas Rua 22 Lote 12 (QE 40)",
+      "endereco": "Polo de Modas Rua 22 Lote 12 (QE 40)",
+      "ciu": "00152I6C0334",
+      "fontes": [
+        "Google Street View (−15,85183, −47,97583, rumo 179, no centro), 05/2026: prédio branco de 5-6 pavimentos com janelas gradeadas; térreo de portaria e porta de enrolar (lido em 05/10/2026; prédio identificado pela posição na tela, quem_na_foto.py, §86)"
+      ],
+      "torres": {
+        "min_pavimentos": 2,
+        "cor": "#ecebe6",
+        "terreo_lojas": true
+      }
+    },
+    {
+      "nome": "Guará II Polo de Modas Rua 22 Lote 10 (QE 40)",
+      "endereco": "Polo de Modas Rua 22 Lote 10 (QE 40)",
+      "ciu": "00152I6C0310",
+      "fontes": [
+        "Google Street View (−15,85183, −47,97583, rumo 179, à direita do centro), 05/2026: prédio de 5-6 pavimentos revestido de pastilha azul-celeste; térreo de lojas (instalações elétricas) com portas gradeadas (lido em 05/10/2026; prédio identificado pela posição na tela, quem_na_foto.py, §86)"
+      ],
+      "torres": {
+        "min_pavimentos": 2,
+        "cor": "#5aa0de",
+        "terreo_lojas": true
+      }
+    },
+    {
+      "nome": "Guará II Polo de Modas Rua 22 Lote 8 (QE 40)",
+      "endereco": "Polo de Modas Rua 22 Lote 8 (QE 40)",
+      "ciu": "00152I6C0096",
+      "fontes": [
+        "Google Street View (−15,85183, −47,97583, rumo 179, à direita), 05/2026: prédio branco estreito de 6 pavimentos com frisos vermelhos nas lajes e nas quinas; térreo de loja com portas de enrolar (lido em 05/10/2026; prédio identificado pela posição na tela, quem_na_foto.py, §86)"
+      ],
+      "torres": {
+        "min_pavimentos": 2,
+        "cor": "#ecebe8",
+        "terreo_lojas": true,
+        "cor_lajes": "#c84040"
+      }
+    },
+    {
+      "nome": "Guará II Polo de Modas Rua 22 Lote 9 (QE 40)",
+      "endereco": "Polo de Modas Rua 22 Lote 9 (QE 40)",
+      "ciu": "00152I6C0391",
+      "fontes": [
+        "Google Street View (−15,85183, −47,97612, rumo 359, no centro), 05/2026: prédio rosa-salmão de 5 pavimentos (4 no cadastro) com janelas de vidro verde; térreo de loja de roupas com manequins e porta de enrolar (lido em 05/10/2026; prédio identificado pela posição na tela, quem_na_foto.py, §86)"
+      ],
+      "torres": {
+        "min_pavimentos": 2,
+        "cor": "#dc9c88",
+        "terreo_lojas": true
+      }
+    },
+    {
+      "nome": "Guará II Polo de Modas Rua 22 Lote 7 (QE 40)",
+      "endereco": "Polo de Modas Rua 22 Lote 7 (QE 40)",
+      "ciu": "00152I6C0374",
+      "fontes": [
+        "Google Street View (−15,85183, −47,97612, rumo 359, à esquerda), 05/2026: prédio bege de 7 pavimentos; térreo com portão gradeado escuro e placa de venda (lido em 05/10/2026; prédio identificado pela posição na tela, quem_na_foto.py, §86)"
+      ],
+      "torres": {
+        "min_pavimentos": 2,
+        "cor": "#e6dccc"
+      }
+    },
+    {
+      "nome": "Guará II Polo de Modas Rua 22 Lote 13 (QE 40)",
+      "endereco": "Polo de Modas Rua 22 Lote 13 (QE 40)",
+      "ciu": "00152I6C0384",
+      "fontes": [
+        "Google Street View (−15,85183, −47,97612, rumo 359, à direita), 05/2026: prédio de 3-4 pavimentos revestido de cerâmica em losangos cinza e branco; térreo de lojas com portas de enrolar (lido em 05/10/2026; prédio identificado pela posição na tela, quem_na_foto.py, §86)"
+      ],
+      "torres": {
+        "min_pavimentos": 2,
+        "cor": "#c8ccd0",
+        "terreo_lojas": true
+      }
+    },
+    {
+      "nome": "Guará II Polo de Modas Rua 14 Lote 10 (QE 40)",
+      "endereco": "Polo de Modas Rua 14 Lote 10 (QE 40)",
+      "ciu": "00152I5D0039",
+      "fontes": [
+        "Google Street View (−15,84896, −47,97942, rumo 221, à esquerda do centro), 05/2026: prédio creme de 5 pavimentos com friso ondulado sobre o 1º andar; térreo de loja (Art Nobre) atrás de grade e portas de enrolar (lido em 05/10/2026; prédio identificado pela posição na tela, quem_na_foto.py, §86)"
+      ],
+      "torres": {
+        "min_pavimentos": 2,
+        "cor": "#ece6d4",
+        "terreo_lojas": true
+      }
+    },
+    {
+      "nome": "Guará II Polo de Modas Rua 14 Lote 8 (QE 40)",
+      "endereco": "Polo de Modas Rua 14 Lote 8 (QE 40)",
+      "ciu": "00152I5D0037",
+      "fontes": [
+        "Google Street View (−15,84896, −47,97942, rumo 221, à direita do centro), 05/2026: prédio de 6 pavimentos revestido de pastilha branca com prumadas de pastilha cinza-escura; térreo de portas de enrolar (lido em 05/10/2026; prédio identificado pela posição na tela, quem_na_foto.py, §86)"
+      ],
+      "torres": {
+        "min_pavimentos": 2,
+        "cor": "#e8e8e6",
+        "terreo_lojas": true
+      }
+    },
+    {
+      "nome": "Guará II Polo de Modas Rua 14 Lote 12 (QE 40)",
+      "endereco": "Polo de Modas Rua 14 Lote 12 (QE 40)",
+      "ciu": "00152I5D0040",
+      "fontes": [
+        "Google Street View (−15,84896, −47,97942, rumo 221, à esquerda), 05/2026: prédio bege-rosado de 5 pavimentos com sacada; térreo de estacionamento (lido em 05/10/2026; prédio identificado pela posição na tela, quem_na_foto.py, §86)"
+      ],
+      "torres": {
+        "min_pavimentos": 2,
+        "cor": "#e8d8c4"
+      }
+    },
+    {
+      "nome": "Guará II Polo de Modas Rua 14 Lote 7 (QE 40)",
+      "endereco": "Polo de Modas Rua 14 Lote 7 (QE 40)",
+      "ciu": "00152I5B0424",
+      "fontes": [
+        "Google Street View (−15,84896, −47,97942, rumo 41, à esquerda do centro), 05/2026: prédio de 4-5 pavimentos revestido de pastilha verde-escura; térreo de camisaria (Camiseteria Expresso) e porta de enrolar (lido em 05/10/2026; prédio identificado pela posição na tela, quem_na_foto.py, §86)"
+      ],
+      "torres": {
+        "min_pavimentos": 2,
+        "cor": "#3c6a50",
+        "terreo_lojas": true
+      }
+    },
+    {
+      "nome": "Guará II Polo de Modas Rua 14 Lote 9 (QE 40)",
+      "endereco": "Polo de Modas Rua 14 Lote 9 (QE 40)",
+      "ciu": "00152I5B0339",
+      "fontes": [
+        "Google Street View (−15,84896, −47,97942, rumo 41, à direita do centro), 05/2026: prédio estreito de 4-5 pavimentos revestido de pastilha marrom-escura com uma prumada branca e painéis solares no topo; térreo de loja (Cirônia) com toldo (lido em 05/10/2026; prédio identificado pela posição na tela, quem_na_foto.py, §86)"
+      ],
+      "torres": {
+        "min_pavimentos": 2,
+        "cor": "#5c4038",
+        "terreo_lojas": true
+      }
+    },
+    {
+      "nome": "Guará II Polo de Modas Rua 14 Lote 11 (QE 40)",
+      "endereco": "Polo de Modas Rua 14 Lote 11 (QE 40)",
+      "ciu": "00152I5B0280",
+      "fontes": [
+        "Google Street View (−15,84896, −47,97942, rumo 41, à direita), 05/2026: prédio creme de 3-4 pavimentos com molduras vermelhas na fachada; térreo de lojas com vitrine (lido em 05/10/2026; prédio identificado pela posição na tela, quem_na_foto.py, §86)"
+      ],
+      "torres": {
+        "min_pavimentos": 2,
+        "cor": "#e8d8bc",
+        "terreo_lojas": true
+      }
+    },
+    {
+      "nome": "Guará II Polo de Modas Rua 14 Lote 5 (QE 40)",
+      "endereco": "Polo de Modas Rua 14 Lote 5 (QE 40)",
+      "ciu": "00152I5B0284",
+      "fontes": [
+        "Google Street View (−15,84896, −47,97942, rumo 41, à esquerda), 05/2026: prédio creme envelhecido de 5 pavimentos com sacada de grade; térreo de marcenaria e portas de enrolar (lido em 05/10/2026; prédio identificado pela posição na tela, quem_na_foto.py, §86)"
+      ],
+      "torres": {
+        "min_pavimentos": 2,
+        "cor": "#e2d6c0",
+        "terreo_lojas": true
+      }
+    },
+    {
+      "nome": "Guará II QE 40 CJ F Lote 8",
+      "endereco": "QE 40 CJ F Lote 8",
+      "ciu": "00152I2C0153",
+      "fontes": [
+        "Google Street View (−15,84322, −47,98460, rumo 243, à esquerda do centro), 06/2024: prédio de 5 pavimentos revestido de pastilha azul com quinas brancas; térreo de loja (Destaque) e portas de enrolar (lido em 05/10/2026; prédio identificado pela posição na tela, quem_na_foto.py, §86)"
+      ],
+      "torres": {
+        "min_pavimentos": 2,
+        "cor": "#2c4c98",
+        "terreo_lojas": true
+      }
+    },
+    {
+      "nome": "Guará II QE 40 CJ F Lote 6",
+      "endereco": "QE 40 CJ F Lote 6",
+      "ciu": "00152I2C0237",
+      "fontes": [
+        "Google Street View (−15,84322, −47,98460, rumo 243, à direita), 06/2024: prédio branco de 5-6 pavimentos com sacadas de vidro; térreo de oficina (JR Auto Center) e serralheria (lido em 05/10/2026; prédio identificado pela posição na tela, quem_na_foto.py, §86)"
+      ],
+      "torres": {
+        "min_pavimentos": 2,
+        "cor": "#ecebe6",
+        "terreo_lojas": true
+      }
+    },
+    {
+      "nome": "Guará II QE 40 CJ F Lote 9",
+      "endereco": "QE 40 CJ F Lote 9",
+      "ciu": "00152I2C0185",
+      "fontes": [
+        "Google Street View (−15,84322, −47,98460, rumo 243, à esquerda), 06/2024: prédio creme de 4 pavimentos com sacadas de grade; térreo de loja com letreiro amarelo (Brothericks) e portas de enrolar (lido em 05/10/2026; prédio identificado pela posição na tela, quem_na_foto.py, §86)"
+      ],
+      "torres": {
+        "min_pavimentos": 2,
+        "cor": "#e6dac6",
+        "terreo_lojas": true
+      }
+    },
+    {
+      "nome": "Guará II QE 40 CJ F Lote 19",
+      "endereco": "QE 40 CJ F Lote 19",
+      "ciu": "00152I2C0151",
+      "fontes": [
+        "Google Street View (−15,84350, −47,98512, rumo 63, à esquerda do centro), 02/2023: prédio creme de 4-5 pavimentos com sacadas de grade branca; térreo de oficina (Hidráulica e Freios) com letreiro azul (lido em 05/10/2026; prédio identificado pela posição na tela, quem_na_foto.py, §86)"
+      ],
+      "torres": {
+        "min_pavimentos": 2,
+        "cor": "#eadfc8",
+        "terreo_lojas": true
+      }
+    },
+    {
+      "nome": "Guará II QE 40 CJ F Lote 18",
+      "endereco": "QE 40 CJ F Lote 18",
+      "ciu": "00152I2C0154",
+      "fontes": [
+        "Google Street View (−15,84350, −47,98512, rumo 63, no centro), 02/2023: prédio de 4-5 pavimentos de tijolinho aparente com faixas de vidro escuro; térreo de oficina mecânica aberta (lido em 05/10/2026; prédio identificado pela posição na tela, quem_na_foto.py, §86)"
+      ],
+      "torres": {
+        "min_pavimentos": 2,
+        "cor": "#b07050",
+        "terreo_lojas": true
+      }
+    },
+    {
+      "nome": "Guará II QE 40 CJ F Lote 17",
+      "endereco": "QE 40 CJ F Lote 17",
+      "ciu": "00152I2C0198",
+      "fontes": [
+        "Google Street View (−15,84350, −47,98512, rumo 63, à direita), 02/2023: prédio creme envelhecido de 5 pavimentos com sacadas de grade; térreo de oficina (Denizar Centro Automotivo) com letreiro vermelho (lido em 05/10/2026; prédio identificado pela posição na tela, quem_na_foto.py, §86)"
+      ],
+      "torres": {
+        "min_pavimentos": 2,
+        "cor": "#e4d8c2",
+        "terreo_lojas": true
+      }
+    },
+    {
+      "nome": "Guará II Polo de Modas Rua 1 Lote 15 (QE 40)",
+      "endereco": "Polo de Modas Rua 1 Lote 15 (QE 40)",
+      "ciu": "00152I5B0193",
+      "fontes": [
+        "Google Street View (−15,84606, −47,98168, rumo 157, à esquerda do centro), 02/2023: prédio de 6 pavimentos revestido de pastilha azul-acinzentada; térreo de loja sob toldo azul (lido em 05/10/2026; prédio identificado pela posição na tela, quem_na_foto.py, §86)"
+      ],
+      "torres": {
+        "min_pavimentos": 2,
+        "cor": "#9eabc6",
+        "terreo_lojas": true
+      }
+    },
+    {
+      "nome": "Guará II Polo de Modas Rua 1 Lote 17 (QE 40)",
+      "endereco": "Polo de Modas Rua 1 Lote 17 (QE 40)",
+      "ciu": "00152I5B0328",
+      "fontes": [
+        "Google Street View (−15,84606, −47,98168, rumo 157, no centro), 02/2023: prédio estreito de 6 pavimentos revestido de pastilha cinza-clara; térreo de loja com toldo e portas gradeadas (lido em 05/10/2026; prédio identificado pela posição na tela, quem_na_foto.py, §86)"
+      ],
+      "torres": {
+        "min_pavimentos": 2,
+        "cor": "#cacaca",
+        "terreo_lojas": true
+      }
+    },
+    {
+      "nome": "Guará II Polo de Modas Rua 1 Lote 13 (QE 40)",
+      "endereco": "Polo de Modas Rua 1 Lote 13 (QE 40)",
+      "ciu": "00152I5B0194",
+      "fontes": [
+        "Google Street View (−15,84606, −47,98168, rumo 157, à esquerda), 02/2023: prédio creme-amarelado de 4 pavimentos com quinas de pastilha azul; térreo de loja (Maximum) com letreiro (lido em 05/10/2026; prédio identificado pela posição na tela, quem_na_foto.py, §86)"
+      ],
+      "torres": {
+        "min_pavimentos": 2,
+        "cor": "#e2d4a2",
+        "terreo_lojas": true
+      }
+    },
+    {
+      "nome": "Guará II Polo de Modas Rua 1 Lote 5 (QE 40)",
+      "endereco": "Polo de Modas Rua 1 Lote 5 (QE 40)",
+      "ciu": "00152I5B0198",
+      "fontes": [
+        "Google Street View (−15,84591, −47,98132, rumo 157, à esquerda do centro), 02/2023: prédio branco-creme de 4 pavimentos com sacadas arredondadas; térreo de loja de ar-condicionado (Nobre Ar) com vitrine (lido em 05/10/2026; prédio identificado pela posição na tela, quem_na_foto.py, §86)"
+      ],
+      "torres": {
+        "min_pavimentos": 2,
+        "cor": "#ece6d8",
+        "terreo_lojas": true
+      }
+    },
+    {
+      "nome": "Guará II Polo de Modas Rua 1 Lote 7 (QE 40)",
+      "endereco": "Polo de Modas Rua 1 Lote 7 (QE 40)",
+      "ciu": "00152I5B0197",
+      "fontes": [
+        "Google Street View (−15,84591, −47,98132, rumo 157, no centro), 02/2023: prédio bege de 3 pavimentos; térreo de igreja (Igreja Batista Chama do Avivamento) atrás de grade (lido em 05/10/2026; prédio identificado pela posição na tela, quem_na_foto.py, §86)"
+      ],
+      "torres": {
+        "min_pavimentos": 2,
+        "cor": "#dccaa8"
+      }
+    },
+    {
+      "nome": "Guará II Polo de Modas Rua 1 Lote 9 (QE 40)",
+      "endereco": "Polo de Modas Rua 1 Lote 9 (QE 40)",
+      "ciu": "00152I5B0196",
+      "fontes": [
+        "Google Street View (−15,84591, −47,98132, rumo 157, à direita do centro), 02/2023: prédio branco de 5 pavimentos com sacadas de vidro; térreo de portas de enrolar (lido em 05/10/2026; prédio identificado pela posição na tela, quem_na_foto.py, §86)"
+      ],
+      "torres": {
+        "min_pavimentos": 2,
+        "cor": "#eceae6",
+        "terreo_lojas": true
+      }
+    },
+    {
+      "nome": "Guará II Polo de Modas Rua 1 Lote 11 (QE 40)",
+      "endereco": "Polo de Modas Rua 1 Lote 11 (QE 40)",
+      "ciu": "00152I5B0195",
+      "fontes": [
+        "Google Street View (−15,84591, −47,98132, rumo 157, à direita), 02/2023: prédio branco de 5-6 pavimentos com molduras de pastilha azul; térreo de portas de enrolar (lido em 05/10/2026; prédio identificado pela posição na tela, quem_na_foto.py, §86)"
+      ],
+      "torres": {
+        "min_pavimentos": 2,
+        "cor": "#eceef0",
+        "terreo_lojas": true
+      }
+    },
+    {
+      "nome": "Guará II Polo de Modas Rua 1 Lote 3 (QE 40)",
+      "endereco": "Polo de Modas Rua 1 Lote 3 (QE 40)",
+      "ciu": "00152I5B0428",
+      "fontes": [
+        "Google Street View (−15,84591, −47,98132, rumo 157, à esquerda), 02/2023: prédio cinza de 4 pavimentos; térreo de portas de enrolar (lido em 05/10/2026; prédio identificado pela posição na tela, quem_na_foto.py, §86)"
+      ],
+      "torres": {
+        "min_pavimentos": 2,
+        "cor": "#b8b8b4",
+        "terreo_lojas": true
+      }
+    },
+    {
+      "nome": "Guará II Polo de Modas Rua 3 Lote 12 (QE 40)",
+      "endereco": "Polo de Modas Rua 3 Lote 12 (QE 40)",
+      "ciu": "00152I5B0184",
+      "fontes": [
+        "Google Street View (−15,84679, −47,98052, rumo 308, à esquerda do centro), 06/2024: prédio creme de 5 pavimentos com janelas em arco e sacadas de grade; térreo de igreja (Pentecostal Poço de Jacó) atrás de grade (lido em 05/10/2026; prédio identificado pela posição na tela, quem_na_foto.py, §86)"
+      ],
+      "torres": {
+        "min_pavimentos": 2,
+        "cor": "#e8dcc4"
+      }
+    },
+    {
+      "nome": "Guará II Polo de Modas Rua 3 Lote 10 (QE 40)",
+      "endereco": "Polo de Modas Rua 3 Lote 10 (QE 40)",
+      "ciu": "00152I5B0185",
+      "fontes": [
+        "Google Street View (−15,84679, −47,98052, rumo 308, no centro), 06/2024: prédio branco de 5 pavimentos com faixas de cerâmica xadrez preta e branca nas lajes; térreo de portas de enrolar (lido em 05/10/2026; prédio identificado pela posição na tela, quem_na_foto.py, §86)"
+      ],
+      "torres": {
+        "min_pavimentos": 2,
+        "cor": "#e8e8e8",
+        "terreo_lojas": true,
+        "cor_lajes": "#404040"
+      }
+    },
+    {
+      "nome": "Guará II Polo de Modas Rua 3 Lote 8 (QE 40)",
+      "endereco": "Polo de Modas Rua 3 Lote 8 (QE 40)",
+      "ciu": "00152I5B0186",
+      "fontes": [
+        "Google Street View (−15,84679, −47,98052, rumo 308, à direita do centro), 06/2024: prédio azul-violeta de 5-6 pavimentos com janelas gradeadas brancas; térreo de portões gradeados (lido em 05/10/2026; prédio identificado pela posição na tela, quem_na_foto.py, §86)"
+      ],
+      "torres": {
+        "min_pavimentos": 2,
+        "cor": "#5268b6"
+      }
+    },
+    {
+      "nome": "Guará II Polo de Modas Rua 3 Lote 6 (QE 40)",
+      "endereco": "Polo de Modas Rua 3 Lote 6 (QE 40)",
+      "ciu": "00152I5B0187",
+      "fontes": [
+        "Google Street View (−15,84679, −47,98052, rumo 308, à direita), 06/2024: prédio verde-limão de 3-4 pavimentos; térreo de pizzaria (Pizza Urbana) (lido em 05/10/2026; prédio identificado pela posição na tela, quem_na_foto.py, §86)"
+      ],
+      "torres": {
+        "min_pavimentos": 2,
+        "cor": "#a0c070",
+        "terreo_lojas": true
+      }
+    },
+    {
+      "nome": "Guará II Polo de Modas Rua 3 Lote 3 (QE 40)",
+      "endereco": "Polo de Modas Rua 3 Lote 3 (QE 40)",
+      "ciu": "00152I5B0293",
+      "fontes": [
+        "Google Street View (−15,84628, −47,98009, rumo 129, no centro), 06/2024: prédio branco de 5 pavimentos com molduras de pastilha azul; térreo de loja (lido em 05/10/2026; prédio identificado pela posição na tela, quem_na_foto.py, §86)"
+      ],
+      "torres": {
+        "min_pavimentos": 2,
+        "cor": "#eceef0",
+        "terreo_lojas": true
+      }
+    },
+    {
+      "nome": "Guará II Polo de Modas Rua 3 Lote 5 (QE 40)",
+      "endereco": "Polo de Modas Rua 3 Lote 5 (QE 40)",
+      "ciu": "00152I5B0342",
+      "fontes": [
+        "Google Street View (−15,84628, −47,98009, rumo 129, à direita do centro), 06/2024: prédio rosa-salmão de 5 pavimentos; térreo de lojas (lido em 05/10/2026; prédio identificado pela posição na tela, quem_na_foto.py, §86)"
+      ],
+      "torres": {
+        "min_pavimentos": 2,
+        "cor": "#e08c88",
+        "terreo_lojas": true
+      }
+    },
+    {
+      "nome": "Guará II Polo de Modas Rua 3 Lote 7 (QE 40)",
+      "endereco": "Polo de Modas Rua 3 Lote 7 (QE 40)",
+      "ciu": "00152I5B0295",
+      "fontes": [
+        "Google Street View (−15,84628, −47,98009, rumo 129, à direita), 06/2024: prédio de 5 pavimentos com fachada de pele de vidro azul-acinzentado; térreo de loja (Kanal) com letreiro (lido em 05/10/2026; prédio identificado pela posição na tela, quem_na_foto.py, §86)"
+      ],
+      "torres": {
+        "min_pavimentos": 2,
+        "cor": "#7088b8",
+        "terreo_lojas": true,
+        "janelas": "faixa",
+        "vidro": "azul"
+      }
+    },
+    {
+      "nome": "Guará II Polo de Modas Rua 10 Lote 7 (QE 40)",
+      "endereco": "Polo de Modas Rua 10 Lote 7 (QE 40)",
+      "ciu": "00152I5B0348",
+      "fontes": [
+        "Google Street View (−15,84708, −47,97978, rumo 41, à esquerda do centro), 06/2024: prédio branco de 4 pavimentos com platibanda azul; térreo de doceria (Doce Vício) e entrada gradeada (lido em 05/10/2026; prédio identificado pela posição na tela, quem_na_foto.py, §86)"
+      ],
+      "torres": {
+        "min_pavimentos": 2,
+        "cor": "#e8eaec",
+        "terreo_lojas": true
+      }
+    },
+    {
+      "nome": "Guará II Polo de Modas Rua 10 Lote 9 (QE 40)",
+      "endereco": "Polo de Modas Rua 10 Lote 9 (QE 40)",
+      "ciu": "00152I5B0301",
+      "fontes": [
+        "Google Street View (−15,84708, −47,97978, rumo 41, no centro), 06/2024: prédio de 6 pavimentos com sacadas em balanço revestidas de verde-oliva; térreo de igreja (Igreja Evangélica Pentecostal Missionária) e portas de enrolar (lido em 05/10/2026; prédio identificado pela posição na tela, quem_na_foto.py, §86)"
+      ],
+      "torres": {
+        "min_pavimentos": 2,
+        "cor": "#94a85c"
+      }
+    },
+    {
+      "nome": "Guará II Polo de Modas Rua 5 Lote 14 (QE 40)",
+      "endereco": "Polo de Modas Rua 5 Lote 14 (QE 40)",
+      "ciu": "00152I5B0296",
+      "fontes": [
+        "Google Street View (−15,84708, −47,97978, rumo 41, à direita), 06/2024: prédio branco de 5 pavimentos com faixas de vidro azul; térreo de pizzaria (Bella Monte) com fachada marrom (lido em 05/10/2026; prédio identificado pela posição na tela, quem_na_foto.py, §86)"
+      ],
+      "torres": {
+        "min_pavimentos": 2,
+        "cor": "#eceef0",
+        "terreo_lojas": true
+      }
+    },
+    {
+      "nome": "Guará II Polo de Modas Rua 10 Lote 1 (QE 40)",
+      "endereco": "Polo de Modas Rua 10 Lote 1 (QE 40)",
+      "ciu": "00152I5B0307",
+      "fontes": [
+        "Google Street View (−15,84690, −47,98000, rumo 41, no centro), 06/2024: prédio de 4 pavimentos revestido de pastilha branca com faixas de vidro escuro; térreo de portas de enrolar e placa de venda (lido em 05/10/2026; prédio identificado pela posição na tela, quem_na_foto.py, §86)"
+      ],
+      "torres": {
+        "min_pavimentos": 2,
+        "cor": "#ecebe8",
+        "terreo_lojas": true
+      }
+    },
+    {
+      "nome": "Guará II Polo de Modas Rua 10 Lote 3 (QE 40)",
+      "endereco": "Polo de Modas Rua 10 Lote 3 (QE 40)",
+      "ciu": "00152I5B0306",
+      "fontes": [
+        "Google Street View (−15,84690, −47,98000, rumo 41, à direita do centro), 06/2024: prédio de 4-5 pavimentos revestido de pastilha branca; térreo de portas de enrolar com portas verdes (lido em 05/10/2026; prédio identificado pela posição na tela, quem_na_foto.py, §86)"
+      ],
+      "torres": {
+        "min_pavimentos": 2,
+        "cor": "#e6e6e4",
+        "terreo_lojas": true
+      }
+    },
+    {
+      "nome": "Guará II Polo de Modas Rua 4 Lote 10 (QE 40)",
+      "endereco": "Polo de Modas Rua 4 Lote 10 (QE 40)",
+      "ciu": "00152I5B0300",
+      "fontes": [
+        "Google Street View (−15,84651, −47,97943, rumo 208, à esquerda do centro), 06/2024: prédio creme de 4-5 pavimentos com sacadas de grade; térreo de drogaria (Drogaeuro) com letreiro azul e vermelho (lido em 05/10/2026; prédio identificado pela posição na tela, quem_na_foto.py, §86)"
+      ],
+      "torres": {
+        "min_pavimentos": 2,
+        "cor": "#e8d2a8",
+        "terreo_lojas": true
+      }
+    },
+    {
+      "nome": "Guará II Polo de Modas Rua 4 Lote 8 (QE 40)",
+      "endereco": "Polo de Modas Rua 4 Lote 8 (QE 40)",
+      "ciu": "00152I5B0299",
+      "fontes": [
+        "Google Street View (−15,84651, −47,97943, rumo 208, no centro), 06/2024: prédio de 4-5 pavimentos revestido de pastilha azul; térreo aberto em reforma, com entulho na calçada (lido em 05/10/2026; prédio identificado pela posição na tela, quem_na_foto.py, §86)"
+      ],
+      "torres": {
+        "min_pavimentos": 2,
+        "cor": "#2c48b0"
+      }
+    },
+    {
+      "nome": "Guará II Polo de Modas Rua 4 Lote 6 (QE 40) — Edifício Serra Negra",
+      "endereco": "Polo de Modas Rua 4 Lote 6 (QE 40)",
+      "ciu": "00152I5B0340",
+      "fontes": [
+        "Google Street View (−15,84651, −47,97943, rumo 208, à direita do centro), 06/2024: prédio de 6+ pavimentos com fachada de pele de vidro azul; térreo de loja de decorações (Serra Negra) (lido em 05/10/2026; prédio identificado pela posição na tela, quem_na_foto.py, §86)"
+      ],
+      "torres": {
+        "min_pavimentos": 2,
+        "cor": "#4870c0",
+        "terreo_lojas": true,
+        "janelas": "faixa",
+        "vidro": "azul"
+      }
+    },
+    {
+      "nome": "Guará II Polo de Modas Rua 4 Lote 4 (QE 40)",
+      "endereco": "Polo de Modas Rua 4 Lote 4 (QE 40)",
+      "ciu": "00152I5B0009",
+      "fontes": [
+        "Google Street View (−15,84651, −47,97943, rumo 208, à direita), 06/2024: prédio vermelho-salmão de 5 pavimentos; térreo de lojas com placa de aluguel (lido em 05/10/2026; prédio identificado pela posição na tela, quem_na_foto.py, §86)"
+      ],
+      "torres": {
+        "min_pavimentos": 2,
+        "cor": "#e07870",
+        "terreo_lojas": true
+      }
+    },
+    {
+      "nome": "Guará II Polo de Modas Rua 16 Lote 9 (QE 40)",
+      "endereco": "Polo de Modas Rua 16 Lote 9 (QE 40)",
+      "ciu": "00152I6C0215",
+      "fontes": [
+        "Google Street View (−15,84948, −47,97805, rumo 16, à esquerda do centro), 06/2024: prédio de 5 pavimentos com os andares de cima vermelho-salmão; térreo de loja (Dallas) com letreiro verde-água e vermelho (lido em 05/10/2026; prédio identificado pela posição na tela, quem_na_foto.py, §86)"
+      ],
+      "torres": {
+        "min_pavimentos": 2,
+        "cor": "#d47a70",
+        "terreo_lojas": true
+      }
+    },
+    {
+      "nome": "Guará II Polo de Modas Rua 16 Lote 11 (QE 40)",
+      "endereco": "Polo de Modas Rua 16 Lote 11 (QE 40)",
+      "ciu": "00152I6C0253",
+      "fontes": [
+        "Google Street View (−15,84948, −47,97805, rumo 16, no centro), 06/2024: prédio de 5-6 pavimentos de pastilha branca com faixas de blocos vermelho-tijolo em degraus; térreo de confecção (May Comércio e Confecções) e escritório (Pró-DF) (lido em 05/10/2026; prédio identificado pela posição na tela, quem_na_foto.py, §86)"
+      ],
+      "torres": {
+        "min_pavimentos": 2,
+        "cor": "#ece8e4",
+        "terreo_lojas": true,
+        "cor_lajes": "#a84838"
+      }
+    },
+    {
+      "nome": "Guará II Polo de Modas Rua 16 Lote 13 (QE 40)",
+      "endereco": "Polo de Modas Rua 16 Lote 13 (QE 40)",
+      "ciu": "00152I6C0335",
+      "fontes": [
+        "Google Street View (−15,84948, −47,97805, rumo 16, à direita do centro), 06/2024: prédio branco de 6 pavimentos com sacadas de vidro; térreo de loja de uniformes (Novo Uniformes) atrás de grades (lido em 05/10/2026; prédio identificado pela posição na tela, quem_na_foto.py, §86)"
+      ],
+      "torres": {
+        "min_pavimentos": 2,
+        "cor": "#e6e6e4",
+        "terreo_lojas": true
+      }
+    },
+    {
+      "nome": "Guará II Polo de Modas Rua 16 Lote 15 (QE 40)",
+      "endereco": "Polo de Modas Rua 16 Lote 15 (QE 40)",
+      "ciu": "00152I6C0254",
+      "fontes": [
+        "Google Street View (−15,84948, −47,97805, rumo 16, à direita), 06/2024: prédio bege de 4-5 pavimentos; térreo de confecção (UK) com portas de enrolar (lido em 05/10/2026; prédio identificado pela posição na tela, quem_na_foto.py, §86)"
+      ],
+      "torres": {
+        "min_pavimentos": 2,
+        "cor": "#e4d6be",
+        "terreo_lojas": true
+      }
+    },
+    {
+      "nome": "Guará II Polo de Modas Rua 7 Lote 3 (QE 40)",
+      "endereco": "Polo de Modas Rua 7 Lote 3 (QE 40)",
+      "ciu": "00152I5B0289",
+      "fontes": [
+        "Google Street View (−15,84828, −47,97970, rumo 153, à direita do centro, atrás do prédio baixo de esquina), 06/2024: prédio branco-acinzentado envelhecido de 5-6 pavimentos com sacadas corridas; térreo de loja (lido em 05/10/2026; prédio identificado pela posição na tela, quem_na_foto.py, §86)"
+      ],
+      "torres": {
+        "min_pavimentos": 2,
+        "cor": "#e2e2de",
+        "terreo_lojas": true
+      }
+    },
+    {
+      "nome": "Guará II Polo de Modas Rua 7 Lote 5 (QE 40)",
+      "endereco": "Polo de Modas Rua 7 Lote 5 (QE 40)",
+      "ciu": "00152I5B0288",
+      "fontes": [
+        "Google Street View (−15,84828, −47,97970, rumo 153, à direita, mais ao fundo), 06/2024: prédio bege de 5 pavimentos com sacadas (lido em 05/10/2026; prédio identificado pela posição na tela, quem_na_foto.py, §86)"
+      ],
+      "torres": {
+        "min_pavimentos": 2,
+        "cor": "#e0d4bc"
+      }
+    },
+    {
+      "nome": "Guará II QE 40 CJ Q Lote 18",
+      "endereco": "QE 40 CJ Q Lote 18",
+      "ciu": "00152I5B0215",
+      "fontes": [
+        "Google Street View (−15,84548, −47,98241, rumo 37, à esquerda do centro), 06/2024: prédio verde-claro de 4 pavimentos com sacadas em zigue-zague; térreo de portas de enrolar azuis (lido em 05/10/2026; prédio identificado pela posição na tela, quem_na_foto.py, §86)"
+      ],
+      "torres": {
+        "min_pavimentos": 2,
+        "cor": "#c8dcc4",
+        "terreo_lojas": true
+      }
+    },
+    {
+      "nome": "Guará II QE 40 CJ N Lote 13",
+      "endereco": "QE 40 CJ N Lote 13",
+      "ciu": "00152I5A0011",
+      "fontes": [
+        "Google Street View (−15,84541, −47,98486, rumo 182, no centro), 02/2023: prédio bege de 4-5 pavimentos com faixa de vidro azul e sacada corrida de grade branca; térreo de portaria residencial com portas e janelas gradeadas (lido em 05/10/2026; prédio identificado pela posição na tela, quem_na_foto.py, §86)"
+      ],
+      "torres": {
+        "min_pavimentos": 2,
+        "cor": "#ddd4c0",
+        "terreo_lojas": false
+      }
+    },
+    {
+      "nome": "Guará II QE 40 CJ N Lote 12",
+      "endereco": "QE 40 CJ N Lote 12",
+      "ciu": "00152I5A0057",
+      "fontes": [
+        "Google Street View (−15,84541, −47,98486, rumo 182, à direita), 02/2023: prédio cinza-bege de 5 pavimentos com faixas de vidro azul; térreo de serralheria (Serralheria Goiás) com toldo verde (lido em 05/10/2026; prédio identificado pela posição na tela, quem_na_foto.py, §86)"
+      ],
+      "torres": {
+        "min_pavimentos": 2,
+        "cor": "#cfcabe",
+        "terreo_lojas": true
+      }
+    },
+    {
+      "nome": "Guará II QE 40 CJ N Lote 3",
+      "endereco": "QE 40 CJ N Lote 3",
+      "ciu": "00152I5A0059",
+      "fontes": [
+        "Google Street View (−15,84594, −47,98473, rumo 1, no centro), 02/2023: prédio ocre envelhecido de 5 pavimentos com sacadas corridas de grade; térreo de portas de enrolar (lido em 05/10/2026; prédio identificado pela posição na tela, quem_na_foto.py, §86)"
+      ],
+      "torres": {
+        "min_pavimentos": 2,
+        "cor": "#d8c49c",
+        "terreo_lojas": true
+      }
+    },
+    {
+      "nome": "Guará II QE 40 CJ N Lote 2",
+      "endereco": "QE 40 CJ N Lote 2",
+      "ciu": "00152I5A0060",
+      "fontes": [
+        "Google Street View (−15,84594, −47,98473, rumo 1, à direita do centro), 02/2023: prédio azul-claro de 3 pavimentos com varanda de vidro no topo; térreo com portão residencial (lido em 05/10/2026; prédio identificado pela posição na tela, quem_na_foto.py, §86)"
+      ],
+      "torres": {
+        "min_pavimentos": 2,
+        "cor": "#b8c8dc",
+        "terreo_lojas": false
+      }
+    },
+    {
+      "nome": "Guará II QE 40 CJ N Lote 4",
+      "endereco": "QE 40 CJ N Lote 4",
+      "ciu": "00152I5A0058",
+      "fontes": [
+        "Google Street View (−15,84594, −47,98473, rumo 1, à esquerda), 02/2023: prédio cinza de 5 pavimentos com faixas de vidro; térreo de oficina mecânica (Auto Mecânica) (lido em 05/10/2026; prédio identificado pela posição na tela, quem_na_foto.py, §86)"
+      ],
+      "torres": {
+        "min_pavimentos": 2,
+        "cor": "#c8c4bc",
+        "terreo_lojas": true
+      }
+    },
+    {
+      "nome": "Guará II QE 40 CJ H Lote 20",
+      "endereco": "QE 40 CJ H Lote 20",
+      "ciu": "00152I2D0532",
+      "fontes": [
+        "Google Street View (−15,84336, −47,98320, rumo 63, no centro), 06/2024: prédio creme de 4-5 pavimentos com sacadas de grade branca e rodapé de cerâmica; térreo cego com porta de entrada residencial (lido em 05/10/2026; prédio identificado pela posição na tela, quem_na_foto.py, §86)"
+      ],
+      "torres": {
+        "min_pavimentos": 2,
+        "cor": "#e8dcc4",
+        "terreo_lojas": false
+      }
+    },
+    {
+      "nome": "Guará II QE 40 CJ H Lote 19",
+      "endereco": "QE 40 CJ H Lote 19",
+      "ciu": "00152I2D0562",
+      "fontes": [
+        "Google Street View (−15,84336, −47,98320, rumo 63, à direita do centro), 06/2024: prédio de pastilha branca de 4 pavimentos com sacadas curvas de grade escura; térreo de lojas com portas de enrolar (lido em 05/10/2026; prédio identificado pela posição na tela, quem_na_foto.py, §86)"
+      ],
+      "torres": {
+        "min_pavimentos": 2,
+        "cor": "#e8e8e6",
+        "terreo_lojas": true
+      }
+    },
+    {
+      "nome": "Guará II QE 40 CJ H Lote 18",
+      "endereco": "QE 40 CJ H Lote 18",
+      "ciu": "00152I2D0561",
+      "fontes": [
+        "Google Street View (−15,84336, −47,98320, rumo 63, à direita), 06/2024: prédio bege de 3 pavimentos com terraço; térreo de lanchonete (lido em 05/10/2026; prédio identificado pela posição na tela, quem_na_foto.py, §86)"
+      ],
+      "torres": {
+        "min_pavimentos": 2,
+        "cor": "#e0d6c4",
+        "terreo_lojas": true
+      }
+    },
+    {
+      "nome": "Guará II QE 40 CJ H Lote 13",
+      "endereco": "QE 40 CJ H Lote 13",
+      "ciu": "00152I5B0278",
+      "fontes": [
+        "Google Street View (−15,84394, −47,98290, rumo 62, à esquerda do centro), 06/2024: prédio bege-acinzentado envelhecido de 4 pavimentos com janelas em arco; térreo de lojas com vitrines (lido em 05/10/2026; prédio identificado pela posição na tela, quem_na_foto.py, §86)"
+      ],
+      "torres": {
+        "min_pavimentos": 2,
+        "cor": "#d8d0c0",
+        "terreo_lojas": true
+      }
+    },
+    {
+      "nome": "Guará II QE 40 CJ H Lote 12",
+      "endereco": "QE 40 CJ H Lote 12",
+      "ciu": "00152I5B0277",
+      "fontes": [
+        "Google Street View (−15,84394, −47,98290, rumo 62, à direita do centro), 06/2024: prédio cinza de 5 pavimentos com faixas de pintura cinza-azulada; térreo de lojas (dama, barbearia) (lido em 05/10/2026; prédio identificado pela posição na tela, quem_na_foto.py, §86)"
+      ],
+      "torres": {
+        "min_pavimentos": 2,
+        "cor": "#9ca2aa",
+        "terreo_lojas": true
+      }
     }
   ]
 }

@@ -1310,6 +1310,10 @@ static DEFINED_COLORS: &[ColorBlockMapping] = &[
     // Geysa Carneiro, Street View 05/2026): sem esta entrada, caía no arenito
     // liso; o tijolo de pedra do fim é o verde-amarelado pálido.
     ((200, 220, 162), &[END_STONE_BRICKS]),
+    // 8η. Pastilha azul-acinzentada (Polo de Modas Rua 1 Lote 15, Street
+    // View 02/2023): sem esta entrada, caía na pedra lisa cinza; a argila tem
+    // quase a mesma cor (160,166,179).
+    ((155, 170, 198), &[CLAY]),
     // 9. Casas Pastel Amarelo Clássico. Idem às entradas 4 e 5: a terracota
     // amarela (186,133,35) é ocre-escura; o tijolo de pedra do fim
     // (218,224,162) é o amarelo-pastel (QI 11 Bloco E).

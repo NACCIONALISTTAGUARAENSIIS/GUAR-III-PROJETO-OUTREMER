@@ -1,5 +1,18 @@
 ATENÇÃO: aqui serão dispostos todos os changelogs, tudo o que foi mudado, por que, razão etc de forma extremamente documentada
 
+## 2026-10-06 — Mais 61 prédios do Polo e da QE 40; o pano servido; azul-acinzentado
+
+Detalhes em `docs/QUALIDADE_GERACAO.md` (§86).
+
+1. **Registro** (509 entradas): 61 prédios das Ruas 1, 3, 4, 7, 10, 14,
+   16 e 22 do Polo e dos Conjuntos F, H, N e Q da QE 40, com faixas de
+   laje e peles de vidro onde observadas.
+2. **Método**: o Street View serve o pano mais perto do ponto pedido (até
+   25 m de diferença). A identificação passou a usar a posição da URL. As
+   7 vistas afetadas foram refeitas e continuaram certas.
+3. **Cor**: azul-acinzentado → argila (chave 8η). Mudaram 2 cores, entre
+   elas as caixas de escada do Edifício Belize (QI 23).
+
 ## 2026-10-06 — Polo de Modas: mais 59 prédios; quatro chaves de cor; obras em tijolo
 
 Detalhes em `docs/QUALIDADE_GERACAO.md` (§85).
