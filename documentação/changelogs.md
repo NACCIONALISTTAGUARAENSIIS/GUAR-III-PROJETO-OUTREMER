@@ -1,5 +1,18 @@
 ATENÇÃO: aqui serão dispostos todos os changelogs, tudo o que foi mudado, por que, razão etc de forma extremamente documentada
 
+## 2026-10-06 — Polo de Modas: mais 59 prédios; quatro chaves de cor; obras em tijolo
+
+Detalhes em `docs/QUALIDADE_GERACAO.md` (§85).
+
+1. **Registro** (448 entradas): mais 59 prédios das Ruas 20, 18, 21, 5, 17
+   e 11 do Polo de Modas (Street View 05/2026), com cor e térreo. 8 têm
+   faixa de laje, 2 obras de tijolo aparente estão marcadas como
+   inacabadas, e a pele de vidro da Rua 20 Lote 27 tem janela em faixa azul.
+2. **Cores** (`block_definitions.rs`): verde-petróleo → concreto ciano;
+   azul-claro → argila; verde-menta → cobre oxidado; verde-limão claro →
+   tijolo de pedra do fim. Das 457 cores, mudaram 8, todas para o matiz
+   descrito na fonte (entre elas o Saint Etienne, "verde-água").
+
 ## 2026-10-06 — Paredes-meias: empena cega onde o prédio encosta no do lote vizinho
 
 Detalhes em `docs/QUALIDADE_GERACAO.md` (§84).

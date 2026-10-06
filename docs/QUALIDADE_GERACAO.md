@@ -4672,3 +4672,102 @@ blocos por aresta nos casos olhados. Vem de dois lugares:
 Na vista da Rua 24, a lateral do Lote 61, acima do vizinho de 2
 pavimentos, tinha janelas até o topo no v78. No v79 é empena cega, como
 nos prédios do Polo nas fotos.
+
+## 85. Polo de Modas: mais 59 prédios; quatro chaves de cor; obras em tijolo
+
+### Levantamento
+
+Com o Chrome de volta, os panos de cada rua foram planejados por
+`plano_panos.py`. Para cada prédio de uso misto de 4 ou mais pavimentos
+ainda fora do registro, ele pega o vértice da fachada mais perto de um
+eixo de `arruamento` e o rumo de lá até o prédio. Depois agrupa os pontos a
+até 12 m com rumos parecidos. Foram 16 panos e 22 vistas, quase todas de
+05/2026: 47 prédios em fotos de 05/2026, 9 de 06/2024 e 3 de 06/2026.
+
+| rua | prédios |
+|---|---|
+| 20 | 19 |
+| 18 | 14 |
+| 21 | 9 |
+| 5 | 8 |
+| 17 | 5 |
+| 11 | 4 |
+
+46 têm loja no térreo. 6 não têm: o portão de garagem da Rua 5 Lote 22, a
+portaria da Rua 5 Lotes 12 e 18 e da Rua 17 Lote 2, e as duas obras. Em 7
+o térreo é dúbio (igrejas, portões gradeados, estacionamento) e fica com a
+regra do bairro.
+
+Três identificações tiveram confirmação além da posição na tela:
+
+- **Rua 21 Lote 6.** O letreiro do restaurante diz "Rua 21 lote 6". A faixa
+  estimada do prédio saía ~110 px à esquerda, porque a posição do pano
+  pedido não é a do pano servido. A ordem dos prédios na foto resolve.
+- **Rua 21 Lote 38**, já no registro (§81, "branco com floreiras
+  vermelhas"). Aparece no lugar previsto, ao lado do Lote 34.
+- **Rua 24 Lote 65**, já no registro (§82, bege, loja ALFA). Pela Rua 17,
+  vê-se um prédio de faixas de pastilha verde. A ortofoto mostra que é o
+  mesmo lote: o Lote 65 é ponta de fileira, com a frente curta para a Rua
+  24 e o lado comprido para o estacionamento da Rua 17. As duas fachadas
+  são reais e o registro guarda uma cor só (a da frente).
+
+Dois panos caíram em fotos 360° enviadas por usuário e foram descartados.
+Uma delas era o interior de um salão de beleza, a outra uma loja.
+
+### Campos além da cor
+
+`extra.py` acrescenta campos de `torres` às observações. `obs2reg.py` os
+leva ao registro.
+
+- **`cor_lajes`** em 8 prédios com faixas horizontais de outra cor: brancas
+  no azul-violeta da Rua 20 Lote 18 e no verde-petróleo da Rua 18 Lote 21;
+  azuis na Rua 18 Lote 10 e na Rua 11 Lote 14; vermelhas ou laranja na
+  Rua 18 Lotes 23 e 36 e na Rua 22 Lote 8; vinho na Rua 17 Lote 8.
+- **`inacabado`** nas duas obras de tijolo aparente da Rua 20 (Lotes 17 e
+  29). Têm 3 pavimentos na foto (2 no cadastro), sem reboco nem esquadria.
+  A cor é a do tijolo (#b8684a, bloco de tijolo).
+- **`janelas` = faixa e `vidro` = azul** na pele de vidro azul da Rua 20
+  Lote 27, e `vidro` = azul na Rua 5 Lote 12.
+
+### Quatro chaves novas na tabela de cores
+
+| chave | cor de onde veio | bloco | antes |
+|---|---|---|---|
+| 8γ (45,110,102) | verde-petróleo (Rua 18 Lote 21) | concreto ciano | concreto verde (verde-oliva) |
+| 8δ (185,208,228) | azul-claro (Rua 5 Lote 8, CJ J Lote 12) | argila (cinza-azulado) | diorito, concreto branco |
+| 8ε (155,208,185) | verde-menta (Rua 20 Lote 25) | cobre oxidado | pedra lisa |
+| 8ζ (200,220,162) | verde-limão claro (Ed. Geysa Carneiro) | tijolo de pedra do fim | arenito liso |
+
+Das 457 cores do registro e das observações, mudaram 8, todas para o matiz
+da descrição:
+
+- as 4 que motivaram as chaves;
+- o **Saint Etienne** (QI 27 Lote 6, "pastilha verde-água clara"), da pedra
+  lisa cinza para o cobre oxidado;
+- o **CJ J Lote 12**, do concreto branco para a argila;
+- a **Rua 20 Lote 16** ("verde-claro", §81), do arenito para o tijolo de
+  pedra do fim;
+- a **Rua 15 Lote 22** ("amarelo-esverdeado"), do arenito liso para o
+  tijolo de pedra do fim.
+
+O verde-sálvia (#b0c8a8, #b8c8a2) continua na pedra lisa. Os blocos verdes
+que existem (prismarinho, cobre oxidado, concreto verde) são escuros demais
+para ele.
+
+`render_view.py` ganhou as cores da argila e do concreto ciano, que faltavam
+na paleta da renderização de conferência.
+
+Registro: 448 entradas.
+
+## Validação do §85
+
+`cargo fmt --check`; `clippy -D warnings` nos dois modos; `cargo test`
+(213 e 206, mais 2 ignorados). Geração completa v80 (448 entradas).
+Defeitos e lazer iguais ao v79: `buraco` 1.477, `agua_flutuando` 0,
+`piso_flutuando` 231.872, `tronco_em_piso` 85; piscinas 70/70, quadras
+44/45.
+
+Na vista da Rua 20 (rumo 8, lente do Street View), o v79 tinha cinzas e
+bege genéricos. O v80 tem, na ordem da foto, o azul-acinzentado do Lote 19
+(lojas Support e Nina), o vermelho-salmão da igreja IBCR (Lote 21), o bege
+acinzentado do Lote 23 e a menta do Lote 25.

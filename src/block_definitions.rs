@@ -1294,6 +1294,22 @@ static DEFINED_COLORS: &[ColorBlockMapping] = &[
     // 05/2026): sem esta entrada, caía na chave técnica (233,107,57) e saía em
     // tijolo, que tem junta de argamassa.
     ((222, 128, 85), &[ORANGE_TERRACOTTA]),
+    // 8γ. Verde-petróleo de pintura (Polo de Modas Rua 18 Lote 21, Street
+    // View 05/2026): sem esta entrada, caía no verde-garrafa (8z) e saía em
+    // concreto verde, que é verde-oliva; o concreto ciano guarda o matiz.
+    ((45, 110, 102), &[CYAN_CONCRETE]),
+    // 8δ. Azul-claro de pintura (Polo de Modas Rua 5 Lote 8, QE 40 CJ J
+    // Lote 12, Street View 05/2026 e 02/2023): sem esta entrada, caía no
+    // diorito ou no concreto branco; a argila é o cinza-azulado claro.
+    ((185, 208, 228), &[CLAY]),
+    // 8ε. Verde-menta de pintura (Polo de Modas Rua 20 Lote 25, Street View
+    // 05/2026): sem esta entrada, caía na pedra lisa cinza; o cobre oxidado
+    // guarda o matiz (mais escuro).
+    ((155, 208, 185), &[OXIDIZED_COPPER]),
+    // 8ζ. Verde-limão claro de pintura (Polo de Modas Rua 21 Lote 20, Ed.
+    // Geysa Carneiro, Street View 05/2026): sem esta entrada, caía no arenito
+    // liso; o tijolo de pedra do fim é o verde-amarelado pálido.
+    ((200, 220, 162), &[END_STONE_BRICKS]),
     // 9. Casas Pastel Amarelo Clássico. Idem às entradas 4 e 5: a terracota
     // amarela (186,133,35) é ocre-escura; o tijolo de pedra do fim
     // (218,224,162) é o amarelo-pastel (QI 11 Bloco E).
