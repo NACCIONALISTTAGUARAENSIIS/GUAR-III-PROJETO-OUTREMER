@@ -1,5 +1,15 @@
 ATENÇÃO: aqui serão dispostos todos os changelogs, tudo o que foi mudado, por que, razão etc de forma extremamente documentada
 
+## 2026-10-07 — Mais 16 prédios do Polo e da QE 40
+
+Detalhes em `docs/QUALIDADE_GERACAO.md` (§89).
+
+1. **Registro** (597 entradas): Ruas 13, 16, 14 e 7 do Polo de Modas e QE
+   40 CJ D, M, C (Edifício Manancial II) e E.
+2. **Método**: um letreiro ("Rua 14 Lote 01") mostrou que duas vistas
+   pedidas a 3 m uma da outra foram servidas por panos diferentes. A
+   posição do pano servido é lida em cada vista.
+
 ## 2026-10-07 — A frente cega dos prédios de lote estreito; mais 32 prédios; Rua 21 Lote 46
 
 Detalhes em `docs/QUALIDADE_GERACAO.md` (§88).

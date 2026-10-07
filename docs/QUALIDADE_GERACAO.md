@@ -5019,3 +5019,51 @@ prédios de lote estreito.
 Na vista da Rua 20 (rumo 185, lente do Street View), o v84 tem, na ordem
 da foto, os prédios brancos dos Lotes 22 e 20 com janelas na frente e o
 azul-violeta do Lote 18.
+
+## 89. Mais 16 prédios do Polo e da QE 40; o letreiro que desfez um engano de pano
+
+### Levantamento
+
+16 prédios novos:
+
+- **Polo de Modas**: Rua 13 Lotes 6 e 4; Rua 16 Lotes 5, 7 e 1; Rua 14
+  Lotes 1 e 2; Rua 7 Lote 9;
+- **QE 40**: CJ D Lotes 35, 34, 62 e 60; CJ M Lotes 13 e 11; CJ C Lote 11
+  (Edifício Manancial II); CJ E Lote 8.
+
+Fotos de 05/2026, 06/2024, 02/2023 e 04/2019. A do CJ E Lote 8 é a única
+dessa rua; o último pavimento está em tijolo sem reboco, e a data vai na
+fonte.
+
+Destaques:
+
+- **Edifício Manancial II.** Pastilha azul-escura com pilastras ocre e
+  garagem gradeada: é residencial, sem loja (`terreo_lojas` = falso).
+- **Rua 13 Lote 4.** Faixas contínuas de vidro verde; registrado com
+  janela em faixa e vidro verde.
+- **CJ D Lote 34.** O prédio da Minas Auto Peças; faixas contínuas de
+  janelas.
+
+### O engano e o letreiro
+
+Na Rua 14, as vistas de rumo 38 e de rumo 218 foram pedidas em pontos a 3
+m um do outro. O Street View serviu panos diferentes. A primeira análise
+usou a posição do pano da vista de 218 para as duas. Por ela, o Lote 1
+ficava à direita (762–1190 px), sobre um sobrado de 3 pavimentos, sem
+bater com os 5 do cadastro.
+
+O letreiro da loja Poiu Brindes, no prédio de pastilha branca e sacadas
+arredondadas à esquerda, diz "Rua 14 Lote 01 Loja 01 Polo de Modas Guará
+II". Com a posição do pano servido para a vista de 38 (`@-15.8487734,
+-47.9796243`), o Lote 1 cai em 331–771 px, que é esse prédio, de 5
+pavimentos. A regra do §86 vale para cada vista, e não por ponto pedido.
+Os dois panos foram registrados separados.
+
+Registro: 597 entradas.
+
+## Validação do §89
+
+`cargo fmt --check`; `clippy -D warnings` nos dois modos; `cargo test`
+(214 e 207, mais 2 ignorados). Geração completa v85 (597 entradas). Igual
+ao v84: `buraco` 1.477, `agua_flutuando` 0, `piso_flutuando` 231.877,
+`tronco_em_piso` 85; piscinas 71/71, quadras 44/45.
