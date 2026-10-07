@@ -5177,3 +5177,9 @@ só na ponta, sai periódica, porque sem `faixas_em` a faixa é a periódica do
 bege-creme, a Olympique branca com vidro azul, Sports Club e Duetto creme
 com faixas, e a AE 4 Lote C/D em concreto de obra. No v85 eram cinza e
 branco genéricos.
+
+**v87, com as 612 entradas.** `buraco` 1.475, `agua_flutuando` 0,
+`piso_flutuando` 231.877, `tronco_em_piso` 85; piscinas **101/101** (as 11
+a mais são do SGCV) e quadras 51/52. Na vista do Portal do Parque I (QE
+48, rumo 276), a torre sai bege-creme com as faixas vinho sobre o
+embasamento, como na foto.
