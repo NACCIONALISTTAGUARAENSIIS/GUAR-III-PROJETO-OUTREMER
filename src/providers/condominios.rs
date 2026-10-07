@@ -853,7 +853,9 @@ pub struct Towers {
     pub cor_faixas: Option<String>,
     /// O que a faixa é na fachada, quando observado (§78): `vaos` (coluna
     /// colorida com as janelas dentro, varandas recuadas — Guará Master) ou
-    /// `cegas` (pano colorido cego entre as baias de janela — Riachuelo).
+    /// `cegas` (pano colorido cego entre as baias de janela — Riachuelo) ou
+    /// `pontas` (uma faixa só, na prumada da ponta da fachada comprida —
+    /// Duetto e Sports Club, Avenida Contorno; §91).
     /// Sem observação, a faixa é periódica (§70).
     #[serde(default)]
     pub faixas_em: Option<String>,
@@ -1220,6 +1222,21 @@ mod tests {
                 .all(|(ll, _, grade)| !*grade && ll[1] > -15.8297 && ll[1] < -15.82965),
             "a 3 m para fora, do lado da via: {p:?}"
         );
+    }
+
+    /// `faixas_em` do registro só tem os valores que `buildings.rs` lê; um
+    /// valor desconhecido viraria em silêncio a faixa periódica.
+    #[test]
+    fn registry_band_modes_are_known() {
+        for c in &registry().condominios {
+            if let Some(em) = c.torres.as_ref().and_then(|t| t.faixas_em.as_deref()) {
+                assert!(
+                    matches!(em, "vaos" | "cegas" | "pontas"),
+                    "{}: faixas_em = {em}",
+                    c.nome
+                );
+            }
+        }
     }
 
     /// Nenhuma cor de fachada do registro cai numa chave técnica de chão (o

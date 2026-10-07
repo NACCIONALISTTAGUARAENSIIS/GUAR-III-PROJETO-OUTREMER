@@ -9249,13 +9249,14 @@
       "endereco": "Guará II, Avenida Contorno, Área Especial 4, Lote L (Resid. Duetto)",
       "ciu": "00152I2D0649",
       "fontes": [
-        "Google Street View, \"Av. Contorno\" (−15,84229, −47,98306, rumo 250), 10/2024: à esquerda, a 20 m: torre de 16 a 20 pavimentos (duas projeções no cadastro) em bege-claro, com uma faixa vertical vermelho-tijolo de janelas recuadas na prumada da ponta; palmeiras e cerca viva na calçada (lido em 07/10/2026; identificado pela posição na tela, quem_na_foto.py, §90)"
+        "Google Street View, \"Av. Contorno\" (−15,84229, −47,98306, rumo 250), 10/2024: à esquerda, a 20 m: torre de 16 a 20 pavimentos (duas projeções no cadastro) em bege-claro, com uma faixa vertical vermelho-tijolo de janelas recuadas na prumada da ponta; palmeiras e cerca viva na calçada (lido em 07/10/2026; identificado pela posição na tela, quem_na_foto.py, §90; a faixa vai só na ponta, `faixas_em` = pontas, §91)"
       ],
       "torres": {
         "min_pavimentos": 2,
         "cor": "#e2d2c0",
         "cor_faixas": "#9c4e3e",
-        "vidro": "escuro"
+        "vidro": "escuro",
+        "faixas_em": "pontas"
       },
       "palmeiras_no_jardim": true
     },
@@ -9278,13 +9279,14 @@
       "endereco": "Guará II, Clube, Avenida Contorno, Área Especial 4, Lote I/J (Resid. Sports Club)",
       "ciu": "00152I2D0653",
       "fontes": [
-        "Google Street View, \"Av. Contorno\" (−15,84229, −47,98306, rumo 250), 10/2024: à direita, a 50 m: torres de 18 e 26 pavimentos (projeções do cadastro) em creme-claro, com janelas em fita e uma faixa vertical marrom-avermelhada na prumada da ponta; ponto de ônibus e palmeiras na calçada (lido em 07/10/2026; identificado pela posição na tela, quem_na_foto.py, §90)"
+        "Google Street View, \"Av. Contorno\" (−15,84229, −47,98306, rumo 250), 10/2024: à direita, a 50 m: torres de 18 e 26 pavimentos (projeções do cadastro) em creme-claro, com janelas em fita e uma faixa vertical marrom-avermelhada na prumada da ponta; ponto de ônibus e palmeiras na calçada (lido em 07/10/2026; identificado pela posição na tela, quem_na_foto.py, §90; a faixa vai só na ponta, `faixas_em` = pontas, §91)"
       ],
       "torres": {
         "min_pavimentos": 2,
         "cor": "#e6dcd0",
         "cor_faixas": "#9c5a44",
-        "vidro": "escuro"
+        "vidro": "escuro",
+        "faixas_em": "pontas"
       },
       "palmeiras_no_jardim": true
     },
@@ -9345,6 +9347,20 @@
       "palmeiras_no_jardim": true
     },
     {
+      "nome": "Guará II Avenida Contorno AE 2 Lote E",
+      "endereco": "Guará II, Avenida Contorno, Área Especial 2, Lote E",
+      "ciu": "136III5C0111",
+      "fontes": [
+        "Google Street View, \"Distrito Federal\" (−15,83261, −47,98813, rumo 80, olhando para cima), 05/2026: torre de 20 e poucos pavimentos (24 no cadastro) em creme-claro, com duas faixas verticais vermelho-tijolo de janelas recuadas ladeando a prumada central de sacadas com guarda-corpo de vidro verde; embasamento de garagem de dois andares em creme com painéis salmão e venezianas, cego para a calçada (lido em 07/10/2026; o lote ocupa a tela inteira, a 22 m, quem_na_foto.py, §91; a primeira leitura, #ece4d6, caía no concreto branco e saía cinza-clara na vista do v88: o creme é o mesmo tom da Via Boulevard ao lado)"
+      ],
+      "torres": {
+        "min_pavimentos": 2,
+        "cor": "#e8dcc6",
+        "cor_faixas": "#a0583c",
+        "vidro": "verde"
+      }
+    },
+    {
       "nome": "SGCV Lote 11 (Blocos A a F)",
       "endereco": "SGCV, Lote 11, Blocos A a F",
       "ciu": "0136IV5A0019",
@@ -9392,6 +9408,20 @@
         "min_pavimentos": 2,
         "cor": "#d8dadc",
         "cor_faixas": "#5a7aa8",
+        "vidro": "azul"
+      },
+      "palmeiras_no_jardim": true
+    },
+    {
+      "nome": "SGCV Lote 13 (Blocos A a C)",
+      "endereco": "SGCV, Lote 13, Blocos A a C",
+      "ciu": "0136IV5A0050",
+      "fontes": [
+        "Google Street View, \"9 Sgcv Lt 12/15 Ae\" (−15,82476, −47,95328, rumo 189), 06/2024: torre de 14 pavimentos (3 projeções no cadastro sobre o embasamento) em branco, com pilastras e molduras brancas verticais altas e o miolo de vidro azul-claro recuado; letreiro \"Vista\" na entrada à esquerda, portão laranja e palmeiras no jardim da frente (lido em 07/10/2026; identificado pela posição na tela, quem_na_foto.py, §91: o lote ocupa x 516–703 da janela; o prédio branco de sacadas cor de madeira à direita fica fora da faixa do lote e não foi atribuído)"
+      ],
+      "torres": {
+        "min_pavimentos": 2,
+        "cor": "#eceae6",
         "vidro": "azul"
       },
       "palmeiras_no_jardim": true

@@ -1195,6 +1195,9 @@ struct BuildingConfig {
     /// Posição observada da faixa colorida em relação aos vãos da planta
     /// (`pincelism:faixas_em`, §78); `None` = faixa periódica.
     faixas_em: Option<FaixasEm>,
+    /// Colunas da parede externa que recebem a faixa das pontas
+    /// (`FaixasEm::Pontas`, §91).
+    faixa_pontas: HashSet<(i32, i32)>,
     /// Colunas de parede-meia (`gdf:paredes_meias`, §84): empena cega, sem
     /// janela, vitrine nem faixa.
     paredes_meias: HashSet<(i32, i32)>,
@@ -1210,7 +1213,13 @@ enum FaixasEm {
     Vaos,
     /// Nos panos cegos entre as baias de janela.
     Cegas,
+    /// Só nas prumadas das pontas das fachadas compridas (§91): a faixa
+    /// única na ponta da torre, sem repetição ao longo da fachada.
+    Pontas,
 }
+
+/// Largura (blocos) da faixa das pontas (`FaixasEm::Pontas`, ≈ 2,3 m).
+const FAIXA_PONTA_BLOCOS: f64 = 3.0;
 
 /// Espaçamento (blocos, ao longo da parede) dos pilares do pilotis (~4,5 m).
 const PILOTIS_SPACING: i32 = 6;
@@ -2678,8 +2687,14 @@ fn determine_wall_block_at_position(
     // por cima de janela e laje.
     // Com as janelas pela planta (§77), a cor da faixa vai para as prumadas
     // dos vãos (`janela_pela_planta`), e não a um período fixo.
-    let faixa_periodica =
-        config.janelas_planta.is_none() || config.ribbon_windows || config.faixas_em.is_none();
+    // Faixa só nas pontas (§91): a prumada da ponta da fachada comprida.
+    if let (Some(FaixasEm::Pontas), Some(band)) = (config.faixas_em, config.band_block) {
+        if h > config.start_y_offset && config.faixa_pontas.contains(&(bx, bz)) {
+            return band;
+        }
+    }
+    let faixa_periodica = !matches!(config.faixas_em, Some(FaixasEm::Pontas))
+        && (config.janelas_planta.is_none() || config.ribbon_windows || config.faixas_em.is_none());
     if let (true, Some(band)) = (faixa_periodica, config.band_block) {
         if h > config.start_y_offset && s.rem_euclid(FACADE_BAND_PERIOD) == FACADE_BAND_PHASE {
             return band;
@@ -3760,6 +3775,32 @@ pub fn generate_buildings(
     .flatten();
     let planta_no_terreo =
         min_level > 0 || matches!(planta, Some((_, bloco_residencial::Tipo::Torre(_))));
+    // Faixa das pontas (§91): colunas do contorno nas fachadas compridas, a
+    // até `FAIXA_PONTA_BLOCOS` da ponta do eixo comprido.
+    let faixa_pontas: HashSet<(i32, i32)> = (element
+        .tags
+        .get(crate::providers::condominios::BAND_MODE_TAG)
+        .map(String::as_str)
+        == Some("pontas"))
+    .then(|| {
+        let ring: Vec<(i32, i32)> = element.nodes.iter().map(|n| (n.x, n.z)).collect();
+        crate::element_processing::oriented_frame::OrientedFrame::from_polygon(&ring)
+    })
+    .flatten()
+    .map(|frame| {
+        element
+            .nodes
+            .windows(2)
+            .flat_map(|w| bresenham_line(w[0].x, 0, w[0].z, w[1].x, 0, w[1].z))
+            .map(|(x, _, z)| (x, z))
+            .filter(|&(x, z)| {
+                let (u, _) = frame.local(x, z);
+                bloco_residencial::na_fachada_longa(&frame, x, z)
+                    && frame.half_len - u.abs() <= FAIXA_PONTA_BLOCOS
+            })
+            .collect()
+    })
+    .unwrap_or_default();
     // Paredes-meias (§84): os trechos do contorno colados ao prédio do lote
     // vizinho. A rasterização do trecho pode sair um bloco ao lado da parede
     // quando as pontas são do meio da aresta; a vizinhança 3×3 cobre isso.
@@ -3863,10 +3904,12 @@ pub fn generate_buildings(
             .and_then(|v| match v.as_str() {
                 "vaos" => Some(FaixasEm::Vaos),
                 "cegas" => Some(FaixasEm::Cegas),
+                "pontas" => Some(FaixasEm::Pontas),
                 _ => None,
             }),
         planta_no_terreo,
         paredes_meias,
+        faixa_pontas,
     };
 
     // Generate walls, pass whether this building will have a sloped roof

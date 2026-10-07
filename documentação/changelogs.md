@@ -1,5 +1,21 @@
 ATENÇÃO: aqui serão dispostos todos os changelogs, tudo o que foi mudado, por que, razão etc de forma extremamente documentada
 
+## 2026-10-07 — A faixa só na ponta; SGCV Lote 13 e AE 2 Lote E
+
+Detalhes em `docs/QUALIDADE_GERACAO.md` (§91).
+
+1. **Fachada** (`FaixasEm::Pontas`, `buildings.rs`): novo valor
+   `faixas_em = "pontas"`, com uma só faixa vertical na prumada de cada
+   ponta das fachadas compridas, 3 blocos de largura, no lugar da faixa
+   periódica. Usado no Duetto e no Sports Club, cuja foto mostra uma faixa
+   única na ponta (limite registrado na validação do §90).
+2. **Teste** `registry_band_modes_are_known`: todo `faixas_em` do registro
+   tem um valor que o gerador lê.
+3. **Registro** (614 entradas): SGCV Lote 13 (torre branca com miolo de
+   vidro azul, "Vista") e a torre de 24 pavimentos da AE 2 Lote E (creme
+   com duas faixas vermelho-tijolo e sacadas de vidro verde, pano de
+   05/2026), as duas que tinham ficado de fora no §90.
+
 ## 2026-10-07 — As torres da Avenida Contorno e do SGCV: 15 condomínios
 
 Detalhes em `docs/QUALIDADE_GERACAO.md` (§90).

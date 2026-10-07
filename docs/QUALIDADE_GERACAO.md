@@ -5183,3 +5183,105 @@ branco genéricos.
 a mais são do SGCV) e quadras 51/52. Na vista do Portal do Parque I (QE
 48, rumo 276), a torre sai bege-creme com as faixas vinho sobre o
 embasamento, como na foto.
+
+## 91. A faixa só na ponta; o SGCV Lote 13 e a torre da AE 2 Lote E
+
+### A faixa da ponta
+
+A validação do §90 deixou um limite registrado. No Duetto e no Sports Club
+(Avenida Contorno, AE 4), a foto mostra **uma só** faixa vertical
+vermelho-tijolo de janelas recuadas, na prumada da ponta da torre. O
+gerador fazia a faixa periódica do §70, repetida a cada
+`FACADE_BAND_PERIOD` ao longo da fachada, porque nenhum dos dois modos do
+§78 (`vaos`, `cegas`) descreve uma faixa única.
+
+Novo valor de `faixas_em`: **`pontas`** (`FaixasEm::Pontas` em
+`buildings.rs`). As colunas da faixa saem do contorno da edificação:
+
+- o contorno é rasterizado aresta por aresta (`bresenham_line`);
+- fica a coluna que está numa fachada comprida
+  (`bloco_residencial::na_fachada_longa`, com o `OrientedFrame` da
+  projeção) e a até `FAIXA_PONTA_BLOCOS` = 3 blocos (≈ 2,3 m) da ponta do
+  eixo comprido (`half_len − |u|`);
+- acima do térreo (`start_y_offset`), essas colunas recebem o bloco da
+  faixa por cima de janela e laje, como a faixa periódica; no modo
+  `pontas` a faixa periódica fica desligada.
+
+As duas pontas de cada fachada comprida recebem a faixa. A foto só mostra a
+ponta voltada para a avenida; a outra ponta não está em pano nenhum, e a
+simetria é a hipótese mais simples para torres de planta simétrica.
+
+Teste novo: `registry_band_modes_are_known`. Ele exige que todo `faixas_em`
+do registro seja `vaos`, `cegas` ou `pontas`; um valor desconhecido caía em
+silêncio na faixa periódica.
+
+**Erro do caminho.** Na primeira versão, o teste novo foi inserido entre o
+comentário de documentação de `registry_colours_never_map_to_ground_blocks`
+e o `#[test]` dele: os dois comentários se juntariam no teste novo. Movido
+antes do commit.
+
+### Duas torres a mais
+
+| condomínio | pano | o que a foto mostra | campos |
+|---|---|---|---|
+| SGCV Lote 13 (Blocos A a C) | "9 Sgcv Lt 12/15 Ae" (−15,82476, −47,95328, rumo 189), 06/2024 | torre de 14 pavimentos branca, com pilastras e molduras brancas verticais altas e o miolo de vidro azul-claro recuado; letreiro "Vista", portão laranja, palmeiras | cor, vidro, palmeiras |
+| AE 2 Lote E | "Distrito Federal" (−15,83261, −47,98813, rumo 80, olhando para cima), **05/2026** | torre de 24 pavimentos (cadastro) creme-clara com duas faixas verticais vermelho-tijolo ladeando a prumada central de sacadas de vidro verde; embasamento de garagem cego, creme com painéis salmão | cor, `cor_faixas`, vidro |
+
+- **SGCV Lote 13.** No §90 ele "não apareceu em pano nenhum". O pano acima,
+  na via de serviço ao norte do lote, o pega de frente: as projeções do
+  Lote 13 caem em x 516 a 703 da janela (34 a 149 m). O prédio branco com
+  sacadas cor de madeira, à direita da foto, fica fora da faixa de tela do
+  lote e não foi atribuído: as projeções do Lote 15 que caem ali estão a
+  mais de 100 m, atrás de outras.
+- **AE 2 Lote E.** O ponto alternativo anotado no §90 (−15,832577,
+  −47,988145, rumo 80) devolveu um pano de 05/2026 colado ao embasamento:
+  o lote ocupa a tela inteira, a 22 m, e nenhum outro lote divide a faixa.
+  A torre foi lida com a câmera inclinada 35° para cima. As duas faixas
+  ficam a meio caminho entre o centro e cada ponta, e não nas pontas; a
+  entrada usa a faixa periódica (sem `faixas_em`), a aproximação mais
+  próxima disponível (ver a validação).
+
+Continuam fora a QI 25 Lote 5/17 (Cond. Sargento Wolf), sem pano, e o
+Edifício Opus (QELC), coberto pela loja térrea.
+
+Registro: 614 entradas.
+
+## Validação do §91
+
+`cargo fmt --check`; `clippy -D warnings` nos dois modos; `cargo test`
+(215 e 208, mais 2 ignorados; o teste novo é o 215.º). Geração completa
+v88, com 614 entradas:
+
+| | v87 | v88 |
+|---|---|---|
+| piscinas dos lotes do registro | 101/101 | **110/110** |
+| quadras | 51/52 | 51/52 |
+| `buraco` | 1.475 | 1.475 |
+| `agua_flutuando` | 0 | 0 |
+| `piso_flutuando` | 231.877 | 231.877 |
+| `tronco_em_piso` | 85 | 85 |
+
+As 9 piscinas a mais são dos dois lotes novos (SGCV Lote 13 e AE 2 Lote
+E). Os defeitos não mudam: a faixa das pontas só troca o bloco da parede.
+
+**Faixa das pontas** (recorte da Avenida Contorno, rumo 250, lente do Street
+View). O Duetto e o Sports Club saem com uma faixa vertical vermelho-tijolo
+só na ponta, como na foto; no v87 eram faixas periódicas ao longo da
+fachada toda.
+
+**SGCV Lote 13** (pano "9 Sgcv Lt 12/15 Ae", rumo 189). A torre sai branca,
+com janelas de vidro azul, atrás do jardim e das árvores da calçada. As
+pilastras brancas altas da foto não têm representação: a fachada é a
+parede lisa com as janelas da planta.
+
+**AE 2 Lote E** (pano de 05/2026, rumo 80, câmera a 35° para cima). Dois
+erros na primeira leitura:
+
+- a cor `#ece4d6` caiu em WHITE_CONCRETE (`cor_bloco.py`) e a torre saiu
+  cinza-clara, ao lado da Via Boulevard creme. Na foto as duas são do mesmo
+  creme; a cor passou para `#e8dcc6` (SMOOTH_SANDSTONE), que é a chave da
+  Via Boulevard (corrigida depois do v88: vale a partir do próximo mundo);
+- a faixa periódica dá **seis** faixas vermelhas na fachada, e a foto tem
+  **duas**. Fica como limite: um modo de faixas em posição fixa (a meio
+  caminho entre o centro e a ponta) só serviria a esta torre por enquanto.
+
