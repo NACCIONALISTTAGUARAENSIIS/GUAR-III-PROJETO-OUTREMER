@@ -1,5 +1,16 @@
 ATENÇÃO: aqui serão dispostos todos os changelogs, tudo o que foi mudado, por que, razão etc de forma extremamente documentada
 
+## 2026-10-07 — Mais 32 casas e prédios de lote residencial
+
+Detalhes em `docs/QUALIDADE_GERACAO.md` (§94).
+
+1. **Registro** (726 entradas): 32 lotes residenciais e mistos das QI e QE
+   do Guará I e das QE 13 a 34 do Guará II, entre eles o Residencial
+   V.M.B. (QI 7 CJ R Lote 75), confirmado pelo letreiro.
+2. **Cadastro contra foto**: nas casas, a foto mostra muitas vezes um
+   pavimento a menos que o cadastro; três lotes ficaram de fora por
+   divergência ou ambiguidade e estão listados na seção.
+
 ## 2026-10-07 — O comércio local do Guará I e as casas que viraram prédio: mais 26
 
 Detalhes em `docs/QUALIDADE_GERACAO.md` (§93).

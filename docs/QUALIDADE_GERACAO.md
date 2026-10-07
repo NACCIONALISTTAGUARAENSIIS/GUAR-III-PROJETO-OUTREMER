@@ -5513,3 +5513,79 @@ foto a pastilha branca domina e o azul fica só nas caixas de janela
 salientes. O `faixas_em` foi tirado (depois do v90; vale a partir do
 próximo mundo): a faixa volta a ser a periódica, mais estreita. Uma caixa
 de janela saliente revestida de outra cor continua sem representação.
+
+## 94. Mais 32 casas e prédios de lote residencial; os pavimentos do cadastro contra a foto
+
+### Os 32
+
+Continuação do levantamento dos lotes RO (residenciais) com 4 pavimentos ou
+mais no cadastro (§93), pelo plano de panos com `ALVOS=ro.json`, e as duas
+observações que tinham ficado da rodada anterior (QI 2 CJ I Lote 24 e QE 26
+CJ L Lote 2).
+
+| quadra | lotes |
+|---|---|
+| Guará I, QI 1, 2, 4, 7, 9, 10, 11, 14, 18 e 22 | QI 1 CJ Q 104/114; QI 2 CJ I 24 e CJ R 114; QI 4 CJ Q 84 e CJ R 104; QI 7 CJ R 75 (Residencial V.M.B.); QI 9 CJ Z 15; QI 10 CJ I 124; QI 11 CJ U 104 (loja Polyelle); QI 14 CJ B 5; QI 18 CJ F 54; QI 22 CJ U 75 |
+| Guará I, QE 3 e QE 4 | QE 3 CJ I 4 e 14, CJ M 55; QE 4 CJ D 115, CJ F 175, CJ J 35 |
+| Guará II, QE 13, 15 e 19 | QE 13 CJ J 15; QE 15 CJ B 36 e 38, CJ N 6 e 8, CJ R 46; QE 19 CJ I 38, CJ L 2 |
+| Guará II, QE 26, 28, 30 e 34 | QE 26 CJ L 2; QE 28 CJ T 28 e 32; QE 30 CJ S 4; QE 34 CJ R 38, CJ S 15 |
+
+Fotos: 12 de 06/2024, 11 de 06/2026, 3 de 05/2026, 2 de 06/2023, 2 de
+10/2018 e 2 de 04/2019. 22 sem loja no térreo (as casas e os prédios de
+kitnets, atrás de portão de garagem), 9 com loja e 1 sem informação. Campos
+além da cor: 8 com varandas (6 de grade, 2 de vidro), 7 com `vidro`, 2 com
+janela em fita, 2 com `cor_lajes` e 2 com `cor_faixas`.
+
+Confirmações por letreiro, além da posição na tela: a distribuidora Zero
+Grau ("QI 2 Conj. I Lote 24") e o Residencial V.M.B. ("QI 07 Conj. R Lote
+75", na fachada).
+
+Casos de cor:
+
+- **Verde-oliva acinzentado** (QE 15 CJ B Lote 36). A cor lida, `#7c8064`,
+  caía no prismarinho, verde-azulado. Anotada um pouco mais quente,
+  `#808060`, vai para a terracota verde, oliva; a fonte diz isso.
+- **Contraluz** (QI 10 CJ I Lote 124). A foto é contra o sol; a cor foi
+  tomada na parte à sombra.
+
+### Os pavimentos do cadastro contra a foto
+
+O registro não mexe na altura: o número de pavimentos vem do cadastro
+(`ed_num_pav`). Nas casas dos lotes RO, a foto mostra muitas vezes **um
+pavimento a menos** que o cadastro (QE 15 CJ N Lote 6: 4 no cadastro, 3 na
+foto; QE 3 CJ M Lote 55: 5 e 4; Q 36 CJ B Lote 15: 4 e 3 mais o terraço).
+Parece que o cadastro conta o terraço ou a caixa-d'água coberta como
+pavimento, mas três casos não bastam para mudar a altura. As entradas
+dizem "N no cadastro" na descrição. Três lotes ficaram de fora:
+
+- QI 2 CJ R Lote 85: 4 pavimentos no cadastro, e a foto de 06/2026 mostra
+  uma casa de 2;
+- QE 28 CJ L Lote 13: da rua só se veem o muro das garagens e uma árvore;
+- QE 32 CJ U Lote 13: o prédio recuado cabe também na faixa de tela de dois
+  lotes do CJ S, a 30 m.
+
+Também ficaram de fora a QE 19 CJ C (foto tapada por um veículo colado à
+câmera).
+
+Registro: 726 entradas.
+
+## Validação do §94
+
+`cargo fmt --check`; `clippy -D warnings` nos dois modos; `cargo test`
+(216 e 209, mais 2 ignorados). Geração completa v91, com 726 entradas:
+
+| | v90 | v91 |
+|---|---|---|
+| piscinas dos lotes do registro | 110/110 | 110/110 |
+| quadras | 51/52 | 51/52 |
+| `buraco` | 1.475 | 1.475 |
+| `agua_flutuando` | 0 | 0 |
+| `piso_flutuando` | 231.876 | 231.866 |
+| `tronco_em_piso` | 85 | 85 |
+
+**QI 18 CJ F Lote 54** (pano "64 Sria I Qi 22 Qi 18 Conjunto F U", rumo
+249). O prédio sai em pastilha bege com as prumadas vermelho-escuras, como
+na foto. A testeira de letreiro sobre as lojas do térreo sai roxo-escura:
+é a cor sorteada por prédio da paleta das vitrines (`VITRINE_COLORS`), e
+não uma cor do registro; na foto, os letreiros são pretos. A testeira
+continua genérica.
