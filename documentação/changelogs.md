@@ -1,5 +1,24 @@
 ATENÇÃO: aqui serão dispostos todos os changelogs, tudo o que foi mudado, por que, razão etc de forma extremamente documentada
 
+## 2026-10-07 — A frente cega dos prédios de lote estreito; mais 32 prédios; Rua 21 Lote 46
+
+Detalhes em `docs/QUALIDADE_GERACAO.md` (§88).
+
+1. **Correção** (`bloco_residencial::lados_longos_encostados`,
+   `buildings.rs`): no prédio de lote estreito (Polo, QE 40), os lados
+   compridos são paredes-meias, e a planta do bloco do Guará I deixava a
+   frente para a rua cega. 4 de 20 prédios da amostra não tinham vidro
+   nenhum. Quando a maior parte das fachadas compridas é parede-meia, a
+   fachada usa o padrão procedural nas paredes livres. A frente desses
+   prédios foi de 0% para 14–15% de vidro.
+2. **Registro** (581 entradas): 32 prédios dos blocos comerciais do Guará I
+   (QIs 4, 7, 9 e 16), da QELC, da QE 38, da QE 40 (CJ J, Q, R) e das Ruas
+   9, 15, 19, 21 e 22 do Polo.
+3. **Correção do §81**: a Rua 21 Lote 46 é o prédio branco de 8 pavimentos
+   do restaurante, e não o ocre, que é o Lote 44.
+4. **Cor**: verde-limão → concreto lima (chave 8θ); mudaram 2 cores.
+5. **Teste**: `lote_estreito_com_lados_encostados_deixa_a_planta`.
+
 ## 2026-10-06 — EQ 42/44 e o resto da QE 40: mais 40 prédios
 
 Detalhes em `docs/QUALIDADE_GERACAO.md` (§87).

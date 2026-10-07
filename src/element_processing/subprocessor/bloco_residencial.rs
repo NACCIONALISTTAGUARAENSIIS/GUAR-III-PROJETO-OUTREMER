@@ -558,6 +558,33 @@ fn atras(tipo: &Tipo, um: f64, vm: f64) -> Atras {
     }
 }
 
+/// A coluna (`x`, `z`) da parede externa fica numa das fachadas compridas
+/// (e não numa ponta) do prédio.
+pub fn na_fachada_longa(frame: &OrientedFrame, x: i32, z: i32) -> bool {
+    let (u, v) = frame.local(x, z);
+    let (hl, hw) = (frame.half_len / H, frame.half_wid / H);
+    hw - (v / H).abs() <= hl - (u / H).abs()
+}
+
+/// Prédio de lote estreito (Polo de Modas, QE 40; §88): mais da metade das
+/// colunas das fachadas compridas são paredes-meias (§84). A planta do bloco
+/// do Guará I põe os vãos nas fachadas compridas e deixa as pontas cegas;
+/// aqui as compridas são cegas e a frente para a rua é a ponta, que pela
+/// planta teria só a circulação e dois quartos. A fachada desse prédio não
+/// segue a planta (`buildings.rs`).
+pub fn lados_longos_encostados(
+    frame: &OrientedFrame,
+    contorno: &[(i32, i32)],
+    paredes_meias: &std::collections::HashSet<(i32, i32)>,
+) -> bool {
+    let longas: Vec<&(i32, i32)> = contorno
+        .iter()
+        .filter(|&&(x, z)| na_fachada_longa(frame, x, z))
+        .collect();
+    !longas.is_empty()
+        && longas.iter().filter(|p| paredes_meias.contains(p)).count() * 2 > longas.len()
+}
+
 /// Janela da coluna (`x`, `z`) da parede externa, ou `None` (parede cega).
 /// Nos blocos baixos as empenas (testeiras) são cegas, como nos blocos do
 /// Guará I; nas torres a ponta também tem cômodos.
@@ -1077,6 +1104,41 @@ mod fachada {
         // Proporção de vão: entre 25 % e 60 % das colunas da fachada.
         let vao = |s: &str| s.chars().filter(|&c| c != '-').count() as f64 / s.len() as f64;
         assert!((0.25..0.6).contains(&vao(f)), "{f}");
+    }
+}
+
+#[cfg(test)]
+mod fachada_lote_estreito {
+    use super::*;
+    use std::collections::HashSet;
+
+    /// Prédio de 10 × 35 m (lote estreito do Polo, §88): com os dois lados
+    /// compridos encostados, a fachada deixa a planta; com só um lado, ou
+    /// nenhum (bloco solto do Guará I), segue a planta. E a ponta da planta
+    /// do bloco é de fato pobre em vãos (o motivo da regra).
+    #[test]
+    fn lote_estreito_com_lados_encostados_deixa_a_planta() {
+        let (l, d) = ((35.0 * H).round() as i32, (10.0 * H).round() as i32);
+        let ring = vec![(0, 0), (l, 0), (l, d), (0, d), (0, 0)];
+        let frame = OrientedFrame::from_polygon(&ring).unwrap();
+        let mut contorno = Vec::new();
+        for x in 0..=l {
+            contorno.push((x, 0));
+            contorno.push((x, d));
+        }
+        for z in 1..d {
+            contorno.push((0, z));
+            contorno.push((l, z));
+        }
+        let lado = |z: i32| -> HashSet<(i32, i32)> { (0..=l).map(|x| (x, z)).collect() };
+        let ambos: HashSet<_> = lado(0).union(&lado(d)).copied().collect();
+        assert!(lados_longos_encostados(&frame, &contorno, &ambos));
+        assert!(!lados_longos_encostados(&frame, &contorno, &lado(0)));
+        assert!(!lados_longos_encostados(&frame, &contorno, &HashSet::new()));
+        // Pontas abertas pela planta dariam poucos vãos: só a circulação e
+        // dois quartos cortam a ponta do bloco.
+        let tipo = Tipo::Bloco(Planta::de(35.0, 10.0).unwrap());
+        assert!((0..=d).all(|z| janela_da_fachada(&frame, &tipo, 0, z).is_none()));
     }
 }
 

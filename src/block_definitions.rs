@@ -1314,6 +1314,12 @@ static DEFINED_COLORS: &[ColorBlockMapping] = &[
     // View 02/2023): sem esta entrada, caía na pedra lisa cinza; a argila tem
     // quase a mesma cor (160,166,179).
     ((155, 170, 198), &[CLAY]),
+    // 8θ. Verde-limão de pintura (Polo de Modas Rua 9 Lote 2 e Rua 3 Lote
+    // 6, Street View 05/2026 e 06/2024): sem esta entrada, caía no
+    // prismarinho, que é verde-azulado; o concreto lima guarda o matiz (mais
+    // saturado). A chave fica longe do verde-oliva e do cáqui (Rua 10 Lote 9,
+    // Rua 15 Lote 17, Rua 11 Lote 12), que seguem na terracota.
+    ((145, 210, 90), &[LIME_CONCRETE]),
     // 9. Casas Pastel Amarelo Clássico. Idem às entradas 4 e 5: a terracota
     // amarela (186,133,35) é ocre-escura; o tijolo de pedra do fim
     // (218,224,162) é o amarelo-pastel (QI 11 Bloco E).

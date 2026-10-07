@@ -3783,19 +3783,29 @@ pub fn generate_buildings(
             set
         })
         .unwrap_or_default();
-    let janelas_planta = planta.map(|(frame, tipo)| {
+    let janelas_planta = planta.and_then(|(frame, tipo)| {
+        let contorno: Vec<(i32, i32)> = element
+            .nodes
+            .windows(2)
+            .flat_map(|w| bresenham_line(w[0].x, 0, w[0].z, w[1].x, 0, w[1].z))
+            .map(|(x, _, z)| (x, z))
+            .collect();
+        // Lote estreito com os lados compridos encostados (§88): a fachada
+        // segue o padrão procedural nas paredes livres (frente e fundos), e
+        // não a planta, que deixaria a frente cega.
+        if bloco_residencial::lados_longos_encostados(&frame, &contorno, &paredes_meias) {
+            return None;
+        }
         let mut mapa = HashMap::new();
-        for w in element.nodes.windows(2) {
-            for (x, _, z) in bresenham_line(w[0].x, 0, w[0].z, w[1].x, 0, w[1].z) {
-                if paredes_meias.contains(&(x, z)) {
-                    continue;
-                }
-                if let Some(j) = bloco_residencial::janela_da_fachada(&frame, &tipo, x, z) {
-                    mapa.insert((x, z), j);
-                }
+        for (x, z) in contorno {
+            if paredes_meias.contains(&(x, z)) {
+                continue;
+            }
+            if let Some(j) = bloco_residencial::janela_da_fachada(&frame, &tipo, x, z) {
+                mapa.insert((x, z), j);
             }
         }
-        mapa
+        Some(mapa)
     });
     let config = BuildingConfig {
         min_level,

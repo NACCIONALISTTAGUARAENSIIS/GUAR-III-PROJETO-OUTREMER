@@ -4889,3 +4889,133 @@ e 79 nas ruas do Polo, a maioria atrás de árvores ou longe de um pano. Os
 outros 38 são os blocos comerciais locais (CL) das QIs do Guará I, as
 lojas da QE 38, da QELC e da QE 40 fora dos conjuntos, e um sem endereço.
 Os panos deles já estão planejados (`plano_panos.py`).
+
+## 88. A frente cega dos prédios de lote estreito; mais 32 prédios; o Lote 46 da Rua 21
+
+### O erro: prédios sem janela para a rua
+
+Os prédios do registro levam a fachada pela planta do andar-tipo (§77). No
+bloco baixo, de até 5 pavimentos, a planta é a do Guará I (§71): as
+unidades se enfileiram ao longo do eixo comprido, os vãos ficam nas
+fachadas compridas e as pontas (empenas) são cegas. Isso é certo nos
+blocos soltos do Guará I.
+
+No Polo de Modas e na QE 40, o lote tem uns 10 m de frente por 30 a 40 m
+de fundo. O eixo comprido é o do fundo, então os lados compridos são as
+divisas com os vizinhos, cegos desde o §84 (paredes-meias). A frente para
+a rua é a ponta. Com os prédios dessas quadras no registro (§82–§87) e as
+paredes-meias, sobravam prédios **sem nenhuma janela**.
+
+Numa amostra de 20 prédios do registro (§82–§87) no v82
+(`fachada_vidro.py`), 4 tinham 0% de vidro nas paredes livres, a frente
+inclusive: Rua 14 Lote 8, QE 40 CJ D Lote 47, Rua 3 Lote 8 e CJ H Lote 19.
+A Rua 24 Lote 7 tinha 2%.
+
+**Primeira tentativa: abrir as pontas pela planta.** Abrir as pontas da
+planta para o prédio de lados encostados levou a frente de 0% para 6–7% de
+vidro. A planta de 10 × 35 m mostra o motivo: a ponta corta a circulação e
+dá dois quartos, uma janela média de cada lado (`--M--------M--`). Os
+prédios do Polo não são assim. Os apartamentos dão para a frente e para os
+fundos, e os poços de ventilação ficam nos lados. A planta não representa
+isso.
+
+**A correção.** Quando mais da metade das colunas das fachadas compridas é
+parede-meia (`bloco_residencial::lados_longos_encostados`), a fachada desse
+prédio deixa a planta e volta ao padrão procedural nas paredes livres
+(frente e fundos), como antes do §82. As paredes-meias continuam cegas
+(§84). O interior continua com a planta. Isso é um limite: os cômodos ficam
+de costas para as paredes cegas.
+
+Teste: `lote_estreito_com_lados_encostados_deixa_a_planta`. Com os dois
+lados compridos encostados, a fachada deixa a planta; com um lado só ou
+nenhum (bloco solto), segue a planta. O teste também mostra que a ponta do
+bloco pela planta é cega.
+
+Num recorte do Polo, a frente da Rua 14 Lote 8 foi de 0% para 15% de vidro
+e a da Rua 24 Lote 7, de 0% para 14%.
+
+### Mais 32 prédios
+
+Com o Chrome de volta, foram levantados:
+
+- **blocos comerciais do Guará I**: QI 9 Bloco A (3), QI 16 Bloco B (2),
+  QI 4 Blocos A e B (3) e QI 7 Lote 5;
+- **QELC**: o Edifício Praia dos Ingleses (QE 3);
+- **QE 38 CL 1**: o Lote 8;
+- **QE 40**: CJ R (6), CJ J (2) e CJ Q (2);
+- **Polo de Modas**: Ruas 19 (2), 9 (4), 15 (2), 22 (1) e 21 (2).
+
+Confirmações:
+
+- **QE 40 CJ J Lote 28.** O letreiro da Polimotors diz "QE 40 Conj. J - Lt.
+  28 Loja 02".
+- **Rua 15.** Por um pano de 05/2026, de outro ângulo, a pastilha azul do
+  Lote 54 e as faixas salmão e brancas do Lote 52 (§82) ficam exatamente
+  nas faixas de tela previstas.
+- **Rua 19 Lotes 6 e 4.** São prédios gêmeos, com garagens de portões
+  diagonais, que o cadastro separa em dois lotes de 4 pavimentos. Cada
+  metade tem a sua cor.
+
+### Erro do §81 corrigido: Rua 21 Lote 46
+
+No §81, a fonte do Lote 46 dizia "torre ocre de 8 pavimentos; térreo de
+lojas (restaurante e loja de fachada laranja)". Pelo pano de 05/2026, com a
+câmera inclinada para contar os pavimentos, são dois prédios. O branco, com
+o restaurante Sabor de Casa, tem 8 pavimentos, como o Lote 46 do cadastro.
+O ocre, com a loja laranja ZED, tem 5, como o Lote 44. O Lote 46 passou a
+branco, com a fonte explicando a correção, e o Lote 44 entrou ocre.
+
+### Chave 8θ
+
+Verde-limão de pintura → concreto lima, para a Rua 9 Lote 2 e a Rua 3 Lote
+6, que caíam no prismarinho verde-azulado. A primeira chave, (165,192,108),
+pegava também o verde-oliva da Rua 10 Lote 9 e da Rua 15 Lote 17 e o cáqui
+da Rua 11 Lote 12. Ela foi afastada para (145,210,90) e agora pega só os
+dois limões. Das 566 cores do registro e das observações, mudaram 2.
+
+### Descartes
+
+- Uma foto 360° de usuário de 2020 (Rua 8).
+- Um pano borrado (QE 40 AE 6A).
+- A vista próxima da QI 14 Bloco A, que só mostra o térreo.
+- A loja do Edifício Sabor Brasil (QELC QE 1): só a fachada da loja, sem os
+  pavimentos de cima.
+- Um pano da QE 38 CL 1, em que as alturas dos prédios não batiam com as do
+  cadastro.
+
+Registro: 581 entradas.
+
+## Validação do §88
+
+`cargo fmt --check`; `clippy -D warnings` nos dois modos; `cargo test`
+(214 e 207, mais 2 ignorados). Gerações completas: v83 (a correção de
+fachada e os 11 primeiros prédios) e v84 (581 entradas).
+
+| | v82 | v83 | v84 |
+|---|---|---|---|
+| `buraco` | 1.477 | 1.477 | 1.477 |
+| `agua_flutuando` | 0 | 0 | 0 |
+| `piso_flutuando` | 231.874 | 231.877 | 231.877 |
+| `tronco_em_piso` | 85 | 85 | 85 |
+| piscinas / quadras | 71/71, 44/45 | 71/71, 44/45 | 71/71, 44/45 |
+
+**Vidro nas paredes livres**, na amostra de 20 prédios do registro dos
+§82–§87 (`fachada_vidro.py`, semente 7):
+
+- no total, de 8,7% (v82) para 15,4% (v83);
+- prédios com menos de 3% de vidro: de 6 para 2.
+
+Os dois que sobram:
+
+- a Rua 20 Lote 29, obra de tijolo marcada como inacabada, que tem os vãos
+  abertos (AR, §83);
+- a Rua 3 Lote 8, cuja frente a medida não alcança: as arestas livres têm
+  0 e 61 blocos sólidos na faixa medida.
+
+Nas paredes-meias, de 0,6% para 1,3%. Na amostra geral de 30 prédios do
+§84 nada mudou: 2,3% nas coladas e 13,9% nas livres. A correção só pega os
+prédios de lote estreito.
+
+Na vista da Rua 20 (rumo 185, lente do Street View), o v84 tem, na ordem
+da foto, os prédios brancos dos Lotes 22 e 20 com janelas na frente e o
+azul-violeta do Lote 18.
