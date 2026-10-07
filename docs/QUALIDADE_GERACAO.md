@@ -5285,3 +5285,149 @@ erros na primeira leitura:
   **duas**. Fica como limite: um modo de faixas em posição fixa (a meio
   caminho entre o centro e a ponta) só serviria a esta torre por enquanto.
 
+
+## 92. Mais 54 prédios do Polo, da QE 40 e da EQ 42/44; o parapeito de alvenaria; o azul-marinho; a data de leitura
+
+### Como chegar no pano oficial
+
+Os pontos do `plano_panos.py` ficam no eixo da rua. Nas ruas comerciais do
+Polo e da QE 40, o link `map_action=pano&viewpoint=…` muitas vezes devolve
+uma **foto 360° de usuário** (interior de loja, de restaurante, de oficina)
+em vez do pano do carro: o Maps escolhe o pano mais próximo do ponto, e as
+fotos de usuário ficam coladas às lojas. Dos 23 pontos pedidos nesta rodada, 7
+caíram em foto de usuário e 1 em ponto sem pano (tela preta, `panoid`
+vazio); os outros 15 deram o pano do carro.
+
+- **A cobertura existe.** A camada de imagens do Maps (`data=!5m1!1e5` no
+  link do mapa) mostra as linhas azuis do Street View em todas as ruas do
+  Polo e dos conjuntos da QE 40 (vista de 07/10/2026, zoom 17). Clicar na
+  linha azul não funcionou: o mapa em 18 e 19 de zoom ficou preto (o
+  satélite 3D demora) e os cliques em 17 não abriram o pano.
+- **Deslocar o ponto funciona.** Pedir o mesmo pano 15 a 20 m adiante na
+  rua, longe da loja da foto de usuário, devolveu o pano oficial (Polo Rua
+  10: de −47,977923 para −47,97772 deu o pano de 05/2026; antes, a foto
+  interna do Mania Bar).
+- Se o link servido tem `!2e10` e o painel mostra o nome de uma pessoa, é
+  foto de usuário; `!2e0` e "Google Street View" é o pano do carro.
+
+### Os 54 prédios
+
+| trecho | prédios |
+|---|---|
+| Polo de Modas Rua 18 | 9 (Lotes 12, 13, 14, 15, 16, 18, 28, 30, 32) |
+| Polo de Modas Rua 10 | 7 (Lotes 12, 14, 15, 16, 17, 19, 21) |
+| Polo de Modas Rua 11 | 6 (Lotes 4, 6, 13, 15, 17 — Edifício Luz —, 21) |
+| Polo de Modas Rua 17 | 6 (Lotes 11, 13, 16, 18, 20, 22) |
+| EQ 42/44 CJ A | 5 (Lotes 1, 2, 3, 20, 21) |
+| QE 40 CJ N, M, F, Q, I, J e Lote 1 | 16 |
+| Polo de Modas Ruas 8, 24 e 5 | 5 (Rua 8 Lotes 3, 5 e 10 — Edifício São José —; Rua 24 Lote 101; Rua 5 Lote 17) |
+
+Fotos: 23 de 05/2026, 14 de 02/2023, 12 de 06/2024 e 5 de 06/2026. 47 têm
+loja no térreo, 3 não têm e 4 ficam sem a informação (térreo atrás de
+árvore ou de carro). Campos além da cor: 20 com `vidro`, 8 com janela em
+fita, 4 com varandas, 4 com `cor_lajes` (as faixas de pastilha azul nas
+lajes da Rua 18 Lote 16, da Rua 5 Lote 17 e as duas da rodada anterior),
+3 com `cor_faixas` e 1 obra (`inacabado`, Rua 10 Lote 12, em concreto cru
+em 06/2024; a foto de 2026 da rua não chega até ele).
+
+Desses 54, **7 são da rodada anterior** (QE 40 CJ Q Lote 4 — Edifício
+Branco I —, CJ F Lotes 3, 4 e 16, CJ I Lotes 22 e 24, CJ J Lote 7): foram
+anotados em `obs.json` depois da junção do §90 e ficaram fora do registro.
+Entram agora com a marca do §92.
+
+Casos:
+
+- **Confirmação por letreiro.** Uma foto 360° de usuário (11/2024) mostra a
+  Drogaria Farma Souza com o endereço "QE 40 Conj I Lote 16 Loja 04". O
+  Lote 16 já estava no registro (§87, pela posição na tela) como prédio
+  cinza-claro de 4 pavimentos com faixas de vidro escuro e faixa terracota
+  no 1º andar; a foto, da outra frente da esquina, mostra o mesmo prédio. A
+  entrada ganhou a fonte e a janela em fita de vidro escuro.
+- **Polo Rua 10, Lotes 15 e 17.** Do pano de frente (rumo 9), o prédio azul
+  cai na faixa de tela do Lote 17 e o de tijolo vermelho fica entre ele e a
+  fachada do Lote 13. Do mesmo pano olhando a rua (rumo 290), a faixa
+  "frente" do quem_na_foto não bate com a foto (o Lote 17 apareceria só na
+  borda), mas a faixa total bate, e a ordem dos prédios (pastilha, azul,
+  tijolo) é a mesma. A atribuição ficou pela faixa total e pela ordem.
+- **Pastilha cinza-oliva** (Rua 11 Lote 15): a cor lida, `#a8a490`, caía no
+  prismarinho verde. Foi anotada um pouco mais cinza (`#a8a498`, pedra
+  lisa), e a fonte diz isso.
+- **Endereços truncados no cadastro.** "POLO DE MODAS 11 QE 40 LT 17
+  EDIFÍCIO LUZ RUA" foi anotado como Rua 11 Lote 17 (Edifício Luz); "QE 40
+  LT 1", sem conjunto, ganhou um caso no `obs2reg.py`.
+
+### O parapeito de alvenaria
+
+As sacadas em balanço da QE 40 Lote 1 (Pólo de Moda Rua 1, residencial rosa
+de 4 pavimentos) têm parapeito cheio, na cor da fachada, e não grade nem
+vidro. `generate_tower_balconies` só conhecia `vidro` e `grade`, e qualquer
+outro valor virava vidro em silêncio. Novo valor de `varandas.guarda_corpo`:
+**`alvenaria`**, com o bloco da parede (`config.wall_block`). Teste novo:
+`registry_balcony_rails_are_known` (o guarda-corpo do registro é um dos
+três).
+
+### Azul-marinho (chave 8ι)
+
+A pastilha azul-marinho da Rua 11 Lote 6 (`#2c3450`) caía no concreto
+cinza. A do Rua 13 Lote 2 (`#2c3e73`, §82, também "pastilha azul-marinho")
+caía no concreto azul-royal, vivo demais. Chave nova (40,48,90) →
+BLUE_TERRACOTTA, a textura azul-escura e fosca. A primeira tentativa,
+(45,52,85), puxava também o grafite `#3c3c40` (empate de 737 contra 730 na
+distância ao quadrado); a chave foi afastada. Com (40,48,90), só as duas
+pastilhas azul-marinho mudam de bloco em todo o registro (diff contra
+`git show HEAD:src/block_definitions.rs`).
+
+### A data de leitura das fontes
+
+O `obs2reg.py` escrevia sempre "lido em 05/10/2026", e as entradas do §85
+ao §89 saíram com essa data. Elas foram lidas depois: as do §85, §86 e §87
+em 06/10/2026 e as do §88 e §89 em 07/10/2026 (data dos commits de cada
+seção). As 208 fontes foram corrigidas, e o `obs2reg.py` passou a usar a
+data do dia (ou a dada como argumento). A data da **foto** dessas entradas
+estava certa: o padrão 05/2026 do `obs2reg.py` vale para as observações sem
+"(foto de …)", e as contagens de cada seção (60 no §82, 47 no §85, 14 no
+§86) batem com o número de observações sem data explícita.
+
+Registro: 668 entradas.
+
+## Validação do §92
+
+`cargo fmt --check`; `clippy -D warnings` nos dois modos; `cargo test`
+(216 e 209, mais 2 ignorados; o teste novo é `registry_balcony_rails_are_known`).
+Geração completa v89, com 668 entradas:
+
+| | v88 | v89 |
+|---|---|---|
+| piscinas dos lotes do registro | 110/110 | 110/110 |
+| quadras | 51/52 | 51/52 |
+| `buraco` | 1.475 | 1.475 |
+| `agua_flutuando` | 0 | 0 |
+| `piso_flutuando` | 231.877 | 231.873 |
+| `tronco_em_piso` | 85 | 85 |
+
+Os prédios novos são de lote comercial, sem piscina nem quadra, e os
+defeitos não mudam (4 blocos de piso a menos).
+
+**Polo Rua 18** (pano "1 R. 18 (Pólo de Modas)", rumo 186). O Lote 16 sai
+branco com as faixas azuis nas lajes e vidro verde-azulado, entre o creme do
+Lote 18 e a pastilha cinza do Lote 14; o Lote 12, à direita, verde-claro.
+Na foto, a mesma ordem.
+
+**QE 40 Lote 1** (pano "3 SRIA II QE 40 Pólo de Moda Rua 1", rumo 337). O
+prédio sai rosa, com as varandas de parapeito na cor da parede. As varandas
+seguem o ciclo de janelas (`s % 6 < 3`), e não a sacada corrida da foto.
+
+**Polo Rua 11, Lote 6 — erro do renderizador.** Na primeira vista, a
+pastilha azul-marinho saiu **marrom-avermelhada**. O mundo estava certo:
+nas colunas do contorno do lote há 146 blocos de `blue_terracotta`. O erro
+era do `render_view.py`, que não tinha a cor desse bloco, e a busca por
+pedaço do nome ("blue_terracotta" contém "terracotta") dava a cor da
+terracota comum. A paleta ganhou as terracotas e os concretos que faltavam
+(azul, ciano, roxo, magenta, lima, rosa, preto; laranja, magenta, rosa,
+roxo, marrom e verde), mais `mud_bricks`, que caía no "mud" escuro, `tuff`
+e `calcite`. Refeita a vista, o Lote 6 sai azul-escuro arroxeado, a cor da
+terracota azul. As vistas anteriores não foram afetadas: até aqui nenhuma
+cor do registro caía na terracota azul.
+
+Script novo de conferência, `col_blocks.py <região> <ciu>`: conta os blocos
+das colunas do contorno das edificações de um lote.

@@ -1320,6 +1320,12 @@ static DEFINED_COLORS: &[ColorBlockMapping] = &[
     // saturado). A chave fica longe do verde-oliva e do cáqui (Rua 10 Lote 9,
     // Rua 15 Lote 17, Rua 11 Lote 12), que seguem na terracota.
     ((145, 210, 90), &[LIME_CONCRETE]),
+    // 8ι. Pastilha azul-marinho (Polo de Modas Rua 11 Lote 6, Street View
+    // 06/2024; Rua 13 Lote 2, 05/2026): sem esta entrada, uma caía no
+    // concreto cinza e a outra no concreto azul-royal; a terracota azul é a
+    // textura azul-escura e fosca. A chave fica longe do grafite (60,60,64),
+    // que segue no concreto cinza.
+    ((40, 48, 90), &[BLUE_TERRACOTTA]),
     // 9. Casas Pastel Amarelo Clássico. Idem às entradas 4 e 5: a terracota
     // amarela (186,133,35) é ocre-escura; o tijolo de pedra do fim
     // (218,224,162) é o amarelo-pastel (QI 11 Bloco E).

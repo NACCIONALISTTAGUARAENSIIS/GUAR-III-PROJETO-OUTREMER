@@ -2872,7 +2872,7 @@ fn facing_for_normal(nx: i32, nz: i32) -> &'static str {
 /// de condomínios): `guarda_corpo,a_cada`. Em todo pavimento acima do térreo,
 /// diante de um grupo de janelas a cada `a_cada` (as janelas ocupam as colunas
 /// 0–2 de cada ciclo de 6, `along_wall`), uma laje de 1 bloco para fora com
-/// guarda-corpo de vidro (ou grade) — a coluna de varandas que, no Street
+/// guarda-corpo de vidro (ou grade, ou alvenaria na cor da parede) — a coluna de varandas que, no Street
 /// View das torres do Dolce Vitta (06/2026), marca a fachada de alto a baixo.
 /// As sacadas sorteadas de `generate_residential_window_decorations` são de
 /// prédio baixo (8% das janelas, com mobília) e não chegam às torres.
@@ -2883,8 +2883,11 @@ fn generate_tower_balconies(
     spec: &str,
 ) {
     let mut it = spec.split(',');
+    // `alvenaria` (§92): o parapeito cheio, na cor da fachada, das sacadas
+    // em balanço dos prédios de 4 e 5 pavimentos do Polo e da QE 40.
     let rail = match it.next().map(str::trim) {
         Some("grade") => IRON_BARS,
+        Some("alvenaria") => config.wall_block,
         _ => GLASS_PANE,
     };
     let every = it

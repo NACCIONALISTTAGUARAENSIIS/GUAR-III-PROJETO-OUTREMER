@@ -1,5 +1,23 @@
 ATENÇÃO: aqui serão dispostos todos os changelogs, tudo o que foi mudado, por que, razão etc de forma extremamente documentada
 
+## 2026-10-07 — Mais 54 prédios do Polo, da QE 40 e da EQ 42/44; parapeito de alvenaria; azul-marinho
+
+Detalhes em `docs/QUALIDADE_GERACAO.md` (§92).
+
+1. **Registro** (668 entradas): Polo de Modas Ruas 18, 10, 11, 17, 8, 24 e
+   5; QE 40 CJ N, M, F, Q, I, J e Lote 1; EQ 42/44 CJ A. Sete deles eram
+   observações da rodada anterior que tinham ficado fora da junção.
+2. **Varandas** (`generate_tower_balconies`): novo guarda-corpo
+   `alvenaria`, na cor da parede, para as sacadas de parapeito cheio.
+   Teste `registry_balcony_rails_are_known`.
+3. **Cor** (chave 8ι de `DEFINED_COLORS`): a pastilha azul-marinho vai para
+   a terracota azul, e não mais para o concreto cinza ou o azul-royal. Só
+   duas entradas mudam de bloco.
+4. **Fontes**: a data de leitura das entradas do §85 ao §89 dizia
+   05/10/2026; foi corrigida para 06/10 e 07/10/2026 (208 fontes).
+5. **Método**: quando o link do pano cai numa foto de usuário, pedir o
+   ponto 15 a 20 m adiante na rua devolve o pano do carro.
+
 ## 2026-10-07 — A faixa só na ponta; SGCV Lote 13 e AE 2 Lote E
 
 Detalhes em `docs/QUALIDADE_GERACAO.md` (§91).

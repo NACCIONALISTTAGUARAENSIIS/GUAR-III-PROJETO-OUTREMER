@@ -887,7 +887,7 @@ pub struct Towers {
 
 #[derive(Debug, Deserialize)]
 pub struct Varandas {
-    /// Material do guarda-corpo (`vidro` ou `grade`).
+    /// Material do guarda-corpo (`vidro`, `grade` ou `alvenaria`, §92).
     pub guarda_corpo: String,
     /// Uma varanda a cada `a_cada` grupos de janelas da fachada.
     pub a_cada: i32,
@@ -1234,6 +1234,22 @@ mod tests {
                     matches!(em, "vaos" | "cegas" | "pontas"),
                     "{}: faixas_em = {em}",
                     c.nome
+                );
+            }
+        }
+    }
+
+    /// O guarda-corpo das varandas do registro é um dos que
+    /// `generate_tower_balconies` lê; outro valor viraria vidro em silêncio.
+    #[test]
+    fn registry_balcony_rails_are_known() {
+        for c in &registry().condominios {
+            if let Some(v) = c.torres.as_ref().and_then(|t| t.varandas.as_ref()) {
+                assert!(
+                    matches!(v.guarda_corpo.as_str(), "vidro" | "grade" | "alvenaria"),
+                    "{}: guarda_corpo = {}",
+                    c.nome,
+                    v.guarda_corpo
                 );
             }
         }
