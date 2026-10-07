@@ -1,5 +1,19 @@
 ATENÇÃO: aqui serão dispostos todos os changelogs, tudo o que foi mudado, por que, razão etc de forma extremamente documentada
 
+## 2026-10-07 — As torres da Avenida Contorno e do SGCV: 15 condomínios
+
+Detalhes em `docs/QUALIDADE_GERACAO.md` (§90).
+
+1. **Registro** (612 entradas): Isla Life Style, Olympique, Sports Club,
+   Duetto, Liberté Antares, Maestri, Via Boulevard e AE 4 Lote C/D (em
+   obra) na Avenida Contorno; Venice Park, Lote 11 e Jade Hotel no SGCV;
+   Edifício Valentina (QE 46), Portal do Parque I (QE 48), QE 38 AE 3 (em
+   obra) e Edifício Consei (QE 31). As torres já vinham separadas pela
+   camada Pavimento e agora têm cor, vidro, faixas, palmeiras e o interior
+   de torre com elevadores.
+2. **Lazer**: as piscinas e quadras desses condomínios passam a contar nos
+   lotes do registro (90/90 piscinas, 51/52 quadras).
+
 ## 2026-10-07 — Mais 16 prédios do Polo e da QE 40
 
 Detalhes em `docs/QUALIDADE_GERACAO.md` (§89).

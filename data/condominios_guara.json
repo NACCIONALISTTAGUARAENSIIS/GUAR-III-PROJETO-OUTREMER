@@ -9222,6 +9222,238 @@
         "terreo_lojas": true,
         "janelas": "faixa"
       }
+    },
+    {
+      "nome": "Guará II Avenida Contorno AE 4 Lote E/F (Resid. Isla Life Style)",
+      "endereco": "Guará II, Avenida Contorno, Área Especial 4, Lote E/F, Blocos A a D (Resid. Isla Life Style)",
+      "ciu": "00152I2C0043",
+      "fontes": [
+        "Google Street View, \"1201 Área Especial 4\" (−15,83995, −47,98430, rumo 242), 10/2024: quatro torres de 24 pavimentos (o cadastro dá 4 projeções de 24 pavimentos, camada Pavimento de 2023) em bege-creme, com pilhas de sacadas de guarda-corpo de vidro verde e caixilhos brancos; portaria envidraçada entre as torres, palmeiras e cerca viva na frente, gradil escuro (lido em 07/10/2026; torres identificadas pela posição na tela, quem_na_foto.py, §90)"
+      ],
+      "torres": {
+        "min_pavimentos": 2,
+        "cor": "#ddd0b8",
+        "vidro": "verde",
+        "varandas": {
+          "guarda_corpo": "vidro",
+          "a_cada": 1
+        }
+      },
+      "palmeiras_no_jardim": true,
+      "gradil": {
+        "cor": "preto"
+      }
+    },
+    {
+      "nome": "Guará II Avenida Contorno AE 4 Lote L (Resid. Duetto)",
+      "endereco": "Guará II, Avenida Contorno, Área Especial 4, Lote L (Resid. Duetto)",
+      "ciu": "00152I2D0649",
+      "fontes": [
+        "Google Street View, \"Av. Contorno\" (−15,84229, −47,98306, rumo 250), 10/2024: à esquerda, a 20 m: torre de 16 a 20 pavimentos (duas projeções no cadastro) em bege-claro, com uma faixa vertical vermelho-tijolo de janelas recuadas na prumada da ponta; palmeiras e cerca viva na calçada (lido em 07/10/2026; identificado pela posição na tela, quem_na_foto.py, §90)"
+      ],
+      "torres": {
+        "min_pavimentos": 2,
+        "cor": "#e2d2c0",
+        "cor_faixas": "#9c4e3e",
+        "vidro": "escuro"
+      },
+      "palmeiras_no_jardim": true
+    },
+    {
+      "nome": "Guará II Avenida Contorno AE 4 Lote K (Resid. Liberté Antares)",
+      "endereco": "Guará II, Avenida Contorno, Área Especial 4, Lote K (Resid. Liberté Antares)",
+      "ciu": "00152I2D0638",
+      "fontes": [
+        "Google Street View, \"Av. Contorno\" (−15,84229, −47,98306, rumo 250), 10/2024: no centro, a 25 m: bloco de 6 pavimentos e 92 m de comprimento revestido de vermelho-tijolo, com prumadas de vidro azul-esverdeado e uma prumada branca de sacadas; térreo com jardim, palmeiras e cerca viva (lido em 07/10/2026; identificado pela posição na tela, quem_na_foto.py, §90)"
+      ],
+      "torres": {
+        "min_pavimentos": 2,
+        "cor": "#a8503c",
+        "vidro": "verde"
+      },
+      "palmeiras_no_jardim": true
+    },
+    {
+      "nome": "Guará II Avenida Contorno AE 4 Lote I/J (Resid. Sports Club)",
+      "endereco": "Guará II, Clube, Avenida Contorno, Área Especial 4, Lote I/J (Resid. Sports Club)",
+      "ciu": "00152I2D0653",
+      "fontes": [
+        "Google Street View, \"Av. Contorno\" (−15,84229, −47,98306, rumo 250), 10/2024: à direita, a 50 m: torres de 18 e 26 pavimentos (projeções do cadastro) em creme-claro, com janelas em fita e uma faixa vertical marrom-avermelhada na prumada da ponta; ponto de ônibus e palmeiras na calçada (lido em 07/10/2026; identificado pela posição na tela, quem_na_foto.py, §90)"
+      ],
+      "torres": {
+        "min_pavimentos": 2,
+        "cor": "#e6dcd0",
+        "cor_faixas": "#9c5a44",
+        "vidro": "escuro"
+      },
+      "palmeiras_no_jardim": true
+    },
+    {
+      "nome": "Guará II Avenida Contorno AE 4 Lote G/H (Resid. Olympique)",
+      "endereco": "Guará II, Avenida Contorno, Área Especial 4, Lote G/H (Resid. Olympique)",
+      "ciu": "00152I2C0029",
+      "fontes": [
+        "Google Street View, \"Av. Contorno\" (−15,84103, −47,98373, rumo 250), 10/2024: torres de 14 a 16 pavimentos (4 projeções no cadastro) brancas, com prumadas contínuas de vidro azul-claro nas sacadas; embasamento de lojas com colunata branca para a avenida, com estacionamento na frente; à esquerda, as torres creme do Sports Club, na cor já registrada (lido em 07/10/2026; identificado pela posição na tela, quem_na_foto.py, §90)"
+      ],
+      "torres": {
+        "min_pavimentos": 2,
+        "cor": "#eceae6",
+        "cor_faixas": "#9cc0d8",
+        "vidro": "azul",
+        "terreo_lojas": true
+      }
+    },
+    {
+      "nome": "Guará II Avenida Contorno AE 4 Lote C/D (obra; estande Auster/Brasal)",
+      "endereco": "Guará II, Avenida Contorno, Área Especial 4, Lote C/D",
+      "ciu": "00152I2C0061",
+      "fontes": [
+        "Google Street View, \"40 Av. Contorno\" (−15,83876, −47,98494, rumo 255), 10/2024: à esquerda, a 27 m: torres de 18 e 21 pavimentos em obra, em estrutura de concreto e alvenaria sem revestimento nem esquadrias, com silos de argamassa no canteiro e o estande de vendas \"Auster — Brasal\" na frente; tapume branco na calçada (lido em 07/10/2026; identificado pela posição na tela, quem_na_foto.py, §90)"
+      ],
+      "torres": {
+        "min_pavimentos": 2,
+        "cor": "#a89a88",
+        "inacabado": true,
+        "terreo_lojas": false
+      }
+    },
+    {
+      "nome": "Guará II Área Especial 4 Lote B (Resid. Maestri, Torres A/B)",
+      "endereco": "Guará II, Área Especial 4, Lote B, Torres A/B (Resid. Maestri)",
+      "ciu": "00152I2C0071",
+      "fontes": [
+        "Google Street View, \"40 Av. Contorno\" (−15,83876, −47,98494, rumo 255), 10/2024: no centro, ao fundo, a 57 m: torre branca de 18 a 23 pavimentos com prumadas de janelas em fita e coroamento em degraus (lido em 07/10/2026; identificado pela posição na tela, quem_na_foto.py, §90)"
+      ],
+      "torres": {
+        "min_pavimentos": 2,
+        "cor": "#eceae6",
+        "vidro": "azul"
+      }
+    },
+    {
+      "nome": "Guará II Avenida Contorno AE 2 Lote F (Resid. Via Boulevard, Blocos 1 a 3)",
+      "endereco": "Guará II, Avenida Contorno, Área Especial 2, Lote F, Blocos 1 a 3 (Resid. Via Boulevard)",
+      "ciu": "136III5C0109",
+      "fontes": [
+        "Google Street View, \"Área Especial 2 Módulo F\" (−15,83337, −47,98743, rumo 320), data não exibida no pano: blocos de 12 pavimentos (3 projeções no cadastro) em bege-creme, com janelas de caixilho escuro; jardim de palmeiras e cerca viva baixa na frente, para a avenida (lido em 07/10/2026; identificado pela posição na tela, quem_na_foto.py, §90; a torre de 20 pavimentos do Lote E, ao fundo, ficou fora: a faixa de tela dela se sobrepõe à do Lote F)"
+      ],
+      "torres": {
+        "min_pavimentos": 2,
+        "cor": "#e4d8c0",
+        "vidro": "escuro"
+      },
+      "palmeiras_no_jardim": true
+    },
+    {
+      "nome": "SGCV Lote 11 (Blocos A a F)",
+      "endereco": "SGCV, Lote 11, Blocos A a F",
+      "ciu": "0136IV5A0019",
+      "fontes": [
+        "Google Street View, \"2 Sof Sul Q 9 Conjunto A\" (−15,82339, −47,95614, rumo 99), 06/2024: torres de 14 pavimentos (6 projeções no cadastro) em pastilha vermelho-tijolo, com prumadas brancas de janelas e painéis cinza-escuros nas caixas de escada; cerca viva alta e gradil escuro na divisa, com as caçambas de lixo na calçada. A foto tem dominante avermelhada (fim de tarde): a cor foi tomada nos panos à sombra (lido em 07/10/2026; o pano só vê este lote, quem_na_foto.py, §90)"
+      ],
+      "torres": {
+        "min_pavimentos": 2,
+        "cor": "#b0604c",
+        "cor_faixas": "#ecebe6",
+        "vidro": "escuro"
+      },
+      "gradil": {
+        "cor": "preto"
+      }
+    },
+    {
+      "nome": "SGCV Lote 10 (Venice Park, Blocos A a E)",
+      "endereco": "SGCV, Lote 10, Blocos A a E (Venice Park)",
+      "ciu": "0136IV5A0018",
+      "fontes": [
+        "Google Street View, \"701 Sgcv Lt 12/15 Ae\" (−15,82434, −47,95469, rumo 9), 06/2024: torres de 13 pavimentos (o cadastro dá a envoltória do lote e 4 projeções de 10 pavimentos sobre o embasamento) em branco-gelo, com sacadas de guarda-corpo de vidro e lajes cinza; embasamento de lojas para a rua (Slim, Glow) sob marquise de concreto, jardim de palmeiras na frente e placa de vendas (lido em 07/10/2026; o pano só vê este lote à frente, quem_na_foto.py, §90)"
+      ],
+      "torres": {
+        "min_pavimentos": 2,
+        "cor": "#e6e4e0",
+        "cor_lajes": "#8c8e92",
+        "vidro": "escuro",
+        "varandas": {
+          "guarda_corpo": "vidro",
+          "a_cada": 1
+        },
+        "terreo_lojas": true
+      },
+      "palmeiras_no_jardim": true
+    },
+    {
+      "nome": "SGCV Lote 15 (Blocos A/B, Jade Hotel)",
+      "endereco": "SGCV, Lote 15, Blocos A/B (Jade Hotel)",
+      "ciu": "0136IV5A0026",
+      "fontes": [
+        "Google Street View, \"15 SGCV\" (−15,82547, −47,95460, rumo 98), 06/2024: torre de 14 pavimentos em cinza-claro com prumada central de vidro azul espelhado; à frente, bloco baixo de 4 pavimentos com painéis marrons e muro curvo creme com o letreiro \"Jade\" (o Google marca o Jade Hotel no lote); palmeiras e cicas no jardim (lido em 07/10/2026; identificado pela posição na tela, quem_na_foto.py, §90)"
+      ],
+      "torres": {
+        "min_pavimentos": 2,
+        "cor": "#d8dadc",
+        "cor_faixas": "#5a7aa8",
+        "vidro": "azul"
+      },
+      "palmeiras_no_jardim": true
+    },
+    {
+      "nome": "Guará II QE 46 AE 3 Bloco B (Edifício Valentina)",
+      "endereco": "Guará II, QE 46, Área Especial 3, Bloco B (Edifício Valentina)",
+      "ciu": "0152II4B0031",
+      "fontes": [
+        "Google Street View, \"13 Sria II Qe 46 Conjunto A\" (−15,84898, −47,96212, rumo 3), 09/2018 (a única foto da rua): dois corpos de 8 a 9 pavimentos ligados pela circulação, revestidos de pastilha cinza-clara, com janelas em fita e painéis de pastilha xadrez preto e branco entre as janelas; térreo de garagem com janelas gradeadas e portão, atrás de alambrado verde (lido em 07/10/2026; o pano só vê este prédio, quem_na_foto.py, §90)"
+      ],
+      "torres": {
+        "min_pavimentos": 2,
+        "cor": "#d8d8d6",
+        "janelas": "faixa",
+        "vidro": "verde",
+        "terreo_lojas": false
+      }
+    },
+    {
+      "nome": "Guará II QE 48 Conjunto A Lote 4 (Resid. Portal do Parque I)",
+      "endereco": "Guará II, QE 48, Conjunto A, Lote 4 (Resid. Portal do Parque I)",
+      "ciu": "152III3B0268",
+      "fontes": [
+        "Google Street View, \"4 Qe 48 Cj. A\" (−15,85448, −47,97331, rumo 276), 06/2024: torre de 13 pavimentos em bege-creme, com prumadas e painéis vinho entre as janelas e nas pontas; embasamento envidraçado com o letreiro \"Residencial Portal do Parque I\" na marquise; palmeiras no jardim da frente e estacionamento (lido em 07/10/2026; o pano só vê este prédio, quem_na_foto.py, §90)"
+      ],
+      "torres": {
+        "min_pavimentos": 2,
+        "cor": "#e2d6c0",
+        "cor_faixas": "#6e3038",
+        "vidro": "escuro",
+        "terreo_lojas": false
+      },
+      "palmeiras_no_jardim": true
+    },
+    {
+      "nome": "Guará II QE 38 Área Especial 3 (obra, Gurgel Construtora)",
+      "endereco": "Guará II, QE 38, Área Especial 3",
+      "ciu": "00152I6C0315",
+      "fontes": [
+        "Google Street View, \"5 Sria II Qe 38\" (−15,85201, −47,97425, rumo 89), 06/2024: prédio de 11 pavimentos em obra, em estrutura de concreto e alvenaria sem revestimento, com tela de proteção verde e esquadrias por instalar; tapume azul na calçada e placa da obra \"Gurgel Construtora e Incorporadora\" (lido em 07/10/2026; identificado pela posição na tela, quem_na_foto.py, §90)"
+      ],
+      "torres": {
+        "min_pavimentos": 2,
+        "cor": "#a8a49c",
+        "inacabado": true,
+        "terreo_lojas": false
+      }
+    },
+    {
+      "nome": "Guará II QE 31 Lote 5 (Edifício Consei)",
+      "endereco": "Guará II, QE 31, Lote 5 (Edifício Consei)",
+      "ciu": "00152I3D0637",
+      "fontes": [
+        "Foto 360° de usuário publicada no Google Maps no local \"Edifício Consei\" (Higor Francis/Fotos360, 11/2024), tirada do alto, em frente ao prédio: bloco de 8 pavimentos branco, com faixas verticais lilás nas duas pontas e painéis de vidro cinza-esverdeado nas empenas; fachada com janelas em fita, aparelhos de ar-condicionado e cortinas coloridas. A foto de usuário não serve para posição; o prédio é identificado pelo nome do local, que é o do cadastro (lido em 07/10/2026, §90)"
+      ],
+      "torres": {
+        "min_pavimentos": 2,
+        "cor": "#e8e8e6",
+        "cor_faixas": "#8c6cb4",
+        "janelas": "faixa"
+      }
     }
   ]
 }

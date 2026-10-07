@@ -5067,3 +5067,113 @@ Registro: 597 entradas.
 (214 e 207, mais 2 ignorados). Geração completa v85 (597 entradas). Igual
 ao v84: `buraco` 1.477, `agua_flutuando` 0, `piso_flutuando` 231.877,
 `tronco_em_piso` 85; piscinas 71/71, quadras 44/45.
+
+## 90. As torres da Avenida Contorno, do SGCV e as torres soltas: 15 condomínios
+
+### O que faltava
+
+Os blocos residenciais (RE) do cadastro estão quase todos no registro: 269
+de 277 com 4 pavimentos ou mais. Faltavam as **torres de 8 pavimentos ou
+mais** em lotes de uso misto (CSIIR) e comercial (CSII): 22 edificações.
+Entre elas estão os grandes condomínios da Avenida Contorno (Isla Life
+Style, Olympique, Sports Club, Duetto, Liberté Antares, Maestri, Via
+Boulevard), as torres do SGCV (Venice Park e Lotes 11, 13 e 15) e prédios
+soltos da QE 31, QE 38, QE 46 e QE 48.
+
+**As torres já vinham separadas.** No cadastro, a edificação desses lotes
+é a envoltória (8 mil a 19 mil m², com o número de pavimentos da torre
+mais alta). As torres de verdade estão na camada Pavimento de 2023
+(`pv_fonte` = 9), uma projeção por torre, de 450 a 730 m². Uma vista
+aérea do v85 (`aerial_view.py`, rumo 300, inclinação 55°) mostrou as torres
+separadas, mas todas em cinza e branco genéricos, sem a cor nem o vidro da
+foto.
+
+Todas as projeções dessas torres cabem na planta de torre do §72
+(profundidade de 14 a 25 m, comprimento de 26 a 51 m;
+`PlantaTorre::de`). Com a entrada no registro, o interior passa a ser o
+andar-tipo de torre, com núcleo de escada e dois elevadores.
+
+### Os 15 condomínios
+
+Street View de 2024, com a posição do pano servido (`quem_na_foto.py`).
+Exceção: o Edifício Consei, ver abaixo.
+
+| condomínio | o que a foto mostra | campos |
+|---|---|---|
+| Isla Life Style (AE 4 Lote E/F) | 4 torres de 24 pavimentos bege-creme, sacadas de vidro verde, palmeiras e cerca viva | cor, vidro, varandas de vidro, palmeiras, gradil |
+| Duetto (AE 4 Lote L) | torres bege-claro com faixa vertical vermelho-tijolo de janelas recuadas | cor, `cor_faixas`, palmeiras |
+| Liberté Antares (AE 4 Lote K) | bloco de 6 pavimentos e 92 m em vermelho-tijolo com prumadas de vidro | cor, vidro, palmeiras |
+| Sports Club (AE 4 Lote I/J) | torres creme, janelas em fita, faixa vertical marrom-avermelhada | cor, `cor_faixas`, palmeiras |
+| Olympique (AE 4 Lote G/H) | torres brancas com prumadas de vidro azul-claro sobre embasamento de lojas | cor, `cor_faixas`, vidro, térreo de lojas |
+| AE 4 Lote C/D | torres de 18 e 21 pavimentos **em obra** em 10/2024, com estande da Auster/Brasal | `inacabado` |
+| Maestri (AE 4 Lote B) | torre branca ao fundo | cor, vidro |
+| Via Boulevard (AE 2 Lote F) | blocos de 12 pavimentos bege-creme, palmeiras e cerca viva | cor, palmeiras |
+| SGCV Lote 11 | torres de pastilha vermelho-tijolo com prumadas brancas | cor, `cor_faixas`, gradil |
+| SGCV Lote 10 (Venice Park) | torres branco-gelo, sacadas de vidro, lojas na marquise, palmeiras | cor, `cor_lajes`, varandas, térreo de lojas, palmeiras |
+| SGCV Lote 15 (Jade Hotel) | torre cinza-clara com prumada de vidro azul espelhado | cor, `cor_faixas`, palmeiras |
+| QE 46 AE 3 Bl B (Ed. Valentina) | dois corpos de pastilha cinza com painéis xadrez preto e branco (foto de 09/2018, a única) | cor, janela em faixa |
+| QE 48 CJ A Lote 4 (Portal do Parque I) | torre bege-creme com painéis vinho; o nome está na marquise | cor, `cor_faixas`, palmeiras |
+| QE 38 AE 3 | 11 pavimentos **em obra** (Gurgel Construtora), tela verde e tapume azul | `inacabado` |
+| QE 31 Lote 5 (Ed. Consei) | bloco branco de 8 pavimentos com faixas lilás nas pontas | cor, `cor_faixas`, janela em faixa |
+
+Observações:
+
+- **Edifício Consei.** A única foto é uma 360° de usuário, tirada do alto e
+  publicada no local "Edifício Consei". Foto de usuário não serve para
+  posição (§82), mas aqui o nome do local é o do cadastro. A fonte diz
+  isso.
+- **SGCV Lote 11.** A foto tem dominante avermelhada de fim de tarde. A cor
+  foi tomada nos panos à sombra.
+- **Obras.** Os dois prédios em obra, AE 4 Lote C/D e QE 38 AE 3, usam o
+  modo `inacabado` do §83: vãos abertos e nenhum interior. A data da foto
+  vai na fonte; quando houver foto nova, a entrada deve ser revista.
+
+Ficaram de fora:
+
+- a torre de 20 pavimentos da AE 2 Lote E, cuja faixa de tela se sobrepõe
+  à da Via Boulevard;
+- o SGCV Lote 13, que não apareceu em pano nenhum;
+- a QI 25 Lote 5/17 (Cond. Sargento Wolf), sem pano: o ponto pedido devolve
+  tela preta, e a rua interna não tem Street View;
+- o Edifício Opus (QELC), porque o pano mostra uma loja térrea na frente.
+
+### O Google Earth e o 3D do Maps
+
+O 3D do Google Maps e o Google Earth web foram tentados para comparar com a
+vista aérea, com espera de até 2 minutos. O Maps carregou o satélite plano
+sem a inclinação pedida na URL. O Earth deixou a aba ocupada e sem captura
+de tela. As vistas oblíquas de comparação continuam sendo as do
+`aerial_view.py` contra as fotos do Street View.
+
+Registro: 612 entradas.
+
+## Validação do §90
+
+`cargo fmt --check`; `clippy -D warnings` nos dois modos; `cargo test`
+(214 e 207, mais 2 ignorados). Geração completa v86, com os 8 primeiros
+condomínios (605 entradas):
+
+| | v85 | v86 |
+|---|---|---|
+| piscinas dos lotes do registro | 71/71 | **90/90** |
+| quadras | 44/45 | **51/52** |
+| `buraco` | 1.477 | 1.475 |
+| `agua_flutuando` | 0 | 0 |
+| `piso_flutuando` | 231.877 | 231.877 |
+| `tronco_em_piso` | 85 | 85 |
+
+As 19 piscinas e as 7 quadras a mais são as dos condomínios da Contorno.
+Elas já existiam no cadastro e passaram a contar como lazer de lote do
+registro. Todas estão no mundo (90/90).
+
+**Vista de rua** (Av. Contorno, rumo 250, lente do Street View). Na ordem
+da foto: o Duetto bege com faixas vermelho-tijolo, o Liberté Antares
+vermelho-tijolo com prumadas de vidro e palmeiras na frente, e as torres
+creme do Sports Club. Limite: a faixa vertical do Duetto, que na foto é uma
+só na ponta, sai periódica, porque sem `faixas_em` a faixa é a periódica do
+§70.
+
+**Vista aérea** (rumo 300, inclinação 55°). As torres da Isla saem
+bege-creme, a Olympique branca com vidro azul, Sports Club e Duetto creme
+com faixas, e a AE 4 Lote C/D em concreto de obra. No v85 eram cinza e
+branco genéricos.
