@@ -5431,3 +5431,85 @@ cor do registro caía na terracota azul.
 
 Script novo de conferência, `col_blocks.py <região> <ciu>`: conta os blocos
 das colunas do contorno das edificações de um lote.
+
+## 93. O comércio local do Guará I e as casas que viraram prédio: mais 26
+
+### O que faltava
+
+Depois do §92, fora do registro com 4 pavimentos ou mais (pelo cadastro,
+`ed_num_pav` da edificação mais alta do lote) ficaram dois grupos:
+
+- **comércio local do Guará I** (CSIIR das QI, os blocos A e B de lojas com
+  apartamentos em cima): 15 lotes CSIIR na lista do plano, nas QI 1, 3, 4,
+  10, 11, 14, 16, 18 e 22;
+- **lotes residenciais (RO)** em que a casa virou prédio de kitnets ou
+  sobrado de 4 pavimentos: **95 lotes**, a maior parte na QE 38 (20), QE 30
+  (7), QE 34 (5) e QE 44 (6). É uma categoria que as rodadas anteriores não
+  olhavam: o plano de panos (`plano_panos.py`) só listava os CSIIR. Agora
+  ele lê a lista de alvos de um arquivo (`ALVOS=ro.json`).
+
+Nas QI do Guará I, o pano costuma ficar na calçada coberta, a 4–7 m da
+fachada. A leitura foi feita com a câmera 15° a 20° para cima e `fov=100`
+(129° → 136,7° de campo horizontal na janela de 647 px, no
+`quem_na_foto.py`).
+
+### Os 26
+
+| grupo | prédios |
+|---|---|
+| comércio local do Guará I | 17 (quatro deles de 3 pavimentos no cadastro, vizinhos dos alvos na mesma foto: QI 18 Bloco B Lotes 29, 23 e 11, QI 4 Bloco A Lote 16): QI 14 Bloco A Lotes 4/10, 16/22 e 28/36 (açougue Opa!); QI 14 Bloco B Lote 5/11/17; QI 18 Bloco A Lote 22/28; QI 18 Bloco B Lotes 29, 23, 17 e 11; QI 22 Bloco B Lote 11; QI 16 Bloco B Lote 37; QI 11 Bloco B Lote 29/37 (Giraffas); QI 3 Bloco B Lote 29/37; QI 1 Bloco A Lote 16/22; QI 10 Bloco A Lote 4/10 (Supermercados Veredas); QI 4 Bloco A Lotes 4 e 16 |
+| lotes RO | 9: QI 1 CJ X Lotes 26 e 32; QE 38 CJ U Lotes 6 e 8; Q 36 CJ B Lote 15; QE 42 CJ A Lote 6; QE 34 CJ J Lote 19; QE 9 CJ I Lote 54; QE 30 CJ T Lote 1 (o Edifício Ampla, confirmado pelo letreiro da entrada) |
+
+Fotos: 10 de 06/2026, 7 de 06/2024, 5 de 10/2018 (QI 14 e QI 18 Bloco B,
+as únicas), 3 de 03/2022 e 1 de 05/2026. 10 têm loja no térreo e 15 não
+têm (as casas, e os blocos B da QI 18, residenciais na frente). Campos além
+da cor: 9 com `vidro`, 8 com varandas (5 de grade, 3 de vidro), 4 com
+janela em fita, 1 com `cor_lajes` (a faixa de pastilha xadrez preto e
+branco da QI 3 Bloco B, anotada como cinza) e 1 com `cor_faixas` (as caixas
+de janela de pastilha azul-marinho do Supermercados Veredas, chave 8ι).
+
+Casos:
+
+- **Data da foto anotada sem ler.** Na QI 1 Bloco A, a primeira anotação
+  dizia "foto sem data no painel; o pano é da série de 06/2026", porque o
+  painel não aparecia na captura. Era suposição. Uma segunda captura mostrou
+  06/2026, e a anotação foi refeita com a data lida.
+- **Quatro formatos de endereço** que o `obs2reg.py` não conhecia: "GUARÁ I
+  QI 1 CJ X LT 32" (conjunto residencial do Guará I), "GUARÁ II Q 36 CJ B
+  LT 15" ("Q", sem "E"), além de "QE 40 LT 1" do §92. O caso de reserva
+  aceita agora `QI|QE|EQ|Q`, com conjunto ou área especial opcional.
+- **QE 9 CJ I Lote 54.** A edificação de 4 pavimentos do cadastro tem 50 m²
+  e fica nos fundos do lote; da rua só aparecem os dois andares de cima,
+  acima do telhado da casa da frente.
+- **Ficaram de fora** dois alvos: o QE 1 (EPTG) "Edifício", escondido atrás
+  do letreiro da loja da esquina; e o QI 10 Bloco A Lote 16, a 24 m, de
+  trás da fachada do supermercado.
+
+Registro: 694 entradas.
+
+## Validação do §93
+
+`cargo fmt --check`; `clippy -D warnings` nos dois modos; `cargo test`
+(216 e 209, mais 2 ignorados). Geração completa v90, com 694 entradas:
+
+| | v89 | v90 |
+|---|---|---|
+| piscinas dos lotes do registro | 110/110 | 110/110 |
+| quadras | 51/52 | 51/52 |
+| `buraco` | 1.475 | 1.475 |
+| `agua_flutuando` | 0 | 0 |
+| `piso_flutuando` | 231.873 | 231.876 |
+| `tronco_em_piso` | 85 | 85 |
+
+**QE 38 CJ U** (pano "6 Sria II Qe 38 Conjunto A U", rumo 102). O Lote 8
+sai em pastilha branca com as janelas de vidro azul, e o Lote 6, à
+esquerda, verde-azulado (prismarinho) com janelas em fita, entre o salmão e
+o tijolo dos vizinhos. Na foto, a mesma sequência.
+
+**QI 10 Bloco A, Supermercados Veredas** (rumo 159, câmera 20° para cima).
+Com `cor_faixas` azul-marinho e `faixas_em = vaos`, a faixa ocupou as
+prumadas de janela inteiras, e a fachada saiu quase toda azul-escura; na
+foto a pastilha branca domina e o azul fica só nas caixas de janela
+salientes. O `faixas_em` foi tirado (depois do v90; vale a partir do
+próximo mundo): a faixa volta a ser a periódica, mais estreita. Uma caixa
+de janela saliente revestida de outra cor continua sem representação.

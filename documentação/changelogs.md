@@ -1,5 +1,19 @@
 ATENÇÃO: aqui serão dispostos todos os changelogs, tudo o que foi mudado, por que, razão etc de forma extremamente documentada
 
+## 2026-10-07 — O comércio local do Guará I e as casas que viraram prédio: mais 26
+
+Detalhes em `docs/QUALIDADE_GERACAO.md` (§93).
+
+1. **Registro** (694 entradas): 17 prédios do comércio local das QI do
+   Guará I (QI 1, 3, 4, 10, 11, 14, 16, 18 e 22) e 9 lotes residenciais
+   (RO) com prédio de 3 a 5 pavimentos, entre eles o Edifício Ampla (QE 30
+   CJ T), confirmado pelo letreiro.
+2. **Método**: o plano de panos passa a aceitar outra lista de alvos
+   (`ALVOS=ro.json`), para os 95 lotes RO de 4 pavimentos ou mais que
+   ninguém tinha olhado.
+3. **Correção**: o Supermercados Veredas (QI 10 Bloco A) perdeu o
+   `faixas_em = vaos`, que deixava a fachada quase toda azul-marinho.
+
 ## 2026-10-07 — Mais 54 prédios do Polo, da QE 40 e da EQ 42/44; parapeito de alvenaria; azul-marinho
 
 Detalhes em `docs/QUALIDADE_GERACAO.md` (§92).
