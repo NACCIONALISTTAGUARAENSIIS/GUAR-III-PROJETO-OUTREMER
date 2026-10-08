@@ -5741,3 +5741,55 @@ Lote 18 e o lilás do Lote 16, com as sacadas de grade.
 
 Depois da junção, o Chrome voltou e o levantamento seguiu (QE 40 CJ J, M,
 N e D); essas observações entram no §97.
+
+## 97. Mais 10 prédios da QE 40 (CJ D, F, J, M e N); o campo de visão da janela menor
+
+### Os 10
+
+| conjunto | lotes |
+|---|---|
+| QE 40 CJ J | Lotes 18, 19, 22 (esquina) e 26 |
+| QE 40 CJ D | Lotes 41 e 44 |
+| QE 40 CJ F | Lotes 23 e 24 |
+| QE 40 CJ M | Lote 20 (Ferragista 40) |
+| QE 40 CJ N | Lote 11 (kitnets) |
+
+Fotos: 5 de 06/2024, 4 de 02/2023 e 1 de 04/2019. Os vizinhos do registro
+que aparecem nas mesmas fotos conferem: o Lote 17 do CJ J (branco com
+sacadas de gradil, §82) e o Lote 25 do CJ J (a torre branca da Mecânica
+Mineira, §86).
+
+### O campo de visão da janela menor
+
+A janela do Chrome passou de 647 para 591 px de altura. O `fov` da URL do
+Street View é o campo **vertical**, e o horizontal depende da proporção da
+janela: com `fov=100`, era 136,7° em 1366×647 e passa a 140,1° em
+1366×591 (2·atan(tan(50°)·1366/591)). O `quem_na_foto.py` usa o horizontal;
+as leituras desta rodada usam 140,1°.
+
+### Onde não há pano
+
+Dos pontos tentados no CJ C, D e F, metade voltou sem pano (tela preta,
+`panoid` vazio). Um ponto do Polo a 30 m de um pano usado no §96 também
+voltou preto, e o pano conhecido, aberto em seguida, deixou o navegador
+travado: daqui não dá para separar falta de cobertura de falha do serviço.
+A rodada parou aí.
+
+Registro: 783 entradas.
+
+## Validação do §97
+
+`cargo fmt --check`; `clippy -D warnings` nos dois modos; `cargo test`
+(216 e 209, mais 2 ignorados). Geração completa v94, com 783 entradas:
+piscinas 111/111, quadras 51/52, `buraco` 1.475, `agua_flutuando` 0,
+`piso_flutuando` 231.842 e `tronco_em_piso` 85 — iguais ao v93.
+
+**QE 40 CJ J** (pano "24 Sria II Qe 40 Conjunto J M", rumo 333). Os
+prédios brancos de sacadas de grade (Lotes 17, 18 e 19) saem lado a lado
+no centro, com o creme do Lote 19 e as sacadas, entre o marrom e o rosa
+dos vizinhos, como na foto.
+
+Durante a validação o Chrome voltou e travou várias vezes. Uma observação
+de método: quando o pano demora, a tela fica preta **com** o `panoid` na
+URL e o título do pano carregado, e a imagem aparece depois de mais 10 a 20
+s; a tela preta **sem** `panoid` na URL é falta de cobertura.

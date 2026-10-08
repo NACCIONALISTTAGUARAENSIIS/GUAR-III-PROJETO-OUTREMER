@@ -1,5 +1,13 @@
 ATENÇÃO: aqui serão dispostos todos os changelogs, tudo o que foi mudado, por que, razão etc de forma extremamente documentada
 
+## 2026-10-08 — Mais 10 prédios da QE 40
+
+Detalhes em `docs/QUALIDADE_GERACAO.md` (§97).
+
+1. **Registro** (783 entradas): QE 40 CJ D, F, J, M e N.
+2. **Método**: com a janela do Chrome em 591 px de altura, o campo
+   horizontal do Street View com `fov=100` é 140,1°, e não 136,7°.
+
 ## 2026-10-08 — Mais 22 prédios do Polo e da QE 40
 
 Detalhes em `docs/QUALIDADE_GERACAO.md` (§96).
