@@ -1285,10 +1285,11 @@ mod tests {
     #[test]
     fn declared_colours_map_to_one_block() {
         use crate::block_definitions::{
-            get_building_wall_block_for_color, BRICK, BROWN_TERRACOTTA, GRAY_CONCRETE,
-            LIGHT_BLUE_CONCRETE, LIGHT_BLUE_TERRACOTTA, LIGHT_GRAY_CONCRETE, LIGHT_GRAY_TERRACOTTA,
-            ORANGE_TERRACOTTA, POLISHED_DIORITE, PRISMARINE, RED_TERRACOTTA, SANDSTONE,
-            SMOOTH_SANDSTONE, SMOOTH_STONE, TERRACOTTA, WHITE_CONCRETE, WHITE_TERRACOTTA,
+            get_building_wall_block_for_color, BLUE_TERRACOTTA, BRICK, BROWN_TERRACOTTA,
+            GRAY_CONCRETE, LIGHT_BLUE_CONCRETE, LIGHT_BLUE_TERRACOTTA, LIGHT_GRAY_CONCRETE,
+            LIGHT_GRAY_TERRACOTTA, ORANGE_TERRACOTTA, POLISHED_DIORITE, PRISMARINE, RED_TERRACOTTA,
+            SANDSTONE, SMOOTH_SANDSTONE, SMOOTH_STONE, STONE, TERRACOTTA, WHITE_CONCRETE,
+            WHITE_TERRACOTTA,
         };
         use crate::colors::color_text_to_rgb_tuple;
         let block =
@@ -1321,6 +1322,10 @@ mod tests {
             assert_eq!(block("#d9cdb6"), SMOOTH_SANDSTONE, "bege médio");
             assert_eq!(block("#9b9fa4"), SMOOTH_STONE, "cinza-médio de pastilha");
             assert_eq!(block("#6b5aa6"), LIGHT_BLUE_TERRACOTTA, "roxo-lilás");
+            // §92 e §95: azul-marinho e cinza médio neutro (antes, concreto
+            // cinza ou azul-royal; e prismarinho verde-azulado).
+            assert_eq!(block("#2c3450"), BLUE_TERRACOTTA, "pastilha azul-marinho");
+            assert_eq!(block("#74787c"), STONE, "cinza-chumbo");
             assert_eq!(block("#c97b6b"), TERRACOTTA, "salmão forte");
             assert_eq!(block("#dc9a8c"), WHITE_TERRACOTTA, "rosa");
             assert_eq!(

@@ -5589,3 +5589,90 @@ na foto. A testeira de letreiro sobre as lojas do térreo sai roxo-escura:
 é a cor sorteada por prédio da paleta das vitrines (`VITRINE_COLORS`), e
 não uma cor do registro; na foto, os letreiros são pretos. A testeira
 continua genérica.
+
+## 95. Mais 25 lotes residenciais; o cinza médio (chave 8κ); os becos sem Street View
+
+### Os 25
+
+Continuação dos lotes RO com 4 pavimentos ou mais (§93, §94), agora na QE
+38 e nas QE 19 a 50 do Guará II, mais a QE 9 do Guará I:
+
+| quadra | lotes |
+|---|---|
+| QE 38 | CJ A 79 e 98; CJ J 34; CJ K 40; CJ L 21, 36 e 38; CJ N 6 (obra em 06/2024); CJ T 6B |
+| QE 19, 24, 26, 28, 30 e 32 | QE 19 CJ O 13 (fachada-cortina, igreja Sara Nossa Terra); QE 24 CJ H 33; QE 26 CJ G 40 e CJ U 46; QE 28 CJ A 13; QE 30 CJ H 11 (fachada-cortina) e CJ L 20 e 22; QE 32 CJ H 11 |
+| QE 42, 44, 46 e 50 | QE 42 CJ I 1 e 2; QE 44 CJ K 22; QE 46 CJ M 9 e 11; QE 50 CJ J 20 |
+| Guará I | QE 9 CJ B 164 |
+
+Fotos: 12 de 06/2024, 10 de 06/2026, 2 de 04/2019 e 1 de 05/2026. 22 sem
+loja, 2 com loja, 1 sem informação. Campos além da cor: 11 com `vidro`, 8
+com varandas (5 de grade, 3 de vidro), 3 com janela em fita, 2 com
+`cor_lajes`, 1 com `cor_faixas` e 1 obra (`inacabado`, QE 38 CJ N Lote 6,
+6 pavimentos em tijolo sob tela verde em 06/2024).
+
+As 16 primeiras foram lidas em 07/10/2026 e juntadas em 08/10; o
+`obs2reg.py` pôs a data do dia da junção, e as fontes foram corrigidas para
+07/10.
+
+Confirmações por número na fachada: a placa "QE 26 U 46" e o "33" no muro
+da QE 24 CJ H. O QE 38 CJ L Lote 21 foi visto também da outra rua: a mesma
+fachada branco-gelo de vidro verde.
+
+**QE 38 CJ T Lote 6B.** Torre de kitnets de 4 a 5 pavimentos em tijolo
+aparente, num lote de 64 m², com escada metálica externa. Habitada, com
+janelas e vidros: entra como cor de tijolo, não como obra.
+
+### O cinza médio neutro (chave 8κ)
+
+A casa cinza-chumbo da QE 30 CJ L Lote 20 (`#74787c`) caía no
+**prismarinho** verde-azulado. Não era só ela: todo cinza neutro entre ~95
+e ~125 ia para o prismarinho, porque a chave do concreto cinza é (75,76,80)
+e a do cinza-claro (140,140,135), e o prismarinho (95,128,107) ficava mais
+perto do meio. Anotar a cor mais escura (`#6c7074`) não resolveu: também
+caía no prismarinho.
+
+Chave nova (100,104,108) → STONE, a pedra cinza-média. Posições testadas
+(diff contra o registro e as observações):
+
+| chave | o que mais mudaria |
+|---|---|
+| (118,120,122) | o malva-amarronzado da QE 40 CJ N Lote 7, o oliva da QE 15 CJ B Lote 36 e dois marrons-acinzentados |
+| (104,108,112) a (114,118,122) | sempre o malva da QE 40 CJ N Lote 7 |
+| **(100,104,108)** | só dois grafites: as molduras do Resid. Essencial (QI 31 Lote 8, `#5d6266`) e as fachadas-cortina da QE 19 e QE 30 (`#606870`), que passam do concreto cinza para a pedra |
+
+Os dois grafites (93 a 112 de luminância) ficam a distância parecida dos
+dois blocos; a pedra está até mais perto da cor lida. O teste
+`declared_colours_map_to_one_block` ganhou o cinza-chumbo (pedra) e a
+pastilha azul-marinho do §92 (terracota azul). Nenhuma cor do registro que
+hoje cai no prismarinho é neutra: todas têm saturação de 0,11 ou mais.
+
+### Os becos sem Street View
+
+Dos 48 alvos RO que restavam depois do §94, boa parte fica nos becos de
+pedestre da QE 38 e da QE 34. Cinco pontos pedidos nesta rodada voltaram
+sem pano (tela preta, `panoid` vazio), e um pano conhecido aberto em
+seguida carregou normalmente: o navegador estava bem, e esses becos não têm
+cobertura. Esses lotes só podem vir da ortofoto (cor do telhado, não da
+fachada) ou de outra fonte.
+
+Registro: 751 entradas.
+
+## Validação do §95
+
+`cargo fmt --check`; `clippy -D warnings` nos dois modos; `cargo test`
+(216 e 209, mais 2 ignorados). Geração completa v92, com 751 entradas:
+
+| | v91 | v92 |
+|---|---|---|
+| piscinas dos lotes do registro | 110/110 | **111/111** |
+| quadras | 51/52 | 51/52 |
+| `buraco` | 1.475 | 1.475 |
+| `agua_flutuando` | 0 | 0 |
+| `piso_flutuando` | 231.866 | 231.842 |
+| `tronco_em_piso` | 85 | 85 |
+
+A piscina a mais é de um dos lotes novos. **QE 30 CJ L** (pano "20 Sria II
+Qe 30 Conjunto L", rumo 62): a casa cinza-chumbo do Lote 20 sai cinza, em
+pedra (262 blocos de `stone` nas colunas do contorno, `col_blocks.py`),
+entre as casas creme dos vizinhos, como na foto; no v91, com a cor da
+leitura, teria saído verde-azulada.

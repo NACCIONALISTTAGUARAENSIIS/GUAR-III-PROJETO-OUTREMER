@@ -1,5 +1,18 @@
 ATENÇÃO: aqui serão dispostos todos os changelogs, tudo o que foi mudado, por que, razão etc de forma extremamente documentada
 
+## 2026-10-08 — Mais 25 lotes residenciais; o cinza médio
+
+Detalhes em `docs/QUALIDADE_GERACAO.md` (§95).
+
+1. **Registro** (751 entradas): 25 lotes residenciais e mistos, a maioria
+   na QE 38 e nas QE 19 a 50.
+2. **Cor** (chave 8κ de `DEFINED_COLORS`): o cinza médio neutro vai para a
+   pedra, e não mais para o prismarinho verde-azulado. Mudam só três cores
+   do registro (dois grafites e o cinza-chumbo novo). O teste das cores
+   declaradas ganhou o cinza-chumbo e o azul-marinho.
+3. **Fontes**: as 16 observações feitas em 07/10 e juntadas em 08/10 levam
+   a data de leitura de 07/10.
+
 ## 2026-10-07 — Mais 32 casas e prédios de lote residencial
 
 Detalhes em `docs/QUALIDADE_GERACAO.md` (§94).

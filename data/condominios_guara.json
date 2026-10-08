@@ -11086,6 +11086,380 @@
         "terreo_lojas": true,
         "cor_faixas": "#a03830"
       }
+    },
+    {
+      "nome": "Guará II QE 26 CJ U Lote 46",
+      "endereco": "QE 26 CJ U Lote 46",
+      "ciu": "00152I2B0488",
+      "fontes": [
+        "Google Street View (−15,83357, −47,98110, rumo 251, à direita, x 826–1366 da janela, a 3 m; a placa de número na parede diz \"QE 26 U 46\"), 05/2026: prédio de 4 pavimentos branco, com sacada de grade no alto; térreo de garagem com portão grafite e porta de entrada, sem loja (lido em 07/10/2026; prédio identificado pela posição na tela, quem_na_foto.py, §95)"
+      ],
+      "torres": {
+        "min_pavimentos": 2,
+        "cor": "#ecebe8",
+        "terreo_lojas": false
+      }
+    },
+    {
+      "nome": "Guará I QE 9 CJ B Lote 164",
+      "endereco": "QE 9 CJ B Lote 164",
+      "ciu": "136III3D0074",
+      "fontes": [
+        "Google Street View (−15,82012, −47,97331, rumo 161, à esquerda, x 61–551 da janela, a 9 m), 06/2024: casa de 3 a 4 pavimentos bege-pêssego, com sacadas corridas de balaústres em dois andares, janelas em arco gradeadas e beiral largo; o térreo fica tapado por uma tenda preta de loja (lido em 07/10/2026; prédio identificado pela posição na tela, quem_na_foto.py, §95)"
+      ],
+      "torres": {
+        "min_pavimentos": 2,
+        "cor": "#e4c4a4",
+        "varandas": {
+          "guarda_corpo": "grade",
+          "a_cada": 1
+        }
+      }
+    },
+    {
+      "nome": "Guará II QE 19 CJ O Lote 13",
+      "endereco": "QE 19 CJ O Lote 13",
+      "ciu": "00152I3D0532",
+      "fontes": [
+        "Google Street View (−15,83986, −47,97092, rumo 353, à direita do centro, x 707–1027 da janela, a 9 m), 06/2026: prédio comercial de 4 a 5 pavimentos com a frente em fachada-cortina de vidro azul espelhado e caixilhos grafite, letreiro da igreja Sara Nossa Terra no alto; térreo branco de portas de enrolar (lido em 07/10/2026; prédio identificado pela posição na tela, quem_na_foto.py, §95)"
+      ],
+      "torres": {
+        "min_pavimentos": 2,
+        "cor": "#606870",
+        "terreo_lojas": true,
+        "janelas": "faixa",
+        "vidro": "azul"
+      }
+    },
+    {
+      "nome": "Guará II QE 38 CJ J Lote 34",
+      "endereco": "QE 38 CJ J Lote 34",
+      "ciu": "00152I6B0753",
+      "fontes": [
+        "Google Street View (−15,84812, −47,97121, rumo 193, ao centro, x 321–875 da janela, a 4 m), 06/2026: prédio de kitnets de 4 pavimentos bege, com uma prumada central cinza-grafite (escada e entrada) e janelas largas de vidro verde; térreo de grades brancas e entrada no grafite, sem loja (lido em 07/10/2026; prédio identificado pela posição na tela, quem_na_foto.py, §95)"
+      ],
+      "torres": {
+        "min_pavimentos": 2,
+        "cor": "#d8c4a4",
+        "terreo_lojas": false,
+        "cor_faixas": "#5a5e64",
+        "vidro": "verde"
+      }
+    },
+    {
+      "nome": "Guará II QE 42 CJ I Lote 2",
+      "endereco": "QE 42 CJ I Lote 2",
+      "ciu": "0152II4A0140",
+      "fontes": [
+        "Google Street View (−15,84825, −47,96729, rumo 183, à direita do centro, x 678–1019 da janela, a 6 m), 06/2026: casa de 4 pavimentos branca, com sacadas corridas de guarda-corpo branco e terraço; térreo de garagens com portões de enrolar brancos, sem loja (lido em 07/10/2026; prédio identificado pela posição na tela, quem_na_foto.py, §95)"
+      ],
+      "torres": {
+        "min_pavimentos": 2,
+        "cor": "#ecebe8",
+        "terreo_lojas": false,
+        "varandas": {
+          "guarda_corpo": "grade",
+          "a_cada": 1
+        }
+      }
+    },
+    {
+      "nome": "Guará II QE 42 CJ I Lote 1",
+      "endereco": "QE 42 CJ I Lote 1",
+      "ciu": "0152II4A0137",
+      "fontes": [
+        "Google Street View (−15,84825, −47,96729, rumo 183, à esquerda do centro, x 267–679 da janela, a 6 m), 06/2026: casa de 3 pavimentos com o embasamento das garagens revestido de porcelanato cinza, andar de cima creme e terraço de guarda-corpo de vidro sob pérgola preta; portões de grade grafite (lido em 07/10/2026; prédio identificado pela posição na tela, quem_na_foto.py, §95)"
+      ],
+      "torres": {
+        "min_pavimentos": 2,
+        "cor": "#9c9c98",
+        "terreo_lojas": false,
+        "varandas": {
+          "guarda_corpo": "vidro",
+          "a_cada": 1
+        }
+      }
+    },
+    {
+      "nome": "Guará II QE 44 CJ K Lote 22",
+      "endereco": "QE 44 CJ K Lote 22",
+      "ciu": "0152II4C0252",
+      "fontes": [
+        "Google Street View (−15,85152, −47,96475, rumo 182, à esquerda, x 0–807 da janela, a 4 m (o lote ocupa a metade esquerda da tela)), 06/2026: casa de 4 pavimentos em taupe rosado, com janelas de moldura e grade brancas, sacadas recuadas e terraço de grade metálica no alto; térreo atrás de muro e gradil branco com portão decorado, sem loja (lido em 07/10/2026; prédio identificado pela posição na tela, quem_na_foto.py, §95)"
+      ],
+      "torres": {
+        "min_pavimentos": 2,
+        "cor": "#a89088",
+        "terreo_lojas": false
+      }
+    },
+    {
+      "nome": "Guará II QE 32 CJ H Lote 11",
+      "endereco": "QE 32 CJ H Lote 11",
+      "ciu": "00152I6A0112",
+      "fontes": [
+        "Google Street View (−15,84484, −47,97514, rumo 7, ao centro, x 577–984 da janela, a 9 m), 04/2019: prédio de 3 a 4 pavimentos: térreo e muro revestidos de cerâmica bege com janelas gradeadas, 1º andar vermelho e branco e o último andar creme com terraço sob pérgola de madeira; sem loja (lido em 07/10/2026; prédio identificado pela posição na tela, quem_na_foto.py, §95)"
+      ],
+      "torres": {
+        "min_pavimentos": 2,
+        "cor": "#e8dcc0",
+        "terreo_lojas": false
+      }
+    },
+    {
+      "nome": "Guará II QE 38 CJ A Lote 98",
+      "endereco": "QE 38 CJ A Lote 98",
+      "ciu": "00152I6D0098",
+      "fontes": [
+        "Google Street View (−15,84963, −47,97102, rumo 14, à esquerda, x 0–709 da janela, a 4 m), 06/2026: prédio de 4 pavimentos em pastilha verde-clara, com faixas de pastilha azul nas lajes e nas bordas das sacadas e janelas de veneziana; térreo de garagem atrás de portão de grade verde-escura, sem loja (lido em 07/10/2026; prédio identificado pela posição na tela, quem_na_foto.py, §95)"
+      ],
+      "torres": {
+        "min_pavimentos": 2,
+        "cor": "#b8d0b0",
+        "terreo_lojas": false,
+        "cor_lajes": "#3c5a9a"
+      }
+    },
+    {
+      "nome": "Guará II QE 38 CJ L Lote 21",
+      "endereco": "QE 38 CJ L Lote 21",
+      "ciu": "00152I6B0904",
+      "fontes": [
+        "Google Street View (−15,84789, −47,96884, rumo 273, à frente, x 406–1092 da janela, a 4 m), 06/2026: prédio de kitnets de 4 pavimentos em reboco branco-gelo liso, com janelas pequenas de vidro verde e porta de entrada com a fileira de medidores na parede; sem loja (lido em 07/10/2026; prédio identificado pela posição na tela, quem_na_foto.py, §95)"
+      ],
+      "torres": {
+        "min_pavimentos": 2,
+        "cor": "#e8e4d8",
+        "terreo_lojas": false,
+        "vidro": "verde"
+      }
+    },
+    {
+      "nome": "Guará II QE 38 CJ K Lote 40",
+      "endereco": "QE 38 CJ K Lote 40",
+      "ciu": "00152I6B0905",
+      "fontes": [
+        "Google Street View (−15,84825, −47,97027, rumo 283, à direita, x 843–1366 da frente (721–1366 no total), a 6 m), 06/2026: prédio de 4 pavimentos cinza-claro, com janelas em fita de vidro azulado nos andares de cima; térreo de garagens com portões de grade preta sob beiral de telha, sem loja (lido em 07/10/2026; prédio identificado pela posição na tela, quem_na_foto.py, §95)"
+      ],
+      "torres": {
+        "min_pavimentos": 2,
+        "cor": "#b4b8bc",
+        "terreo_lojas": false,
+        "janelas": "faixa",
+        "vidro": "azul"
+      }
+    },
+    {
+      "nome": "Guará II QE 38 CJ T Lote 6B",
+      "endereco": "QE 38 CJ T Lote 6B",
+      "ciu": "00152I6D0274",
+      "fontes": [
+        "Google Street View (−15,84992, −47,97095, rumo 283, ao centro, x 715–996 da janela, a 4 m (lote de 64 m²)), 06/2024: torre estreita de kitnets de 4 a 5 pavimentos em tijolo aparente, sem reboco, com janelas de vidro de correr e laje de concreto aparente; escada externa metálica com cobertura de vidro e portão de grade verde, sem loja (lido em 07/10/2026; prédio identificado pela posição na tela, quem_na_foto.py, §95)"
+      ],
+      "torres": {
+        "min_pavimentos": 2,
+        "cor": "#b4644c",
+        "terreo_lojas": false
+      }
+    },
+    {
+      "nome": "Guará II QE 38 CJ A Lote 79",
+      "endereco": "QE 38 CJ A Lote 79",
+      "ciu": "00152I6D0152",
+      "fontes": [
+        "Google Street View (−15,84926, −47,97247, rumo 283, à direita, x 590–1366 da janela, a 4 m (o único lote nessa faixa de tela)), 06/2026: prédio de kitnets de 4 pavimentos em reboco bege-ocre manchado de mofo, com janelas pequenas e emolduradas; térreo de muro cego sob cobertura de telha ondulada e portão de grade preta, sem loja (lido em 07/10/2026; prédio identificado pela posição na tela, quem_na_foto.py, §95)"
+      ],
+      "torres": {
+        "min_pavimentos": 2,
+        "cor": "#d4bc94",
+        "terreo_lojas": false
+      }
+    },
+    {
+      "nome": "Guará II QE 38 CJ N Lote 6",
+      "endereco": "QE 38 CJ N Lote 6",
+      "ciu": "00152I6B0448",
+      "fontes": [
+        "Google Street View (−15,84863, −47,96957, rumo 180, à frente, x 397–915 da janela, a 3 m (o lote ocupa a tela)), 06/2024: prédio de 6 pavimentos em obra, em tijolo e lajes de concreto, coberto de tela verde de proteção, atrás de portões de grade improvisados; em 06/2024 (lido em 07/10/2026; prédio identificado pela posição na tela, quem_na_foto.py, §95)"
+      ],
+      "torres": {
+        "min_pavimentos": 2,
+        "cor": "#b06a54",
+        "terreo_lojas": false,
+        "inacabado": true
+      }
+    },
+    {
+      "nome": "Guará II QE 38 CJ L Lote 38",
+      "endereco": "QE 38 CJ L Lote 38",
+      "ciu": "0152II4A0549",
+      "fontes": [
+        "Google Street View (−15,84751, −47,96816, rumo 183, ao centro, x 403–880 da janela, a 5 m), 06/2024: prédio de 4 pavimentos em pastilha branca, com o térreo e o 1º andar em pastilha azul-marinho quase preta e parapeitos de sacada em zigue-zague da mesma pastilha escura; térreo de portas brancas, sem loja (lido em 07/10/2026; prédio identificado pela posição na tela, quem_na_foto.py, §95)"
+      ],
+      "torres": {
+        "min_pavimentos": 2,
+        "cor": "#ecebe8",
+        "terreo_lojas": false,
+        "cor_lajes": "#2c3450"
+      }
+    },
+    {
+      "nome": "Guará II QE 38 CJ L Lote 36",
+      "endereco": "QE 38 CJ L Lote 36",
+      "ciu": "0152II4A0550",
+      "fontes": [
+        "Google Street View (−15,84751, −47,96816, rumo 183, à direita, x 838–1323 da janela, a 6 m), 06/2024: prédio de 4 pavimentos branco, com sacadas corridas de guarda-corpo de vidro verde em todos os andares; térreo de garagem com portão branco de lâminas, sem loja (lido em 07/10/2026; prédio identificado pela posição na tela, quem_na_foto.py, §95)"
+      ],
+      "torres": {
+        "min_pavimentos": 2,
+        "cor": "#ecebe8",
+        "terreo_lojas": false,
+        "varandas": {
+          "guarda_corpo": "vidro",
+          "a_cada": 1
+        },
+        "vidro": "verde"
+      }
+    },
+    {
+      "nome": "Guará II QE 26 CJ G Lote 40",
+      "endereco": "QE 26 CJ G Lote 40",
+      "ciu": "00152I2A0174",
+      "fontes": [
+        "Google Street View (−15,83492, −47,98441, rumo 251, ao centro, x 619–795 da janela, a 13 m), 06/2026: casa moderna de 4 pavimentos bege, com uma prumada central de vidro escuro, sacada de vidro e terraço de guarda-corpo de vidro no alto; térreo de portão de grade marrom, sem loja (lido em 08/10/2026; prédio identificado pela posição na tela, quem_na_foto.py, §95)"
+      ],
+      "torres": {
+        "min_pavimentos": 2,
+        "cor": "#d8ccb8",
+        "terreo_lojas": false,
+        "vidro": "escuro",
+        "varandas": {
+          "guarda_corpo": "vidro",
+          "a_cada": 2
+        }
+      }
+    },
+    {
+      "nome": "Guará II QE 30 CJ H Lote 11",
+      "endereco": "QE 30 CJ H Lote 11",
+      "ciu": "00152I2D0684",
+      "fontes": [
+        "Google Street View (−15,84137, −47,98092, rumo 234, à direita, x 652–1366 da janela, a 3 m (o único lote nessa faixa de tela)), 06/2024: prédio comercial de 4 pavimentos com a frente em fachada-cortina de vidro espelhado e caixilhos grafite; térreo de portas de enrolar entre pilares marrons (lido em 08/10/2026; prédio identificado pela posição na tela, quem_na_foto.py, §95)"
+      ],
+      "torres": {
+        "min_pavimentos": 2,
+        "cor": "#606870",
+        "terreo_lojas": true,
+        "janelas": "faixa",
+        "vidro": "azul"
+      }
+    },
+    {
+      "nome": "Guará II QE 30 CJ L Lote 22",
+      "endereco": "QE 30 CJ L Lote 22",
+      "ciu": "00152I2D0302",
+      "fontes": [
+        "Google Street View (−15,83987, −47,98066, rumo 62, ao centro, x 564–747 da janela, a 12 m), 06/2024: casa de 3 pavimentos creme, com janelas em arco, sacada corrida de balaústres brancos e gradil branco em arcos na frente (lido em 08/10/2026; prédio identificado pela posição na tela, quem_na_foto.py, §95)"
+      ],
+      "torres": {
+        "min_pavimentos": 2,
+        "cor": "#ece4d0",
+        "terreo_lojas": false,
+        "varandas": {
+          "guarda_corpo": "grade",
+          "a_cada": 1
+        }
+      }
+    },
+    {
+      "nome": "Guará II QE 30 CJ L Lote 20",
+      "endereco": "QE 30 CJ L Lote 20",
+      "ciu": "00152I2D0301",
+      "fontes": [
+        "Google Street View (−15,83987, −47,98066, rumo 62, à direita do centro, x 744–888 da janela, a 13 m), 06/2024: casa moderna de 4 pavimentos cinza-chumbo, com um painel de madeira, janelas de vidro escuro e sacada de guarda-corpo de vidro; térreo de garagem com portão de lâminas grafite, sem loja (lido em 08/10/2026; prédio identificado pela posição na tela, quem_na_foto.py, §95)"
+      ],
+      "torres": {
+        "min_pavimentos": 2,
+        "cor": "#74787c",
+        "terreo_lojas": false,
+        "vidro": "escuro"
+      }
+    },
+    {
+      "nome": "Guará II QE 46 CJ M Lote 9",
+      "endereco": "QE 46 CJ M Lote 9",
+      "ciu": "0152II4D0350",
+      "fontes": [
+        "Google Street View (−15,85190, −47,96156, rumo 92, à esquerda do centro, x 135–730 da janela, a 3 m), 06/2024: casa de 4 pavimentos em salmão, com sacadas corridas de balaústres brancos e terraço de grade no alto; térreo de garagem sob beiral de telha e portão de grade, sem loja (lido em 08/10/2026; prédio identificado pela posição na tela, quem_na_foto.py, §95)"
+      ],
+      "torres": {
+        "min_pavimentos": 2,
+        "cor": "#d8a088",
+        "terreo_lojas": false,
+        "varandas": {
+          "guarda_corpo": "grade",
+          "a_cada": 1
+        }
+      }
+    },
+    {
+      "nome": "Guará II QE 46 CJ M Lote 11",
+      "endereco": "QE 46 CJ M Lote 11",
+      "ciu": "0152II4D0127",
+      "fontes": [
+        "Google Street View (−15,85190, −47,96156, rumo 92, à direita do centro, x 707–852 da janela, a 7 m), 06/2024: casa de 3 pavimentos amarela, com beirais de telha em cada andar e janelas brancas; atrás de gradil branco (lido em 08/10/2026; prédio identificado pela posição na tela, quem_na_foto.py, §95)"
+      ],
+      "torres": {
+        "min_pavimentos": 2,
+        "cor": "#e4c47c",
+        "terreo_lojas": false
+      }
+    },
+    {
+      "nome": "Guará II QE 50 CJ J Lote 20",
+      "endereco": "QE 50 CJ J Lote 20",
+      "ciu": "152III3B0441",
+      "fontes": [
+        "Google Street View (−15,85444, −47,97237, rumo 95, ao centro, x 421–716 da janela, a 7 m), 06/2024: casa de 4 pavimentos em reboco cinza ainda sem pintura, com sacadas corridas de guarda-corpo de vidro verde em dois andares e torre de caixa-d'água no alto; térreo de garagem com portões brancos, sem loja (lido em 08/10/2026; prédio identificado pela posição na tela, quem_na_foto.py, §95)"
+      ],
+      "torres": {
+        "min_pavimentos": 2,
+        "cor": "#b4b0a8",
+        "terreo_lojas": false,
+        "varandas": {
+          "guarda_corpo": "vidro",
+          "a_cada": 1
+        },
+        "vidro": "verde"
+      }
+    },
+    {
+      "nome": "Guará II QE 28 CJ A Lote 13",
+      "endereco": "QE 28 CJ A Lote 13",
+      "ciu": "00152I2A0086",
+      "fontes": [
+        "Google Street View (−15,83666, −47,98515, rumo 251, ao centro, x 599–980 da janela, a 9 m), 04/2019: prédio de kitnets de 4 pavimentos branco, com sacadas recuadas de grade, janelas de vidro verde e beiral de telha no alto; térreo atrás de gradil branco e cobertura de telha, sem loja (lido em 08/10/2026; prédio identificado pela posição na tela, quem_na_foto.py, §95)"
+      ],
+      "torres": {
+        "min_pavimentos": 2,
+        "cor": "#ecebe8",
+        "terreo_lojas": false,
+        "vidro": "verde"
+      }
+    },
+    {
+      "nome": "Guará II QE 24 CJ H Lote 33",
+      "endereco": "QE 24 CJ H Lote 33",
+      "ciu": "136III5C0058",
+      "fontes": [
+        "Google Street View (−15,83030, −47,98604, rumo 71, ao centro, x 597–766 da janela, a 12 m; o número \"33\" está no muro), 06/2024: casa moderna de 4 pavimentos cinza-clara, com o volume do último andar branco, janelas de vidro verde e uma quina envidraçada; térreo de garagem com portões brancos de lâminas, sem loja (lido em 08/10/2026; prédio identificado pela posição na tela, quem_na_foto.py, §95)"
+      ],
+      "torres": {
+        "min_pavimentos": 2,
+        "cor": "#c4c4c0",
+        "terreo_lojas": false,
+        "vidro": "verde"
+      }
     }
   ]
 }

@@ -1326,6 +1326,14 @@ static DEFINED_COLORS: &[ColorBlockMapping] = &[
     // textura azul-escura e fosca. A chave fica longe do grafite (60,60,64),
     // que segue no concreto cinza.
     ((40, 48, 90), &[BLUE_TERRACOTTA]),
+    // 8κ. Cinza médio neutro (QE 30 CJ L Lote 20, Street View 06/2024): sem
+    // esta entrada, todo cinza neutro entre ~95 e ~125 caía no prismarinho
+    // verde-azulado, porque o concreto cinza (75,76,80) e o cinza-claro
+    // (140,140,135) ficam longe. A pedra é o cinza médio. A chave fica abaixo
+    // do malva-amarronzado (138,108,112, QE 40 CJ N Lote 7), que segue na
+    // terracota cinza-clara; os dois grafites (93,98,102) e (96,104,112)
+    // passam do concreto cinza para a pedra.
+    ((100, 104, 108), &[STONE]),
     // 9. Casas Pastel Amarelo Clássico. Idem às entradas 4 e 5: a terracota
     // amarela (186,133,35) é ocre-escura; o tijolo de pedra do fim
     // (218,224,162) é o amarelo-pastel (QI 11 Bloco E).
