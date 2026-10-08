@@ -1,5 +1,15 @@
 ATENÇÃO: aqui serão dispostos todos os changelogs, tudo o que foi mudado, por que, razão etc de forma extremamente documentada
 
+## 2026-10-08 — Mais 22 prédios do Polo e da QE 40
+
+Detalhes em `docs/QUALIDADE_GERACAO.md` (§96).
+
+1. **Registro** (773 entradas): Polo de Modas Ruas 2, 3, 5, 7, 12, 15,
+   17, 19, 20 e 24 (entre eles o Edifício Mirante do Parque e o Edifício
+   Marta) e QE 40 CJ Q e CJ R. A Rua 15 Lote 64 foi confirmada pelo
+   letreiro da pizzaria.
+2. **Varandas**: dois prédios a mais com o parapeito de alvenaria do §92.
+
 ## 2026-10-08 — Mais 25 lotes residenciais; o cinza médio
 
 Detalhes em `docs/QUALIDADE_GERACAO.md` (§95).

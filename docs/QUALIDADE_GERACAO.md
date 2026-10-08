@@ -5676,3 +5676,68 @@ Qe 30 Conjunto L", rumo 62): a casa cinza-chumbo do Lote 20 sai cinza, em
 pedra (262 blocos de `stone` nas colunas do contorno, `col_blocks.py`),
 entre as casas creme dos vizinhos, como na foto; no v91, com a cor da
 leitura, teria saído verde-azulada.
+
+## 96. Mais 22 prédios do Polo e da QE 40; o letreiro da pizzaria; o parapeito de alvenaria de novo
+
+### Os 22
+
+| trecho | prédios |
+|---|---|
+| Polo de Modas Rua 2, 3, 5 e 7 | Rua 2 Lote 9 (esquina); Rua 3 Lote 4; Rua 5 Lotes 7, 9 e 25; Rua 7 Lotes 11 (Edifício Mirante do Parque), 13 (Edifício Marta) e 15 |
+| Polo de Modas Rua 12, 15, 17, 19, 20 e 24 | Rua 12 Lotes 31 e 33; Rua 15 Lote 64; Rua 17 Lote 4; Rua 19 Lote 10; Rua 20 Lote 11; Rua 24 Lotes 85, 87 e 113 |
+| QE 40 | CJ Q Lote 13; CJ R Lotes 16, 18, 19 e 20 |
+
+Fotos: 11 de 05/2026 e 11 de 06/2024. 16 com loja no térreo, 4 sem (os
+três residenciais da Rua 7, de entrada por escadaria, e a Rua 24 Lote 85,
+de garagem), 2 sem informação. Campos além da cor: 11 com `vidro`, 6 com
+janela em fita, 5 com varandas (3 de grade, 2 de **alvenaria**) e 4 com
+`cor_lajes`.
+
+- **Confirmação por letreiro.** A Pizzaria Vitória traz "QE 40 Rua 15 Lote
+  64 Loja 01" no letreiro, e o quem_na_foto põe o Lote 64 da Rua 15 na
+  mesma faixa de tela. Torre estreita de 6 pavimentos em amarelo-creme
+  desbotado, com o reboco caído numa faixa.
+- **O parapeito de alvenaria do §92 em mais dois prédios.** A Rua 2 Lote 9
+  (esquina) tem sacadas corridas de parapeito cheio de granilite que
+  contornam a esquina; a Rua 20 Lote 11, parapeitos de pastilha xadrez.
+  As duas usam `guarda_corpo = alvenaria`.
+- **Vizinhos conferidos.** A Rua 5 Lote 11 (sacadas curvas verde-sálvia,
+  §82), a Rua 17 Lotes 2 e 6 (§86) e a Rua 20 Lotes 13 e 15 (§86) batem
+  com as fotos desta rodada.
+- **Cores tomadas à sombra.** O verde-claro da Rua 20 Lote 11, ao sol
+  quase branco, caía no arenito liso; o lilás da QE 40 CJ R Lote 16, ao
+  sol, na argila azulada. Os dois foram lidos na parte à sombra, que é a
+  cor do reboco sem o reflexo; as fontes dizem isso. O marrom das lajes do
+  Edifício Mirante do Parque (`#9c7c5c`) caía na terracota verde; anotado
+  `#8c6450`, vai para a terracota cinza-clara, que é marrom.
+- **Ficaram de fora.** A Rua 11 Lote 32: de dois panos, o prédio de
+  sacadas brancas cai entre as faixas de tela do Lote 32 e do Lote 30 (já
+  no registro). E a QE 40 CJ I e CJ J: dois pontos mais deram fotos de
+  usuário (uma academia), e a rua interna desses conjuntos não parece ter
+  pano do carro.
+
+O levantamento parou com a extensão do Chrome desconectada.
+
+Registro: 773 entradas.
+
+## Validação do §96
+
+`cargo fmt --check`; `clippy -D warnings` nos dois modos; `cargo test`
+(216 e 209, mais 2 ignorados). Geração completa v93, com 773 entradas:
+
+| | v92 | v93 |
+|---|---|---|
+| piscinas dos lotes do registro | 111/111 | 111/111 |
+| quadras | 51/52 | 51/52 |
+| `buraco` | 1.475 | 1.475 |
+| `agua_flutuando` | 0 | 0 |
+| `piso_flutuando` | 231.842 | 231.842 |
+| `tronco_em_piso` | 85 | 85 |
+
+**QE 40 CJ R** (pano "18 Sria II Qe 40 Conjunto R", rumo 37). Da esquerda
+para a direita, como na foto: a pastilha azul do Lote 22 (§82), o
+bege-acinzentado do Lote 20, a torre branca do Lote 19, o grafite baixo do
+Lote 18 e o lilás do Lote 16, com as sacadas de grade.
+
+Depois da junção, o Chrome voltou e o levantamento seguiu (QE 40 CJ J, M,
+N e D); essas observações entram no §97.
