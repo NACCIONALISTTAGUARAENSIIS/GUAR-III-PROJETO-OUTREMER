@@ -1,0 +1,2074 @@
+{
+"CIHM0ogKEICAgIDd9oXqjAE": {
+"id": "CIHM0ogKEICAgIDd9oXqjAE",
+"size": [
+2976,
+5952
+],
+"lat": -15.84716373317616,
+"lon": -47.97132917041577,
+"head": [
+262,
+90,
+0
+],
+"level": [
+"12331642808137635192",
+0
+],
+"links": [
+"CIHM0ogKEICAgIDd9vn_yQE",
+"CIHM0ogKEICAgIDd9oXEZg"
+],
+"tipos": [
+10,
+10
+],
+"nome": "Colégio Rogacionista - Sede",
+"autor": "Higor Francis (Fotos360)",
+"data": [
+2024,
+2,
+23
+]
+},
+"CIHM0ogKEICAgIDd9vn_yQE": {
+"id": "CIHM0ogKEICAgIDd9vn_yQE",
+"size": [
+2976,
+5952
+],
+"lat": -15.84716646467687,
+"lon": -47.97135704926379,
+"head": [
+169,
+90,
+0
+],
+"level": [
+"12331642808137635192",
+0
+],
+"links": [
+"CIHM0ogKEICAgIDd9vnGJg",
+"CIHM0ogKEICAgIDd9oXqjAE"
+],
+"tipos": [
+10,
+10
+],
+"nome": "Colégio Rogacionista - Sede",
+"autor": "Higor Francis (Fotos360)",
+"data": [
+2024,
+2,
+23
+]
+},
+"CIHM0ogKEICAgIDd9oXEZg": {
+"id": "CIHM0ogKEICAgIDd9oXEZg",
+"size": [
+2976,
+5952
+],
+"lat": -15.84716053426117,
+"lon": -47.97130627803921,
+"head": [
+87,
+90,
+0
+],
+"level": [
+"12331642808137635192",
+0
+],
+"links": [
+"CIHM0ogKEICAgIDd9oXEPA",
+"CIHM0ogKEICAgIDd9oXqjAE"
+],
+"tipos": [
+10,
+10
+],
+"nome": "Colégio Rogacionista - Sede",
+"autor": "Higor Francis (Fotos360)",
+"data": [
+2024,
+2,
+23
+]
+},
+"CIHM0ogKEICAgIDd9vnGJg": {
+"id": "CIHM0ogKEICAgIDd9vnGJg",
+"size": [
+2976,
+5952
+],
+"lat": -15.84708325140915,
+"lon": -47.97137117757442,
+"head": [
+170,
+90,
+0
+],
+"level": [
+"12331642808137635192",
+0
+],
+"links": [
+"CIHM0ogKEICAgIDd9vnGOA",
+"CIHM0ogKEICAgIDd9vmjzwE",
+"CIHM0ogKEICAgIDd9vn_yQE"
+],
+"tipos": [
+10,
+10,
+10
+],
+"nome": "Colégio Rogacionista - Sede",
+"autor": "Higor Francis (Fotos360)",
+"data": [
+2024,
+2,
+23
+]
+},
+"CIHM0ogKEICAgIDd9oXEPA": {
+"id": "CIHM0ogKEICAgIDd9oXEPA",
+"size": [
+2976,
+5952
+],
+"lat": -15.84715842754441,
+"lon": -47.9712849722718,
+"head": [
+82,
+90,
+0
+],
+"level": [
+"12331642808137635192",
+0
+],
+"links": [
+"CIHM0ogKEICAgIDd9oXEZg"
+],
+"tipos": [
+10
+],
+"nome": "Colégio Rogacionista - Sede",
+"autor": "Higor Francis (Fotos360)",
+"data": [
+2024,
+2,
+23
+]
+},
+"CIHM0ogKEICAgIDd9vnGOA": {
+"id": "CIHM0ogKEICAgIDd9vnGOA",
+"size": [
+2976,
+5952
+],
+"lat": -15.8470566124925,
+"lon": -47.97137548406557,
+"head": [
+171,
+90,
+0
+],
+"level": [
+"12331642808137635192",
+0
+],
+"links": [
+"CIHM0ogKEICAgIDd9vn0Ng",
+"CIHM0ogKEICAgIDd9vmKaw",
+"CIHM0ogKEICAgIDd9vnGJg"
+],
+"tipos": [
+10,
+10,
+10
+],
+"nome": "Colégio Rogacionista - Sede",
+"autor": "Higor Francis (Fotos360)",
+"data": [
+2024,
+2,
+23
+]
+},
+"CIHM0ogKEICAgIDd9vmjzwE": {
+"id": "CIHM0ogKEICAgIDd9vmjzwE",
+"size": [
+2976,
+5952
+],
+"lat": -15.84708003624766,
+"lon": -47.97134337427149,
+"head": [
+80,
+90,
+0
+],
+"level": [
+"12331642808137635192",
+0
+],
+"links": [
+"CIHM0ogKEICAgIDd9vnGJg",
+"CIHM0ogKEICAgIDd9vneQA",
+"CIHM0ogKEICAgIDd9vnfRA"
+],
+"tipos": [
+10,
+10,
+10
+],
+"nome": "Colégio Rogacionista - Sede",
+"autor": "Higor Francis (Fotos360)",
+"data": [
+2024,
+2,
+23
+]
+},
+"CIHM0ogKEICAgIDd9vn0Ng": {
+"id": "CIHM0ogKEICAgIDd9vn0Ng",
+"size": [
+2976,
+5952
+],
+"lat": -15.84703069032346,
+"lon": -47.97137918613718,
+"head": [
+261,
+90,
+0
+],
+"level": [
+"12331642808137635192",
+0
+],
+"links": [
+"CIHM0ogKEICAgIDd9rn7Uw",
+"CIHM0ogKEICAgIDd9vn09QE",
+"CIHM0ogKEICAgIDd9vnGOA"
+],
+"tipos": [
+10,
+10,
+10
+],
+"nome": "Colégio Rogacionista - Sede",
+"autor": "Higor Francis (Fotos360)",
+"data": [
+2024,
+2,
+23
+]
+},
+"CIHM0ogKEICAgIDd9vmKaw": {
+"id": "CIHM0ogKEICAgIDd9vmKaw",
+"size": [
+2976,
+5952
+],
+"lat": -15.84705305695793,
+"lon": -47.97134775631284,
+"head": [
+83,
+90,
+0
+],
+"level": [
+"12331642808137635192",
+0
+],
+"links": [
+"CIHM0ogKEICAgIDd9vnGOA"
+],
+"tipos": [
+10
+],
+"nome": "Colégio Rogacionista - Sede",
+"autor": "Higor Francis (Fotos360)",
+"data": [
+2024,
+2,
+23
+]
+},
+"CIHM0ogKEICAgIDd9vneQA": {
+"id": "CIHM0ogKEICAgIDd9vneQA",
+"size": [
+2976,
+5952
+],
+"lat": -15.84707682108318,
+"lon": -47.97131557098298,
+"head": [
+1,
+90,
+0
+],
+"level": [
+"12331642808137635192",
+0
+],
+"links": [
+"CIHM0ogKEICAgIDd9vmjzwE",
+"CIHM0ogKEICAgIDd9vneWA"
+],
+"tipos": [
+10,
+10
+],
+"nome": "Colégio Rogacionista - Sede",
+"autor": "Higor Francis (Fotos360)",
+"data": [
+2024,
+2,
+23
+]
+},
+"CIHM0ogKEICAgIDd9vnfRA": {
+"id": "CIHM0ogKEICAgIDd9vnfRA",
+"size": [
+2976,
+5952
+],
+"lat": -15.84710629960204,
+"lon": -47.97133717897226,
+"head": [
+165,
+90,
+0
+],
+"level": [
+"12331642808137635192",
+0
+],
+"links": [
+"CIHM0ogKEICAgIDd9vmjzwE",
+"CIHM0ogKEICAgIDd9vmfHw"
+],
+"tipos": [
+10,
+10
+],
+"nome": "Colégio Rogacionista - Sede",
+"autor": "Higor Francis (Fotos360)",
+"data": [
+2024,
+2,
+23
+]
+},
+"CIHM0ogKEICAgIDd9rn7Uw": {
+"id": "CIHM0ogKEICAgIDd9rn7Uw",
+"size": [
+2976,
+5952
+],
+"lat": -15.84693155156747,
+"lon": -47.97139444774122,
+"head": [
+248,
+90,
+0
+],
+"level": [
+"12331642808137635192",
+0
+],
+"links": [
+"CIHM0ogKEICAgIDd9rnF9QE",
+"CIHM0ogKEICAgIDd9vn0Ng",
+"CIHM0ogKEICAgIDd9oXeyQE"
+],
+"tipos": [
+10,
+10,
+10
+],
+"nome": "Colégio Rogacionista - Sede",
+"autor": "Higor Francis (Fotos360)",
+"data": [
+2024,
+2,
+23
+]
+},
+"CIHM0ogKEICAgIDd9vn09QE": {
+"id": "CIHM0ogKEICAgIDd9vn09QE",
+"size": [
+2976,
+5952
+],
+"lat": -15.84702675934634,
+"lon": -47.97134926736167,
+"head": [
+80,
+90,
+0
+],
+"level": [
+"12331642808137635192",
+0
+],
+"links": [
+"CIHM0ogKEICAgIDd9vn0Ng"
+],
+"tipos": [
+10
+],
+"nome": "Colégio Rogacionista - Sede",
+"autor": "Higor Francis (Fotos360)",
+"data": [
+2024,
+2,
+23
+]
+},
+"CIHM0ogKEICAgIDd9vneWA": {
+"id": "CIHM0ogKEICAgIDd9vneWA",
+"size": [
+2976,
+5952
+],
+"lat": -15.84707256687932,
+"lon": -47.97128791881359,
+"head": [
+195,
+90,
+0
+],
+"level": [
+"12331642808137635192",
+0
+],
+"links": [
+"CIHM0ogKEICAgIDd9vneQA"
+],
+"tipos": [
+10
+],
+"nome": "Colégio Rogacionista - Sede",
+"autor": "Higor Francis (Fotos360)",
+"data": [
+2024,
+2,
+23
+]
+},
+"CIHM0ogKEICAgIDd9vmfHw": {
+"id": "CIHM0ogKEICAgIDd9vmfHw",
+"size": [
+2976,
+5952
+],
+"lat": -15.84713281339553,
+"lon": -47.97133204140759,
+"head": [
+319,
+90,
+0
+],
+"level": [
+"12331642808137635192",
+0
+],
+"links": [
+"CIHM0ogKEICAgIDd9vnfRA"
+],
+"tipos": [
+10
+],
+"nome": "Colégio Rogacionista - Sede",
+"autor": "Higor Francis (Fotos360)",
+"data": [
+2024,
+2,
+23
+]
+},
+"CIHM0ogKEICAgIDd9rnF9QE": {
+"id": "CIHM0ogKEICAgIDd9rnF9QE",
+"size": [
+2976,
+5952
+],
+"lat": -15.8468190506227,
+"lon": -47.97140593172336,
+"head": [
+83,
+90,
+0
+],
+"level": [
+"12331642808137635192",
+0
+],
+"links": [
+"CIHM0ogKEICAgIDd9rnrOw",
+"CIHM0ogKEICAgIDd9rmNxQE",
+"CIHM0ogKEICAgIDd9rn7Uw"
+],
+"tipos": [
+10,
+10,
+10
+],
+"nome": "Colégio Rogacionista - Sede",
+"autor": "Higor Francis (Fotos360)",
+"data": [
+2024,
+2,
+23
+]
+},
+"CIHM0ogKEICAgIDd9oXeyQE": {
+"id": "CIHM0ogKEICAgIDd9oXeyQE",
+"size": [
+2976,
+5952
+],
+"lat": -15.84693017519179,
+"lon": -47.97138560809874,
+"head": [
+163,
+90,
+0
+],
+"level": [
+"5701574413067012016",
+1,
+null,
+[
+"L1"
+]
+],
+"links": [
+"CIHM0ogKEICAgIDd9oW5-gE",
+"CIHM0ogKEICAgIDd9oW5rAE",
+"CIHM0ogKEICAgIDd9rn7Uw"
+],
+"tipos": [
+10,
+10,
+10
+],
+"nome": "Colégio Rogacionista - Sede",
+"autor": "Higor Francis (Fotos360)",
+"data": [
+2024,
+2,
+23
+]
+},
+"CIHM0ogKEICAgIDd9rnrOw": {
+"id": "CIHM0ogKEICAgIDd9rnrOw",
+"size": [
+2976,
+5952
+],
+"lat": -15.84647779935173,
+"lon": -47.97145481422749,
+"head": [
+81,
+90,
+0
+],
+"level": [
+"12331642808137635192",
+0
+],
+"links": [
+"CIHM0ogKEICAgIDd9rn76QE",
+"CIHM0ogKEICAgIDd9rnF9QE"
+],
+"tipos": [
+10,
+10
+],
+"nome": "Colégio Rogacionista - Sede",
+"autor": "Higor Francis (Fotos360)",
+"data": [
+2024,
+2,
+23
+]
+},
+"CIHM0ogKEICAgIDd9rmNxQE": {
+"id": "CIHM0ogKEICAgIDd9rmNxQE",
+"size": [
+2976,
+5952
+],
+"lat": -15.84680549484499,
+"lon": -47.97128542558591,
+"head": [
+260,
+90,
+0
+],
+"level": [
+"12331642808137635192",
+0
+],
+"links": [
+"CIHM0ogKEICAgIDd9tm5iwE",
+"CIHM0ogKEICAgIDd9rnF9QE"
+],
+"tipos": [
+10,
+10
+],
+"nome": "Colégio Rogacionista - Sede",
+"autor": "Higor Francis (Fotos360)",
+"data": [
+2024,
+2,
+23
+]
+},
+"CIHM0ogKEICAgIDd9oW5-gE": {
+"id": "CIHM0ogKEICAgIDd9oW5-gE",
+"size": [
+2976,
+5952
+],
+"lat": -15.84691961118061,
+"lon": -47.97131738424049,
+"head": [
+349,
+90,
+0
+],
+"level": [
+"5701574413067012016",
+1,
+null,
+[
+"L1"
+]
+],
+"links": [
+"CIHM0ogKEICAgIDd9oXeyQE",
+"CIHM0ogKEICAgIDd9oXV0wE"
+],
+"tipos": [
+10,
+10
+],
+"nome": "Colégio Rogacionista - Sede",
+"autor": "Higor Francis (Fotos360)",
+"data": [
+2024,
+2,
+23
+]
+},
+"CIHM0ogKEICAgIDd9oW5rAE": {
+"id": "CIHM0ogKEICAgIDd9oW5rAE",
+"size": [
+2976,
+5952
+],
+"lat": -15.8468595739589,
+"lon": -47.97139731873652,
+"head": [
+80,
+90,
+0
+],
+"level": [
+"5701574413067012016",
+1,
+null,
+[
+"L1"
+]
+],
+"links": [
+"CIHM0ogKEICAgIDd9oXeyQE",
+"CIHM0ogKEICAgIDd9sWkEg"
+],
+"tipos": [
+10,
+10
+],
+"nome": "Colégio Rogacionista - Sede",
+"autor": "Higor Francis (Fotos360)",
+"data": [
+2024,
+2,
+23
+]
+},
+"CIHM0ogKEICAgIDd9rn76QE": {
+"id": "CIHM0ogKEICAgIDd9rn76QE",
+"size": [
+2976,
+5952
+],
+"lat": -15.84646895163749,
+"lon": -47.97139777205159,
+"head": [
+264,
+90,
+0
+],
+"level": [
+"12331642808137635192",
+0
+],
+"links": [
+"CIHM0ogKEICAgIDd9pmPRw",
+"CIHM0ogKEICAgIDd9rnrOw"
+],
+"tipos": [
+10,
+10
+],
+"nome": "Colégio Rogacionista - Sede",
+"autor": "Higor Francis (Fotos360)",
+"data": [
+2024,
+2,
+23
+]
+},
+"CIHM0ogKEICAgIDd9tm5iwE": {
+"id": "CIHM0ogKEICAgIDd9tm5iwE",
+"size": [
+2976,
+5952
+],
+"lat": -15.846811432884,
+"lon": -47.97125966223994,
+"head": [
+261,
+90,
+0
+],
+"level": [
+"12331642808137635192",
+0
+],
+"links": [
+"CIHM0ogKEICAgIDd9tnxwQE",
+"CIHM0ogKEICAgIDd9tn9eQ",
+"CIHM0ogKEICAgIDd9tnn0wE",
+"CIHM0ogKEICAgIDd9rmNxQE",
+"CIHM0ogKEICAgIDd9tmdUg"
+],
+"tipos": [
+10,
+10,
+10,
+10,
+10
+],
+"nome": "Colégio Rogacionista - Sede",
+"autor": "Higor Francis (Fotos360)",
+"data": [
+2024,
+2,
+23
+]
+},
+"CIHM0ogKEICAgIDd9oXV0wE": {
+"id": "CIHM0ogKEICAgIDd9oXV0wE",
+"size": [
+2976,
+5952
+],
+"lat": -15.84696909176897,
+"lon": -47.97130726022019,
+"head": [
+78,
+90,
+0
+],
+"level": [
+"5701574413067012016",
+1,
+null,
+[
+"L1"
+]
+],
+"links": [
+"CIHM0ogKEICAgIDd9oW5-gE",
+"CIHM0ogKEICAgIDd9oWXeA",
+"CIHM0ogKEICAgIDd9oXjmgE"
+],
+"tipos": [
+10,
+10,
+10
+],
+"nome": "Colégio Rogacionista - Sede",
+"autor": "Higor Francis (Fotos360)",
+"data": [
+2024,
+2,
+23
+]
+},
+"CIHM0ogKEICAgIDd9sWkEg": {
+"id": "CIHM0ogKEICAgIDd9sWkEg",
+"size": [
+2976,
+5952
+],
+"lat": -15.84685302792651,
+"lon": -47.97136664442622,
+"head": [
+89,
+90,
+0
+],
+"level": [
+"5701574413067012016",
+1,
+null,
+[
+"L1"
+]
+],
+"links": [
+"CIHM0ogKEICAgIDd9oW5rAE",
+"CIHM0ogKEICAgIDd9sWsIA",
+"CIHM0ogKEICAgIDd9sWkCQ",
+"CIHM0ogKEICAgIDd9sX6Wg"
+],
+"tipos": [
+10,
+10,
+10,
+10
+],
+"nome": "Colégio Rogacionista - Sede",
+"autor": "Higor Francis (Fotos360)",
+"data": [
+2024,
+2,
+23
+]
+},
+"CIHM0ogKEICAgIDd9pmPRw": {
+"id": "CIHM0ogKEICAgIDd9pmPRw",
+"size": [
+2976,
+5952
+],
+"lat": -15.84645281361828,
+"lon": -47.97133929444021,
+"head": [
+84,
+90,
+0
+],
+"level": [
+"12331642808137635192",
+0
+],
+"links": [
+"CIHM0ogKEICAgIDd9pmhTg",
+"CIHM0ogKEICAgIDd9rn76QE"
+],
+"tipos": [
+10,
+10
+],
+"nome": "Colégio Rogacionista - Sede",
+"autor": "Higor Francis (Fotos360)",
+"data": [
+2024,
+2,
+23
+]
+},
+"CIHM0ogKEICAgIDd9tnxwQE": {
+"id": "CIHM0ogKEICAgIDd9tnxwQE",
+"size": [
+2976,
+5952
+],
+"lat": -15.84669006449796,
+"lon": -47.97127273279222,
+"head": [
+88,
+90,
+0
+],
+"level": [
+"12331642808137635192",
+0
+],
+"links": [
+"CIHM0ogKEICAgIDd9rn6_AE",
+"CIHM0ogKEICAgIDd9tm5iwE",
+"CIHM0ogKEICAgIDd9tnGTg"
+],
+"tipos": [
+10,
+10,
+10
+],
+"nome": "Colégio Rogacionista - Sede",
+"autor": "Higor Francis (Fotos360)",
+"data": [
+2024,
+2,
+23
+]
+},
+"CIHM0ogKEICAgIDd9tn9eQ": {
+"id": "CIHM0ogKEICAgIDd9tn9eQ",
+"size": [
+2976,
+5952
+],
+"lat": -15.84680200197629,
+"lon": -47.9711780658007,
+"head": [
+85,
+90,
+0
+],
+"level": [
+"12331642808137635192",
+0
+],
+"links": [
+"CIHM0ogKEICAgIDd9tm5iwE"
+],
+"tipos": [
+10
+],
+"nome": "Colégio Rogacionista - Sede",
+"autor": "Higor Francis (Fotos360)",
+"data": [
+2024,
+2,
+23
+]
+},
+"CIHM0ogKEICAgIDd9tnn0wE": {
+"id": "CIHM0ogKEICAgIDd9tnn0wE",
+"size": [
+2976,
+5952
+],
+"lat": -15.84692836951655,
+"lon": -47.97121455752623,
+"head": [
+161,
+90,
+0
+],
+"level": [
+"12331642808137635192",
+0
+],
+"links": [
+"CIHM0ogKEICAgIDd9tm5iwE",
+"CIHM0ogKEICAgIDd9rmwFw",
+"CIHM0ogKEICAgIDd9rnwGg"
+],
+"tipos": [
+10,
+10,
+10
+],
+"nome": "Colégio Rogacionista - Sede",
+"autor": "Higor Francis (Fotos360)",
+"data": [
+2024,
+2,
+23
+]
+},
+"CIHM0ogKEICAgIDd9tmdUg": {
+"id": "CIHM0ogKEICAgIDd9tmdUg",
+"size": [
+2976,
+5952
+],
+"lat": -15.84682853482718,
+"lon": -47.97127590599036,
+"head": [
+197,
+90,
+0
+],
+"level": [
+"12331642808137635192",
+0
+],
+"links": [
+"CIHM0ogKEICAgIDd9tm5iwE"
+],
+"tipos": [
+10
+],
+"nome": "Colégio Rogacionista - Sede",
+"autor": "Higor Francis (Fotos360)",
+"data": [
+2024,
+2,
+23
+]
+},
+"CIHM0ogKEICAgIDd9oWXeA": {
+"id": "CIHM0ogKEICAgIDd9oWXeA",
+"size": [
+2976,
+5952
+],
+"lat": -15.84716714101747,
+"lon": -47.97126245767571,
+"head": [
+261,
+90,
+0
+],
+"level": [
+"5701574413067012016",
+1,
+null,
+[
+"L1"
+]
+],
+"links": [
+"CIHM0ogKEICAgIDd9oXV0wE",
+"CIHM0ogKEICAgIDd9oXPZg",
+"CIHM0ogKEICAgIDd9oXn_QE"
+],
+"tipos": [
+10,
+10,
+10
+],
+"nome": "Colégio Rogacionista - Sede",
+"autor": "Higor Francis (Fotos360)",
+"data": [
+2024,
+2,
+23
+]
+},
+"CIHM0ogKEICAgIDd9oXjmgE": {
+"id": "CIHM0ogKEICAgIDd9oXjmgE",
+"size": [
+2976,
+5952
+],
+"lat": -15.84697336361963,
+"lon": -47.97133559237135,
+"head": [
+347,
+90,
+0
+],
+"level": [
+"5701574413067012016",
+1,
+null,
+[
+"L1"
+]
+],
+"links": [
+"CIHM0ogKEICAgIDd9oXV0wE"
+],
+"tipos": [
+10
+],
+"nome": "Colégio Rogacionista - Sede",
+"autor": "Higor Francis (Fotos360)",
+"data": [
+2024,
+2,
+23
+]
+},
+"CIHM0ogKEICAgIDd9sWsIA": {
+"id": "CIHM0ogKEICAgIDd9sWsIA",
+"size": [
+2976,
+5952
+],
+"lat": -15.84688192528528,
+"lon": -47.97135825810306,
+"head": [
+194,
+90,
+0
+],
+"level": [
+"5701574413067012016",
+1,
+null,
+[
+"L1"
+]
+],
+"links": [
+"CIHM0ogKEICAgIDd9sWkEg"
+],
+"tipos": [
+10
+],
+"nome": "Colégio Rogacionista - Sede",
+"autor": "Higor Francis (Fotos360)",
+"data": [
+2024,
+2,
+23
+]
+},
+"CIHM0ogKEICAgIDd9sWkCQ": {
+"id": "CIHM0ogKEICAgIDd9sWkCQ",
+"size": [
+2976,
+5952
+],
+"lat": -15.84684045216422,
+"lon": -47.97126147549557,
+"head": [
+174,
+90,
+0
+],
+"level": [
+"5701574413067012016",
+1,
+null,
+[
+"L1"
+]
+],
+"links": [
+"CIHM0ogKEICAgIDd9sWkEg",
+"CIHM0ogKEICAgIDd9sWK-wE",
+"CIHM0ogKEICAgIDd9sWGsgE"
+],
+"tipos": [
+10,
+10,
+10
+],
+"nome": "Colégio Rogacionista - Sede",
+"autor": "Higor Francis (Fotos360)",
+"data": [
+2024,
+2,
+23
+]
+},
+"CIHM0ogKEICAgIDd9sX6Wg": {
+"id": "CIHM0ogKEICAgIDd9sX6Wg",
+"size": [
+2976,
+5952
+],
+"lat": -15.84670617819107,
+"lon": -47.97140374070026,
+"head": [
+75,
+90,
+0
+],
+"level": [
+"5701574413067012016",
+1,
+null,
+[
+"L1"
+]
+],
+"links": [
+"CIHM0ogKEICAgIDd9sWkEg",
+"CIHM0ogKEICAgIDd9sXhsQE"
+],
+"tipos": [
+10,
+10
+],
+"nome": "Colégio Rogacionista - Sede",
+"autor": "Higor Francis (Fotos360)",
+"data": [
+2024,
+2,
+23
+]
+},
+"CIHM0ogKEICAgIDd9pmhTg": {
+"id": "CIHM0ogKEICAgIDd9pmhTg",
+"size": [
+2976,
+5952
+],
+"lat": -15.84646294963512,
+"lon": -47.97129554960209,
+"head": [
+263,
+90,
+0
+],
+"level": [
+"12331642808137635192",
+0
+],
+"links": [
+"CIHM0ogKEICAgIDd9pm6kgE",
+"CIHM0ogKEICAgIDd9pnnjwE",
+"CIHM0ogKEICAgIDd9pmPRw",
+"CIHM0ogKEICAgIDd9pn1fw"
+],
+"tipos": [
+10,
+10,
+10,
+10
+],
+"nome": "Colégio Rogacionista - Sede",
+"autor": "Higor Francis (Fotos360)",
+"data": [
+2024,
+2,
+23
+]
+},
+"CIHM0ogKEICAgIDd9rn6_AE": {
+"id": "CIHM0ogKEICAgIDd9rn6_AE",
+"size": [
+2976,
+5952
+],
+"lat": -15.84668111965095,
+"lon": -47.97118441218596,
+"head": [
+253,
+90,
+0
+],
+"level": [
+"12331642808137635192",
+0
+],
+"links": [
+"CIHM0ogKEICAgIDd9tnxwQE",
+"CIHM0ogKEICAgIDd9rnJZw"
+],
+"tipos": [
+10,
+10
+],
+"nome": "Colégio Rogacionista - Sede",
+"autor": "Higor Francis (Fotos360)",
+"data": [
+2024,
+2,
+23
+]
+},
+"CIHM0ogKEICAgIDd9tnGTg": {
+"id": "CIHM0ogKEICAgIDd9tnGTg",
+"size": [
+2976,
+5952
+],
+"lat": -15.84658310590329,
+"lon": -47.97126434648375,
+"head": [
+169,
+90,
+0
+],
+"level": [
+"12331642808137635192",
+0
+],
+"links": [
+"CIHM0ogKEICAgIDd9tnsXw",
+"CIHM0ogKEICAgIDd9tmIGw",
+"CIHM0ogKEICAgIDd9tnxwQE"
+],
+"tipos": [
+10,
+10,
+10
+],
+"nome": "Colégio Rogacionista - Sede",
+"autor": "Higor Francis (Fotos360)",
+"data": [
+2024,
+2,
+23
+]
+},
+"CIHM0ogKEICAgIDd9rmwFw": {
+"id": "CIHM0ogKEICAgIDd9rmwFw",
+"size": [
+2976,
+5952
+],
+"lat": -15.84692526161393,
+"lon": -47.97118750982666,
+"head": [
+66,
+90,
+0
+],
+"level": [
+"12331642808137635192",
+0
+],
+"links": [
+"CIHM0ogKEICAgIDd9tnn0wE",
+"CIHM0ogKEICAgIDd9rnw_wE"
+],
+"tipos": [
+10,
+10
+],
+"nome": "Colégio Rogacionista - Sede",
+"autor": "Higor Francis (Fotos360)",
+"data": [
+2024,
+2,
+23
+]
+},
+"CIHM0ogKEICAgIDd9rnwGg": {
+"id": "CIHM0ogKEICAgIDd9rnwGg",
+"size": [
+2976,
+5952
+],
+"lat": -15.84693471548958,
+"lon": -47.97125437357808,
+"head": [
+117,
+90,
+0
+],
+"level": [
+"12331642808137635192",
+0
+],
+"links": [
+"CIHM0ogKEICAgIDd9tnn0wE",
+"CIHM0ogKEICAgIDd9rmGIA"
+],
+"tipos": [
+10,
+10
+],
+"nome": "Colégio Rogacionista - Sede",
+"autor": "Higor Francis (Fotos360)",
+"data": [
+2024,
+2,
+23
+]
+},
+"CIHM0ogKEICAgIDd9oXPZg": {
+"id": "CIHM0ogKEICAgIDd9oXPZg",
+"size": [
+2976,
+5952
+],
+"lat": -15.84724261795228,
+"lon": -47.97124107637342,
+"head": [
+82,
+90,
+0
+],
+"level": [
+"5701574413067012016",
+1,
+null,
+[
+"L1"
+]
+],
+"links": [
+"CIHM0ogKEICAgIDd9oWXeA",
+"CIHM0ogKEICAgIDd9sXISQ"
+],
+"tipos": [
+10,
+10
+],
+"nome": "Colégio Rogacionista - Sede",
+"autor": "Higor Francis (Fotos360)",
+"data": [
+2024,
+2,
+23
+]
+},
+"CIHM0ogKEICAgIDd9oXn_QE": {
+"id": "CIHM0ogKEICAgIDd9oXn_QE",
+"size": [
+2976,
+5952
+],
+"lat": -15.84717540317683,
+"lon": -47.97130431367733,
+"head": [
+335,
+90,
+0
+],
+"level": [
+"5701574413067012016",
+1,
+null,
+[
+"L1"
+]
+],
+"links": [
+"CIHM0ogKEICAgIDd9oWXeA",
+"CIHM0ogKEICAgIDd9sXISQ"
+],
+"tipos": [
+10,
+10
+],
+"nome": "Colégio Rogacionista - Sede",
+"autor": "Higor Francis (Fotos360)",
+"data": [
+2024,
+2,
+23
+]
+},
+"CIHM0ogKEICAgIDd9sWK-wE": {
+"id": "CIHM0ogKEICAgIDd9sWK-wE",
+"size": [
+2976,
+5952
+],
+"lat": -15.84686718024617,
+"lon": -47.97125815119364,
+"head": [
+161,
+90,
+0
+],
+"level": [
+"5701574413067012016",
+1,
+null,
+[
+"L1"
+]
+],
+"links": [
+"CIHM0ogKEICAgIDd9sWkCQ"
+],
+"tipos": [
+10
+],
+"nome": "Colégio Rogacionista - Sede",
+"autor": "Higor Francis (Fotos360)",
+"data": [
+2024,
+2,
+23
+]
+},
+"CIHM0ogKEICAgIDd9sWGsgE": {
+"id": "CIHM0ogKEICAgIDd9sWGsgE",
+"size": [
+2976,
+5952
+],
+"lat": -15.84682481961461,
+"lon": -47.9711370409712,
+"head": [
+352,
+90,
+0
+],
+"level": [
+"5701574413067012016",
+1,
+null,
+[
+"L1"
+]
+],
+"links": [
+"CIHM0ogKEICAgIDd9sWkCQ",
+"CIHM0ogKEICAgIDd9sWmDg"
+],
+"tipos": [
+10,
+10
+],
+"nome": "Colégio Rogacionista - Sede",
+"autor": "Higor Francis (Fotos360)",
+"data": [
+2024,
+2,
+23
+]
+},
+"CIHM0ogKEICAgIDd9sXhsQE": {
+"id": "CIHM0ogKEICAgIDd9sXhsQE",
+"size": [
+2976,
+5952
+],
+"lat": -15.8465348351575,
+"lon": -47.97140457177797,
+"head": [
+137,
+90,
+0
+],
+"level": [
+"5701574413067012016",
+1,
+null,
+[
+"L1"
+]
+],
+"links": [
+"CIHM0ogKEICAgIDd9sX6Wg",
+"CIHM0ogKEICAgIDd9sXlCw",
+"CIHM0ogKEICAgIDd9sWp8QE"
+],
+"tipos": [
+10,
+10,
+10
+],
+"nome": "Colégio Rogacionista - Sede",
+"autor": "Higor Francis (Fotos360)",
+"data": [
+2024,
+2,
+23
+]
+},
+"CIHM0ogKEICAgIDd9pm6kgE": {
+"id": "CIHM0ogKEICAgIDd9pm6kgE",
+"size": [
+2976,
+5952
+],
+"lat": -15.84637925845411,
+"lon": -47.97129403855477,
+"head": [
+175,
+90,
+0
+],
+"level": [
+"12331642808137635192",
+0
+],
+"links": [
+"CIHM0ogKEICAgIDd9pmhTg",
+"CIHM0ogKEICAgIDd9oXqsAE"
+],
+"tipos": [
+10,
+10
+],
+"nome": "Colégio Rogacionista - Sede",
+"autor": "Higor Francis (Fotos360)",
+"data": [
+2024,
+2,
+23
+]
+},
+"CIHM0ogKEICAgIDd9pnnjwE": {
+"id": "CIHM0ogKEICAgIDd9pnnjwE",
+"size": [
+2976,
+5952
+],
+"lat": -15.84648596450981,
+"lon": -47.97125444913039,
+"head": [
+171,
+90,
+0
+],
+"level": [
+"12331642808137635192",
+0
+],
+"links": [
+"CIHM0ogKEICAgIDd9pmhTg",
+"CIHM0ogKEICAgIDd9tnsXw"
+],
+"tipos": [
+10,
+10
+],
+"nome": "Colégio Rogacionista - Sede",
+"autor": "Higor Francis (Fotos360)",
+"data": [
+2024,
+2,
+23
+]
+},
+"CIHM0ogKEICAgIDd9pn1fw": {
+"id": "CIHM0ogKEICAgIDd9pn1fw",
+"size": [
+2976,
+5952
+],
+"lat": -15.84649117581463,
+"lon": -47.9713115667062,
+"head": [
+269,
+90,
+0
+],
+"level": [
+"12331642808137635192",
+0
+],
+"links": [
+"CIHM0ogKEICAgIDd9pmhTg",
+"CIHM0ogKEICAgIDd9tmIGw"
+],
+"tipos": [
+10,
+10
+],
+"nome": "Colégio Rogacionista - Sede",
+"autor": "Higor Francis (Fotos360)",
+"data": [
+2024,
+2,
+23
+]
+},
+"CIHM0ogKEICAgIDd9rnJZw": {
+"id": "CIHM0ogKEICAgIDd9rnJZw",
+"size": [
+2976,
+5952
+],
+"lat": -15.84667611315216,
+"lon": -47.97115691118857,
+"head": [
+164,
+90,
+0
+],
+"level": [
+"12331642808137635192",
+0
+],
+"links": [
+"CIHM0ogKEICAgIDd9rn6_AE"
+],
+"tipos": [
+10
+],
+"nome": "Colégio Rogacionista - Sede",
+"autor": "Higor Francis (Fotos360)",
+"data": [
+2024,
+2,
+23
+]
+},
+"CIHM0ogKEICAgIDd9tnsXw": {
+"id": "CIHM0ogKEICAgIDd9tnsXw",
+"size": [
+2976,
+5952
+],
+"lat": -15.84654425857216,
+"lon": -47.97124372070363,
+"head": [
+102,
+90,
+0
+],
+"level": [
+"12331642808137635192",
+0
+],
+"links": [
+"CIHM0ogKEICAgIDd9pnnjwE",
+"CIHM0ogKEICAgIDd9tnGTg"
+],
+"tipos": [
+10,
+10
+],
+"nome": "Colégio Rogacionista - Sede",
+"autor": "Higor Francis (Fotos360)",
+"data": [
+2024,
+2,
+23
+]
+},
+"CIHM0ogKEICAgIDd9tmIGw": {
+"id": "CIHM0ogKEICAgIDd9tmIGw",
+"size": [
+2976,
+5952
+],
+"lat": -15.84654576067587,
+"lon": -47.97130423812494,
+"head": [
+261,
+90,
+0
+],
+"level": [
+"12331642808137635192",
+0
+],
+"links": [
+"CIHM0ogKEICAgIDd9pn1fw",
+"CIHM0ogKEICAgIDd9tnGTg"
+],
+"tipos": [
+10,
+10
+],
+"nome": "Colégio Rogacionista - Sede",
+"autor": "Higor Francis (Fotos360)",
+"data": [
+2024,
+2,
+23
+]
+},
+"CIHM0ogKEICAgIDd9rnw_wE": {
+"id": "CIHM0ogKEICAgIDd9rnw_wE",
+"size": [
+2976,
+5952
+],
+"lat": -15.84692378547916,
+"lon": -47.9711555512495,
+"head": [
+354,
+90,
+0
+],
+"level": [
+"12331642808137635192",
+0
+],
+"links": [
+"CIHM0ogKEICAgIDd9rmwFw"
+],
+"tipos": [
+10
+],
+"nome": "Colégio Rogacionista - Sede",
+"autor": "Higor Francis (Fotos360)",
+"data": [
+2024,
+2,
+23
+]
+},
+"CIHM0ogKEICAgIDd9rmGIA": {
+"id": "CIHM0ogKEICAgIDd9rmGIA",
+"size": [
+2976,
+5952
+],
+"lat": -15.84694088439823,
+"lon": -47.97128799436595,
+"head": [
+318,
+90,
+0
+],
+"level": [
+"12331642808137635192",
+0
+],
+"links": [
+"CIHM0ogKEICAgIDd9rnwGg"
+],
+"tipos": [
+10
+],
+"nome": "Colégio Rogacionista - Sede",
+"autor": "Higor Francis (Fotos360)",
+"data": [
+2024,
+2,
+23
+]
+},
+"CIHM0ogKEICAgIDd9sXISQ": {
+"id": "CIHM0ogKEICAgIDd9sXISQ",
+"size": [
+2976,
+5952
+],
+"lat": -15.84725349418721,
+"lon": -47.97128701218534,
+"head": [
+163,
+90,
+0
+],
+"level": [
+"5701574413067012016",
+1,
+null,
+[
+"L1"
+]
+],
+"links": [
+"CIHM0ogKEICAgIDd9oXn_QE",
+"CIHM0ogKEICAgIDd9oXPZg"
+],
+"tipos": [
+10,
+10
+],
+"nome": "Colégio Rogacionista - Sede",
+"autor": "Higor Francis (Fotos360)",
+"data": [
+2024,
+2,
+23
+]
+},
+"CIHM0ogKEICAgIDd9sWmDg": {
+"id": "CIHM0ogKEICAgIDd9sWmDg",
+"size": [
+2976,
+5952
+],
+"lat": -15.8467057616019,
+"lon": -47.97115200029766,
+"head": [
+86,
+90,
+0
+],
+"level": [
+"5701574413067012016",
+1,
+null,
+[
+"L1"
+]
+],
+"links": [
+"CIHM0ogKEICAgIDd9sWGsgE"
+],
+"tipos": [
+10
+],
+"nome": "Colégio Rogacionista - Sede",
+"autor": "Higor Francis (Fotos360)",
+"data": [
+2024,
+2,
+23
+]
+},
+"CIHM0ogKEICAgIDd9sXlCw": {
+"id": "CIHM0ogKEICAgIDd9sXlCw",
+"size": [
+2976,
+5952
+],
+"lat": -15.84651503427933,
+"lon": -47.97142353546392,
+"head": [
+231,
+90,
+0
+],
+"level": [
+"5701574413067012016",
+1,
+null,
+[
+"L1"
+]
+],
+"links": [
+"CIHM0ogKEICAgIDd9sXhsQE",
+"CIHM0ogKEICAgIDd9sWthAE"
+],
+"tipos": [
+10,
+10
+],
+"nome": "Colégio Rogacionista - Sede",
+"autor": "Higor Francis (Fotos360)",
+"data": [
+2024,
+2,
+23
+]
+},
+"CIHM0ogKEICAgIDd9sWp8QE": {
+"id": "CIHM0ogKEICAgIDd9sWp8QE",
+"size": [
+2976,
+5952
+],
+"lat": -15.8465491382022,
+"lon": -47.97138084829186,
+"head": [
+161,
+90,
+0
+],
+"level": [
+"5701574413067012016",
+1,
+null,
+[
+"L1"
+]
+],
+"links": [
+"CIHM0ogKEICAgIDd9sXhsQE"
+],
+"tipos": [
+10
+],
+"nome": "Colégio Rogacionista - Sede",
+"autor": "Higor Francis (Fotos360)",
+"data": [
+2024,
+2,
+23
+]
+},
+"CIHM0ogKEICAgIDd9oXqsAE": {
+"id": "CIHM0ogKEICAgIDd9oXqsAE",
+"size": [
+2976,
+5952
+],
+"lat": -15.84635317408851,
+"lon": -47.97130098937276,
+"head": [
+159,
+90,
+0
+],
+"level": [
+"12331642808137635192",
+0
+],
+"links": [
+"CIHM0ogKEICAgIDd9pm6kgE"
+],
+"tipos": [
+10
+],
+"nome": "Colégio Rogacionista - Sede",
+"autor": "Higor Francis (Fotos360)",
+"data": [
+2024,
+2,
+23
+]
+},
+"CIHM0ogKEICAgIDd9sWthAE": {
+"id": "CIHM0ogKEICAgIDd9sWthAE",
+"size": [
+2976,
+5952
+],
+"lat": -15.84652688853972,
+"lon": -47.97143668160871,
+"head": [
+215,
+90,
+0
+],
+"level": [
+"5701574413067012016",
+1,
+null,
+[
+"L1"
+]
+],
+"links": [
+"CIHM0ogKEICAgIDd9sXlCw",
+"CIHM0ogKEICAgIDd9sXdCw"
+],
+"tipos": [
+10,
+10
+],
+"nome": "Colégio Rogacionista - Sede",
+"autor": "Higor Francis (Fotos360)",
+"data": [
+2024,
+2,
+23
+]
+},
+"CIHM0ogKEICAgIDd9sXdCw": {
+"id": "CIHM0ogKEICAgIDd9sXdCw",
+"size": [
+2976,
+5952
+],
+"lat": -15.84653933392378,
+"lon": -47.9714499033093,
+"head": [
+210,
+90,
+0
+],
+"level": [
+"5701574413067012016",
+1,
+null,
+[
+"L1"
+]
+],
+"links": [
+"CIHM0ogKEICAgIDd9sWthAE"
+],
+"tipos": [
+10
+],
+"nome": "Colégio Rogacionista - Sede",
+"autor": "Higor Francis (Fotos360)",
+"data": [
+2024,
+2,
+23
+]
+}
+}

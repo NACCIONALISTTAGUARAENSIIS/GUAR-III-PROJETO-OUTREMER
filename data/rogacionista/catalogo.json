@@ -1,0 +1,422 @@
+[
+{
+"i": 0,
+"id": "CIHM0ogKEICAgIDd9oXqsAE",
+"nivel": 0,
+"amb": "exterior",
+"viu": "rua e fachada, letreiro NOSSA VOCAÇÃO É EDUCAR"
+},
+{
+"i": 1,
+"id": "CIHM0ogKEICAgIDd9pm6kgE",
+"nivel": 0,
+"amb": "entrada",
+"viu": "pórtico coberto, arcos azuis, recepção"
+},
+{
+"i": 2,
+"id": "CIHM0ogKEICAgIDd9pmPRw",
+"nivel": 0,
+"amb": "recepção",
+"viu": "hall com vidro, escritório, banco, grade"
+},
+{
+"i": 3,
+"id": "CIHM0ogKEICAgIDd9pmhTg",
+"nivel": 0,
+"amb": "recepção",
+"viu": "hall, guirlanda, catracas"
+},
+{
+"i": 4,
+"id": "CIHM0ogKEICAgIDd9rn76QE",
+"nivel": 0,
+"amb": "entrada lateral",
+"viu": "piso azul, árvore de Natal, catraca, portão"
+},
+{
+"i": 5,
+"id": "CIHM0ogKEICAgIDd9rnrOw",
+"nivel": 0,
+"amb": "exterior",
+"viu": "entrada lateral, marquise, portão azul, piso vermelho e azul"
+},
+{
+"i": 6,
+"id": "CIHM0ogKEICAgIDd9pnnjwE",
+"nivel": 0,
+"amb": "recepção",
+"viu": "catracas, bancos, mapa tátil"
+},
+{
+"i": 7,
+"id": "CIHM0ogKEICAgIDd9pn1fw",
+"nivel": 0,
+"amb": "recepção",
+"viu": "cadeiras de espera, guirlanda, piso tátil azul"
+},
+{
+"i": 8,
+"id": "CIHM0ogKEICAgIDd9tnsXw",
+"nivel": 0,
+"amb": "hall",
+"viu": "armários azuis, catracas, coluna vermelha ao fundo"
+},
+{
+"i": 9,
+"id": "CIHM0ogKEICAgIDd9tmIGw",
+"nivel": 0,
+"amb": "hall",
+"viu": "mural azul, coluna vermelha, piso tátil"
+},
+{
+"i": 10,
+"id": "CIHM0ogKEICAgIDd9tnGTg",
+"nivel": 0,
+"amb": "pátio",
+"viu": "escada central, colunas vermelhas, treliça"
+},
+{
+"i": 11,
+"id": "CIHM0ogKEICAgIDd9rnJZw",
+"nivel": 0,
+"amb": "sala",
+"viu": "carteiras azuis, lousas, TVs"
+},
+{
+"i": 12,
+"id": "CIHM0ogKEICAgIDd9rn6_AE",
+"nivel": 0,
+"amb": "pátio",
+"viu": "colunas, vaso, bancos"
+},
+{
+"i": 13,
+"id": "CIHM0ogKEICAgIDd9tnxwQE",
+"nivel": 0,
+"amb": "pátio",
+"viu": "centro do pátio"
+},
+{
+"i": 14,
+"id": "CIHM0ogKEICAgIDd9tn9eQ",
+"nivel": 0,
+"amb": "pátio",
+"viu": "borda, escada, portas azuis"
+},
+{
+"i": 15,
+"id": "CIHM0ogKEICAgIDd9rmNxQE",
+"nivel": 0,
+"amb": "pátio",
+"viu": "borda, veneziana azul"
+},
+{
+"i": 16,
+"id": "CIHM0ogKEICAgIDd9tm5iwE",
+"nivel": 0,
+"amb": "pátio",
+"viu": "cruzamento, corredor amarelo"
+},
+{
+"i": 17,
+"id": "CIHM0ogKEICAgIDd9rnF9QE",
+"nivel": 0,
+"amb": "passagem",
+"viu": "piso vermelho, escada com portão"
+},
+{
+"i": 18,
+"id": "CIHM0ogKEICAgIDd9tmdUg",
+"nivel": 0,
+"amb": "capela",
+"viu": "cruz, mural, piso de madeira, almofadas vermelhas"
+},
+{
+"i": 19,
+"id": "CIHM0ogKEICAgIDd9rnw_wE",
+"nivel": 0,
+"amb": "auditório",
+"viu": "poltronas azuis em degraus, palco"
+},
+{
+"i": 20,
+"id": "CIHM0ogKEICAgIDd9rmwFw",
+"nivel": 0,
+"amb": "auditório",
+"viu": "fundo, portas vermelhas, hidrante"
+},
+{
+"i": 21,
+"id": "CIHM0ogKEICAgIDd9tnn0wE",
+"nivel": 0,
+"amb": "foyer",
+"viu": "estátua, portas vermelhas, teto decorado"
+},
+{
+"i": 22,
+"id": "CIHM0ogKEICAgIDd9rn7Uw",
+"nivel": 0,
+"amb": "passagem",
+"viu": "piso vermelho e azul, escada azul"
+},
+{
+"i": 23,
+"id": "CIHM0ogKEICAgIDd9rnwGg",
+"nivel": 0,
+"amb": "salão",
+"viu": "vidro, porta vermelha, bancada"
+},
+{
+"i": 24,
+"id": "CIHM0ogKEICAgIDd9rmGIA",
+"nivel": 0,
+"amb": "salão",
+"viu": "mural no alto, pilar, cadeiras"
+},
+{
+"i": 25,
+"id": "CIHM0ogKEICAgIDd9vn09QE",
+"nivel": 0,
+"amb": "sala",
+"viu": "parede preta, TV, teto alaranjado"
+},
+{
+"i": 26,
+"id": "CIHM0ogKEICAgIDd9vn0Ng",
+"nivel": 0,
+"amb": "corredor",
+"viu": "piso azul gasto, claraboia"
+},
+{
+"i": 27,
+"id": "CIHM0ogKEICAgIDd9vmKaw",
+"nivel": 0,
+"amb": "sala",
+"viu": "painel de madeira, parede preta, TV, teto rosado"
+},
+{
+"i": 28,
+"id": "CIHM0ogKEICAgIDd9vnGOA",
+"nivel": 0,
+"amb": "corredor",
+"viu": "piso azul, quadro escuro, claraboia"
+},
+{
+"i": 29,
+"id": "CIHM0ogKEICAgIDd9vneWA",
+"nivel": 0,
+"amb": "ginásio",
+"viu": "quadra azul, laranja e verde, tabelas, treliça"
+},
+{
+"i": 30,
+"id": "CIHM0ogKEICAgIDd9vneQA",
+"nivel": 0,
+"amb": "ginásio",
+"viu": "quadra, tabelas, treliça"
+},
+{
+"i": 31,
+"id": "CIHM0ogKEICAgIDd9vmjzwE",
+"nivel": 0,
+"amb": "corredor",
+"viu": "janelão com grade para o ginásio, assentos"
+},
+{
+"i": 32,
+"id": "CIHM0ogKEICAgIDd9vnGJg",
+"nivel": 0,
+"amb": "corredor",
+"viu": "piso azul, cano vermelho, assentos"
+},
+{
+"i": 33,
+"id": "CIHM0ogKEICAgIDd9vnfRA",
+"nivel": 0,
+"amb": "corredor",
+"viu": "placa LABORATÓRIO, porta aberta"
+},
+{
+"i": 34,
+"id": "CIHM0ogKEICAgIDd9vmfHw",
+"nivel": 0,
+"amb": "laboratório",
+"viu": "bancadas, armários, prateleiras"
+},
+{
+"i": 35,
+"id": "CIHM0ogKEICAgIDd9oXEPA",
+"nivel": 0,
+"amb": "pátio coberto",
+"viu": "piso amarelo, EVA, ventilador, extintor"
+},
+{
+"i": 36,
+"id": "CIHM0ogKEICAgIDd9oXEZg",
+"nivel": 0,
+"amb": "pátio coberto",
+"viu": "EVA xadrez, estante"
+},
+{
+"i": 37,
+"id": "CIHM0ogKEICAgIDd9oXqjAE",
+"nivel": 0,
+"amb": "pátio coberto",
+"viu": "mesinhas, janela azul, ventilador"
+},
+{
+"i": 38,
+"id": "CIHM0ogKEICAgIDd9vn_yQE",
+"nivel": 0,
+"amb": "corredor",
+"viu": "piso azul, portão, cortina azul"
+},
+{
+"i": 39,
+"id": "CIHM0ogKEICAgIDd9sXlCw",
+"nivel": 1,
+"amb": "corredor",
+"viu": "portas, janelas azuis, sala ao fundo"
+},
+{
+"i": 40,
+"id": "CIHM0ogKEICAgIDd9sWthAE",
+"nivel": 1,
+"amb": "biblioteca",
+"viu": "estantes, mesa, computadores"
+},
+{
+"i": 41,
+"id": "CIHM0ogKEICAgIDd9sXhsQE",
+"nivel": 1,
+"amb": "mezanino",
+"viu": "extintor, tapete vermelho, canto do guarda-corpo"
+},
+{
+"i": 42,
+"id": "CIHM0ogKEICAgIDd9sXdCw",
+"nivel": 1,
+"amb": "biblioteca",
+"viu": "poltronas azuis, mesas, estantes"
+},
+{
+"i": 43,
+"id": "CIHM0ogKEICAgIDd9sWp8QE",
+"nivel": 1,
+"amb": "mezanino",
+"viu": "guarda-corpo, topo da escada, vista do pátio"
+},
+{
+"i": 44,
+"id": "CIHM0ogKEICAgIDd9sWmDg",
+"nivel": 1,
+"amb": "mezanino",
+"viu": "porta azul, vaso"
+},
+{
+"i": 45,
+"id": "CIHM0ogKEICAgIDd9sX6Wg",
+"nivel": 1,
+"amb": "mezanino",
+"viu": "coluna vermelha, salas, vaso"
+},
+{
+"i": 46,
+"id": "CIHM0ogKEICAgIDd9sWGsgE",
+"nivel": 1,
+"amb": "mezanino",
+"viu": "grade da escada, sala"
+},
+{
+"i": 47,
+"id": "CIHM0ogKEICAgIDd9sWkCQ",
+"nivel": 1,
+"amb": "mezanino",
+"viu": "Sala 15, sala de aula aberta"
+},
+{
+"i": 48,
+"id": "CIHM0ogKEICAgIDd9sWkEg",
+"nivel": 1,
+"amb": "mezanino",
+"viu": "coluna, escada, portas"
+},
+{
+"i": 49,
+"id": "CIHM0ogKEICAgIDd9oW5rAE",
+"nivel": 1,
+"amb": "passarela",
+"viu": "guarda-corpo azul, degraus listrados"
+},
+{
+"i": 50,
+"id": "CIHM0ogKEICAgIDd9sWK-wE",
+"nivel": 1,
+"amb": "sala",
+"viu": "carteiras, ventilador, lousa, crucifixo"
+},
+{
+"i": 51,
+"id": "CIHM0ogKEICAgIDd9sWsIA",
+"nivel": 1,
+"amb": "sala",
+"viu": "carteiras, ventilador, lousa, crucifixo"
+},
+{
+"i": 52,
+"id": "CIHM0ogKEICAgIDd9oW5-gE",
+"nivel": 1,
+"amb": "escada",
+"viu": "gaiola azul, patamar, tapete vermelho"
+},
+{
+"i": 53,
+"id": "CIHM0ogKEICAgIDd9oXeyQE",
+"nivel": 1,
+"amb": "corredor",
+"viu": "guarda-corpo azul, janelas para fora"
+},
+{
+"i": 54,
+"id": "CIHM0ogKEICAgIDd9oXV0wE",
+"nivel": 1,
+"amb": "corredor",
+"viu": "portas de vidro, janela preta, sala de música"
+},
+{
+"i": 55,
+"id": "CIHM0ogKEICAgIDd9oXjmgE",
+"nivel": 1,
+"amb": "sala de música",
+"viu": "violões, teclado, cadeiras vermelhas, estantes de partitura"
+},
+{
+"i": 56,
+"id": "CIHM0ogKEICAgIDd9oWXeA",
+"nivel": 1,
+"amb": "corredor",
+"viu": "porta de vidro para laboratório"
+},
+{
+"i": 57,
+"id": "CIHM0ogKEICAgIDd9oXn_QE",
+"nivel": 1,
+"amb": "laboratório de informática",
+"viu": "bancadas curvas, computadores"
+},
+{
+"i": 58,
+"id": "CIHM0ogKEICAgIDd9oXPZg",
+"nivel": 1,
+"amb": "corredor",
+"viu": "porta de vidro, porta escura"
+},
+{
+"i": 59,
+"id": "CIHM0ogKEICAgIDd9sXISQ",
+"nivel": 1,
+"amb": "laboratório de informática",
+"viu": "bancadas curvas, computadores"
+}
+]

@@ -1,0 +1,145 @@
+id,tipo,posicao_u_v_ou_extensao,evidencia,status
+cores,cores medidas,['fotos'],"medianas na foto crua: parede 0,78-0,82 (esferas 47 e 13), dado 0,53-0,66, faixa alta 0,53-0,66 (esfera 10), fechamento (0,75-0,83; 0,54-0,66; 0,40-0,45); a correção de branco foi retirada porque deixava a parede lilás",medida
+E_30,imagem real recuada,"[[np.float64(14.35), np.float64(-29.8), np.float64(0.0)], [np.float64(14.35), np.float64(-28.8), np.float64(2.88)]]","esfera 13 az -59,6/-58 e esfera 10 az -147,6/-143",medida
+porta_E_21,porta em relevo,"['u', -21.6, -20.6]","folha: montantes, veneziana de 65 mm até 0,9 m e vidro em grade 4×4 até 2,07 m, lidos nas esferas 47, 51 e 10; bandeira com a placa é imagem real; Sala 08: esfera 13 az -40/-36,3 e esfera 10 az -72,9/-62,7",medida
+porta_E_13,porta em relevo,"['u', -13.46, -12.43]","folha: montantes, veneziana de 65 mm até 0,9 m e vidro em grade 4×4 até 2,07 m, lidos nas esferas 47, 51 e 10; bandeira com a placa é imagem real; Sala 07: esfera 12 az 137,8/158,1",medida
+porta_E_12,porta em relevo,"['u', -12.12, -11.1]","folha: montantes, veneziana de 65 mm até 0,9 m e vidro em grade 4×4 até 2,07 m, lidos nas esferas 47, 51 e 10; bandeira com a placa é imagem real; esferas 12 e 13",medida
+parede_E_térreo,parede sólida,"['u', 14.25, -30.0, -3.6]",plano pelo contorno do piso: só ângulo e altura da câmera; cores medidas; espessura de 18 cm é estimativa,medida
+W_29,imagem real recuada,"[[np.float64(-5.05), np.float64(-29.57), np.float64(0.0)], [np.float64(-5.05), np.float64(-28.1), np.float64(2.88)]]","esfera 13 az -123,4/-121",medida
+porta_W_20,porta em relevo,"['u', -20.83, -20.03]","folha: montantes, veneziana de 65 mm até 0,9 m e vidro em grade 4×4 até 2,07 m, lidos nas esferas 47, 51 e 10; bandeira com a placa é imagem real; esfera 13 az -146,2/-142,9",medida
+porta_W_13,porta em relevo,"['u', -13.43, -12.59]","folha: montantes, veneziana de 65 mm até 0,9 m e vidro em grade 4×4 até 2,07 m, lidos nas esferas 47, 51 e 10; bandeira com a placa é imagem real; esfera 13 az 170,5/176",medida
+porta_W_12,porta em relevo,"['u', -12.35, -11.53]","folha: montantes, veneziana de 65 mm até 0,9 m e vidro em grade 4×4 até 2,07 m, lidos nas esferas 47, 51 e 10; bandeira com a placa é imagem real; esfera 13 az 163,8/169",medida
+parede_W_térreo,parede sólida,"['u', -4.95, -30.0, -4.5]",plano pelo contorno do piso: só ângulo e altura da câmera; cores medidas; espessura de 18 cm é estimativa,medida
+S_6,imagem real recuada,"[[np.float64(-6.63), np.float64(-0.35), np.float64(2.1)], [np.float64(-5.65), np.float64(-0.35), np.float64(2.88)]]",esfera 15 az -13/-11; placa azul,medida
+S_b,basculante,"['v', -5.65, -3.5]","esfera 15 az -20/-13, el 1/7,5",medida
+B_Mg,imagem real recuada,"[[np.float64(-3.3), np.float64(-0.35), np.float64(2.1)], [np.float64(-2.1), np.float64(-0.35), np.float64(2.88)]]",esfera 15 az -28/-21; pictograma masculino e placa,medida
+S_1,imagem real recuada,"[[np.float64(-1.51), np.float64(-0.35), np.float64(0.0)], [np.float64(-0.62), np.float64(-0.35), np.float64(2.88)]]",esfera 15 az -43/-36: portão de grade azul,medida
+S_v,veneziana,"['v', -0.44, 2.39]","esfera 13 az 93,7/105,4; esfera 15",medida
+S_j,imagem real recuada,"[[np.float64(2.72), np.float64(-0.35), np.float64(0.9)], [np.float64(3.95), np.float64(-0.35), np.float64(2.6)]]","esfera 13 az 87/92,3",medida
+S_5,imagem real recuada,"[[np.float64(4.73), np.float64(-0.35), np.float64(2.1)], [np.float64(5.74), np.float64(-0.35), np.float64(2.88)]]","esfera 16 az -33/-26; placa ilegível, uso não identificado",medida
+S_cap,imagem real recuada,"[[np.float64(6.17), np.float64(-0.35), np.float64(0.0)], [np.float64(8.01), np.float64(-0.35), np.float64(2.75)]]","capela: esfera 13 az 70/77,5; esfera 16",medida
+S_c,imagem real recuada,"[[np.float64(8.38), np.float64(-0.35), np.float64(0.0)], [np.float64(9.91), np.float64(-0.35), np.float64(2.75)]]","corredor amarelo: esfera 13 az 62,9/68,6; mapa do chão",medida
+B_Fe,banheiro,"['v', 9.96, 10.74]",esfera 16 az -136/-122; esfera 14 az 146/153; placa e pictograma feminino,medida
+porta_S_15,porta em relevo,"['v', 14.23, 15.06]","folha: montantes, veneziana de 65 mm até 0,9 m e vidro em grade 4×4 até 2,07 m, lidos nas esferas 47, 51 e 10; bandeira com a placa é imagem real; esfera 13 az 47,3/49,5",medida
+parede_S_térreo,parede sólida,"['v', -0.45, -13.0, 15.7]",plano pelo contorno do piso: só ângulo e altura da câmera; cores medidas; espessura de 18 cm é estimativa,medida
+M_E29,imagem real recuada,"[[np.float64(15.65), np.float64(-29.4), np.float64(3.2)], [np.float64(15.65), np.float64(-28.55), np.float64(6.08)]]","esfera 44 az -79,7/-78,3",medida
+porta_M_E11,porta em relevo,"['u', -21.5, -20.6]","folha: montantes, veneziana de 65 mm até 0,9 m e vidro em grade 4×4 até 2,07 m, lidos nas esferas 47, 51 e 10; bandeira com a placa é imagem real; Sala 11: esfera 44 az 34,2/52,2",medida
+porta_M_E13,porta em relevo,"['u', -13.4, -12.3]","folha: montantes, veneziana de 65 mm até 0,9 m e vidro em grade 4×4 até 2,07 m, lidos nas esferas 47, 51 e 10; bandeira com a placa é imagem real; esferas 44 e 46",medida
+porta_M_E12,porta em relevo,"['u', -12.1, -11.0]","folha: montantes, veneziana de 65 mm até 0,9 m e vidro em grade 4×4 até 2,07 m, lidos nas esferas 47, 51 e 10; bandeira com a placa é imagem real; esferas 44 e 46",medida
+parede_E_mezanino,parede sólida,"['u', 15.55, -30.0, -0.25]",plano pelo contorno do piso: só ângulo e altura da câmera; cores medidas; espessura de 18 cm é estimativa,medida
+porta_M_W21,porta em relevo,"['u', -21.2, -20.4]","folha: montantes, veneziana de 65 mm até 0,9 m e vidro em grade 4×4 até 2,07 m, lidos nas esferas 47, 51 e 10; bandeira com a placa é imagem real; esfera 45 az -102,6/-101,3",medida
+porta_M_W13,porta em relevo,"['u', -13.04, -12.46]","folha: montantes, veneziana de 65 mm até 0,9 m e vidro em grade 4×4 até 2,07 m, lidos nas esferas 47, 51 e 10; bandeira com a placa é imagem real; Sala 19: esfera 45 az 161/180",medida
+porta_M_W12,porta em relevo,"['u', -12.18, -11.29]","folha: montantes, veneziana de 65 mm até 0,9 m e vidro em grade 4×4 até 2,07 m, lidos nas esferas 47, 51 e 10; bandeira com a placa é imagem real; Sala 18: esfera 45 az 134/153",medida
+parede_W_mezanino,parede sólida,"['u', -7.15, -30.0, -4.42]",plano pelo contorno do piso: só ângulo e altura da câmera; cores medidas; espessura de 18 cm é estimativa,medida
+porta_M_S17,porta em relevo,"['v', -6.7, -5.75]","folha: montantes, veneziana de 65 mm até 0,9 m e vidro em grade 4×4 até 2,07 m, lidos nas esferas 47, 51 e 10; bandeira com a placa é imagem real; Sala 17: esfera 48 az 86,9/103,5 e esfera 47 az 77,7/79,2",medida
+porta_M_S16,porta em relevo,"['v', 0.55, 1.5]","folha: montantes, veneziana de 65 mm até 0,9 m e vidro em grade 4×4 até 2,07 m, lidos nas esferas 47, 51 e 10; bandeira com a placa é imagem real; Sala 16: esferas 47 e 48",medida
+porta_M_S15,porta em relevo,"['v', 3.48, 5.57]","folha: montantes, veneziana de 65 mm até 0,9 m e vidro em grade 4×4 até 2,07 m, lidos nas esferas 47, 51 e 10; bandeira com a placa é imagem real; Sala 15: esfera 47 az -30/10, folha fixa a leste; esfera 50 az -168/-115",medida
+porta_M_S10,porta em relevo,"['v', 10.0, 10.9]","folha: montantes, veneziana de 65 mm até 0,9 m e vidro em grade 4×4 até 2,07 m, lidos nas esferas 47, 51 e 10; bandeira com a placa é imagem real; esfera 47 az -65,3/-62,6; corrigida de 9,1-10,3",medida
+porta_M_S14,porta em relevo,"['v', 13.24, 14.05]","folha: montantes, veneziana de 65 mm até 0,9 m e vidro em grade 4×4 até 2,07 m, lidos nas esferas 47, 51 e 10; bandeira com a placa é imagem real; esfera 46 az -177,8/-158,4",medida
+parede_S_mezanino,parede sólida,"['v', -0.25, -13.1, 15.55]",plano pelo contorno do piso: só ângulo e altura da câmera; cores medidas; espessura de 18 cm é estimativa,medida
+mural_E1,imagem real recuada,"[[np.float64(14.22), np.float64(-26.05), np.float64(1.0)], [np.float64(14.22), np.float64(-23.2), np.float64(2.3)]]","esfera 10 az -125,7/-95,3",medida
+mural_E2,imagem real recuada,"[[np.float64(14.22), np.float64(-18.9), np.float64(0.96)], [np.float64(14.22), np.float64(-16.4), np.float64(2.39)]]","esfera 10 az -48/-34,4; esfera 13 az -28,5/-16,8",medida
+mural_E3,imagem real recuada,"[[np.float64(14.22), np.float64(-9.6), np.float64(0.96)], [np.float64(14.22), np.float64(-6.84), np.float64(2.39)]]",esfera 13 az 19/31,medida
+mural_W1,imagem real recuada,"[[np.float64(-4.92), np.float64(-25.05), np.float64(1.0)], [np.float64(-4.92), np.float64(-22.47), np.float64(2.3)]]","esfera 13 az -137/-129,7",medida
+mural_W2,imagem real recuada,"[[np.float64(-4.92), np.float64(-18.43), np.float64(0.96)], [np.float64(-4.92), np.float64(-16.18), np.float64(2.39)]]","esfera 13 az -166,3/-153,7",medida
+mural_W3,imagem real recuada,"[[np.float64(-4.92), np.float64(-9.95), np.float64(0.96)], [np.float64(-4.92), np.float64(-7.4), np.float64(2.39)]]","esfera 13 az 141,9/154,5",medida
+hidrante_E,imagem real recuada,"[[np.float64(14.22), np.float64(-14.97), np.float64(0.75)], [np.float64(14.22), np.float64(-14.38), np.float64(1.75)]]","esfera 13 az -9,1/-5,9",medida
+hidrante_W,imagem real recuada,"[[np.float64(-4.92), np.float64(-26.1), np.float64(0.75)], [np.float64(-4.92), np.float64(-25.4), np.float64(1.75)]]","esfera 13 az -128,8/-127,2",medida
+pisos,pisos,"['bege', 'granilite', 'cerâmica', 'mezanino']","amostras retificadas das próprias fotos, repetidas; regiões lidas no mapa do chão",medida
+juntas,juntas do piso central,['1 m'],espaçamento de cerca de 1 m lido no mapa do chão,estimada
+faixa_tatil,faixa tátil,"[7.6, -1.35]",linhas e placas de alerta lidas no mapa do chão; largura 26 cm,medida
+C1,coluna,"[-3.18, -15.36]","interseção de azimutes lidos em 12 fotos, erro mediano 0,1°; diâmetro 0,70 m; topo 8,9 m",medida
+ped_C1,pedestal,"[-3.18, -15.36]","largura 1,5 m e altura 0,5 m pela esfera 12",estimada
+C2,coluna,"[-3.21, -27.76]","interseção de azimutes lidos em 12 fotos, erro mediano 0,1°; diâmetro 0,70 m; topo 8,9 m",medida
+ped_C2,pedestal,"[-3.21, -27.76]","largura 1,5 m e altura 0,5 m pela esfera 12",estimada
+C3,coluna,"[11.6, -27.79]","interseção de azimutes lidos em 12 fotos, erro mediano 0,1°; diâmetro 0,70 m; topo 8,9 m",medida
+ped_C3,pedestal,"[11.6, -27.79]","largura 1,5 m e altura 0,5 m pela esfera 12",estimada
+C4,coluna,"[11.59, -15.43]","interseção de azimutes lidos em 12 fotos, erro mediano 0,1°; diâmetro 0,70 m; topo 8,9 m",medida
+ped_C4,pedestal,"[11.59, -15.43]","largura 1,5 m e altura 0,5 m pela esfera 12",estimada
+C5,coluna,"[11.59, -5.51]","interseção de azimutes lidos em 12 fotos, erro mediano 0,1°; diâmetro 0,70 m; topo 8,9 m",medida
+ped_C5,pedestal,"[11.59, -5.51]","largura 1,5 m e altura 0,5 m pela esfera 12",estimada
+C6,coluna,"[-3.21, -5.43]","interseção de azimutes lidos em 12 fotos, erro mediano 0,1°; diâmetro 0,70 m; topo 8,9 m",medida
+ped_C6,pedestal,"[-3.21, -5.43]","largura 1,5 m e altura 0,5 m pela esfera 12",estimada
+P1,pilar,"[9.2, -4.0]","contato com o piso nas esferas 12 e 13; espaçamento 4,92 e 4,99 m",medida
+P2,pilar,"[4.21, -4.06]","contato com o piso nas esferas 12 e 13; espaçamento 4,92 e 4,99 m",medida
+P3,pilar,"[-0.71, -4.03]","contato com o piso nas esferas 12 e 13; espaçamento 4,92 e 4,99 m",medida
+laje,laje do mezanino,"[3.0, 3.2]","forro 3,03 m (esfera 13); piso superior 3,20 m (escada, esfera 10)",medida
+parapeito_S,parapeito e guarda-corpo,"[[np.float64(-4.35), np.float64(-3.85)], [12.75, -3.85]]","plano pelo contorno do piso; parapeito 0,72 m e guarda-corpo 1,42 m lidos na esfera 13; corrimãos a 1,25 e 1,43 m e aletas a cada 1,5 m, de 3,85 a 4,90 m de altura, lidos nas esferas 10 e 43",medida
+parapeito_W,parapeito e guarda-corpo,"[[np.float64(-4.35), np.float64(-24.9)], [-4.35, -3.85]]","plano pelo contorno do piso; parapeito 0,72 m e guarda-corpo 1,42 m lidos na esfera 13; corrimãos a 1,25 e 1,43 m e aletas a cada 1,5 m, de 3,85 a 4,90 m de altura, lidos nas esferas 10 e 43",medida
+parapeito_E,parapeito e guarda-corpo,"[[np.float64(12.75), np.float64(-30.0)], [12.75, -3.85]]","plano pelo contorno do piso; parapeito 0,72 m e guarda-corpo 1,42 m lidos na esfera 13; corrimãos a 1,25 e 1,43 m e aletas a cada 1,5 m, de 3,85 a 4,90 m de altura, lidos nas esferas 10 e 43",medida
+escada,escada principal,"[[5.7, -22.88], [0.81, -22.88]]","pé pelo contato com o piso em 3 fotos; largura 1,21 m e lance 4,89 m pela razão de larguras na esfera 10; 18 degraus de 17.8 cm são cálculo pela altura; banda lateral lida nas esferas 13 e 12; corrimão azul interno e aletas pela esfera 10 de frente",medida
+pilar_esc1,pilar de sustentação da escada,"[-0.15, -21.5]","esfera 13: az -120,1/-117,7, el -11,4",medida
+pilar_esc2,pilar de sustentação da escada,"[0.92, -21.5]","esfera 13: az -113,6/-110,9, el -11,9",medida
+pilar_esc3,pilar de sustentação da escada,"[0.0, -22.6]","esfera 13: az -117/-113,7, el -10,2",medida
+pilar_esc4,pilar de sustentação da escada,"[0.96, -22.6]","esfera 13: az -110,9/-108,8, el -10,6",medida
+pilar_esc5,pilar de sustentação da escada,"[3.1, -21.75]","pilar intermediário: esfera 13, az -97,5/-96, el -12,3",medida
+viga_patamar,viga e patamar,"[-0.7, 1.15]","viga a 2,45 m pela linha superior do portal na esfera 13 (+4,7°)",medida
+bloco_norte,bloco norte,"[[-0.7, -24.9], [8.5, -24.9]]","extremos pelos azimutes -114,7° e -70° na esfera 13; topo da parede a 5,85 m (el 20°)",medida
+portal_N,portal do bloco norte,"[6.34, 8.2, 2.68]","esfera 10: jambas em az 119 e 153, lintel a 14,2° em 3,7 m; esfera 13: az -79 e -69,8",medida
+passagem_O,imagem real recuada,"[[np.float64(5.62), np.float64(-25.1), np.float64(0.0)], [np.float64(5.62), np.float64(-28.1), np.float64(2.9)]]","contato com o piso na esfera 10: az 125, el -19,5 e az 140, el -15; imagem real",medida
+passagem_fundo,imagem real recuada,"[[np.float64(5.62), np.float64(-28.1), np.float64(0.0)], [np.float64(8.2), np.float64(-28.1), np.float64(2.9)]]","foto de fundo: continuação da passagem não modelada; esfera 10, az 165 a 170",estimada
+faixa_azul,faixa azul ondulada,"[-1.5, 9.1, 5.8, 7.1]","esfera 13: az -118,3 a -65,6; el 20,7 a 26,5 no centro; recuo de 50 cm estimado",medida
+vidro_N_leste,imagem real recuada,"[[np.float64(8.5), np.float64(-29.6), np.float64(3.5)], [np.float64(15.55), np.float64(-29.6), np.float64(8.1)]]","esfera 10: base el 17°, montantes a cada 0,8 m de altura e 1,2 m de largura; esfera 13: az -70 a -64,6, el 5 a 19; imagem real",medida
+vidro_N_oeste,imagem real recuada,"[[np.float64(-7.15), np.float64(-29.6), np.float64(3.5)], [np.float64(-0.7), np.float64(-29.6), np.float64(8.1)]]","esfera 10: base el 17°, montantes a cada 0,8 m de altura e 1,2 m de largura; esfera 13: az -70 a -64,6, el 5 a 19; imagem real",estimada
+viga_N,viga sob o vidro,"[3.0, 3.5]","esfera 10: el 11° a 17°; 6,5 m de distância",medida
+fundo_entrada,imagem real recuada,"[[np.float64(8.5), np.float64(-29.59), np.float64(0.0)], [np.float64(14.25), np.float64(-29.59), np.float64(3.0)]]",foto de fundo: hall de entrada com catracas a cerca de 18 m da esfera 10; não modelado,estimada
+jan_N1,imagem real recuada,"[[np.float64(1.28), np.float64(-24.89), np.float64(4.14)], [np.float64(4.04), np.float64(-24.89), np.float64(5.32)]]","esfera 13: az -104,7/-90,8, el 12,5/18,3",medida
+jan_N2,imagem real recuada,"[[np.float64(5.0), np.float64(-24.89), np.float64(4.14)], [np.float64(7.75), np.float64(-24.89), np.float64(5.32)]]","esfera 13: az -85,9/-72,6",medida
+jan_N0,imagem real recuada,"[[np.float64(0.95), np.float64(-24.89), np.float64(1.05)], [np.float64(4.14), np.float64(-24.89), np.float64(2.2)]]","esfera 13: az -106,3 (borda oeste); esfera 10: az 103,3/107,7 (borda leste); z pelas duas",medida
+jan_N00,imagem real recuada,"[[np.float64(4.45), np.float64(-24.89), np.float64(1.05)], [np.float64(6.05), np.float64(-24.89), np.float64(2.2)]]","esfera 10: az 109,3/118, el -8/7; esfera 13: az -89,7/-83,9",medida
+vidro_E2,imagem real recuada,"[[np.float64(18.61), np.float64(-1.87), np.float64(2.5)], [np.float64(18.61), np.float64(-0.45), np.float64(4.24)]]","esfera 14: az 0 a 12, el 9 a 25; imagem real",medida
+escada_2,"segunda escada, 1º lance","[[15.75, -1.87], [18.6, -0.45]]","esfera 14: pé a 2,8 m (el -32°), lados em az 0,1 e 34, 10 degraus contados, topo no horizonte; piso do degrau de 22,5 cm é conta aproximada; 2º lance não modelado",medida
+veneziana_E,imagem real recuada,"[[np.float64(15.66), np.float64(-3.25), np.float64(0.0)], [np.float64(15.66), np.float64(-2.09), np.float64(2.05)]]","esfera 14: az -20 a -4, topo el 7°, contato a 2,44 m; imagem real",medida
+vestibulo_E,vestíbulo da escada leste,"[14.25, 15.7]","parede a 15,7 m por el -36° na base da veneziana; mapa do chão confirma a veneziana; o limite norte em v=-3,6 vem do plano anterior, sem leitura própria",medida
+fundo_NO,imagem real recuada,"[[np.float64(-4.95), np.float64(-30.0), np.float64(0.0)], [np.float64(-0.9), np.float64(-30.0), np.float64(3.0)]]","canto noroeste do térreo: foto de fundo, sem peças",estimada
+corredor_O_S,imagem real recuada,"[[np.float64(-13.0), np.float64(-0.46), np.float64(0.0)], [np.float64(-7.6), np.float64(-0.46), np.float64(2.6)]]","corredor oeste, parede sul: esfera 15; imagem real",medida
+corredor_O,corredor oeste,"[-13.0, -4.35]","esfera 15: portão a 14,3 m pela base; a metade sul não tem teto: a esfera 15 enxerga até 3,63 m sobre o portão, e a esfera 17 confirma",medida
+portao,portão de grade,"[-13.0, -3.41, -0.4]","esfera 15, sem a inclinação: largura 3,0 m, 26 vãos contados, travessa a 1,25 m, topo 2,6 m; esfera 17: duas folhas, cor e lintel a 2,67 m",medida
+exterior_O,imagem real recuada,"[[np.float64(-22.3), np.float64(6.0), np.float64(0.0)], [np.float64(-22.3), np.float64(-9.0), np.float64(6.0)]]",foto de fundo tomada da esfera 17: sem geometria,estimada
+rampa,rampa sobre o corredor oeste,"[[-7.42, -4.24], [-13.0, -2.38]]","esfera 48: base dos guarda-corpos em az 150 e -155, el -40 e -42, logo 1,86 m de largura; esferas 15 e 17: nível de 2,76 m no fim, ou seja, desce 44 cm em 5,6 m (8%); esfera 49: faixas pretas a cada 0,45 m, painel azul e corrimão; a parede que eu havia posto em u=-7,15 tampava esta passagem",medida
+parede_N_rampa,parede norte da rampa,[-4.42],"esfera 49, az -50 a -5; limite por esfera 48",estimada
+grade_portao,grade acima do portão,"[-13.0, -2.38, -0.4]","esfera 15: barras azuis até el 7,5° a 14,3 m; esfera 17: de el 17,1° a 29,1° a 3,29 m, ou seja, de 2,76 a 3,58 m; as duas fotos concordam; não há ponte atrás dela: atrás fica o vão",medida
+fundo_rampa,imagem real recuada,"[[np.float64(-25.0), np.float64(12.0), np.float64(0.0)], [np.float64(-25.0), np.float64(-18.0), np.float64(12.0)]]","foto de fundo tomada da esfera 49: exterior a oeste, sem geometria",estimada
+parapeito_vao,parapeito junto à Sala 17,[-7.21],"esfera 48: base de (-7,42;-2,47) a (-7,07;-0,34); fica entre a passarela e os degraus",medida
+degraus_sala17,degraus da Sala 17,"[-7.12, -5.69]","esfera 48: espelhos em el -40, -31,5 e -26; soleira em el -23,5 = 0,33 m, sem a inclinação da foto; o piso da Sala 17 é mais alto que o mezanino",medida
+sala_portao,sala junto ao portão,"[[-13.0, -7.6], [-8.3, -4.35]]","frente: esfera 15 (vidro em az 10 a 12,6; banquinho em el -7) e esfera 17 (pilar em u=-8 e mesa em u=-9,9, vista pelo vidro); indicada pelo usuário; interior nunca fotografado, e os limites norte e oeste são suposição",inferida
+tel_S,telhado do corredor,"[[np.float64(-14.3), np.float64(-0.25)], [np.float64(15.55), np.float64(-0.25)]]","esfera 47: borda em el 68,1° (67,1° sem a inclinação), parede em el 40°; esferas 44 e 46 sob o telhado; esfera 45 logo abaixo da borda; esfera 13: borda e parede a 7,25 m, ou seja, plano; faixa azul e tubo vermelho pela esfera 47",medida
+tel_E,telhado do corredor,"[[np.float64(15.55), np.float64(-30.0)], [np.float64(15.55), np.float64(-0.25)]]","esfera 47: borda em el 68,1° (67,1° sem a inclinação), parede em el 40°; esferas 44 e 46 sob o telhado; esfera 45 logo abaixo da borda; esfera 13: borda e parede a 7,25 m, ou seja, plano; faixa azul e tubo vermelho pela esfera 47",medida
+tel_W,telhado do corredor,"[[np.float64(-7.15), np.float64(-30.0)], [np.float64(-7.15), np.float64(-4.42)]]","esfera 47: borda em el 68,1° (67,1° sem a inclinação), parede em el 40°; esferas 44 e 46 sob o telhado; esfera 45 logo abaixo da borda; esfera 13: borda e parede a 7,25 m, ou seja, plano; faixa azul e tubo vermelho pela esfera 47",medida
+misulas,mísulas azuis do telhado,"['a cada 3,95 m a sul; a cada 3,85 m a leste e, por simetria, a oeste']",esfera 47: de el 31-36° na parede a el 58° na borda; esfera 13 para o espaçamento a leste; altura de 36 cm na parede,medida
+abertura_luz,abertura de luz acima do telhado do corredor,"[7.15, 8.1]","fresta clara em todos os lados: esfera 12 a oeste (el 18-19°), esfera 45 a leste (el 8-10°), esferas 43 e 10 a sul (9° e 17°); as duas leituras a sul dão a borda da cortina em v≈-1,3 e z≈8,1",medida
+cortina,cortina ondulada,['plano acima da borda do telhado'],"cor medida; plano a sul triangulado pelas esferas 43 e 10; a leste e a oeste, por uma leitura cada",estimada
+trelica,treliça espacial,"[[-6.2, -29.6], [14.6, -1.25]]","módulo de 2,45 m; camadas planas a 8,7 e 10,05 m; votação de raios em 12 fotos sem a inclinação (nós com apoio de 8 a 10 fotos); a grade inferior cai sobre as colunas em u=-3,25 e 11,45 e v=-5,5, -15,3 e -27,55; substitui 9,3 e 11,0 m, que vinham de paralaxe sem corrigir a inclinação",medida
+calhas,calhas sobre as colunas,"[-3.12, 11.52]","esferas 13 e 45 triangulam a faixa cinza em z≈9,95 m, u de -3,43 a -2,82; a do lado leste é simetria",estimada
+arco,arco da cobertura,"[-3.12, 11.52, 9.95, 11.05]","cumeeira em z≈11,0 m: linha vermelha dupla em u≈3,9 pelo teto retificado da esfera 13; esfera 12 em el 48,2° (11,0 m); esfera 45 em el 33° (11,0 m); apoio nas calhas a 9,95 m; a forma de parábola e o passo das terças são estimados",medida
+flancos,cobertura dos flancos,[10.3],"nós entre 10,2 e 10,7 m nas bordas, leitura ruidosa; adotado 10,3 m",estimada
+bancos,bancos de pastilha,"['E', 'E', 'E', 'W', 'W', 'W']","frentes pelo contorno do piso (fundos 0,5 e 0,6 m); trechos lidos no mapa do chão; os três trechos que eu havia posto na parede sul não existem: as esferas 14, 15 e 16 mostram o piso livre",medida
+vaso1,vaso com planta,"[-2.6, -16.55]","contato com o piso na esfera 13, az -158.0°, el -14.5°; vaso em perfil de revolução e palmeira desenhada, não medida",medida
+vaso2,vaso com planta,"[11.37, -17.32]","contato com o piso na esfera 13, az -27.7°, el -12.0°; vaso em perfil de revolução e palmeira desenhada, não medida",medida
+vaso3,vaso com planta,"[12.18, -7.53]","contato com o piso na esfera 13, az 34.0°, el -9.7°; vaso em perfil de revolução e palmeira desenhada, não medida",medida
+vaso4,vaso com planta,"[-2.44, -7.76]","contato com o piso na esfera 13, az 134.0°, el -11.8°; vaso em perfil de revolução e palmeira desenhada, não medida",medida
+lixeira1,lixeira,"[-1.96, -15.2]","esfera 13, az -167.5°, el -16.5°",estimada
+lixeira2,lixeira,"[10.99, -14.62]","esfera 13, az -9.5°, el -13.5°",estimada
+sala_E_21,sala de aula,"['u', -28.3, -20.4, 0, 34]","repetição do padrão das esferas 50, 51 e 11; limites inferidos pelas portas vizinhas; interior não fotografado",inferida
+sala_E_13,sala de aula,"['u', -20.4, -12.2, 0, 40]","foto interna na esfera 11, sem placa; limites inferidos pelas portas",inferida
+sala_E_12,sala de aula,"['u', -12.2, -4.68, 0, 34]","repetição do padrão das esferas 50, 51 e 11; limites inferidos pelas portas vizinhas; interior não fotografado",inferida
+sala_W_20,sala de aula,"['u', -28.3, -20.4, 0, 35]","repetição do padrão das esferas 50, 51 e 11; limites inferidos pelas portas vizinhas; interior não fotografado",inferida
+sala_W_13,sala de aula,"['u', -20.4, -12.3, 0, 40]","repetição do padrão das esferas 50, 51 e 11; limites inferidos pelas portas vizinhas; interior não fotografado",inferida
+sala_W_12,sala de aula,"['u', -12.3, -7.75, 0, 16]","repetição do padrão das esferas 50, 51 e 11; limites inferidos pelas portas vizinhas; interior não fotografado",inferida
+sala_S_15,sala de aula,"['v', 11.5, 17.5, 0, 27]","repetição do padrão das esferas 50, 51 e 11; limites inferidos pelas portas vizinhas; interior não fotografado",inferida
+sala_M_E11,sala de aula,"['u', -28.3, -20.4, 3.2, 34]","repetição do padrão das esferas 50, 51 e 11; limites inferidos pelas portas vizinhas; interior não fotografado",inferida
+sala_M_E13,sala de aula,"['u', -20.4, -12.2, 3.2, 40]","repetição do padrão das esferas 50, 51 e 11; limites inferidos pelas portas vizinhas; interior não fotografado",inferida
+sala_M_E12,sala de aula,"['u', -12.2, -4.4, 3.2, 34]","repetição do padrão das esferas 50, 51 e 11; limites inferidos pelas portas vizinhas; interior não fotografado",inferida
+sala_M_W21,sala de aula,"['u', -28.3, -20.4, 3.2, 34]","repetição do padrão das esferas 50, 51 e 11; limites inferidos pelas portas vizinhas; interior não fotografado",inferida
+sala_M_W13,sala de aula,"['u', -20.4, -12.3, 3.2, 40]","repetição do padrão das esferas 50, 51 e 11; limites inferidos pelas portas vizinhas; interior não fotografado",inferida
+sala_M_W12,sala de aula,"['u', -12.3, -4.42, 3.2, 34]","repetição do padrão das esferas 50, 51 e 11; limites inferidos pelas portas vizinhas; interior não fotografado",inferida
+sala_M_S17,sala de aula,"['v', -13.1, -5.66, 3.2, 36]","medida em foto interna, esfera 51: paredes por contato com o piso e faixa de madeira; porta, janelas, lousa e mesa lidas",medida
+sala_M_S16,sala de aula,"['v', -5.66, 2.51, 3.2, 39]","repetição do padrão das esferas 50, 51 e 11; limites inferidos pelas portas vizinhas; interior não fotografado",inferida
+sala_M_S15,sala de aula,"['v', 2.51, 8.92, 3.2, 26]","medida em foto interna, esfera 50: paredes por contato com o piso e faixa de madeira; porta, janelas, lousa e mesa lidas",medida
+sala_M_S10,sala de aula,"['v', 8.92, 12.9, 3.2, 15]","repetição do padrão das esferas 50, 51 e 11; limites inferidos pelas portas vizinhas; interior não fotografado",inferida
+sala_M_S14,sala de aula,"['v', 12.9, 17.5, 3.2, 16]","repetição do padrão das esferas 50, 51 e 11; limites inferidos pelas portas vizinhas; interior não fotografado",inferida
+padrao_sala,padrão das salas,[2.95],"tudo sem a inclinação da foto. Sala 15: 6,41 × 7,14 m, lousa de 4,9 m na parede oeste, janelas ao sul, 2 grupos de 4 folhas de 1,10 a 2,19 m; Sala 17: 7,44 × 7,6 m, lousa de 3,62 m na parede da porta, janelas a oeste, piso 0,33 m mais alto; forro 2,95 m; faixa de madeira a 0,70 m",medida
+carteira,carteira,[574],"peça única repetida: assento e encosto azuis, prancheta com recorte, pernas em tubo e cesta de arame, lidos nas esferas 50 e 51; passo de 0,95 a 1,05 m pelas fileiras da esfera 50; a posição exata de cada carteira nas salas não é lida uma a uma",estimada
+banheiro_fem_portao,banheiro feminino,"['v', -6.63, -5.65, -7.5, -4.5]","placa azul na esfera 15, sem pictograma legível; feminino por exclusão, conforme o usuário; interior não fotografado: só paredes de azulejo, sem louças",inferida
+banheiro_masc_portao,banheiro masculino,"['v', -3.3, -2.1, -4.5, -1.6]","pictograma masculino e placa na esfera 15; interior não fotografado: só paredes de azulejo, sem louças",medida
+banheiro_fem_escada,banheiro feminino,"['v', 9.96, 10.74, 9.91, 11.4]","placa e pictograma feminino nas esferas 14 e 16; interior não fotografado: só paredes de azulejo, sem louças",medida

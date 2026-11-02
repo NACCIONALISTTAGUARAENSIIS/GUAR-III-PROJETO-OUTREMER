@@ -1,0 +1,234 @@
+# Virtualização do Colégio Rogacionista (Sede): registro documental
+
+Piloto experimental de virtualização de interiores. Lote `00152I6B0335` (QE 38 AE 8 Lote B, Guará II). Uso sem publicação direta nem monetização, por decisão do usuário em 02/11/2026. As fotos são de terceiro e não entram no repositório.
+
+Tudo aqui foi medido ou testado em 01 e 02/11/2026. O que é estimativa está marcado como estimativa.
+
+## Fontes
+
+| Fonte | O que dá | Limite |
+|---|---|---|
+| 60 Photo Spheres de Higor Francis (Fotos360), 02/2024, 5952×2976 | Imagem, posição e rumo declarados | Posição e rumo não são medidos: há erros de metros e dezenas de graus |
+| Metadados `photometa` do Google | Nível (39 no térreo, 21 no superior) e ligações (62) | O campo de profundidade dessas esferas é vazio: só separa céu e chão |
+| Foto aérea do GDF, `Imagens/2021_50CM` | Telhados, posição do ginásio | Não mostra interior |
+| Cadastro do GDF, `edificacao` | Contorno do prédio, eixo de 83,1° | Diz 1 pavimento e 4.308 m²; o prédio tem 2 níveis |
+| DAP (Depth Any Panoramas) | Profundidade por foto, 1024×512 | Inferência de IA; subestima a câmera no ginásio (1,6 m contra 3,2 m) |
+| Any3R | Poses e nuvem | Poses rejeitadas; só usada nos primeiros testes |
+
+Lista completa das fotos e do que cada uma mostra: `data/rogacionista/catalogo.json`. Pose final de cada esfera: `data/rogacionista/poses_finais.json`; para as 12 esferas do pátio e do mezanino, vale `data/rogacionista/ajuste_patio.json`. O arquivo `esferas.csv` é anterior ao ajuste à mão e ficou só como histórico.
+
+## Medidas
+
+Lidas por razão de ângulos sobre as fotos, com `tools/rogacionista/recorte.py`. Numa parede vertical, `altura/câmera = 1 + tan(ângulo ao objeto)/tan(ângulo ao chão)`, sem IA e sem escala externa. Dependem do tamanho suposto da referência.
+
+| Medida | Valor | Evidência | Situação |
+|---|---|---|---|
+| Altura da câmera | 1,75 m | Porta da Sala 15: razão 1,198 com folha suposta de 2,10 m. Patamar da escada na linha do horizonte, com cerca de 10 degraus de 17,5 cm. DAP, sem escala: mediana de 1,758 m | Três fontes concordam; a porta e os degraus são tamanhos supostos |
+| Forro do térreo | 3,03 m | Razão 1,734 em parede sob o mezanino (esfera 13); picos de teto de 3,0 m | Estimativa |
+| Entre níveis | 3,20 m (±0,10) | Escada vista de frente na esfera 10: base a −24°, topo a +8,7° até +9,7°, largura aparente de 17,5° na base e 7,8° no topo, logo lance de 4,89 m e desnível de 3,10 a 3,26 m. Substitui a estimativa anterior de 3,35 m | Medida direta, dependente da altura da câmera |
+| Guarda-corpo | parapeito de 0,72 m; corrimãos a 1,25 e 1,43 m; aletas de 3,85 a 4,90 m do piso do térreo, a cada 1,5 m | Esferas 13 e 10, no plano do parapeito (substitui 1,13 m) | Estimativa |
+| Telhado do corredor | Plano, a 7,15 m; só 1,8 m a partir da parede | Esfera 47: borda em 67,1° e parede em 39°, sem a inclinação da foto. Esfera 13: 7,25 m na borda e na parede. Esferas 44 e 46 ficam sob ele; esfera 45, junto à borda | Medida. Substitui beiral de 6,15 m e telhado até o parapeito, que estavam errados |
+| Topo do bloco norte e faixa azul | Parede até 5,85 m; faixa de 5,80 a 7,10 m | Esfera 13: 20° e de 20,7° a 26,5° | Medida; o recuo de 50 cm da faixa é estimado |
+| Portal do bloco norte | u de 6,34 a 8,20 m; lintel a 2,68 m | Esfera 10: az 119° e 153°, lintel a 14,2° em 3,7 m. Esfera 13: az −79° e −69,8° | Medida |
+| Pano de vidro ao norte | v = −29,6; viga de 3,0 a 3,5 m; vidro até cerca de 8,1 m | Esfera 10: viga de 11° a 17°. Esfera 13: vidro de 5° a 19° | Medida a leste; a oeste é estimativa |
+| Abertura de luz | De 7,15 a cerca de 8,1 m, nos três lados, acima do telhado do corredor | Esfera 12 a oeste (18° a 19°); esfera 45 a leste (8° a 10°); esferas 43 e 10 a sul, que triangulam a borda da cortina em v ≈ −1,3 e z ≈ 8,1 | Medida a sul; a leste e a oeste, uma leitura cada |
+| Coluna | diâmetro 0,70 m, topo 8,87 m | Largura aparente na esfera 12; topo pela esfera 45, sem a inclinação | Estimativa |
+| Treliça | Plana, módulo de 2,45 m, camadas a 8,7 e 10,05 m | Ver "Treliça" abaixo | Medida |
+| Arco da cobertura | Apoio a 9,95 m nas calhas; cumeeira a cerca de 11,0 m | Ver "Treliça" abaixo | Cumeeira medida; forma estimada |
+| Sala de aula | Sala 15: 6,41 × 7,14 m; Sala 17: 7,44 × 7,6 m; forro 2,95 m | Esferas 50 e 51, por contato com o piso e faixa de madeira, sem a inclinação | Medida |
+| Câmera nas fotos do ginásio | cerca de 3,2 m acima da quadra | Trave de futsal de 2 m dá 3,27 m; aro de 3,05 m dá 3,12 m (esfera 30) | Tamanhos oficiais supostos |
+| Nível da quadra | cerca de 0,2 m abaixo do corredor | Aro a +3,5° e base do poste a −6° (esfera 31) | Uma única leitura |
+
+## Pipeline adotado
+
+1. `sift.py`, `casa2.py`, `sfm_g2.py`: pontos SIFT e rumos relativos entre fotos.
+2. DAP: profundidade por foto.
+3. `alinha.py`: rumo pelos eixos do prédio (múltiplos de 90° preservados).
+4. `planos.py`: piso, teto e paredes viram planos exatos; objetos mantêm a profundidade da IA. Camada de fundo atrás dos objetos.
+5. `alinha_planos.py`: posição fazendo coincidir os mesmos planos de parede entre esferas vizinhas.
+6. `exp_esf.py`: dados do modo Andar. `tsdf.py`, `texmesh.py`: maquete. `fase5.py`: blocos e `.schem`.
+
+Os planos cobrem, em mediana, 90% da área de cada esfera (p10 de 73%).
+
+## Correções, com evidência
+
+| Correção | Evidência |
+|---|---|
+| Prédio tem 2 níveis, não 1 | Foto da esfera 47: mezanino com salas numeradas e guarda-corpo |
+| Ginásio é o telhado ao sul, cerca de 31 × 18 m | Foto aérea; a esfera 31 fica a oeste dele, com a grade voltada para leste |
+| Esferas 29 e 30 ficam cerca de 20 m entre si, não 3 m | Círculo central da quadra: a oeste na 29, a nordeste na 30 |
+| Rumos de 11 esferas mudaram 15° ou mais | Nitidez das paredes nos eixos do prédio e SIFT: resíduo mediano de giro em 44 arestas caiu de 7,6° para 2,9° |
+| Posições ajustadas (mediana 1,3 m, p90 3,7 m; o máximo de 22,6 m é o ginásio) | Árbitro SIFT: erro mediano de direção 6,6° contra 9,5° do Google |
+
+O resíduo de giro não é totalmente independente, porque as arestas SIFT entram no cálculo dos rumos. O erro de direção é independente: as direções SIFT não entram no alinhamento por planos.
+
+## Métodos testados e rejeitados
+
+| Método | Por que foi rejeitado |
+|---|---|
+| Poses do Any3R em 512 px | Erro de 4,9 m e até 123° de rumo contra o Google; pé-direito impossível de 1,9 m |
+| Paredes planas com foto colada | Não representa volume; rejeitado pelo usuário |
+| Ajuste de feixes com SIFT | Grafo fraco: altura entre níveis de −0,35 a +1,06 m, deriva de até 13,8 m |
+| Inversão de 180° da esfera 29 | **Erro meu:** os 100 pontos casados eram falsos, pela simetria das linhas da quadra; desfeita ao ver as fotos inteiras |
+| Afirmação de que a quadra fica 1,4 m abaixo do corredor | **Erro meu:** as fotos 29 e 30 é que foram tiradas de um ponto alto |
+| Teste de espaço livre para giros de 90° | Instável: aplicou 26 giros e contradiz ligações SIFT fortes |
+| Busca fotométrica de pose | As duas direções de um par divergem 2,4 m e 19°; só 6% a 13% da imagem era comparada |
+| Medidor fotométrico como árbitro | Com cobertura total, nota perto de zero para qualquer conjunto de poses |
+| Altura entre níveis por projeção | Valores de 2,4 a 4,6 m, curva sem pico |
+| Correlação de paredes para posição | Pior que o Google no árbitro SIFT (13,6° contra 9,5°) |
+
+## Modelagem manual: pátio e mezanino (piloto)
+
+Decisão de 02/11/2026: em vez de insistir na reconstrução automática, modelar peça por peça, usando fotos e medidas como referência. O modelo está em `tools/rogacionista/modelo_patio.py`, e cada peça, com sua evidência e situação (medida, estimada ou inferida), em `data/rogacionista/modelo_patio_pecas.csv`.
+
+### Ajuste por pontos lidos à mão
+
+Em `data/rogacionista/observacoes.csv` estão 74 leituras em 12 fotos, resolvidas juntas por `tools/rogacionista/ajuste_pontos.py`. O resultado fica em `data/rogacionista/ajuste_patio.json`.
+
+- **Erro de azimute:** mediano de 0,1°, máximo de 0,8°.
+- **Escala:** vem só do contato com o piso e da altura da câmera (1,75 m).
+- **Colunas, sem impor retângulo:** fileira leste u = 11,60 / 11,59 / 11,59; oeste u = −3,21 / −3,18 / −3,21; fileiras em v = −27,8, −15,4 e −5,5.
+- **Pilares do lado sul:** espaçados 4,92 e 4,99 m.
+- **Erros que isso revelou:** a pose anterior da esfera 43 estava a 9,8 m do lugar, e a da 44 a 11,5 m.
+
+Conferências independentes das leituras: o plano do parapeito, v = −3,96 (4 fotos), cai sobre os pilares em v = −4,03; a esfera 43 foi parar no topo da escada, como a foto mostra.
+
+Ressalva: a foto aérea coloca o telhado do pátio cerca de 3 m a leste e 6 m ao sul do centro da grade de colunas. Pode ser deslocamento por altura na ortofoto ou erro de ancoragem; não foi resolvido.
+
+### Versão 2: paredes, pisos, portas e escadas
+
+Estado atual: 144 peças em `data/rogacionista/modelo_patio_pecas.csv`; a contagem por situação está no próprio arquivo. "Medida" vale para a posição; a aparência pode ser simplificada. As versões anteriores estão em `tools/rogacionista/modelo_patio_v1.py` e `modelo_patio_v2.py`.
+
+**Planos pelo contorno do piso.** `contorno_piso.py` lê, em cada coluna da foto, o ângulo onde o chão termina e, com a altura da câmera, calcula a posição. Só usa a segmentação; nenhuma distância vem de IA.
+
+| Plano | Valor |
+|---|---|
+| Térreo, parede sul | v = −0,45 (a IA dava −1,85, erro de 1,4 m) |
+| Térreo, parede leste | u = 14,25 |
+| Térreo, parede oeste | u ≈ −4,95 |
+| Mezanino, parapeitos | u = −4,35 e 12,75; v = −3,85 |
+| Mezanino, paredes | u = −7,15 e 15,55; v = −0,25 |
+
+**Pisos.** Regiões lidas no mapa retificado (`piso_retificado.py`): bege no centro, granilite sob o mezanino, cerâmica branca ao norte de v = −24,9, faixa tátil em u ≈ 7,6 e v ≈ −1,35. As amostras vêm das próprias fotos e se repetem em espelho. O reflexo é um efeito de desenho do visualizador, uma cópia invertida do modelo sob o piso a 91% de opacidade; não é dado medido.
+
+**Portas e janelas.** 28 vãos em `data/rogacionista/vaos.csv` e 8 placas em `placas.csv`, com batente em relevo e a imagem real recuada no fundo.
+
+**Escada principal.** Pé pelo contato com o piso em 3 fotos; lance de 4,89 m e largura de 1,21 m pela razão de larguras na esfera 10; 18 degraus de 17,8 cm por conta. A sustentação que faltava foi lida na esfera 13: 5 pilares, viga a 2,45 m e intradorso inclinado. O corrimão azul interno e as aletas vêm da esfera 10, de frente.
+
+**Segunda escada.** Fica num vão a leste, junto à parede sul, com o pé em u ≈ 15,75, e não onde a versão anterior a pôs. Esfera 14: pé a 2,8 m, lados em az 0,1° e 34°, 10 degraus contados, topo na linha do horizonte. O piso de 22,5 cm por degrau é conta aproximada, e o segundo lance não foi modelado.
+
+**Corredor oeste.** Continua até um portão em u = −14,1 (esfera 15, base a −6,5°, 15,4 m). As paredes levam imagem real; o bebedouro e o que há junto delas ficam achatados na parede.
+
+### Inclinação das fotos
+
+`inclinacao.py` mede a inclinação de cada foto pelas verticais do prédio: numa panorâmica nivelada, uma vertical real é vertical na imagem. 11 das 12 fotos dão entre 0,84° e 1,15°, quase todas na mesma direção da imagem, o que sugere um desvio fixo do equipamento. A esfera 46 destoa (59° contra cerca de 140°); nela usei o valor típico das outras. Até 02/11 isso era ignorado; a 10 m, 1° vale 17 cm. O resultado está em `data/rogacionista/inclinacao.json`, e as imagens e `sobrepoe.py` já o usam. As poses de `ajuste_patio.json` foram resolvidas antes disso e não foram refeitas, porque os azimutes em contato com o piso quase não mudam.
+
+### Treliça
+
+`nos_trelica_3d.py` acha junções em cada foto, lança os raios e vota numa grade de 10 cm: um nó real recebe raios de muitas fotos no mesmo ponto. Os nós com apoio de 8 a 10 fotos formam duas grades, ambas planas:
+
+| Camada | Altura | Grade (módulo de 2,45 m) |
+|---|---|---|
+| Superior | 10,05 m (quase todos os nós entre 9,8 e 10,3) | u = 0,45 + 2,45·i; v = −4,3 − 2,45·j |
+| Inferior | 8,7 m (quase todos entre 8,5 e 9,1) | Defasada meio módulo |
+
+Três conferências independentes:
+
+- **Colunas:** a grade inferior passa sobre as colunas (u = −3,25 e 11,45; v = −5,5, −15,3 e −27,55, contra −3,2 e 11,6; −5,5, −15,4 e −27,8). Nenhuma coluna entrou na votação.
+- **Planta retificada:** as grades aparentes de 3,06 e 2,50 m, a 10,3 m, dão exatamente 8,6 e 10,1 m com módulo de 2,45 m.
+- **Estrutura:** um pé-direito de 8,87 m na coluna encaixa no nó inferior.
+
+**Arco:** acima da treliça plana, a cobertura forma um arco. A linha vermelha dupla da cumeeira (u ≈ 3,9) dá 11,0 m nas esferas 12 e 45; a calha, 9,95 m pelas esferas 13 e 45. A parábola e o passo das terças são estimados. A sobreposição na esfera 12 confirmou os nós da treliça, com desvio de cerca de 1° (10 a 15 pixels no recorte), mas não foi conclusiva para o arco: ele se apoia só nessas leituras.
+
+**Sobre a impressão de teto baixo:** a medição não confirma que o teto real seja mais alto que o modelo anterior. A estrutura vermelha é, na verdade, mais baixa do que eu tinha modelado (8,7 e 10,05 m, contra 9,3 e 11,0 m). O topo do arco ficou igual, cerca de 11 m. Os valores antigos vinham de paralaxe entre duas fotos sem corrigir a inclinação.
+
+### Salas de aula, janelas, portão, rampa e banheiros
+
+Todas as leituras abaixo descontam a inclinação da foto. Sem isso, errei a Sala 15 em 1 m de largura e o portão em 1,5 m de posição; a sobreposição mostrou o erro.
+
+**Sala 15 (esfera 50):** 6,41 × 7,14 m, cerca de 46 m². Lousa de 4,9 m na parede oeste, janelas ao sul, porta dupla ao norte (folha fixa a leste, passagem a oeste, folha aberta para dentro). A mesa do professor encosta na parede da lousa, junto às janelas, e caiu sobre a foto. Essa medida contraria parte do que o usuário esperava: a sala é maior do que a versão anterior (5,9 m de largura) e tem outro arranjo, mas é menor que a Sala 17.
+
+**Sala 17 (esfera 51):** 7,44 × 7,6 m, cerca de 57 m². Lousa de 3,62 m na parede da porta, janelas a oeste, piso 0,33 m mais alto que o mezanino, com degraus (esfera 48).
+
+**As outras 16 salas:** repetem o padrão, com limites deduzidos das portas vizinhas. Nunca foram fotografadas por dentro, salvo a da esfera 11, cuja identificação com a porta E_13 não tem placa lida.
+
+**Carteiras:** uma peça única de 340 triângulos, repetida 574 vezes por instância (`EXT_mesh_gpu_instancing`): assento e encosto azuis curvos, prancheta com recorte, pernas em tubo, travessas e cesta de arame. O passo vem das fileiras da esfera 50; a posição de cada carteira não é lida uma a uma. O script testa colisão entre carteiras e com a mesa do professor e aborta se houver alguma: resultado 0.
+
+**Janelas:**
+
+| Janela | Modelo | Evidência |
+|---|---|---|
+| Salas | Furo real na parede, marco branco, 4 folhas, peitoril, vidro; a vista de fora é foto | Esferas 50 e 51: de 1,10 a 2,19 m |
+| Veneziana da parede sul | 4 painéis com lâminas em relevo | Esfera 15 |
+| Vidro da parede sul | Marco branco, 3 folhas, travessa | Esfera 15 |
+| Basculante junto ao portão | 3 folhas abertas, presas no alto | Esfera 15: de 1,84 a 2,43 m |
+| Bloco norte | Marco azul, 4 folhas, travessa | Esferas 13 e 10; a divisão em 4 foi vista, não medida |
+
+**Portão (esfera 15):** em u = −13,0, 3,0 m de largura, 26 vãos contados, travessa a 1,25 m, topo a 2,6 m. A esfera 17, do lado de fora, dá lintel a 2,67 m. Independentes, as duas concordam.
+
+**Rampa acima do portão:** é a transição que o usuário apontou e que eu tinha tampado com uma parede em u = −7,15. Vai de u = −7,42 a −13,0, com 1,86 m de largura, e desce 44 cm (8%): a borda do mezanino está a 3,20 m e o fim, a 2,76 m. As faixas pretas a cada 0,45 m vêm da esfera 49. Ao lado dela há um vão até o telhado, fechado sobre o portão por uma grade azul de 2,76 a 3,58 m; esferas 15 e 17 concordam. Ainda não foram modelados: a escada que a esfera 49 mostra nesse vão e a continuação da passagem para oeste (esferas 49 e 53).
+
+**Banheiros do térreo:**
+
+| Banheiro | Porta (u) | Evidência | Situação |
+|---|---|---|---|
+| Feminino, perto da escada | 9,96 a 10,74 | Placa e pictograma nas esferas 14 e 16 | Medida |
+| Masculino, perto do portão | −3,3 a −2,1 | Pictograma e placa na esfera 15 | Medida |
+| Feminino, perto do portão | −6,63 a −5,65 | Placa azul na esfera 15, sem pictograma legível; por exclusão | Inferida |
+
+A posição das portas vem das fotos. Por dentro nenhum foi fotografado: têm só paredes de azulejo, sem louças, e os limites são suposição. **Erro meu:** chamei de banheiro masculino a porta em u = 4,73 a 5,74, ao lado da capela, dizendo que a placa era de banheiro. A placa é ilegível, e o usuário informou que perto da capela só há o feminino. A porta ficou sem uso identificado. O usuário havia falado em quatro banheiros e admitiu que pode ter errado; há três modelados, e não se sabe onde ficaria um quarto.
+
+**Sala junto ao portão:** a frente vem das esferas 15 e 17: vidro, banquinho, mesa e um pilar. O interior nunca foi fotografado, e os limites norte e oeste são suposição.
+
+### Conferência por sobreposição
+
+`sobrepoe.py` desenha as arestas do modelo sobre a foto, do ponto de cada esfera. Foi conferido nas esferas 13, 10 e 43. Escada, janelas, portal, pilares e colunas caíram no lugar. Foi essa conferência que revelou o erro do beiral. É inspeção visual, sem número de erro por peça.
+
+### Erros encontrados nesta versão
+
+| Erro | Como apareceu | Correção |
+|---|---|---|
+| Paredes lilases | A correção de branco, calculada nos pixels mais claros, empurrava a imagem para o azul | Retirada; cores medianas da foto crua |
+| Portas borradas | A tolerância de oclusão era uma fração do raio: a foto próxima era rejeitada e a distante, escolhida | Tolerância fixa de 30 cm |
+| **Erro meu:** telhado do corredor inclinado, até o parapeito, com beiral a 5,57 m e depois 6,15 m | O usuário apontou; a esfera 47 mostra a borda a poucos graus do zênite e a 1,8 m da parede | Plano, a 7,15 m, com 1,8 m |
+| **Erro meu:** treliça a 9,3 e 11,0 m, com módulo de 2,70 m | Paralaxe sem corrigir a inclinação | Votação em 12 fotos: 8,7 e 10,05 m, módulo de 2,45 m |
+| **Erro meu:** parede em u = −7,15 tampando a rampa | O usuário apontou; esferas 48 e 49 | Retirada |
+| **Erro meu:** Sala 15 com 7,4 m e portão em u = −14,57 | Leituras sem a inclinação; a sobreposição mostrou | 6,41 m e u = −13,0 |
+| **Erro meu:** mesa do professor batendo em carteiras | O usuário apontou | Mesa medida; teste de colisão no script |
+| **Erro meu:** três bancos na parede sul | Conferência nas esferas 14, 15 e 16 | Retirados |
+| Abertura de luz só ao sul | O usuário apontou; esferas 12 e 45 | Nos três lados |
+| Buracos pretos ao norte | Vidro, viga e portal não existiam | Modelados |
+| Segunda escada solta no pátio | Vista da esfera 14 | Refeita no vão correto |
+| **Erro meu:** fecho suposto em u = −7 | Coloquei antes de olhar a foto; a esfera 15 mostrou o corredor continuando | Retirado |
+| Amostra de granilite com a base de um pilar | Manchas repetidas no piso | Amostra movida |
+
+### Método rejeitado
+
+Varredura de planos horizontais entre pares de fotos para achar a altura da treliça (`varre_teto.py`): em 6 das 9 faixas, nenhum par passou de correlação 0,25, e nas outras 3 as alturas discordam entre si. As barras são finas demais para os erros de pose restantes. Fica registrada; o resultado não foi usado.
+
+### Limites deste piloto
+
+- **Portas sem sala modelada e janelas:** a folha segue como imagem plana.
+- **Imagens de fundo:** a entrada com catracas e o fim da passagem são fotos em planos próximos, sem geometria. Deformam quando vistos de outros ângulos.
+- **Superfícies sem foto:** 9,6% das células das imagens não têm foto visível e levam a cor da parede.
+- **Vaso e palmeira:** o lugar é medido, mas a planta é desenhada, não copiada.
+- **Juntas do piso:** o passo de 1 m é lido no mapa; o desenho repetido não é o real.
+- **Mísulas e fechamento:** perfil e altura estimados.
+- **Lado de trás do bloco norte:** fechado, sem interior.
+- **Salas:** o arranjo individual das carteiras é um padrão, não a posição real de cada uma.
+- **Fotos de fundo:** o exterior visto pelo portão e pela rampa é foto plana, sem volume.
+
+## Erros em aberto
+
+1. **Ginásio:** as duas fotos não coincidem (o piso laranja sai em dois blocos), e a posição depende de leituras do círculo central.
+2. **Objetos:** móveis e colunas usam profundidade de IA, com manchas e bordas moles ao andar.
+3. **Camada de fundo:** a imagem atrás dos objetos é preenchimento, não dado observado.
+4. **Vãos:** ainda não há classificação de aberto, fechado e nunca fotografado.
+5. **Fora do pátio e do mezanino:** o resto da escola ainda não foi modelado à mão, e 48 esferas seguem com as poses anteriores.
+6. **Blocos do Minecraft:** voxelização da maquete antiga, ainda ruidosa, e não do modelo novo; o `.schem` nunca foi colado no jogo.
+7. **Áreas sem foto:** trechos sem nenhuma esfera.
+8. **Cores:** a luz muda de foto para foto (o fechamento é laranja na esfera 10 e bege na 13), então cada cor é um valor único e aproximado.
+9. **Inclinação nas poses:** o ajuste por pontos ainda não incorpora a inclinação; fazer isso pode mudar poses em poucos centímetros.
+10. **Telhado do átrio contra a foto aérea:** segue o deslocamento de cerca de 3 m a leste e 6 m ao sul, sem explicação.
+11. **Maquete:** é anterior ao ajuste à mão e está desatualizada.
+12. **Desempenho:** testado só no navegador do usuário por este acesso, sem medir quadros por segundo.

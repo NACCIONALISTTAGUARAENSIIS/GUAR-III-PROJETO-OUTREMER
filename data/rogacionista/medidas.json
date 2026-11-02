@@ -1,0 +1,15 @@
+{
+"h_camera": 1.75,
+"forro_L0": 3.03,
+"piso_a_piso": 3.2,
+"h_camera_ginasio": 3.2,
+"fontes": {
+"h_camera": "razão 1,198 na porta da Sala 15 (esfera 47) com folha de 2,10 m; patamar da escada na linha do horizonte com ~10 degraus (esfera 14); DAP 1,70-1,76",
+"forro_L0": "razão 1,734 em parede sob o mezanino (esfera 13); cena fecha com distância ~21 m através do pátio (esfera 43)",
+"piso_a_piso": "escada vista de frente na esfera 10: base -24°, topo +8,7° a +9,7°, largura aparente 17,5° na base e 7,8° no topo (lance 4,89 m); desnível 3,10-3,26 m; adotado 3,20 ±0,10; substitui a estimativa anterior de 3,35",
+"h_camera_ginasio": "trave de 2 m e aro na linha do horizonte na esfera 30 (câmera 3,1-3,3 m acima da quadra)",
+"nivel_quadra": "aro +3,5° e base do poste -6° na esfera 31 dão câmera 1,93 m acima da quadra, logo quadra cerca de 0,2 m abaixo do corredor; a afirmação anterior de 1,4 m estava errada"
+},
+"z_camera_ginasio": 3.0,
+"nivel_quadra": -0.2
+}
