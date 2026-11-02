@@ -93,11 +93,11 @@ Em `data/rogacionista/observacoes.csv` estão 74 leituras em 12 fotos, resolvida
 
 Conferências independentes das leituras: o plano do parapeito, v = −3,96 (4 fotos), cai sobre os pilares em v = −4,03; a esfera 43 foi parar no topo da escada, como a foto mostra.
 
-Ressalva: a foto aérea coloca o telhado do pátio cerca de 3 m a leste e 6 m ao sul do centro da grade de colunas. Pode ser deslocamento por altura na ortofoto ou erro de ancoragem; não foi resolvido.
+Ressalva antiga, já resolvida: a foto aérea colocava o telhado do pátio a leste e ao sul da grade de colunas. Ver "Foto aérea e cadastro".
 
 ### Versão 2: paredes, pisos, portas e escadas
 
-Estado atual: 181 peças em `data/rogacionista/modelo_patio_pecas.csv`; a contagem por situação está no próprio arquivo. "Medida" vale para a posição; a aparência pode ser simplificada. As versões anteriores estão em `tools/rogacionista/modelo_patio_v1.py` e `modelo_patio_v2.py`.
+Estado atual: 197 peças em `data/rogacionista/modelo_patio_pecas.csv`; a contagem por situação está no próprio arquivo. "Medida" vale para a posição; a aparência pode ser simplificada. As versões anteriores estão em `tools/rogacionista/modelo_patio_v1.py` e `modelo_patio_v2.py`.
 
 **Planos pelo contorno do piso.** `contorno_piso.py` lê, em cada coluna da foto, o ângulo onde o chão termina e, com a altura da câmera, calcula a posição. Só usa a segmentação; nenhuma distância vem de IA.
 
@@ -203,6 +203,42 @@ A posição das portas vem das fotos. Por dentro nenhum foi fotografado: têm s�
 
 **Fora do modelo:** a escada em gaiola (esfera 52), a escada metálica e o bloco ao sul (esfera 22), porque o entorno não existe. O site passou a usar as poses novas de 14 esferas, nos modos Modelo e Andar; no Andar, a malha é a mesma, só muda o lugar.
 
+### Foto aérea e cadastro
+
+`aereas.py` baixa as fotos do GDF (`FOTO_2016`, 10 cm; `2021_50CM`) e as camadas do cadastro para o referencial do prédio, e `aerea_grade.py` desenha a grade em metros. A sobreposição foto e cadastro já era o método do projeto (Parte VI de `QUALIDADE_GERACAO.md`). O serviço `CADASTRO_TERRITORIAL` estava fora do ar; as mesmas camadas vieram de `Publico/IDEDF`, e o resultado está em `data/rogacionista/cadastro_uv.json`. A edificação da Sede tem `ed_geom_apr=0` (geometria não aproximada), 4.308 m², mas ainda diz 1 pavimento.
+
+**Deslocamento.** O modelo e a foto diferem em cerca de (3,4; −0,9) m, porque a origem do modelo saiu da média das posições do Google. Foto = modelo + (3,4; −0,9).
+
+| Conferência | Foto ou cadastro, menos o deslocamento | Modelo, medido por dentro |
+|---|---|---|
+| Parede azul a oeste | −15,3 | −15,3 |
+| Centro da cobertura principal | 4,125 | 4,19 (colunas) |
+| Borda da ala leste | 12,1 | 12,1 (esfera 0, no plano v = −36,6) |
+| Parede leste externa | 22,4 | 22,75 (sala de 7,2 m somada à parede do mezanino) |
+| Frente da marquise | −50,1 | −50,4 |
+
+Isso resolve a ressalva antiga do telhado "3 m a leste e 6 m ao sul": era origem, não erro de medida. As duas fotos, de voos diferentes, dão os mesmos contornos, com menos de 0,5 m entre elas; isso sugere pouca inclinação de prédio nessa região, mas não mede inclinação. O dv de −0,9 tem incerteza de ±0,5 m. A conferência é por leitura da grade, sem ajuste numérico.
+
+**O que veio da foto:** contorno da cobertura principal (25,45 m, com beiral de cerca de 1,45 m além das paredes), telhados externos, parede leste, plano da ala leste e parte alta da fachada. As alturas dos telhados não vêm da foto. O MDT dá terreno plano: de 1.079,67 a 1.080,04 m nos 5 pontos consultados.
+
+**3D:** a foto aérea é plana. O 3D do Google Maps foi tentado de novo e abriu o satélite plano, deslocado da escola, como já registrado no §90.
+
+**Discrepância da ponta leste da fachada:** 10,7 pela esfera 0 contra 9,1 pela foto. Sem explicação.
+
+### Correções desta rodada
+
+**Aletas.** Eram peças centradas no parapeito, altas demais. Na foto são chapas de 7 cm encostadas na face externa, de 0,39 a 1,26 m sobre o piso, e sobem por cima da capa. O parapeito passou a 0,76 m e os corrimãos a 0,97 e 1,15 m, lidos de perto na esfera 47. **Em aberto:** vistos de baixo (esfera 13), aletas e corrimãos aparecem de 0,2 a 0,3 m mais altos que o modelo, nos três lados. Não é inclinação, porque o sinal não muda com a direção. Também não é piso mais alto: a esfera 45, olhando a base de uma coluna, dá 3,1 m entre pisos, e a escada dá de 3,0 a 3,13 m. Fiquei com a leitura de perto.
+
+**Escada principal.** Eu tinha lido a altura dos pilares sem descontar a inclinação, e isso errou as fileiras em cerca de 1 m. Ficam em v = −22,2 e −23,65, debaixo das bandas da escada, e batem nas esferas 12, 13, 15 e 16. O "pilar" intermediário é uma parede transversal de 25 cm, estreita de frente e larga de lado. O intradorso tem um degrau plano de u = 2,42 a 3,12, a 1,72 m, visto igual nas esferas 13 e 15. O portal fica a 2,7 m, não a 2,45 m.
+
+**Patamar.** Termina em u = −1,6, e o vão do pátio continua a oeste dele; antes eu o levava até o corredor oeste.
+
+**Ala norte do andar superior.** O corredor segue da escada até uma grade em v = −38,4. Poses pelas paredes e pela coluna C2, que aparece na esfera 39 exatamente onde a pose calculada a põe; o extintor dá −26,8 e −27,2 em duas fotos. Biblioteca de 10,5 × 7,1 m, com as paredes sul e oeste iguais em duas fotos e a norte em leitura fraca. Há um poço de luz com a coluna C2 dentro e cobertura translúcida, e uma passagem de 1,6 m entre o patamar e o corredor oeste. O trecho em diagonal do parapeito vem de uma só foto. A Sala 22 e as outras salas atrás do corredor não foram modeladas por dentro.
+
+**Fachada.** A parte alta está em balanço em v = −41,2, com a parede do térreo em −39,85. A ala leste fica em v = −36,6, 8,5 m atrás de onde eu a tinha posto.
+
+**Banheiro feminino e Sala 05.** **Erro meu:** escrevi que não dava para ler a placa. Num recorte maior da esfera 16 lê-se "FEMININO" com o pictograma, na porta de u = 9,96 a 10,74, ao lado do corredor amarelo. Isso concorda com o usuário: é a placa próxima à capela. A porta colada à capela segue sem uso identificado. A Sala 05 foi refeita conforme o usuário: lousa perto da porta, com o banheiro ocupando até u = 13,6. O interior não foi fotografado, e o limite é informação do usuário, não medida.
+
 ### Conferência por sobreposição
 
 `sobrepoe.py` desenha as arestas do modelo sobre a foto, do ponto de cada esfera. Foi conferido nas esferas 13, 10 e 43. Escada, janelas, portal, pilares e colunas caíram no lugar. Foi essa conferência que revelou o erro do beiral. É inspeção visual, sem número de erro por peça.
@@ -253,6 +289,6 @@ Varredura de planos horizontais entre pares de fotos para achar a altura da trel
 7. **Áreas sem foto:** trechos sem nenhuma esfera.
 8. **Cores:** a luz muda de foto para foto (o fechamento é laranja na esfera 10 e bege na 13), então cada cor é um valor único e aproximado.
 9. **Inclinação nas poses:** o ajuste por pontos ainda não incorpora a inclinação; fazer isso pode mudar poses em poucos centímetros.
-10. **Telhado do átrio contra a foto aérea:** segue o deslocamento de cerca de 3 m a leste e 6 m ao sul, sem explicação.
+10. **Parapeito visto de baixo:** de 0,2 a 0,3 m de diferença entre a esfera 13 e a leitura de perto.
 11. **Maquete:** é anterior ao ajuste à mão e está desatualizada.
 12. **Desempenho:** testado só no navegador do usuário por este acesso, sem medir quadros por segundo.
