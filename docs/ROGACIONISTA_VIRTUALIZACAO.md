@@ -36,7 +36,7 @@ Lidas por razão de ângulos sobre as fotos, com `tools/rogacionista/recorte.py`
 | Treliça | Plana, módulo de 2,45 m, camadas a 8,7 e 10,05 m | Ver "Treliça" abaixo | Medida |
 | Arco da cobertura | Apoio a 9,95 m nas calhas; cumeeira a cerca de 11,0 m | Ver "Treliça" abaixo | Cumeeira medida; forma estimada |
 | Parapeito | Eixos em u = −4,25 e 12,65; v = −3,95; 21 cm | Contorno na face interna; capa na esfera 47 | Medida |
-| Sala de aula | Sala 15: 6,41 × 7,14 m; Sala 17: 7,44 × 7,6 m; forro 2,95 m | Esferas 50 e 51, por contato com o piso e faixa de madeira, sem a inclinação | Medida |
+| Sala de aula | Sala 06: 7,74 × 5,70 m; Sala 15: 6,43 × 7,04 m; Sala 17: 7,13 × 7,46 m; forro 3,1 m | Ver "Tamanho das salas" | Medida; ±0,1 m na leitura e ±3% na escala |
 | Câmera nas fotos do ginásio | cerca de 3,2 m acima da quadra | Trave de futsal de 2 m dá 3,27 m; aro de 3,05 m dá 3,12 m (esfera 30) | Tamanhos oficiais supostos |
 | Nível da quadra | cerca de 0,2 m abaixo do corredor | Aro a +3,5° e base do poste a −6° (esfera 31) | Uma única leitura |
 
@@ -98,7 +98,7 @@ Ressalva antiga, já resolvida: a foto aérea colocava o telhado do pátio a les
 
 ### Versão 2: paredes, pisos, portas e escadas
 
-Estado atual: 215 peças em `data/rogacionista/modelo_patio_pecas.csv`; a contagem por situação está no próprio arquivo. "Medida" vale para a posição; a aparência pode ser simplificada. As versões anteriores estão em `tools/rogacionista/modelo_patio_v1.py` e `modelo_patio_v2.py`.
+Estado atual: 222 peças em `data/rogacionista/modelo_patio_pecas.csv`; a contagem por situação está no próprio arquivo. "Medida" vale para a posição; a aparência pode ser simplificada. As versões anteriores estão em `tools/rogacionista/modelo_patio_v1.py` e `modelo_patio_v2.py`.
 
 **Planos pelo contorno do piso.** `contorno_piso.py` lê, em cada coluna da foto, o ângulo onde o chão termina e, com a altura da câmera, calcula a posição. Só usa a segmentação; nenhuma distância vem de IA.
 
@@ -147,11 +147,7 @@ Três conferências independentes:
 
 Todas as leituras abaixo descontam a inclinação da foto. Sem isso, errei a Sala 15 em 1 m de largura e o portão em 1,5 m de posição; a sobreposição mostrou o erro.
 
-**Sala 15 (esfera 50):** 6,41 × 7,14 m, cerca de 46 m². Lousa de 4,9 m na parede oeste, janelas ao sul, porta dupla ao norte (folha fixa a leste, passagem a oeste, folha aberta para dentro). A mesa do professor encosta na parede da lousa, junto às janelas, e caiu sobre a foto. Essa medida contraria parte do que o usuário esperava: a sala é maior do que a versão anterior (5,9 m de largura) e tem outro arranjo, mas é menor que a Sala 17.
-
-**Sala 17 (esfera 51):** 7,44 × 7,6 m, cerca de 57 m². Lousa de 3,62 m na parede da porta, janelas a oeste, piso 0,33 m mais alto que o mezanino, com degraus (esfera 48).
-
-**As outras 16 salas:** repetem o padrão, com limites deduzidos das portas vizinhas. Nunca foram fotografadas por dentro, salvo a da esfera 11, cuja identificação com a porta E_13 não tem placa lida.
+Os tamanhos e arranjos das salas foram refeitos; valem os de "Tamanho das salas", mais abaixo.
 
 **Carteiras:** uma peça única de 340 triângulos, repetida 574 vezes por instância (`EXT_mesh_gpu_instancing`): assento e encosto azuis curvos, prancheta com recorte, pernas em tubo, travessas e cesta de arame. O passo vem das fileiras da esfera 50; a posição de cada carteira não é lida uma a uma. O script testa colisão entre carteiras e com a mesa do professor e aborta se houver alguma: resultado 0.
 
@@ -159,7 +155,7 @@ Todas as leituras abaixo descontam a inclinação da foto. Sem isso, errei a Sal
 
 | Janela | Modelo | Evidência |
 |---|---|---|
-| Salas | Furo real na parede, marco branco, 4 folhas, peitoril, vidro; a vista de fora é foto | Esferas 50 e 51: de 1,10 a 2,19 m |
+| Salas | Furo real na parede, marco branco, 4 folhas, peitoril, vidro; a vista de fora é foto | Elevações retificadas das esferas 11, 50 e 51: de 1,05-1,10 a 2,10-2,13 m |
 | Veneziana da parede sul | 4 painéis com lâminas em relevo | Esfera 15 |
 | Vidro da parede sul | Marco branco, 3 folhas, travessa | Esfera 15 |
 | Basculante junto ao portão | 3 folhas abertas, presas no alto | Esfera 15: de 1,84 a 2,43 m |
@@ -215,7 +211,7 @@ A posição das portas vem das fotos. Por dentro nenhum foi fotografado: têm s�
 | Parede azul a oeste | −15,3 | −15,3 |
 | Centro da cobertura principal | 4,125 | 4,19 (colunas) |
 | Borda da ala leste | 12,1 | 12,1 (esfera 0, no plano v = −36,6) |
-| Parede leste externa | 22,4 | 22,75 (sala de 7,2 m somada à parede do mezanino) |
+| Borda leste da cobertura | 22,4 | Sem conferência: a parede do térreo, medida por dentro da Sala 06, fica em 20,13; a conta anterior de 22,75 somava uma sala de 7,2 m que não existe |
 | Frente da marquise | −50,1 | −50,4 |
 
 Isso resolve a ressalva antiga do telhado "3 m a leste e 6 m ao sul": era origem, não erro de medida. As duas fotos, de voos diferentes, dão os mesmos contornos, com menos de 0,5 m entre elas; isso sugere pouca inclinação de prédio nessa região, mas não mede inclinação. O dv de −0,9 tem incerteza de ±0,5 m. A conferência é por leitura da grade, sem ajuste numérico.
@@ -273,6 +269,88 @@ Fato do cadastro: o lote registrado da Sede começa em v = −41,8. Os portões,
 
 A camada de estacionamentos (216) não tem nada neste trecho, então as vagas vêm das fotos. A foto colada no chão da frente saiu, junto com carros e sombras.
 
+### Polimento: auditoria e tamanho das salas
+
+**Auditoria (`auditoria.py`).** Renderiza o modelo do ponto de cada foto, com z-buffer, e mede a distância em graus de cada aresta do modelo à aresta mais próxima da foto. Depois ajusta só a pose da câmera, para separar as duas causas de erro: o que melhora movendo a câmera é erro de pose; o que sobra é erro do modelo. Limites: uma aresta da foto pode estar perto por acaso, e móveis e texturas contam junto, então o número compara versões e aponta setores, mas não é erro em centímetros. Resultado por foto em `data/rogacionista/auditoria.json`.
+
+| Esfera | Antes (z-buffer) | Depois |
+|---|---|---|
+| 13, pátio | 0,34° | 0,25° |
+| 39, corredor norte | 1,50° | 1,01° |
+| 40, biblioteca | 1,11° | 0,86° |
+| 42, biblioteca | 1,38° | 0,86° |
+| 50, Sala 15 | 0,86° | 0,52° |
+| 9, hall | 1,03° | 0,93° |
+| 51, Sala 17 | 0,86° | 0,86° |
+| 14, escada leste | 0,86° | 0,86° |
+| 17, portão | 1,38° | 1,40° |
+| 0, frente | 0,74° | 0,84° |
+
+Mediana das 30 fotos: 0,55°. A esfera 0 piorou um pouco depois que o chão ganhou linhas e texturas, sem causa isolada; o setor da fachada segue entre 0,7° e 1,3°. A esfera 11 fica em 1,26°, puxada pelas carteiras, que nessa foto estão muito perto da câmera.
+
+**Limite do ajuste de pose:** ele não separou bem as duas causas. A mediana é pouco sensível, e a maioria das fotos ficou sem mudar. A esfera 12, em que uma leitura à mão aponta cerca de 30 cm de erro em v, não acusou nada. As esferas 46, 17 e 49 bateram no limite de 0,6 m e merecem nova leitura. Por isso nenhuma pose foi alterada por esse ajuste.
+
+**Inclinação conferida.** `inclinacao2.py` mede a inclinação por um caminho independente, pelos pontos de fuga das linhas horizontais, e concorda com a medida pelas verticais (esfera 13: (0,69; 0,82) contra (0,66; 0,80); as outras dentro de cerca de 0,3°, salvo as esferas 16 e 47, com até 0,4°). A correção fica como está.
+
+**Tamanho das salas.** `mede_sala2.py` faz a planta do chão pela altura de câmera e acha o rodapé; `elevacao.py` retifica cada parede em metros.
+
+| Sala | Tamanho | Área | Foto interna |
+|---|---|---|---|
+| Sala 06 | 7,74 × 5,70 m | 44 m² | Esfera 11 |
+| Sala 15 | 6,43 × 7,04 m | 45 m² | Esfera 50 |
+| Sala 17 | 7,13 × 7,46 m | 53 m² | Esfera 51; piso 0,33 m mais alto |
+| Biblioteca | 10,90 × 7,51 m | 82 m² | Esferas 40 e 42 |
+
+Três conferências independentes da escala:
+
+- **Faixa de madeira:** na planta ela aparece 1,70 vez mais longe que o rodapé, exatamente o que uma faixa a 0,72 m com câmera a 1,75 m dá, nas três salas.
+- **Porta vista dos dois lados:** Sala 06, 0,93 m de dentro e 0,95 m de fora. Sala 15, 1,90 m de dentro e 1,96 m de fora. A escala interna fica cerca de 3% abaixo, no máximo.
+- **Linha oeste comum:** Sala 17 em −12,84, biblioteca em −12,91, portão em −13,0, medidos separadamente.
+
+A precisão é de ±0,1 m na leitura do rodapé e ±3% na escala, ou seja, cerca de ±0,25 m na maior dimensão.
+
+**Erros meus nas salas:**
+
+| Erro | Era | É |
+|---|---|---|
+| Sala fotografada na esfera 11 | Sala 07 | Sala 06: a porta aberta é a dela |
+| Tamanho dessa sala | 8,2 × 7,2 m | 7,74 × 5,70 m |
+| Sala 17 | 7,44 × 7,6 m, lousa de 3,62 m | 7,13 × 7,46 m, lousa de 4,73 m |
+| Ventilador da Sala 17 | Parede errada | Parede da lousa |
+| Rumo da esfera 51 | 216,1° | 211,85° |
+| Borda inferior das lousas das Salas 06 e 17 | Reta | Em arco: 0,54 a 0,73 m |
+| Portas | 2,88 m | 2,80 m |
+| Azulejo das salas | 1,05 m | 1,37 m |
+| Forro das salas | 2,95 m | 3,1 m; na Sala 17, 2,77 m sobre o piso alto |
+
+**Salas sem foto interna.** São 15, marcadas como inferidas, e o tamanho delas depende do que limita cada uma:
+
+| Grupo | Salas | Largura | Fundo | Certeza do fundo |
+|---|---|---|---|---|
+| Térreo leste | 07, 08 | 8,14 e 7,73 m, por portas | 5,70 m | Boa: mesma parede externa da Sala 06 |
+| Superior oeste | 18, 19 e vizinha | Cerca de 7,9 m, por portas | 5,67 m | Boa: da parede até a linha do portão, igual aos 5,70 m medidos |
+| Superior sul | 16, 10 | 7,89 e 3,94 m, entre salas medidas | 7,04 m | Média: igual à Sala 15 |
+| Sala 05 | | 6,53 m | 7,0 m | Média; arranjo informado pelo usuário |
+| Sala 14 | | 5,15 m | 7,04 m | Fraca: limite leste suposto |
+| Superior leste | 11 e vizinhas | Cerca de 8 m, por portas | 6,47 m | **Fraca: entre 4,4 e 6,47 m** |
+| Térreo oeste | 3 salas | 4,7 a 7,65 m | 7,87 m | **Fraca: é o máximo possível** |
+
+**Portas.** Vistas oblíquas de perto erram muito: um erro de 18 cm no plano da parede vira 80 cm na posição. **Erro meu:** na rodada anterior mudei a porta M_S10 de lugar por uma dessas vistas. Agora todas as portas superiores vêm de vistas de frente a partir do pátio, onde esse efeito quase some, e as esferas 13 e 10, 13 e 15, 12 e 16 concordam entre si.
+
+**Parede leste.** A parede do térreo fica em u = 20,13, e não em 22,4 como eu tinha. A borda de cima, na foto aérea, está em 22,4. O trecho de 2,27 m entre elas não foi fotografado, e a parede de cima é inferida. As janelas das salas olham para uma tela azul com grade. A oeste há a mesma folga, de −13 a −15,3, onde o que chamei de parede azul não mostra janelas na esfera 5 e parece ser essa tela.
+
+**Biblioteca e corredor norte.** As poses das esferas 39, 40 e 42 estavam cerca de 2 m erradas. **Erro meu:** a porta estava no plano do corredor; há um recuo de 1,17 m antes dela. A parede norte da biblioteca, em −41,72, moveu a parte alta da fachada para −41,92.
+
+**Outras correções da auditoria:** painel Rogacionista de 1,81 m (era 1,45 m), viga do recuo de espera a 2,0 m (era parede de 2,4 a 2,9 m), TV do recuo de 1,18 m, aletas nas posições lidas de frente, bebedouro e tapete do térreo.
+
+**Área externa.** Entendi "cimentar" como deixar a área definitiva, não como pavimentar algo novo. A foto colada e os cinzas supostos saíram:
+
+- **Asfalto, calçada e canteiro:** texturas das esferas 0 e 1, com a cor medida. O asfalto era bem mais escuro que o real (0,30 contra 0,56).
+- **Vagas:** linhas amareladas, como na esfera 0; eram brancas.
+- **Entorno:** foto aérea de 2016 registrada no chão dos lotes vizinhos e do gramado. É foto plana: árvores e galpões não têm volume.
+- **Muro leste:** cerca de 4 m pela esfera 0; era 2,2 m.
+- **Placas e contêineres:** placas nas posições lidas; contêineres com distância lida de longe.
+
 ### Conferência por sobreposição
 
 `sobrepoe.py` desenha as arestas do modelo sobre a foto, do ponto de cada esfera. Foi conferido nas esferas 13, 10 e 43. Escada, janelas, portal, pilares e colunas caíram no lugar. Foi essa conferência que revelou o erro do beiral. É inspeção visual, sem número de erro por peça.
@@ -323,6 +401,6 @@ Varredura de planos horizontais entre pares de fotos para achar a altura da trel
 7. **Áreas sem foto:** trechos sem nenhuma esfera.
 8. **Cores:** a luz muda de foto para foto (o fechamento é laranja na esfera 10 e bege na 13), então cada cor é um valor único e aproximado.
 9. **Inclinação nas poses:** o ajuste por pontos ainda não incorpora a inclinação; fazer isso pode mudar poses em poucos centímetros.
-10. **Parapeito visto de baixo:** de 0,2 a 0,3 m de diferença entre a esfera 13 e a leitura de perto.
+10. **Altura entre andares:** de 0,2 a 0,3 m sem explicação. A escada dá de 3,09 a 3,25 m e a câmera do mezanino vista pelo térreo, de 3,1 a 3,25 m; portas e parapeito vistos do térreo, de 3,35 a 3,6 m. O modelo mantém 3,20 m. A inclinação foi descartada como causa.
 11. **Maquete:** é anterior ao ajuste à mão e está desatualizada.
 12. **Desempenho:** testado só no navegador do usuário por este acesso, sem medir quadros por segundo.
