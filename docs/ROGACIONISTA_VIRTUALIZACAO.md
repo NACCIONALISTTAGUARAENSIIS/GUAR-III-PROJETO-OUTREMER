@@ -98,7 +98,7 @@ Ressalva antiga, já resolvida: a foto aérea colocava o telhado do pátio a les
 
 ### Versão 2: paredes, pisos, portas e escadas
 
-Estado atual: 222 peças em `data/rogacionista/modelo_patio_pecas.csv`; a contagem por situação está no próprio arquivo. "Medida" vale para a posição; a aparência pode ser simplificada. As versões anteriores estão em `tools/rogacionista/modelo_patio_v1.py` e `modelo_patio_v2.py`.
+Estado atual: 232 peças em `data/rogacionista/modelo_patio_pecas.csv`; a contagem por situação está no próprio arquivo. "Medida" vale para a posição; a aparência pode ser simplificada. As versões anteriores estão em `tools/rogacionista/modelo_patio_v1.py` e `modelo_patio_v2.py`.
 
 **Planos pelo contorno do piso.** `contorno_piso.py` lê, em cada coluna da foto, o ângulo onde o chão termina e, com a altura da câmera, calcula a posição. Só usa a segmentação; nenhuma distância vem de IA.
 
@@ -332,7 +332,7 @@ A precisão é de ±0,1 m na leitura do rodapé e ±3% na escala, ou seja, cerca
 | Superior sul | 16, 10 | 7,89 e 3,94 m, entre salas medidas | 7,04 m | Média: igual à Sala 15 |
 | Sala 05 | | 6,53 m | 7,0 m | Média; arranjo informado pelo usuário |
 | Sala 14 | | 5,15 m | 7,04 m | Fraca: limite leste suposto |
-| Superior leste | 11 e vizinhas | Cerca de 8 m, por portas | 6,47 m | **Fraca: entre 4,4 e 6,47 m** |
+| Superior leste | 11 e vizinhas | Cerca de 8 m, por portas | 6,2 m | **Fraca: entre 4,4 e 6,2 m** (a segunda pele limita o fundo; 6,47 m a atravessava) |
 | Térreo oeste | 3 salas | 4,7 a 7,65 m | 7,87 m | **Fraca: é o máximo possível** |
 
 **Portas.** Vistas oblíquas de perto erram muito: um erro de 18 cm no plano da parede vira 80 cm na posição. **Erro meu:** na rodada anterior mudei a porta M_S10 de lugar por uma dessas vistas. Agora todas as portas superiores vêm de vistas de frente a partir do pátio, onde esse efeito quase some, e as esferas 13 e 10, 13 e 15, 12 e 16 concordam entre si.
@@ -350,6 +350,37 @@ A precisão é de ±0,1 m na leitura do rodapé e ±3% na escala, ou seja, cerca
 - **Entorno:** foto aérea de 2016 registrada no chão dos lotes vizinhos e do gramado. É foto plana: árvores e galpões não têm volume.
 - **Muro leste:** cerca de 4 m pela esfera 0; era 2,2 m.
 - **Placas e contêineres:** placas nas posições lidas; contêineres com distância lida de longe.
+
+### Exterior: telhados, fachada e laterais
+
+**Pintura de referência.** O colégio foi repintado depois das fotos internas: o Street View de 06/2026 o mostra vermelho e bege. Por decisão do usuário a repintura é desconsiderada. Vale a pintura de 02/2024 das 60 esferas, e o Street View de 2026 só serve para forma.
+
+**Erro meu: foto aérea distorcida.** Os mapas `aerea_uv_*.png` foram baixados sem pixels quadrados em graus, armadilha que eu mesmo já tinha anotado. Em u a escala saía 3% errada, e esse raster gerou o deslocamento (3,4; −0,9), os telhados e o chão dos lotes vizinhos. `aerea_certa.py` refaz o download, com a extensão devolvida conferida; o resultado coincide com o cadastro e entre os voos de 2016 e 2021. O que foi medido dentro do prédio não dependia disso.
+
+**Deslocamento novo, modelo → foto.**
+
+| Referência | No cadastro | No modelo, por foto interna ou de rua | Deslocamento em v |
+|---|---|---|---|
+| Fachada, alto | −41,85 | −41,72 a −41,92 | Cerca de 0 |
+| Ala leste, alto | −36,55 | −36,6 | Cerca de 0 |
+| Guia da calçada, chão | −47,45 | −46,85 | −0,6 |
+| Guia do canteiro, chão | −58,35 | −57,2 | −1,15 |
+
+No alto o deslocamento em v é cerca de 0, e no chão cerca de −0,7: isso é o efeito de altura da foto aérea, que não é ortofoto verdadeira. Em u vale 3,4 nos dois: o centro da cobertura dá 3,38 e o portão opaco oeste, lido da esfera 5 em −21,2, cai no limite do lote (−17,7 − 3,4 = −21,1). Telhados usam (3,4; 0); o chão usa (3,4; −0,7). Mapas: `aerea_cad.py`.
+
+**Telhados.** Todos saem da foto corrigida: frente baixa, bloco da frente, faixa com cobertura translúcida, ala leste com faixa azulada, galpão (25,25 m por 30,6 m), flancos com fitas brancas e bloco sul, até v = 9,55. Bordas por gradiente na imagem. As alturas só têm leitura na frente: de 7,2 a 7,55 m pela esfera 0; as outras são estimadas. O galpão ganhou face externa cinza, separada do forro creme.
+
+**Fachada.** Mantive as fotos, sem relevo, e fechei o que faltava: faces leste e oeste do bloco da frente, faixa "Fundamental I e II / Ensino Médio" na cobertura da passagem, oitão azul do galpão com o painel de letras. O painel, lido na esfera 0, não cabe na altura do arco e sobra 1,3 m; o plano dele é suposição. A ponta leste do bloco segue com 1 m de diferença entre a esfera 0 (10,55) e a foto aérea (9,5).
+
+**Lado oeste (catraca).** Vem das esferas 4, 5, 17 e 49:
+
+- **Segunda pele:** o que eu chamava de tela é uma chapa azul de cerca de 7,8 m, com borda inferior a 1,1 m, escoras a cada 2,1 m, tampa branca no canto, tubo de descida e faixa vermelha. A curva foi desenhada. A esfera 5 lê o topo mais alto do que a frente indica, sem explicação.
+- **Ala oeste:** é uma ala baixa e estreita do outro lado do corredor, com telhado vermelho em arco, visto de cima na esfera 49 e na foto de 2021. Substitui a parede em −19,5, que era suposta. Face leste entre −17,4 (esfera 17) e −18,75 (esfera 5), adotado −18. Portas e janelas só são legíveis ao sul de v = −17; a parede oeste nunca foi vista.
+- **Gaiola, portão e muro:** grade com degraus sob o arco, portão azul fechado, muro branco e 3 vasos. O número de degraus é lido só em parte.
+
+**Lado leste (estacionamento).** **Não há foto de 02/2024 desta face.** Forma e posição: borda do telhado (26,0 no cadastro), janelas da Sala 06 que olham para uma chapa azul com grade, Street View de 2026 só para a forma. Cor: simetria com o lado oeste. Por isso está marcada como inferida. As vagas foram refeitas: 17 carros a cada 2,46 m na foto corrigida; a pintura não é legível. Parede norte da ala leste em branco, vista atrás da cerca.
+
+**Não modelados:** postes e fios, árvores e carros com volume, bloco vizinho a leste (visto na esfera 0), fachada sul, zebrado vermelho atrás da cerca (esfera 0), sala da passagem oeste por dentro.
 
 ### Conferência por sobreposição
 
