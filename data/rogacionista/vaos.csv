@@ -26,7 +26,8 @@ M_S17,porta,1,S,-6.7,-5.75,0,2.88,"Sala 17: esfera 48 az 86,9/103,5 e esfera 47 
 M_S16,porta,1,S,.55,1.5,0,2.88,Sala 16: esferas 47 e 48
 M_S15,porta,1,S,3.48,5.57,0,2.88,"Sala 15: esfera 47 az -30/10, folha fixa a leste; esfera 50 az -168/-115"
 M_S10,porta,1,S,10.0,10.9,0,2.88,"esfera 47 az -65,3/-62,6; corrigida de 9,1-10,3"
-M_S14,porta,1,S,13.24,14.05,0,2.88,"esfera 46 az -177,8/-158,4"
+M_S14,porta,1,S,14.46,15.37,0,2.88,"Sala 14, com placa: esfera 46 az 152/172; corrigida de 13,24-14,05, que é o banheiro masculino"
 B_Mg,banheiro,0,S,-3.3,-2.1,0,2.88,esfera 15 az -28/-21; pictograma masculino e placa
 B_Fe,banheiro,0,S,9.96,10.74,0,2.15,esfera 16 az -136/-122; esfera 14 az 146/153; placa e pictograma feminino
 S_b,basculante,0,S,-5.65,-3.5,1.84,2.43,"esfera 15 az -20/-13, el 1/7,5"
+M_Bm,banheiro,1,S,13.24,14.06,0,2.88,"banheiro masculino do andar superior: placa e pictograma na esfera 46, az -178/-158"

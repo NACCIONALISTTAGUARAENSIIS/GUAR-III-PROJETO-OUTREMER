@@ -3,7 +3,9 @@
 import sys,json,struct,math,numpy as np,cv2
 O,GLB,e,a0,a1,e0,e1,sai=sys.argv[1],sys.argv[2],int(sys.argv[3]),*map(float,sys.argv[4:8]),sys.argv[8];AX=83.1;ZMIN=float(sys.argv[9]) if len(sys.argv)>9 else -9;ZMAX=float(sys.argv[10]) if len(sys.argv)>10 else 99
 INC=json.load(open('data/rogacionista/inclinacao.json'));Ai,Bi=(-.75,.67) if e==46 else (INC[str(e)]['A'],INC[str(e)]['B'])
-A=json.load(open('data/rogacionista/ajuste_patio.json'));EX={50:(3.62,1.57,4.95,151.3),51:(-6.9,1.38,5.28,216.1),17:(-16.3,-1.95,1.75,87.),49:(-14.5,-3.3,4.51,74.)}
+A=json.load(open('data/rogacionista/ajuste_patio.json'));EX={50:(3.62,1.57,4.95,151.3),51:(-6.9,1.38,5.28,216.1),17:(-16.3,-1.95,1.75,87.),49:(-15.9,-3.3,4.3,74.)}
+PE_=json.load(open('data/rogacionista/poses_entrada.json'))
+for k_,v_ in PE_.items():EX[int(k_)]=(v_[0],v_[1],v_[3],v_[2])
 if e in EX:su,sv,zc,sh=EX[e]
 else:su,sv,sh=A['esferas'][str(e)];zc=1.75 if e<43 else 4.95
 K=json.load(open(f'{O}/rog/ordem_folha.json'))

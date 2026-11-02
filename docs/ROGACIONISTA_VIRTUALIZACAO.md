@@ -97,7 +97,7 @@ Ressalva: a foto aérea coloca o telhado do pátio cerca de 3 m a leste e 6 m ao
 
 ### Versão 2: paredes, pisos, portas e escadas
 
-Estado atual: 144 peças em `data/rogacionista/modelo_patio_pecas.csv`; a contagem por situação está no próprio arquivo. "Medida" vale para a posição; a aparência pode ser simplificada. As versões anteriores estão em `tools/rogacionista/modelo_patio_v1.py` e `modelo_patio_v2.py`.
+Estado atual: 181 peças em `data/rogacionista/modelo_patio_pecas.csv`; a contagem por situação está no próprio arquivo. "Medida" vale para a posição; a aparência pode ser simplificada. As versões anteriores estão em `tools/rogacionista/modelo_patio_v1.py` e `modelo_patio_v2.py`.
 
 **Planos pelo contorno do piso.** `contorno_piso.py` lê, em cada coluna da foto, o ângulo onde o chão termina e, com a altura da câmera, calcula a posição. Só usa a segmentação; nenhuma distância vem de IA.
 
@@ -172,13 +172,36 @@ Todas as leituras abaixo descontam a inclinação da foto. Sem isso, errei a Sal
 
 | Banheiro | Porta (u) | Evidência | Situação |
 |---|---|---|---|
-| Feminino, perto da escada | 9,96 a 10,74 | Placa e pictograma nas esferas 14 e 16 | Medida |
+| Feminino, perto da capela e da escada | 9,96 a 10,74 | Pictograma vermelho nas esferas 14 e 16; texto "banheiro feminino" lido pelo usuário | Medida a posição; o texto vem do usuário |
 | Masculino, perto do portão | −3,3 a −2,1 | Pictograma e placa na esfera 15 | Medida |
 | Feminino, perto do portão | −6,63 a −5,65 | Placa azul na esfera 15, sem pictograma legível; por exclusão | Inferida |
 
-A posição das portas vem das fotos. Por dentro nenhum foi fotografado: têm só paredes de azulejo, sem louças, e os limites são suposição. **Erro meu:** chamei de banheiro masculino a porta em u = 4,73 a 5,74, ao lado da capela, dizendo que a placa era de banheiro. A placa é ilegível, e o usuário informou que perto da capela só há o feminino. A porta ficou sem uso identificado. O usuário havia falado em quatro banheiros e admitiu que pode ter errado; há três modelados, e não se sabe onde ficaria um quarto.
+A posição das portas vem das fotos. Por dentro nenhum foi fotografado: têm só paredes de azulejo, sem louças, e os limites são suposição. **Erro meu:** chamei de banheiro masculino a porta em u = 4,73 a 5,74, ao lado da capela. O gênero foi dedução minha, e o usuário informou que perto da capela só há o feminino e que a placa diz "banheiro feminino". Na resolução das fotos as letras não são legíveis (a placa tem duas linhas), então não dá para confirmar por imagem em qual das duas portas está essa placa. **Em aberto:** o modelo mantém o banheiro feminino na porta com pictograma vermelho (u = 9,96 a 10,74) e a porta colada à capela sem uso definido. O usuário havia falado em quatro banheiros e admitiu que pode ter errado; há três modelados.
 
 **Sala junto ao portão:** a frente vem das esferas 15 e 17: vidro, banquinho, mesa e um pilar. O interior nunca foi fotografado, e os limites norte e oeste são suposição.
+
+### Entrada, fachada, continuação para oeste e escadas
+
+**Poses da entrada.** As poses anteriores dessas esferas estavam até 7 m erradas. Foram refeitas sem IA e estão em `data/rogacionista/poses_entrada.json`:
+
+- **Rumo:** `lajota.py` acha o rumo exato pelo rejunte. Em relação à pose anterior, o maior ajuste foi de 4,2° (esfera 3).
+- **Posição:** a coluna C3 ancora as esferas 8 e 9; a faixa tátil e a faixa preta das catracas encadeiam as outras.
+- **Conferência:** `mosaico_entrada.py` monta o piso em planta única, e a faixa tátil sai contínua em u = 7,45 da entrada até o pátio, onde já estava medida em 7,6 m sem usar nada disto.
+- **Escala:** o passo da lajota dá cerca de 0,42 m nas esferas 3, 6, 8 e 9. As esferas 1, 2, 7 e 9 dão valores dispersos num dos eixos, então vale como consistência da altura de câmera, não como medida absoluta.
+
+**Fachada.** Eu supus o plano em v = −45,1, na linha do portão, e estava errado. Ela fica em v = −39,85 e é a mesma parede branca da passagem oeste: o canto oeste em u = −15,6 vem da esfera 4, a base da esfera 5, e o extremo calculado para a esfera 0 (az 60,3°) bate com o lido (61°). O topo fica a cerca de 7,8 m. A esfera 5 tinha pose 7 m errada, o que apareceu no mesmo cruzamento.
+
+**Marquise.** A frente fica em v = −50,4, de u = 1,6 a 13,35, 5,3 m à frente do portão, e não há coluna sob ela nas fotos. A largura de 11,75 m vem de três leituras: cantos na esfera 1, sombra no chão e extremos na esfera 0. A esfera 0 tem câmera a cerca de 2,75 m e inclinação de 2,2°, maior que as outras.
+
+**Hall.** Medidos: frente com portões, chanfros, janelas, porta com mural, portaria, pilar, canteiro, 6 catracas contadas, armários, portas de veneziana, recuo de espera e balcão de vidro. Estimados: a abóbada do forro entre os pontos lidos (3,1 m a 2,7 m), os bancos e o número de colunas de armários, lido só em parte.
+
+**Passagem oeste e continuação.** Passagem coberta de u = −15,6 a 2,8, com bancos vermelhos, catraca e o letreiro da marquise. A parede azul em u = −15,3 tem 35 m e foi vista nas duas pontas (esferas 5 e 17), que concordam. A rampa continua até u = −16 e chega a um patamar; a escada externa desce dali. Entre as esferas 17 e 49, o lugar da escada difere cerca de 1,4 m, sem explicação. O corredor superior para o sul é só um trecho, com foto no fundo.
+
+**Escada leste.** São dois lances em U, medidos. O lance de cima, que antes era dedução, aparece na esfera 46 com 1,52 m de largura, centrado em v = −2,54: é a faixa que eu tinha deduzido pela porta de veneziana embaixo. A posição da janela (u = 19,4) vem da conta dos lances, sem leitura independente.
+
+**Porta corrigida.** A porta em u = 13,24 a 14,05 é o banheiro masculino do andar de cima, com placa e pictograma na esfera 46, e não a Sala 14. A Sala 14 fica ao lado, em u = 14,46 a 15,37, com degraus. Isso também mudou o desenho da parede: ela termina em v = −4,1 e a escada ocupa o vão.
+
+**Fora do modelo:** a escada em gaiola (esfera 52), a escada metálica e o bloco ao sul (esfera 22), porque o entorno não existe. O site passou a usar as poses novas de 14 esferas, nos modos Modelo e Andar; no Andar, a malha é a mesma, só muda o lugar.
 
 ### Conferência por sobreposição
 
@@ -217,6 +240,7 @@ Varredura de planos horizontais entre pares de fotos para achar a altura da trel
 - **Lado de trás do bloco norte:** fechado, sem interior.
 - **Salas:** o arranjo individual das carteiras é um padrão, não a posição real de cada uma.
 - **Fotos de fundo:** o exterior visto pelo portão e pela rampa é foto plana, sem volume.
+- **Fachada:** o letreiro e a parte alta são foto plana, e a ala leste tem um trecho com céu; a rua é foto no chão, com carros e sombras achatados.
 
 ## Erros em aberto
 
