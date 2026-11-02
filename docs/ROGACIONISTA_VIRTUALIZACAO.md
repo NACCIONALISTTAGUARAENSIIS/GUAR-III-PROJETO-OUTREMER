@@ -35,6 +35,7 @@ Lidas por razão de ângulos sobre as fotos, com `tools/rogacionista/recorte.py`
 | Coluna | diâmetro 0,70 m, topo 8,87 m | Largura aparente na esfera 12; topo pela esfera 45, sem a inclinação | Estimativa |
 | Treliça | Plana, módulo de 2,45 m, camadas a 8,7 e 10,05 m | Ver "Treliça" abaixo | Medida |
 | Arco da cobertura | Apoio a 9,95 m nas calhas; cumeeira a cerca de 11,0 m | Ver "Treliça" abaixo | Cumeeira medida; forma estimada |
+| Parapeito | Eixos em u = −4,25 e 12,65; v = −3,95; 21 cm | Contorno na face interna; capa na esfera 47 | Medida |
 | Sala de aula | Sala 15: 6,41 × 7,14 m; Sala 17: 7,44 × 7,6 m; forro 2,95 m | Esferas 50 e 51, por contato com o piso e faixa de madeira, sem a inclinação | Medida |
 | Câmera nas fotos do ginásio | cerca de 3,2 m acima da quadra | Trave de futsal de 2 m dá 3,27 m; aro de 3,05 m dá 3,12 m (esfera 30) | Tamanhos oficiais supostos |
 | Nível da quadra | cerca de 0,2 m abaixo do corredor | Aro a +3,5° e base do poste a −6° (esfera 31) | Uma única leitura |
@@ -97,7 +98,7 @@ Ressalva antiga, já resolvida: a foto aérea colocava o telhado do pátio a les
 
 ### Versão 2: paredes, pisos, portas e escadas
 
-Estado atual: 197 peças em `data/rogacionista/modelo_patio_pecas.csv`; a contagem por situação está no próprio arquivo. "Medida" vale para a posição; a aparência pode ser simplificada. As versões anteriores estão em `tools/rogacionista/modelo_patio_v1.py` e `modelo_patio_v2.py`.
+Estado atual: 215 peças em `data/rogacionista/modelo_patio_pecas.csv`; a contagem por situação está no próprio arquivo. "Medida" vale para a posição; a aparência pode ser simplificada. As versões anteriores estão em `tools/rogacionista/modelo_patio_v1.py` e `modelo_patio_v2.py`.
 
 **Planos pelo contorno do piso.** `contorno_piso.py` lê, em cada coluna da foto, o ângulo onde o chão termina e, com a altura da câmera, calcula a posição. Só usa a segmentação; nenhuma distância vem de IA.
 
@@ -239,6 +240,39 @@ Isso resolve a ressalva antiga do telhado "3 m a leste e 6 m ao sul": era origem
 
 **Banheiro feminino e Sala 05.** **Erro meu:** escrevi que não dava para ler a placa. Num recorte maior da esfera 16 lê-se "FEMININO" com o pictograma, na porta de u = 9,96 a 10,74, ao lado do corredor amarelo. Isso concorda com o usuário: é a placa próxima à capela. A porta colada à capela segue sem uso identificado. A Sala 05 foi refeita conforme o usuário: lousa perto da porta, com o banheiro ocupando até u = 13,6. O interior não foi fotografado, e o limite é informação do usuário, não medida.
 
+### Bancos, pilares, corredor leste e entorno
+
+**Bancos.** `elevacao.py` retifica um plano vertical em metros, descontada a inclinação, e permite ler a parede inteira de uma vez. Nas paredes leste e oeste, pelas esferas 13 e 12, os bancos são contínuos entre as portas:
+
+| Parede | Trechos (v) |
+|---|---|
+| Leste | −27,85 a −21,85; −20,5 a −13,85; −11,05 a −3,75 |
+| Oeste | −27,0 a −20,9; −19,95 a −13,7; −11,45 a −4,6 |
+
+**Erro meu:** eu tinha lido os trechos no mapa do chão, onde as manchas confundem. Um banco barrava a porta W_20, e dois trechos da parede oeste e parte de um da leste faltavam. Agora o script para com erro se um banco cruzar uma porta. A parede sul não tem banco. Os pedestais das colunas passaram de 1,5 para 1,7 m. As portas, murais e hidrantes já cadastrados bateram com essas elevações, dentro de 0,2 m.
+
+**Pilares do mezanino.** Nas esferas 13 e 15 não há degrau entre pilar e viga. **Erro meu:** o contorno lê a face interna do parapeito, e eu o usava como eixo, o que deixava a viga 11 cm para dentro, com o pilar centrado à frente. Agora o parapeito tem 21 cm de eixo a eixo real (u = −4,25 e 12,65; v = −3,95), e os pilares têm a face externa alinhada a ele, em v = −4,06. A largura de 0,5 m foi lida; a profundidade de 0,5 m é suposta. A base lida na elevação não separa −4,06 de −4,5: a 13 m, 25 cm de planta são 4 pixels.
+
+**Corredor rumo à entrada.** **Erro meu:** a parte que o usuário pedia era esta, e na rodada anterior modelei outra ala, que também existe. Vai de v = −29,6 a −36,6, em u de 12,5 a 15,4, com mureta e vidro a oeste, janela no fim, dois bancos e dois vasos (esfera 44). O fim em −36,6 sai da esfera 44 pelos ângulos e coincide com a foto aérea e com a ala leste na esfera 0, medidas sem ela. Só uma foto o vê por dentro.
+
+**Entorno.** Modelo = foto − (3,4; −0,9). Conferência independente do deslocamento: a guia do canteiro cai em −57,2 pela foto e em −57,1 pela esfera 0; a guia da calçada, em −46,7 pela foto e em −46,95 pela esfera 1.
+
+| Peça | Fonte | Situação |
+|---|---|---|
+| Via principal, canteiro, via de serviço, calçada | Foto de 2016 e cadastro (camadas 213 e 214) | Medida |
+| Tracejado e faixa de pedestres | Foto de 2016; podem ter sido repintados | Medida |
+| Vagas paralelas ao norte, a cada 4,17 m | Esfera 0, de u = −1,8 a 19,3; a oeste de −12 é extensão | Medida; em 2016 os carros estavam a cada 6 m |
+| Vagas inclinadas ao sul, a cada 2,24 m, 28° | Esferas 0 e 1; a oeste de −12 é extensão | Medida |
+| Faixa de embarque amarela | Esfera 1: 6 linhas; a esfera 0 a vê até 0,5 m mais longa | Medida |
+| Vagas a leste | 17 carros a cada 2,54 m na foto de 2016; **a pintura não é legível** | Inferida |
+| Muros | Cadastro (camada 1); altura de 2,2 m suposta | Estimada |
+| Limites de lote | Cadastro (camada 11), em traço laranja que **não existe no chão** | Medida |
+| Telhados do salão e do ginásio | Contorno na foto; alturas supostas, sem volume embaixo | Estimada |
+
+Fato do cadastro: o lote registrado da Sede começa em v = −41,8. Os portões, a marquise e a frente do prédio ficam fora dele, sobre 3 a 9 m de área além do limite registrado. Isso é leitura do cadastro, sem conclusão sobre a situação legal.
+
+A camada de estacionamentos (216) não tem nada neste trecho, então as vagas vêm das fotos. A foto colada no chão da frente saiu, junto com carros e sombras.
+
 ### Conferência por sobreposição
 
 `sobrepoe.py` desenha as arestas do modelo sobre a foto, do ponto de cada esfera. Foi conferido nas esferas 13, 10 e 43. Escada, janelas, portal, pilares e colunas caíram no lugar. Foi essa conferência que revelou o erro do beiral. É inspeção visual, sem número de erro por peça.
@@ -275,8 +309,8 @@ Varredura de planos horizontais entre pares de fotos para achar a altura da trel
 - **Mísulas e fechamento:** perfil e altura estimados.
 - **Lado de trás do bloco norte:** fechado, sem interior.
 - **Salas:** o arranjo individual das carteiras é um padrão, não a posição real de cada uma.
-- **Fotos de fundo:** o exterior visto pelo portão e pela rampa é foto plana, sem volume.
-- **Fachada:** o letreiro e a parte alta são foto plana, e a ala leste tem um trecho com céu; a rua é foto no chão, com carros e sombras achatados.
+- **Fotos de fundo:** saíram as duas fotos planas a oeste do portão e da rampa, que apareciam soltas vistas de fora; ficou uma parede modelada, com altura suposta.
+- **Fachada:** o letreiro e a parte alta são foto plana, cortada acima do que a marquise esconde; abaixo disso a parede é lisa, e vista de cima ou de lado a foto não tem relevo.
 
 ## Erros em aberto
 
