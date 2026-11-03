@@ -1179,19 +1179,19 @@ for g in CAD['lote']:
             tira(p,q,.14,.02,LOT);nl+=1
 reg('limites_lote','limites dos lotes (marca de cadastro)',['00152I6B0335 e vizinhos'],'camada 11 (Lotes Registrados): traço laranja que **não existe no chão**, só para mostrar o limite legal. O lote da Sede começa em v=-42,0 no modelo: a frente, os portões e a marquise ficam fora dele','medida')
 # telhados ao sul
-chao(-14.6,29.6,10.75,20.3,6.2,(.86,.86,.83));chao(-11.9,25.6,20.3,55.,9.,(.5,.34,.26));chao(25.6,29.6,20.3,55.,6.,(.62,.62,.6))
-reg('telhados_sul','telhados do salão e do ginásio',['2 panos'],'contornos na foto de 2016; alturas supostas, sem leitura; sem volume por baixo','estimada')
+chao(-14.6,29.6,10.75,19.5,6.2,(.86,.86,.83));chao(26.6,30.2,19.5,50.,6.,(.62,.62,.6))
+reg('telhados_sul','telhados vizinhos ao ginásio',['2 panos'],'contornos na foto de 2016; alturas supostas, sem leitura; sem volume por baixo','estimada')
 # ===== corredor do portão até a quadra (térreo), salas laterais, laboratório e cantina =====
 # trajeto pelas ligações do tour: 17-22-26-28-32-31-30-29; 31-33-34; 32-38-37. Posições encadeadas por marcas comuns e por portas vistas dos dois lados
-CSW,CSE,CS0,CS1=-19.15,-14.85,5.3,51.5;ZDK=3.2;CRC=(.87,.85,.76);AZP=(.16,.42,.66);BTR=(.92,.91,.88);GRF=(.68,.66,.6)
+CSW,CSE,CS0,CS1=-19.15,-14.85,5.3,53.;ZDK=3.2;CRC=(.87,.85,.76);AZP=(.16,.42,.66);BTR=(.92,.91,.88);GRF=(.68,.66,.6)
 chao(CSW,CSE,CS0,CS1,.004,AZP);caixa(CSW-.85,CSW,CS0,CS1,0,.45,(.9,.88,.8));caixa(CSW-1.,CSW-.85,CS0,CS1,0,3.2,CRC);ocl(CSW-1.,CSW-.85,CS0,CS1,0,3.2)
 BTB=((0,ZDK,BTR),)
-FUR=[(15.8,16.4,.1,2.3),(18.,18.9,0,2.2),(20.,22.2,.95,2.35),(23.07,25.2,.95,2.35),(27.63,28.83,0,2.2),(30.6,36.2,0,2.7),(40.8,42.2,1.3,2.3),(43.2,45.2,1.3,2.3),(47.1,48.8,0,2.2)]
+FUR=[(15.8,16.4,.1,2.3),(18.,18.9,0,2.2),(20.,22.2,.95,2.35),(23.07,25.2,.95,2.35),(27.63,28.83,0,2.2),(30.6,36.2,0,2.7),(42.3,43.7,1.3,2.3),(44.7,46.7,1.3,2.3),(48.6,50.3,0,2.2)]
 muro_b('u',CSE,15.4,CS1,0,BTB,furos=FUR)
 for a0_,a1_,z0_,z1_ in ((20.,22.2,.95,2.35),(23.07,25.2,.95,2.35)):caixilho('u',CSE,1,a0_,a1_,z0_,z1_,4,.05,(.95,.95,.93),d=.05)
-for a0_,a1_,z0_,z1_ in ((40.8,42.2,1.3,2.3),(43.2,45.2,1.3,2.3)):
+for a0_,a1_,z0_,z1_ in ((42.3,43.7,1.3,2.3),(44.7,46.7,1.3,2.3)):
     caixa(CSE+.15,CSE+.2,a0_,a1_,z0_,z1_,(.06,.07,.09));grade('u',CSE,1,a0_,a1_,z0_,z1_,9,col=(.05,.2,.55),d=.03)
-for a0_,a1_ in ((18.,18.9),(27.63,28.83),(47.1,48.8)):
+for a0_,a1_ in ((18.,18.9),(27.63,28.83),(48.6,50.3)):
     caixa(CSE,CSE+.15,a0_,a1_,-.001,.005,(.72,.7,.64))  # soleira, sem ela o piso abre uma fresta
 for k_,(a0_,a1_) in enumerate(((18.,18.9),(27.63,28.83))):
     caixa(CSE+.15,CSE+.2,a0_-.0,a0_+.04,0,2.2,(.95,.95,.93));caixa(CSE+.15,CSE+.85,a0_-.04,a0_,0,2.2,(.95,.95,.93));GL.append(((CSE+.2,a0_-.02,.1),(CSE+.8,a0_-.02,.1),(CSE+.8,a0_-.02,2.1),(CSE+.2,a0_-.02,2.1)))
@@ -1203,7 +1203,7 @@ for v_ in np.arange(CS0+1.5,CS1,3.2):
 GL.append(((CSW-.9,15.,3.25),(CSW,15.,3.25),(CSW,23.,3.25),(CSW-.9,23.,3.25)))
 caixa(-18.3,-15.05,CS1,CS1+.1,0,2.75,(.03,.42,.72));caixa(CSW,-18.3,CS1,CS1+.1,0,ZDK,BTR);caixa(-15.05,CSE,CS1,CS1+.1,0,ZDK,BTR);caixa(-18.3,-15.05,CS1,CS1+.1,2.75,ZDK,(.85,.86,.84))
 reg('corredor_S','corredor do portão até a quadra',[[CSW,CS0],[CSE,CS1]],'**conferido a pedido do usuário:** o tour liga 15-17-22-26-28-32-31-30-29, e a esfera 31 mostra a abertura para a quadra. Largura de 4,30 m por rodapé em 3 fotos (na ponta sul, esfera 38, 4,77 m). Parede leste modelada, com vãos reais','medida')
-reg('fim_corredor','fim do corredor, portão azul',[CS1,-18.3,-15.05],'a largura de 3,3 m do portão na esfera 38 dá distâncias de 21, 19 e 22 m nas esferas 28, 32 e 26: v=49 a 52; adotado 51,5. **Corrige** 46,4 m, que era leitura única; ±1,5 m','medida')
+reg('fim_corredor','fim do corredor, portão azul',[CS1,-18.3,-15.05],'a largura de 3,3 m do portão na esfera 38 dá distâncias de 21, 19 e 22 m nas esferas 28, 32 e 26: v=49 a 52; adotado 53 porque a porta para o pátio coberto, vista da esfera 37, tem de cair dentro dele (norte em 50, foto aérea e rodapé); **corrige** 46,4 e 51,5; ±1,5 m','medida')
 reg('banco_S','banco contínuo a oeste do corredor',[CSW-.85,CSW],'esferas 22, 26 e 28: mosaico ao norte e azulejo ao sul; a troca entre eles não foi lida; altura de 0,45 m suposta','estimada')
 # salas com foto interna: 4 paredes medidas por rodapé; o que está nas paredes é a própria foto
 def sala_foto(nome,e,u1,v0,v1,cor_t,ev):
@@ -1223,25 +1223,18 @@ for u_ in (-11.4,-12.85,-14.3):
     for du,dv in ((-.55,-.33),(.55,-.33),(-.55,.33),(.55,.33)):caixa(u_+du-.05,u_+du+.05,35.32+dv-.05,35.32+dv+.05,0,.42,(.8,.48,.2))
 caixa(-12.,-11.,30.6,31.2,0,1.,(.7,.7,.72));caixa(-12.6,-12.25,30.6,30.95,0,.85,(.03,.5,.4))
 reg('alcova_quadra','alcova com mesas, diante da quadra',[-15.6,-9.,30.6,36.2],'esferas 31 e 32: piso de granilite, paredes em 30,6 e 36,2; 3 mesas em fileira junto à parede sul (**corrige** a fileira que eu tinha posto no meio, na frente da esfera 31); bebedouro e lixeira na parede norte','medida')
-caixa(-9.,-5.9,29.,38.,.005,.008,(.1,.42,.75))
-for k in range(int(9/.14)+1):
-    v_=29.+k*.14;cil((-5.9,v_,0),(-5.9,v_,1.),.01,(.03,.2,.55),4)
-for z_ in (.05,.97):cil((-5.9,29.,z_),(-5.9,38.,z_),.025,(.03,.2,.55),4)
-for v_ in (29.,31.5,34.,36.5):cil((-5.9,v_,0),(-5.9,v_,3.8),.04,(.03,.2,.55),5)
-cil((-5.9,29.,3.8),(-5.9,38.,3.8),.04,(.03,.2,.55),5)
-reg('varanda_quadra','varanda azul e grade para a quadra',[-9.,-5.9,29.,38.],'esfera 31: piso azul, grade baixa e tela; distância pela elevação da base; o portão azul de correr não foi modelado','estimada')
 # corredor estreito até o laboratório; à esquerda, a sala da porta escura
 CNW,CNE,CN0,CN1=-10.42,-9.17,36.2,41.46
 pisoq('granilite',CNW,CNE,CN0,CN1,.005);caixa(CNW-.15,CNW,CN0,CN1,0,3.,BTR);caixa(CNE,CNE+.15,CN0,CN1,0,3.,BTR);caixa(CNW-.15,CNE+.15,CN0,CN1,3.,3.06,(.92,.92,.9));caixa(CNW-.02,CNW,36.6,37.4,0,2.1,(.05,.05,.07));caixa(CNE-.04,CNE,36.2,38.5,0,2.7,(.03,.2,.58));ocl(CNW-.15,CNW,CN0,CN1,0,3.)
 reg('corredor_lab','corredor do laboratório',[CNW,CNE,CN0,CN1],'esferas 31 e 33: largura de 1,25 m pelo rodapé; de 36,2 até a porta do laboratório em 41,46; pedaço do portão azul e porta escura em az 96 da esfera 31','medida')
 caixa(CSE+.15,CNW-.15,36.35,41.3,3.,3.08,(.9,.9,.88));caixa(CSE+.15,CNW-.15,41.3,41.46,0,3.,BTR);pisoq('granilite',CSE+.15,CNW-.15,36.35,41.3,.005)
 reg('sala_ao_lado_lab','sala da porta escura, uso desconhecido',[CSE+.15,CNW-.15,36.35,41.3],'porta na esfera 31; janelas com grade no corredor (esfera 38); interior não fotografado, limites deduzidos; o usuário também não sabe o que é','inferida')
-caixa(CSE+.15,-12.6,41.3,47.1,0,3.,(.75,.74,.7));caixa(CSE+.15,-12.6,48.8,51.5,0,3.,(.75,.74,.7))
-reg('bloco_S','trecho entre o corredor e o laboratório',[CSE+.15,-12.6,41.3,51.5],'sem foto; janelas com grade em v=40,8-42,2 e 43,2-45,2 na esfera 38; o que há atrás delas não se sabe','inferida')
-pisoq('ceramica',-14.7,-12.6,47.1,48.8,.005);caixa(-12.6,-5.48,48.8,48.95,0,3.,BTR);caixa(-12.75,-12.6,47.,48.8,0,3.,BTR)
-reg('passagem_patio','passagem para o pátio coberto',[47.1,48.8],'esfera 38: porta com grade e piso cerâmico em az -96 a -79; a placa ao lado não foi lida; o pátio coberto (35 a 37) não foi modelado','medida')
+caixa(CSE+.15,-12.71,41.3,48.45,0,3.,(.75,.74,.7))
+reg('bloco_S','trecho entre o corredor e o laboratório',[CSE+.15,-12.71,41.3,48.45],'sem foto; janelas com grade em v=42,3-43,7 e 44,7-46,7 na esfera 38; o que há atrás delas não se sabe','inferida')
+pisoq('ceramica',-14.7,-12.71,48.45,50.15,.006);caixa(-14.7,-12.71,48.45,48.6,0,3.,BTR)
+reg('passagem_patio','passagem para o pátio coberto',[48.6,50.3],'esfera 38: porta com grade e piso cerâmico em az -96 a -79; esfera 37: a mesma porta, com placa de saída; a placa do lado do corredor não foi lida','medida')
 # laboratório
-LU0,LU1,LV0,LV1=-12.56,-5.48,41.46,47.;zt=2.95
+LU0,LU1,LV0,LV1=-12.56,-5.48,41.46,50.;zt=2.95
 pisoq('ceramica',LU0,LU1,LV0,LV1,.005);caixa(LU0,LU1,LV0,LV1,zt,zt+.08,(.94,.86,.62))
 for b_ in ((LU0-.15,LU0,LV0,LV1),(LU1,LU1+.15,LV0,LV1),(LU0,LU1,LV1,LV1+.15)):caixa(b_[0],b_[1],b_[2],b_[3],0,zt,(.9,.84,.62));ocl(b_[0],b_[1],b_[2],b_[3],0,zt)
 DL0,DL1=-9.94,-9.21
@@ -1250,9 +1243,7 @@ caixa(DL0,DL1,LV0-.15,LV0,2.1,zt,(.9,.84,.62));caixa(DL0,DL1,LV0-.15,LV0,-.001,.
 for nm_,p_,ea_ in (('L',(LU1-.01,LV0,0),(0,LV1-LV0,0)),('O',(LU0+.01,LV0,0),(0,LV1-LV0,0)),('N',(LU0,LV0+.01,0),(LU1-LU0,0,0)),('S',(LU0,LV1-.01,0),(LU1-LU0,0,0))):sup('lab_'+nm_,p_,ea_,(0,0,zt),85,[34],'laboratório: esfera 34; estantes, quadro e janelas achatados na foto',rg=False)
 for u0_,u1_,v0_,v1_ in ((-9.18,-8.08,42.41,45.95),(-10.81,-10.01,43.16,46.16),(-7.08,-5.93,42.41,45.97)):
     caixa(u0_+.06,u1_-.06,v0_+.06,v1_-.06,0,.86,(.76,.72,.66));caixa(u0_,u1_,v0_,v1_,.86,.92,(.95,.94,.88));ocl(u0_,u1_,v0_,v1_,0,.92)
-reg('laboratorio','laboratório de ciências',[LU0,LU1,LV0,LV1],'esferas 33 e 34; placa LABORATÓRIO na esfera 33; porta de 0,73 m em v=41,46, vista dos dois lados; bancadas por planta da esfera 34, descontada a altura de 0,9 m: 1,10 × 3,54, 0,80 × 3,00 e 1,15 × 3,56 m; parede sul pela bancada junto a ela; **oeste e leste estimadas, com ±0,5 m**','medida')
-for u0_,u1_,col_ in ((-5.9,4.,(.1,.45,.72)),(4.,15.,(.75,.42,.28)),(15.,25.6,(.2,.55,.35))):caixa(u0_,u1_,22.,54.,.004,.007,col_)
-reg('quadra_piso','piso da quadra, simplificado',[-5.9,25.6,22.,54.],'esferas 29, 30 e 31: blocos azul, laranja e verde; sem linhas, tabelas nem traves; contorno pelo telhado da foto aérea; a quadra em si fica para outra rodada','estimada')
+reg('laboratorio','laboratório de ciências',[LU0,LU1,LV0,LV1],'esferas 33 e 34; placa LABORATÓRIO na esfera 33; porta de 0,73 m em v=41,46, vista dos dois lados; bancadas por planta da esfera 34, descontada a altura de 0,9 m: 1,10 × 3,54, 0,80 × 3,00 e 1,15 × 3,56 m; parede sul pelo janelão visto dos dois lados (esferas 34 e 37), em v=50, com 8,54 m de fundo; **corrige** 47,0; **oeste e leste estimadas, com ±0,5 m**','medida')
 # escada azul até a cantina
 for i in range(17):
     v_=10.2+i*.327;z_=(i+1)*3.34/17;caixa(-13.7,-12.6,v_,v_+.327,z_-.04,z_,(.07,.25,.6))
@@ -1278,6 +1269,120 @@ for i in range(3):
 reg('corredor_superior_S','corredor superior a oeste',[[CU0,4.9],[CU1,CV1]],'esfera 53: largura de 3,6 m por rodapé, mureta de azulejo a oeste, tela e vidro acima; guarda-corpo azul a leste, de v=5,35 a 15,55, lido pela base na planta; posição pela escada azul, vista nas esferas 22 e 53: ±1 m','medida')
 reg('cantina','cantina',[CU1,19.2,23.6],'**função informada pelo usuário;** esfera 53: duas portas de enrolar com balcão, az -38,7 a -20 e -15,8 a -10; balcão a 0,9 m; mesas vistas ao fundo, em quantidade e posição aproximadas; logotipo, cartazes e o hall a leste, depois do patamar da escada azul, não foram modelados; forro em arcos simplificado para plano','estimada')
 chao(CU0-.3,CU1+.3,4.9,CV1,ZC_+3.5,(.86,.86,.83))
+# ===== ginásio: quadra, arquibancada, tabelas, treliças; piso e paredes vêm das esferas 29 e 30 =====
+QU0,QU1,QV0,QV1=-5.07,23.83,24.5,48.1;QC=(9.2,36.5);Q_Z=.007
+sup('quadra_piso',(QU0,QV0,Q_Z),(QU1-QU0,0,0),(0,QV1-QV0,0),32,[29,30],'piso retificado das esferas 29 e 30, câmera a 3,2 m: retângulo laranja de 18,3 × 8,9 m (vôlei tem 18 × 9) e círculo de 6,1 m de diâmetro confirmam a escala; medidas iguais nas duas fotos; centro em (9,2; 36,5) pelas claraboias da foto aérea; traves e postes ficam borrados no piso','medida')
+caixa(QU0-.05,QU1,QV0-4.6,QV1,-.002,.005,(.1,.36,.72))
+caixa(-8.14,QU0,26.,41.46,.005,.008,(.1,.42,.75));caixa(-9.,-8.14,30.6,36.2,.005,.008,(.1,.42,.75))
+VRA,VRB=26.,38.
+for k in range(int((VRB-VRA)/.14)+1):
+    v_=VRA+k*.14;cil((-6.6,v_,0),(-6.6,v_,1.),.01,(.03,.2,.55),4)
+for z_ in (.05,.97):cil((-6.6,VRA,z_),(-6.6,VRB,z_),.025,(.03,.2,.55),4)
+for v_ in np.arange(VRA,VRB+.01,3.):
+    v_=float(v_);cil((-6.6,v_,0),(-6.6,v_,4.),.04,(.03,.2,.55),5)
+cil((-6.6,VRA,4.),(-6.6,VRB,4.),.04,(.03,.2,.55),5);cil((-6.6,VRA,2.6),(-6.6,VRB,2.6),.03,(.03,.2,.55),5);caixa(-6.65,-6.55,38.,38.25,0,4.,(.03,.2,.55));caixa(-6.65,-6.6,38.25,38.45,0,4.,(.03,.2,.58))
+reg('varanda_quadra','varanda azul e grade para a quadra',[-8.14,QU0,26.,41.46],'esfera 31: piso azul, grade baixa a 3,3 m da foto (u=-6,6), montantes altos e tela; a abertura ao sul representa o portão azul de correr, aberto na foto; **a tela não está no modelo:** é transparente demais para a escala; extensão da grade pela esfera 30, az -148 a -48','medida')
+# paredes com a própria foto
+caixa(QU1,QU1+.2,QV0-4.6,QV1,0,7.8,BTR);caixa(-5.33,QU1+.2,QV1,QV1+.2,0,7.8,BTR);caixa(QU0-.1,QU1+.2,QV0-4.8,QV0-4.6,0,7.8,BTR);caixa(-8.4,-8.2,QV0-4.6,41.46,3.18,7.8,BTR);caixa(-5.48,-5.33,41.46,QV1,2.95,7.8,BTR);caixa(-8.14,QU0-.05,24.35,24.5,0,3.18,BTR)
+for b_ in ((QU1,QU1+.2,QV0-4.6,QV1,0,7.8),(-5.33,QU1+.2,QV1,QV1+.2,0,7.8),(QU0-.1,QU1+.2,QV0-4.8,QV0-4.6,0,7.8),(-8.4,-8.2,QV0-4.6,41.46,3.18,7.8)):ocl(*b_)
+sup('gin_L',(QU1-.01,QV0-4.6,0),(0,QV1-QV0+4.6,0),(0,0,7.8),42,[29,30],'parede leste: barra azul até 2,8 m, branco até 5,66 m e cobogó colorido até 7,75 m; duas portas; imagem real, a tabela e a trave de perto ficam na foto',rg=False)
+sup('gin_S',(QU0,QV1-.01,0),(QU1-QU0,0,0),(0,0,7.8),42,[29,30],'parede sul: barra azul até 2,8 m, branco até 7,8 m; pilares a cada 5,05 m; imagem real',rg=False)
+sup('gin_N',(QU0,QV0-4.59,2.75),(QU1-QU0,0,0),(0,0,5.05),42,[29,30],'parede norte, acima da arquibancada: azul-clara e cobogó de 5,53 a 7,37 m; imagem real',rg=False)
+sup('gin_O',(-8.19,QV0-4.6,3.18),(0,41.46-QV0+4.6,0),(0,0,4.62),42,[29,30],'parede oeste, acima das salas: 5 janelas azuis e faixa de cobogó; imagem real; a grade da frente fica como fantasma',rg=False)
+reg('paredes_ginasio','paredes do ginásio',[QU0,QU1,QV0-4.6,QV1],'bases pelo piso nas esferas 29 e 30: 28,9 m de leste a oeste e 23,6 m de norte a sul; norte e sul coincidem com a foto aérea (telhado de 19,5 a 50) e leste deixa 2,8 m até a borda do telhado, sem foto; imagens reais','medida')
+# arquibancada: 6 degraus, 3 escadas amarelas
+for i in range(6):
+    v1_=QV0-i*.75;caixa(QU0,QU1,v1_-.75,v1_,0,(i+1)*.45,(.82,.86,.82));caixa(QU0,QU1,v1_-.03,v1_,(i+1)*.45-.02,(i+1)*.45+.003,(.72,.76,.74))
+for uc in (-3.8,8.9,21.8):
+    for i in range(12):
+        v1_=QV0-i*.375;caixa(uc-.55,uc+.55,v1_-.375,v1_,0,(i+1)*.225+.01,(.9,.76,.1))
+    for s_ in (-.6,.6):cil((uc+s_,QV0,.95),(uc+s_,QV0-4.5,3.65),.02,(.03,.2,.55),5)
+cil((QU0,QV0-4.5,3.7),(QU1,QV0-4.5,3.7),.025,(.03,.2,.55),5)
+reg('arquibancada','arquibancada',[QU0,QU1,QV0-4.5,QV0],'esferas 29 e 30: 6 degraus contados e 3 escadas amarelas em u≈-3,8, 8,9 e 21,8; profundidade de 4,5 m pela distância até a parede; altura de 0,45 m por degrau estimada','medida')
+# traves e tabelas
+QBR=(.95,.95,.93)
+def trave(u,v,du,dv):
+    "u,v: centro da linha; du,dv: direção da largura; fundo para a parede"
+    a_=(u-1.5*du,v-1.5*dv);b_=(u+1.5*du,v+1.5*dv);n_=np.array((dv,du))*(1. if (QV1-v<8 or QU1-u<8) else -1.)
+    for p_ in (a_,b_):cil((*p_,0),(*p_,2.),.04,QBR,6);cil((p_[0]+n_[0]*.9,p_[1]+n_[1]*.9,0),(*p_,2.),.015,QBR,4)
+    cil((*a_,2.),(*b_,2.),.04,QBR,6);cil((a_[0]+n_[0]*.9,a_[1]+n_[1]*.9,0),(b_[0]+n_[0]*.9,b_[1]+n_[1]*.9,0),.015,QBR,4)
+    for s_ in np.linspace(0,1,13):
+        p_=(a_[0]+(b_[0]-a_[0])*s_,a_[1]+(b_[1]-a_[1])*s_);cil((*p_,2.),(p_[0]+n_[0]*.9,p_[1]+n_[1]*.9,0),.004,QBR,3)
+def tabela(u,v,du,dv,n1,n2):
+    p_=np.array((u,v));q=np.array((du,dv));n_=np.array((n1,n2));P0_=p_-q*.9;P1_=p_+q*.9;GL.append(((*P0_,2.9),(*P1_,2.9),(*P1_,3.95),(*P0_,3.95)))
+    for a_,b_ in (((*P0_,2.9),(*P1_,2.9)),((*P0_,3.95),(*P1_,3.95)),((*P0_,2.9),(*P0_,3.95)),((*P1_,2.9),(*P1_,3.95))):cil(a_,b_,.02,(.15,.15,.17),5)
+    c_=p_+n_*.25;
+    for i in range(14):
+        t0,t1=i/14*2*np.pi,(i+1)/14*2*np.pi;cil((c_[0]+.225*math.cos(t0),c_[1]+.225*math.sin(t0),3.05),(c_[0]+.225*math.cos(t1),c_[1]+.225*math.sin(t1),3.05),.01,(.85,.3,.08),4)
+    cil((*p_,3.1),(*(p_-n_*1.1),3.3),.04,(.2,.25,.4),5);cil((*(p_-n_*1.1),0),(*(p_-n_*1.1),3.3),.06,(.15,.25,.55),6)
+for u_ in (1.9,16.25):
+    trave(u_,25.3,1,0);tabela(u_,25.,1,0,0,1);trave(u_,47.4,1,0);tabela(u_,47.7,1,0,0,-1)
+trave(23.3,36.5,0,1);tabela(23.5,36.5,0,1,-1,0);trave(-4.65,36.5,0,1);tabela(-4.85,36.5,0,1,1,0)
+reg('traves_tabelas','traves e tabelas',['6 traves','6 tabelas'],'pela planta das esferas 29 e 30: traves em u≈1,9 e 16,25, nas duas pontas de v, e nas pontas de u; trave de 3 × 2 m e aro a 3,05 m são medidas oficiais supostas; postes simplificados; redes reduzidas a fios','medida')
+# treliças e telhado em arco
+QTU=[.2,5.3,10.2,15.3,20.4];RG0,RG1=19.5,50.;ZQB=lambda v:7.8+2.6*(1-((v-34.7)/15.2)**2);ZQT=lambda v:ZQB(v)+1.
+RUST=(.46,.26,.2)
+for u_ in QTU+[25.4,-4.9]:
+    vs=np.linspace(QV0-4.6,QV1,17)
+    for a_,b_ in zip(vs,vs[1:]):
+        cil((u_,a_,ZQB(a_)),(u_,b_,ZQB(b_)),.05,RUST,4);cil((u_,a_,ZQT(a_)),(u_,b_,ZQT(b_)),.05,RUST,4);cil((u_,a_,ZQB(a_)),(u_,b_,ZQT(b_)),.025,RUST,3);cil((u_,b_,ZQB(b_)),(u_,b_,ZQT(b_)),.025,RUST,3)
+for v_ in np.linspace(QV0-4.6,QV1,9):
+    v_=float(v_);cil((-4.9,v_,ZQT(v_)),(25.4,v_,ZQT(v_)),.03,RUST,4)
+n_=int((RG1-RG0)/.6)
+for i in range(n_):
+    a_=RG0+(RG1-RG0)*i/n_;b_=RG0+(RG1-RG0)*(i+1)/n_;c_=(.62,.6,.56) if i%2 else (.58,.56,.52);quad((-14.4,a_,ZQT(a_)+.08),(26.6,a_,ZQT(a_)+.08),(26.6,b_,ZQT(b_)+.08),(-14.4,b_,ZQT(b_)+.08),c_)
+for uc in (2.,7.,11.9,17.5,23.2):
+    u0_=uc-3.4-.4;u1_=u0_+.8
+    for a_,b_ in ((30.,35.),(35.,43.)):quad((u0_,a_,ZQT(a_)+.1),(u1_,a_,ZQT(a_)+.1),(u1_,b_,ZQT(b_)+.1),(u0_,b_,ZQT(b_)+.1),(.82,.84,.84))
+reg('trelicas_ginasio','treliças do ginásio',QTU,'pilares a cada 5,05 m pela base na parede sul, nas esferas 29 e 30: u≈5,3, 10,2, 15,3 e 20,4; desenho em duas cordas e altura de 10,4 m no meio são **estimados** por poucas leituras','estimada')
+for v_ in (QV0-4.7,QV1+.1):
+    quad((-14.4,v_,7.8),(26.6,v_,7.8),(26.6,v_,ZQT(v_)+.08),(-14.4,v_,ZQT(v_)+.08),(.9,.89,.84))
+vs=np.linspace(QV0-4.7,QV1+.1,17)
+for u_ in (QU1+.1,-8.3):
+    for a_,b_ in zip(vs,vs[1:]):quad((u_,a_,7.8),(u_,b_,7.8),(u_,b_,ZQT(b_)+.08),(u_,a_,ZQT(a_)+.08),(.9,.89,.84))
+reg('fecho_arco','fechamento entre a parede e o telhado',[7.8],'a foto não mostra fresta: o arco modelado fica 1 m acima do topo da parede nas bordas, porque a corda superior da treliça é estimada, e este fechamento branco cobre a diferença','estimada')
+reg('telhado_ginasio','telhado do ginásio',[-14.4,26.6,RG0,RG1],'contorno e 5 claraboias na foto de 2016 corrigida; alturas estimadas; beiral a 7,8 m pela esfera 30','medida')
+# bloco a leste, sem foto
+caixa(QU1+.2,26.6,QV0-4.8,48.3,0,7.8,(.8,.8,.77))
+reg('bloco_L_gin','faixa a leste da parede do ginásio',[QU1+.2,26.6],'2,6 m sob o telhado, sem foto; há duas portas na parede, em v≈41,8-43,2 e 46-46,8 na esfera 29','inferida')
+# ===== pátio coberto =====
+PV0,PV1,PU0,PU1=50.15,54.5,-14.7,21.4;ZPN,ZPS=3.95,3.2;BPC=(.93,.93,.92);TEL_P=(.86,.86,.84)
+pisoq('ceramica',PU0,PU1,PV0,PV1,.006)
+ZPC=lambda v:ZPN+(ZPS-ZPN)*((v-PV0)/(PV1-PV0))**1.3
+caixa(PU0,PU1,PV1,PV1+.15,0,2.72,BPC);caixa(PU1,PU1+.15,PV0,PV1,0,3.5,BPC);caixa(PU0-.15,PU0,PV0,PV1,0,3.2,BPC);caixa(-12.56,PU1,PV0-.15,PV0,0,ZPN,BPC);ocl(PU0,PU1,PV1,PV1+.15,0,2.72);ocl(-12.56,PU1,PV0-.15,PV0,0,ZPN);ocl(PU1,PU1+.15,PV0,PV1,0,3.5)
+caixa(PU1-.02,PU1,52.,52.85,0,2.1,(.03,.2,.58))
+for u_ in np.arange(PU0,PU1,.2):
+    u_=float(u_);cil((u_,PV1+.07,2.72),(u_,PV1+.07,ZPS+.1),.008,(.04,.2,.55),3)
+cil((PU0,PV1+.07,2.74),(PU1,PV1+.07,2.74),.025,(.04,.2,.55),4);cil((PU0,PV1+.07,ZPS+.1),(PU1,PV1+.07,ZPS+.1),.025,(.04,.2,.55),4)
+for i in range(int((PU1-PU0)/.4)):
+    a_=PU0+.4*i;b_=a_+.4;c_=TEL_P if i%2 else tuple(np.array(TEL_P)*.95);vs=np.linspace(PV0,PV1+.2,7)
+    for p_,q_ in zip(vs,vs[1:]):quad((a_,p_,ZPC(p_)),(b_,p_,ZPC(p_)),(b_,q_,ZPC(q_)),(a_,q_,ZPC(q_)),c_)
+for u_ in np.arange(PU0+1.8,PU1,5.):
+    u_=float(u_);vs=np.linspace(PV0,PV1+.2,7)
+    for p_,q_ in zip(vs,vs[1:]):cil((u_,p_,ZPC(p_)-.04),(u_,q_,ZPC(q_)-.04),.04,(.04,.2,.55),4)
+sup('pat_S',(PU0,PV1-.01,0),(PU1-PU0,0,0),(0,0,2.72),55,[37,36,35],'parede sul do pátio coberto: esferas 37, 36 e 35; imagem real',rg=False)
+sup('pat_N',(-12.56,PV0+.01,0),(PU1+12.56,0,0),(0,0,ZPN),55,[37,36,35],'parede norte do pátio coberto: janelão gradeado, ventiladores, porta e armários achatados; esferas 37, 36 e 35; imagem real',rg=False)
+sup('pat_O',(PU0+.01,PV0,0),(0,PV1-PV0,0),(0,0,3.2),80,[37],'parede oeste do pátio coberto: mesas, banco e grade achatados; esfera 37; imagem real',rg=False)
+sup('pat_L',(PU1-.03,PV0,0),(0,PV1-PV0,0),(0,0,3.5),55,[35],'fundo do pátio coberto: esfera 35; imagem real',rg=False)
+reg('patio_coberto','pátio coberto',[PU0,PU1,PV0,PV1],'4,35 m de largura: norte e sul por rodapé em 3 fotos, que dão 54,66, 54,38 e 54,47; foto aérea: faixa de 50 a 54; encadeamento pelo fim dos tatames; 36,1 m de comprimento até o fim visto; a faixa aérea segue até u=26, sem foto','medida')
+# tatames: 13 × 4 peças de cerca de 1 m e bloco amarelo
+MU0,MU1,MV0,MV1=-1.51,10.72,50.11,53.88;NU_=13;NV_=4
+for i in range(NU_):
+    for j in range(NV_):
+        a_=MU0+(MU1-MU0)*i/NU_;b_=MU0+(MU1-MU0)*(i+1)/NU_;c_=MV0+(MV1-MV0)*j/NV_;d_=MV0+(MV1-MV0)*(j+1)/NV_;caixa(a_,b_,c_,d_,.006,.02,(.2,.58,.85) if (i+j)%2 else (.2,.2,.22))
+caixa(10.73,15.53,50.07,53.83,.006,.02,(.95,.8,.1))
+reg('tatames','tatames',[MU0,15.53,MV0,MV1],'esferas 36 e 35: xadrez azul e preto, 13 × 4 peças contadas em parte, e bloco amarelo de 4,8 × 3,76 m; as duas fotos dão o mesmo limite norte e sul com 4 cm de diferença','medida')
+# divisória, mesas, móveis
+caixa(-3.1,-3.,51.3,PV1,0,2.,(.85,.9,.3));caixa(-3.0,-2.55,51.5,53.4,0,1.5,(.72,.72,.58))
+sup('banner_E',(-2.99,51.3,0),(0,PV1-51.3,0),(0,0,2.),90,[36],'painel com caratê, judô e capoeira: esfera 36; imagem real',rg=False)
+reg('divisoria_patio','divisória com painéis e estante',[-3.1,51.3,PV1],'esferas 36 e 37: painel de cerca de 2 m, com passagem junto à parede norte; posição por esfera 36','estimada')
+for u_,v_ in ((-10.3,52.),(-8.8,52.),(-10.3,53.2),(-8.8,53.2),(-7.3,52.),(-7.3,53.2)):
+    caixa(u_-.45,u_+.45,v_-.3,v_+.3,.72,.75,(.93,.93,.92))
+    for s1,s2 in ((-.4,-.25),(.4,-.25),(-.4,.25),(.4,.25)):cil((u_+s1,v_+s2,0),(u_+s1,v_+s2,.72),.012,(.15,.15,.17),4)
+reg('mesas_patio','mesas do pátio coberto',['6'],'esfera 37: mesas em pares; posição aproximada, porque a planta da foto só dá a região; cadeiras vermelhas não modeladas','estimada')
+for u_,v_,l_ in ((14.6,54.,.0),(16.6,54.,.0)):caixa(u_-.9,u_+.9,v_-.15,v_+.35,0,1.7,(.05,.28,.75))
+caixa(19.2,20.1,50.15,50.6,0,1.8,(.72,.72,.72))
+reg('moveis_patio_L','colchões e armários no fim do pátio',['2'],'esfera 35: colchão azul e armários; posição por uma foto','estimada')
 # ---- atlas de fotos
 def amostra(s,P_):
     d=P_-s['c'];th=np.arctan2(d[...,1],d[...,0]);az=(np.degrees(th)+AX-s['h']+180)%360-180;el=np.degrees(np.arctan2(d[...,2],np.hypot(d[...,0],d[...,1])));r_=np.radians(az);az=az+np.tan(np.radians(np.clip(el,-80,80)))*(s['A']*np.cos(r_)+s['B']*np.sin(r_));el=el+s['B']*np.cos(r_)-s['A']*np.sin(r_);H,W_=s['im'].shape[:2];u=((az+180)/360*W_).astype(int)%W_;v=np.clip(((90-el)/180*H).astype(int),0,H-1);return s['im'][v,u]

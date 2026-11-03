@@ -45,7 +45,7 @@ for e,v in EX.items():P_.setdefault(e,(v[0],v[1],v[2]))
 ES=json.load(open(f'{O}/rog/web/'+open(f'{O}/rog/token.txt').read().strip()+'/esferas.json'))['e'];pos={i:s['i'] for i,s in enumerate(ES)};L={s['i']:sorted(pos[j] for j in s.get('lig',[])) for s in ES};INT=[10,12,13,14,15,16,43,44,45,46,47,48]
 SN={}
 for e,(u,w,zc) in P_.items():
-    z=0. if e==0 else zc-1.75;s=snap(u,w,z)  # a esfera 0 foi tirada a 2,75 m, do chão da rua
+    z=0. if e in(0,29,30) else zc-1.75;s=snap(u,w,z)  # esferas tiradas de mastro alto: 0 (2,75 m), 29 e 30 (3,2 m)
     if s:SN[e]=(s[1],s[2],s[3],int(lab[s[1],s[2],s[3]]))
     else:SN[e]=None
 print('esferas sem piso livre:',[e for e,v in SN.items() if v is None])

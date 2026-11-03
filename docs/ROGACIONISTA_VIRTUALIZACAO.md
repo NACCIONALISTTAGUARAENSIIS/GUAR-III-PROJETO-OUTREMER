@@ -98,7 +98,7 @@ Ressalva antiga, já resolvida: a foto aérea colocava o telhado do pátio a les
 
 ### Versão 2: paredes, pisos, portas e escadas
 
-Estado atual: 273 peças em `data/rogacionista/modelo_patio_pecas.csv`; a contagem por situação está no próprio arquivo. "Medida" vale para a posição; a aparência pode ser simplificada. As versões anteriores estão em `tools/rogacionista/modelo_patio_v1.py` e `modelo_patio_v2.py`.
+Estado atual: 285 peças em `data/rogacionista/modelo_patio_pecas.csv`; a contagem por situação está no próprio arquivo. "Medida" vale para a posição; a aparência pode ser simplificada. As versões anteriores estão em `tools/rogacionista/modelo_patio_v1.py` e `modelo_patio_v2.py`.
 
 **Planos pelo contorno do piso.** `contorno_piso.py` lê, em cada coluna da foto, o ângulo onde o chão termina e, com a altura da câmera, calcula a posição. Só usa a segmentação; nenhuma distância vem de IA.
 
@@ -463,6 +463,7 @@ Auditoria das fotos do corredor, com o piso liso: 22 com 0,84°, 26 com 1,16°, 
 |---|---|---|---|---|
 | Antes | 38 | 30 | 8 | 24 |
 | Depois | 43 | 43 | 0 | 19 |
+| Com a quadra e o pátio coberto | 48 | 48 | 0 | 14 |
 
 O teste só prova que o caminho existe no modelo, não que seja o caminho real, e não cobre as 19 ligações cujas fotos ainda não foram posicionadas.
 
@@ -479,7 +480,7 @@ O teste só prova que o caminho existe no modelo, não que seja o caminho real, 
 
 **Rampa até a cantina.** Sai do patamar em v = −2,38 e chega a v = 4,9, com 1,26 m de largura (base dos guarda-corpos, na esfera 49). Na esfera 53 o piso é plano até v = 4,9. Sobe 0,82 m em 7,3 m (11%): é a conta entre os dois pisos, sem leitura direta da inclinação, e fica acima dos 8% da rampa vizinha. O guarda-corpo leste vai de v = 5,35 a 15,55; a coluna azul, para v = 13,9. A escada azul chega ao hall em v = 15,75, com vão de pé-direito duplo a leste. O hall continua para o leste até a esfera 52, ainda sem pose.
 
-**Fim do corredor.** **Erro meu:** eu tinha 46,4 m, por uma leitura só. A largura do portão (3,3 m na esfera 38) dá distâncias de 21, 19 e 22 m nas esferas 28, 32 e 26: v = 49 a 52, adotado 51,5, com ±1,5 m. A posição da esfera 38 e das janelas do trecho sul depende disso.
+**Fim do corredor.** **Erro meu:** eu tinha 46,4 m, por uma leitura só; depois 51,5 m. A largura do portão (3,3 m na esfera 38) dá distâncias de 21, 19 e 22 m nas esferas 28, 32 e 26, ou v = 49 a 52. Adotei 53, com ±1,5 m, porque a porta do pátio coberto, vista da esfera 37, tem de caber nele, e o pátio começa em v = 50 (ver seção seguinte). Fica acima das três leituras, e isso continua em aberto.
 
 **Salas com foto.** Paredes por rodapé preto; portas conferidas dos dois lados, de dentro e do corredor.
 
@@ -487,17 +488,47 @@ O teste só prova que o caminho existe no modelo, não que seja o caminho real, 
 |---|---|---|---|---|
 | Laranja | 6,54 × 6,86 m | 45 m² | 18,0 a 18,9 | 25 |
 | Rosa | 6,57 × 6,29 m | 41 m² | 27,63 a 28,83 | 27 |
-| Laboratório | 7,08 × 5,54 m | 39 m² | 41,46, com 0,73 m | 33 e 34 |
+| Laboratório | 7,08 × 8,54 m | 60 m² | 41,46, com 0,73 m | 33, 34 e 37 |
 
 As paredes levam a própria foto, então móveis, TV e estantes estão achatados nelas; no laboratório as 3 bancadas têm volume. Os forros em arco foram simplificados para plano. Nas salas, as janelas do corredor são peças reais.
 
-**Laboratório.** O rumo do Google para a esfera 34 estava errado em 88° (353° contra 265°), medido pelas bancadas e pelo rejunte; a esfera 33, de 169° para 167°. As bancadas e a parede sul foram medidas, e a parede norte vem da porta. **As paredes oeste e leste são estimadas, com ±0,5 m**, porque estantes e bancadas escondem o rodapé. A sobreposição na esfera 34 mostra bancadas, quadro e porta no lugar.
+**Laboratório.** O rumo do Google para a esfera 34 estava errado em 88° (353° contra 265°), medido pelas bancadas e pelo rejunte; a esfera 33, de 169° para 167°. As bancadas foram medidas, e a parede norte vem da porta. **Erro meu:** a primeira leitura da parede sul, em v = 47, usava uma bancada; o janelão visto dos dois lados (esferas 34 e 37), com altura plausível de 1 m, e o pátio coberto dão v = 50. **As paredes oeste e leste são estimadas, com ±0,5 m**, porque estantes e bancadas escondem o rodapé. A sobreposição na esfera 34 mostra bancadas, quadro e porta no lugar.
 
 **Mais salas perto da quadra.** O usuário lembrava de um corredor com salas antes da quadra, levando ao laboratório. A esfera 31 mostra esse corredor, com 1,25 m de largura, e uma porta escura a oeste, em v = 36,6 a 37,4. A sala dessa porta é inferida e de uso desconhecido (o usuário também não sabe o que é): nunca fotografada por dentro, com janelas gradeadas no corredor principal (esfera 38). Entre o corredor e o laboratório sobra uma faixa sem foto, de u = −14,7 a −12,6, em que as janelas de v = 40,8 a 45,2 dão para algo desconhecido. A passagem para o pátio coberto (v = 47,1 a 48,8) tem só o começo.
 
 **Alcova:** **erro meu:** as 3 mesas estavam no meio, na frente da câmera da esfera 31, e o bebedouro no lado errado. Agora: paredes em 30,6 e 36,2, mesas junto à parede sul, bebedouro na norte.
 
 **Auditoria:** esfera 53 com 0,52°, 34 com 0,69°, 14 com 0,74°, 27 com 0,84°, 49 com 0,69°, 38 com 1,01°, 25 com 1,03°, 33 com 1,65°. **Piorou** nas esferas 26 (1,55°, era 1,16°) e 28 (1,70°, era 1,38°), depois que a foto colada na parede leste deu lugar a peças. Na sobreposição, as portas estão até 0,3 m fora na esfera 26, e o forro ondulado não modelado gera arestas falsas. Não separei as duas causas.
+
+### Quadra por dentro e pátio coberto
+
+**Escala da quadra.** `planta_rumo.py` retifica o piso das esferas 29 e 30, com câmera a 3,2 m. O resultado é um teste de escala independente:
+
+| Medida | Esfera 29 | Esfera 30 | Referência |
+|---|---|---|---|
+| Retângulo laranja | 18,3 × 8,94 m | 18,3 × 8,84 m | Quadra de vôlei: 18 × 9 m |
+| Círculo central, diâmetro | 6,1 m | 6,0 m | Futsal: 6 m |
+| Quadra pintada | 27 × 20,7 m | 27,3 × 20,6 m | |
+| Piso até as paredes | | 28,9 × 23,6 m | |
+
+Isso também confirma a altura de câmera de 3,2 m, que antes vinha de trave e aro. **Corrige** a anotação antiga de quadra de 31 × 18 m.
+
+**Posição.** O centro (u = 9,2; v = 36,5) vem do centro das 5 claraboias na foto aérea corrigida. Três conferências, sem uso nessa conta: a parede oeste cai em u = −5,07, junto ao laboratório (−5,48); a norte, em 19,9, junto à borda do telhado (19,5); a sul, em 48,1, a 2 m da borda do telhado (50), onde começa o pátio coberto. Uma ressalva: as claraboias estão no telhado, e a foto aérea desloca o alto, embora em u o deslocamento esteja fixado e em v tenha sido cerca de 0 nos telhados.
+
+**Modelo:** o piso é a própria foto retificada, com linhas e cores reais; traves e postes ficam borrados nele. As paredes também são fotos, sobre as bases medidas, e por isso aparecem fantasmas de tabelas e grade. Com volume: arquibancada de 6 degraus e 3 escadas, 6 traves, 6 tabelas, grade e varanda, treliças e telhado.
+
+**Estimado:** o desenho e a altura das treliças (10,4 m no meio), com os pilares medidos a cada 5,05 m. O arco do modelo fica 1 m acima do topo da parede nas bordas, e um fechamento branco cobre a diferença, que a foto não mostra. As traves de 3 × 2 m e o aro a 3,05 m são medidas oficiais supostas. Faltam tela, redes completas, ventiladores e lâmpadas. A faixa de 2,6 m a leste da quadra, sob o telhado, não tem foto.
+
+**Pátio coberto.** Três fotos, encadeadas por norte, sul e fim dos tatames.
+
+| Medida | Esfera 37 | Esfera 36 | Esfera 35 |
+|---|---|---|---|
+| Parede norte (v) | 50,0 | 50,0 | 50,0 (a foto aérea dá 50) |
+| Parede sul (v) | 54,66 | 54,38 | 54,47 |
+
+Largura de 4,35 m (±0,15 m) e 36,1 m de comprimento até o fim visto, em u = 21,4. A foto aérea continua até u = 26, sem foto. O teto cai da parede norte (3,95 m) para a sul (3,2 m). Parede sul de 2,72 m, com grade acima. Tatames: xadrez azul e preto (13 × 4 peças, contadas em parte) e bloco amarelo de 4,8 × 3,76 m, com limites iguais nas duas fotos, a 4 cm. Paredes com a própria foto, então janelão, ventiladores e armários estão achatados nelas. Mesas (6), divisória e colchões têm posição aproximada.
+
+**Caminhada e auditoria:** as ligações passam de 43 para 48, sem falha; 14 seguem sem pose. Auditoria: 36 com 0,34°, 31 com 0,34°, 35 e 37 com 0,49°, 29 e 30 com 0,52°, 34 com 0,69°. Boa parte das paredes dessas fotos é a própria foto, então a nota fica favorecida: **comparam-se poucas peças independentes**. O teste válido aqui é o da tabela de escala, não essas notas.
 
 ### Conferência por sobreposição
 

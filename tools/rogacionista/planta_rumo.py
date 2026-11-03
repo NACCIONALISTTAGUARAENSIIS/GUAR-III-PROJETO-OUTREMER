@@ -23,4 +23,4 @@ print(e,'rumo',h,{k:{q:round(v,1) for q,v in sorted(Rr[k].items()) if v>1.6} for
 for t in range(-int(R_),int(R_)+1):
     x=int((t+R_)*S);cv2.line(p,(x,0),(x,N if t%5==0 else 8),(0,255,255),1);cv2.line(p,(0,x),(N if t%5==0 else 8,x),(255,255,0),1)
     if t%5==0:cv2.putText(p,str(t),(x+2,12),0,.42,(0,255,255),1);cv2.putText(p,str(t),(2,x-2),0,.42,(255,255,0),1)
-cv2.circle(p,(N//2,N//2),5,(0,0,255),2);cv2.imwrite(sai,cv2.resize(p,(700,700),interpolation=cv2.INTER_AREA),[cv2.IMWRITE_JPEG_QUALITY,85])
+cv2.circle(p,(N//2,N//2),5,(0,0,255),2);cv2.imwrite(sai,cv2.resize(p,(1000,1000) if R_>14 else (700,700),interpolation=cv2.INTER_AREA),[cv2.IMWRITE_JPEG_QUALITY,85])
