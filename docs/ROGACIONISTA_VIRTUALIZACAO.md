@@ -98,7 +98,7 @@ Ressalva antiga, já resolvida: a foto aérea colocava o telhado do pátio a les
 
 ### Versão 2: paredes, pisos, portas e escadas
 
-Estado atual: 232 peças em `data/rogacionista/modelo_patio_pecas.csv`; a contagem por situação está no próprio arquivo. "Medida" vale para a posição; a aparência pode ser simplificada. As versões anteriores estão em `tools/rogacionista/modelo_patio_v1.py` e `modelo_patio_v2.py`.
+Estado atual: 250 peças em `data/rogacionista/modelo_patio_pecas.csv`; a contagem por situação está no próprio arquivo. "Medida" vale para a posição; a aparência pode ser simplificada. As versões anteriores estão em `tools/rogacionista/modelo_patio_v1.py` e `modelo_patio_v2.py`.
 
 **Planos pelo contorno do piso.** `contorno_piso.py` lê, em cada coluna da foto, o ângulo onde o chão termina e, com a altura da câmera, calcula a posição. Só usa a segmentação; nenhuma distância vem de IA.
 
@@ -378,9 +378,51 @@ No alto o deslocamento em v é cerca de 0, e no chão cerca de −0,7: isso é o
 - **Ala oeste:** é uma ala baixa e estreita do outro lado do corredor, com telhado vermelho em arco, visto de cima na esfera 49 e na foto de 2021. Substitui a parede em −19,5, que era suposta. Face leste entre −17,4 (esfera 17) e −18,75 (esfera 5), adotado −18. Portas e janelas só são legíveis ao sul de v = −17; a parede oeste nunca foi vista.
 - **Gaiola, portão e muro:** grade com degraus sob o arco, portão azul fechado, muro branco e 3 vasos. O número de degraus é lido só em parte.
 
-**Lado leste (estacionamento).** **Não há foto de 02/2024 desta face.** Forma e posição: borda do telhado (26,0 no cadastro), janelas da Sala 06 que olham para uma chapa azul com grade, Street View de 2026 só para a forma. Cor: simetria com o lado oeste. Por isso está marcada como inferida. As vagas foram refeitas: 17 carros a cada 2,46 m na foto corrigida; a pintura não é legível. Parede norte da ala leste em branco, vista atrás da cerca.
+**Lado leste (estacionamento).** **Não há foto de 02/2024 desta face.** Forma e posição: borda do telhado (26,0 no cadastro), janelas da Sala 06 que olham para uma chapa azul com grade, Street View de 2026 só para a forma. Cor azul confirmada pelo usuário. As vagas foram refeitas: 17 carros a cada 2,46 m na foto corrigida; a pintura não é legível. Parede norte da ala leste em branco, vista atrás da cerca.
 
 **Não modelados:** postes e fios, árvores e carros com volume, bloco vizinho a leste (visto na esfera 0), fachada sul, zebrado vermelho atrás da cerca (esfera 0), sala da passagem oeste por dentro.
+
+### Letreiros, rampa oeste e corredor leste
+
+**Letreiros (`data/rogacionista/letreiros.csv`).** Foram recompostos em alta resolução, em vez de ampliar uma foto a 15 m. Posição e tamanho vêm de elevações retificadas (`elevacao.py`), já sem a inclinação; cada texto é esticado até a largura medida.
+
+| Letreiro | Lugar | Tamanho medido | Fonte |
+|---|---|---|---|
+| NOSSA VOCAÇÃO É EDUCAR | Faixa da marquise, v = −50,42 | u de 1,75 a 13,35, z de 2,90 a 3,65; letras de 0,40 m | Esfera 0 |
+| 3301-5737 / 2025-0500; AE8 · MÓDULO B · GUARÁ II; www.rogacionista.com | Placa branca na mesma faixa | u de 1,9 a 3,28 | Esfera 0; **telefones em leitura difícil** |
+| FUNDAMENTAL I E II / ENSINO MÉDIO | Cobertura da passagem | Letras de 0,29 m | Esfera 0; a oeste de −10,7 não é legível |
+| COLÉGIO ROGACIONISTA / Nossa vocação é educar | Fachada | Entre 5,58 e 6,36 m (6,48 na foto, baixado para o acento caber) | Esfera 0 |
+| Marca (cruz, trigo, anel) | Fachada | | **Desenhada** sobre as medidas |
+| ROGACIONISTA | Oitão do galpão | z de 8,9 a 10,3 m | Só o R é visto em 2024; a palavra vem do Street View de 2026, usado só para o texto |
+| ROGACIONISTA dourado | Corredor norte | 1,84 m | Esfera 9 |
+| www.rogacionista.com etc. | Marquise oeste | z de 3,85 a 5,1 m (era 3,0 a 3,86) | Foto da esfera 5, legível, a 3 m |
+| SALA 05, 06, 07, 08, 10, 11, 14 a 19, 22 | Sobre as portas | 0,26 × 0,30 m | Padrão da esfera 14; número lido ou deduzido da sequência |
+
+**Limites:** a única família de fonte disponível aqui é DejaVu, então a forma das letras é aproximada; só tamanho, posição e cor são medidos. As portas sem número legível (corredor superior leste e M_W21) ficaram sem placa. Os padrões coloridos da faixa são recortes da foto. As portas com sala perderam a foto na bandeira, que duplicava a placa e trazia papéis colados.
+
+**Fachada e ala leste sem foto:** agora são painéis brancos, faixa vermelha de 0,70 m e friso azul, medidos. A foto plana saiu.
+
+**Fachada oeste:** a ponta fica em u = −13,5, e não −14,6, pela esfera 0 e pela marquise, que a esfera 5 mostra à frente dela. A foto aérea dá −15 para o telhado, 1,5 m além, sem explicação. Isso também esconderia a placa da marquise, e foi assim que o erro apareceu.
+
+**Erro meu:** li o oitão em 11,6 m sem descontar os 2° de inclinação da esfera 0, e registrei que o painel não cabia no arco. Corrigido: topo a 10,5 m, e cabe.
+
+**Rampa oeste.** O usuário informou que o corredor à direita da fachada é uma rampa, que sobe e vira à esquerda para entrar. Isso resolve o que eu tinha registrado como leituras que não fechavam:
+
+| Leitura | Valor | Com a rampa |
+|---|---|---|
+| Inclinação | 2,52 m em 34,3 m = 7,4% | Próximo dos 8% medidos no trecho seguinte, sobre o portão |
+| Topo do arco ao norte | 3,1 m (esfera 5) | Piso 0 + 3,05 m |
+| Topo do arco em v = −8 | 5,4 m (esfera 5) | Piso 2,25 + 3,05 m |
+| Janelas sob o piso | Sobem de 1,25 a 2,0 m | Acompanham o piso |
+| Vista de cima na esfera 49 | Telhado vermelho descendo ao norte | Coerente |
+
+Os degraus que eu tinha posto na gaiola eram **erro meu** e saíram. Entrou a laje que liga a rampa ao patamar. A face leste segue entre −17,4 e −18,75, adotado −18. A escada externa ao sul do patamar é outra peça e continua, porque aparece nas esferas 17 e 49.
+
+**Corredor leste.** O usuário informou que a chapa azul é azul de fato e que a porta perto da escada e da Sala 05 leva a um corredor por onde se sai, com a parte azul e vermelha mais aberta. Nenhuma foto mostra esse interior. Medido: a folga de 1,9 m entre a parede da Sala 06 e a chapa. **Suposto:** o trajeto da porta até a folga, a saída sob a chapa em v = −5,4 a −2,2, a altura de 2,6 m e a chapa sem parede embaixo em toda a extensão. O Street View de 2026 não mostra a abertura, porque a cerca a esconde.
+
+**Calçada.** O usuário achou estranha e azul demais. Medi em vários pontos da esfera 0 ao sol: de (0,53; 0,65; 0,71) a (0,55; 0,73; 0,83), com trechos gastos em (0,56; 0,60; 0,62). A cor que eu usava, (0,45; 0,65; 0,80), vinha de um ponto só, na sombra, e estava azul demais; a textura, tirada em ângulo raso, formava manchas que não existem. Agora é cor lisa (0,58; 0,68; 0,74), sem as marcas de desgaste. As fotos de 02/2024 ainda mostram um azul claro gasto. O chão da passagem oeste também foi acertado por medida, para (0,20; 0,42; 0,62).
+
+**Exterior:** por pedido do usuário, fica como está a partir daqui; o foco volta ao colégio em si.
 
 ### Conferência por sobreposição
 
