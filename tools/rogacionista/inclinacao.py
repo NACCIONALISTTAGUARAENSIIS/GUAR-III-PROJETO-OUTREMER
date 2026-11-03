@@ -16,4 +16,4 @@ for e in ES:
     for _ in range(5):
         m2=np.abs(X@p-y)<.006;p=np.linalg.lstsq(X[m2]*w[m2,None]**.5,y[m2]*w[m2]**.5,rcond=None)[0]
     tau=np.degrees(np.hypot(*p));a0=np.degrees(np.arctan2(p[1],p[0]));R[e]=dict(A=round(float(np.degrees(p[0])),3),B=round(float(np.degrees(p[1])),3),tau=round(float(tau),2),az0=round(float(a0),1),n=int(m2.sum()),tot=len(y));print(e,R[e])
-json.dump(R,open('data/rogacionista/inclinacao.json','w'),indent=0)
+T_=json.load(open('data/rogacionista/inclinacao.json'));T_.update({str(k):v for k,v in R.items()});json.dump(T_,open('data/rogacionista/inclinacao.json','w'),indent=0)

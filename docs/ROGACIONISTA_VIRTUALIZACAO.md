@@ -98,7 +98,7 @@ Ressalva antiga, já resolvida: a foto aérea colocava o telhado do pátio a les
 
 ### Versão 2: paredes, pisos, portas e escadas
 
-Estado atual: 250 peças em `data/rogacionista/modelo_patio_pecas.csv`; a contagem por situação está no próprio arquivo. "Medida" vale para a posição; a aparência pode ser simplificada. As versões anteriores estão em `tools/rogacionista/modelo_patio_v1.py` e `modelo_patio_v2.py`.
+Estado atual: 273 peças em `data/rogacionista/modelo_patio_pecas.csv`; a contagem por situação está no próprio arquivo. "Medida" vale para a posição; a aparência pode ser simplificada. As versões anteriores estão em `tools/rogacionista/modelo_patio_v1.py` e `modelo_patio_v2.py`.
 
 **Planos pelo contorno do piso.** `contorno_piso.py` lê, em cada coluna da foto, o ângulo onde o chão termina e, com a altura da câmera, calcula a posição. Só usa a segmentação; nenhuma distância vem de IA.
 
@@ -423,6 +423,81 @@ Os degraus que eu tinha posto na gaiola eram **erro meu** e saíram. Entrou a la
 **Calçada.** O usuário achou estranha e azul demais. Medi em vários pontos da esfera 0 ao sol: de (0,53; 0,65; 0,71) a (0,55; 0,73; 0,83), com trechos gastos em (0,56; 0,60; 0,62). A cor que eu usava, (0,45; 0,65; 0,80), vinha de um ponto só, na sombra, e estava azul demais; a textura, tirada em ângulo raso, formava manchas que não existem. Agora é cor lisa (0,58; 0,68; 0,74), sem as marcas de desgaste. As fotos de 02/2024 ainda mostram um azul claro gasto. O chão da passagem oeste também foi acertado por medida, para (0,20; 0,42; 0,62).
 
 **Exterior:** por pedido do usuário, fica como está a partir daqui; o foco volta ao colégio em si.
+
+### Corredor até a quadra, cantina e abertura leste
+
+**Fonte Montserrat.** Baixada do repositório google/fonts com autorização do usuário, em `tools/rogacionista/fontes/`, com a licença OFL; SHA-256 `0f7b311b…cd82f7`. É a usada na faixa principal, na placa, em FUNDAMENTAL / ENSINO MÉDIO, em ROGACIONISTA do oitão e nas placas das salas. COLÉGIO ROGACIONISTA segue com DejaVu Condensed, porque as letras da fachada são estreitas e pesadas; a fonte original não foi identificada. Parecer com a Montserrat é impressão visual.
+
+**Conferência do corredor.** O usuário acreditava que o corredor depois da grade vai para a quadra. Conferido por dois caminhos independentes:
+
+- **Ligações do tour:** 15-17-22-26-28-32-31-30-29. A esfera 17 fica do lado de fora do portão.
+- **Fotos:** a esfera 31 mostra a abertura em arco para a quadra, com varanda azul e grade. A esfera 32 enxerga essa abertura pelo fim da alcova.
+
+Confirmado: o corredor vai para a quadra. A quadra não é o único destino dele: segue para o sul, até um portão azul, e dá acesso a salas e ao laboratório (esferas 25, 27, 33 e 34).
+
+**Medidas do corredor.** `planta_rumo.py` dá o rumo e a planta de cada foto.
+
+| Esfera | Borda oeste | Borda leste | Ligação com a anterior |
+|---|---|---|---|
+| 26 | −19,10 | −14,88 | Fim da faixa vermelha, visto na 22 e na 26 |
+| 28 | −19,15 | −14,76 | Mesmo ralo no piso, nas duas fotos |
+| 32 | −18,97 | −14,86 | Quadro azul na parede, nas duas fotos |
+
+A largura de 4,30 m se mantém nas três. As posições em v têm cerca de ±1 m. **Erro de origem:** o Google põe a esfera 26 ao sul da 28, invertido; as marcas no piso dão a ordem real, 22-26-28-32.
+
+Auditoria das fotos do corredor, com o piso liso: 22 com 0,84°, 26 com 1,16°, 28 com 1,38°, 32 com 1,23°, 31 com 0,52°. Com textura no piso, davam 1,01°, 1,26° e 0,99° nas esferas 26, 28 e 32: a textura criava arestas que coincidiam por acaso, o que mostra o limite da métrica. Na esfera 26, as arestas do modelo caem sobre vigas, banco, janelas e faixa. A esfera 53 foi de 3,95° para 0,59° quando a posição passou a vir da escada.
+
+**Cantina.** Confirmada no andar de cima: a esfera 53 mostra duas portas de enrolar com balcão, logotipo, cartazes e mesas ao fundo; a função é informação do usuário, sem placa lida. A posição das portas cai sobre a foto. Posição pela escada azul, vista nas esferas 22 e 53: as duas dão base em v = 10,2 e topo em v = 15,75, e a parede leste cai em −14,5, quase sobre a do térreo (−14,85), com ±1 m. **Erro meu:** a primeira posição, por estimativa, punha a escada furando o piso; a conta pela escada corrigiu. Faltam forro em arcos, hall a leste e letreiros da cantina, e a auditoria da esfera 53 ainda reflete isso.
+
+**Pisos lisos, por decisão minha:** o piso azul do corredor e a calçada ficaram com cor medida, sem textura, porque a textura em espelho formava desenhos que não existem. Perdem-se as marcas de desgaste, bem visíveis na foto.
+
+**Ainda não modelados:** salas e laboratório ao longo do corredor por dentro (esferas 25, 27, 33, 34), fim sul e portão azul, pátio coberto (35 a 38), auditório, foyer e salão (19 a 24), andar de cima ao sul (54 a 59), interior da quadra (29, 30). A foto na parede oeste do corredor é plana, então o quadro e o azulejo não têm relevo. Sul de v = 46,4: sem modelo.
+
+**Abertura leste, agora com prova de 02/2024.** Pela janela da escada leste, a esfera 46 vê o estacionamento, de az 78 a 108 e el −25 a 11. Isso exige vão livre em u = 22,6 de v = −4,46 a 0,1 e de z = 1 a 6,6 m. Confirma o que o usuário disse e **corrige** a chapa contínua que eu tinha posto. O acesso foi esclarecido na seção seguinte: é uma saída ao lado da porta do armário.
+
+### Teste de caminhada, saída leste, salas do corredor e laboratório
+
+**Teste de caminhada (`caminhada.py`).** O usuário apontou que caminho, escadas e pisos não estavam ligados. Para medir isso, o modelo é voxelizado (10 cm em planta, 5 cm em altura) e, para cada par de fotos ligado no tour, procura-se um caminho a pé. Regras: degrau até 0,25 m, 1,7 m livres acima do piso, corpo de 0,2 m de raio. Vidro e fotos não contam como obstáculo, e carteiras também não; portas fechadas contam, então só passam as que estão abertas no modelo. Resultado em `data/rogacionista/caminhada.json`.
+
+| Rodada | Ligações testadas | Passam | Falham | Sem pose |
+|---|---|---|---|---|
+| Antes | 38 | 30 | 8 | 24 |
+| Depois | 43 | 43 | 0 | 19 |
+
+O teste só prova que o caminho existe no modelo, não que seja o caminho real, e não cobre as 19 ligações cujas fotos ainda não foram posicionadas.
+
+| Falha encontrada | Causa | Correção |
+|---|---|---|
+| 11-12, 47-50, 48-51 | **Erro meu:** a parede tem 18 cm de espessura e faltava piso no vão, em todas as portas com sala | Soleira em todos os vãos |
+| 48-51 e porta da Sala 14 | Travessa da porta a 2,04 m do mezanino, mas o piso da sala é 0,33 m mais alto | Travessa e folha sobem junto |
+| 49-53 e 22-53 | **Erro meu:** o piso da cantina começava em v = 10,6, com uma rampa de 18% suposta | Ver "Rampa até a cantina" |
+| 31-32 | Faltava piso na espessura da parede da alcova | Piso de granilite contínuo, desde u = −15,6 |
+| 1-3 | Portão fechado, enquanto a esfera 1 o mostra aberto | Folhas giradas, por suposição; a esfera 0 o mostra fechado, de outro instante |
+| 0-1 | Limite do próprio teste: a esfera 0 está fora da área e a 2,75 m | Corrigido no teste |
+
+**Saída leste.** O usuário corrigiu: não é corredor, a porta é um armário e a saída fica ao lado. A esfera 14 confirma: ao lado da porta azul há um vão de v = −4,17 a −3,41 (0,76 m), com piso vermelho, barra azul até 1,15 m e lintel a 2,95 m. **Erro meu:** eu tinha tratado a porta como acesso e inventado um corredor ao longo da parede. Saiu. A porta foi corrigida para v = −2,82 a −2,04, e a parede do vestíbulo para u = 15,5 (era 15,7). Da esfera 14 só se vê o começo do vão: a continuação reta até a chapa azul é suposição. A folga de 1,9 m atrás da parede fica inacessível no modelo.
+
+**Rampa até a cantina.** Sai do patamar em v = −2,38 e chega a v = 4,9, com 1,26 m de largura (base dos guarda-corpos, na esfera 49). Na esfera 53 o piso é plano até v = 4,9. Sobe 0,82 m em 7,3 m (11%): é a conta entre os dois pisos, sem leitura direta da inclinação, e fica acima dos 8% da rampa vizinha. O guarda-corpo leste vai de v = 5,35 a 15,55; a coluna azul, para v = 13,9. A escada azul chega ao hall em v = 15,75, com vão de pé-direito duplo a leste. O hall continua para o leste até a esfera 52, ainda sem pose.
+
+**Fim do corredor.** **Erro meu:** eu tinha 46,4 m, por uma leitura só. A largura do portão (3,3 m na esfera 38) dá distâncias de 21, 19 e 22 m nas esferas 28, 32 e 26: v = 49 a 52, adotado 51,5, com ±1,5 m. A posição da esfera 38 e das janelas do trecho sul depende disso.
+
+**Salas com foto.** Paredes por rodapé preto; portas conferidas dos dois lados, de dentro e do corredor.
+
+| Sala | Tamanho | Área | Porta (v) | Esfera |
+|---|---|---|---|---|
+| Laranja | 6,54 × 6,86 m | 45 m² | 18,0 a 18,9 | 25 |
+| Rosa | 6,57 × 6,29 m | 41 m² | 27,63 a 28,83 | 27 |
+| Laboratório | 7,08 × 5,54 m | 39 m² | 41,46, com 0,73 m | 33 e 34 |
+
+As paredes levam a própria foto, então móveis, TV e estantes estão achatados nelas; no laboratório as 3 bancadas têm volume. Os forros em arco foram simplificados para plano. Nas salas, as janelas do corredor são peças reais.
+
+**Laboratório.** O rumo do Google para a esfera 34 estava errado em 88° (353° contra 265°), medido pelas bancadas e pelo rejunte; a esfera 33, de 169° para 167°. As bancadas e a parede sul foram medidas, e a parede norte vem da porta. **As paredes oeste e leste são estimadas, com ±0,5 m**, porque estantes e bancadas escondem o rodapé. A sobreposição na esfera 34 mostra bancadas, quadro e porta no lugar.
+
+**Mais salas perto da quadra.** O usuário lembrava de um corredor com salas antes da quadra, levando ao laboratório. A esfera 31 mostra esse corredor, com 1,25 m de largura, e uma porta escura a oeste, em v = 36,6 a 37,4. A sala dessa porta é inferida e de uso desconhecido (o usuário também não sabe o que é): nunca fotografada por dentro, com janelas gradeadas no corredor principal (esfera 38). Entre o corredor e o laboratório sobra uma faixa sem foto, de u = −14,7 a −12,6, em que as janelas de v = 40,8 a 45,2 dão para algo desconhecido. A passagem para o pátio coberto (v = 47,1 a 48,8) tem só o começo.
+
+**Alcova:** **erro meu:** as 3 mesas estavam no meio, na frente da câmera da esfera 31, e o bebedouro no lado errado. Agora: paredes em 30,6 e 36,2, mesas junto à parede sul, bebedouro na norte.
+
+**Auditoria:** esfera 53 com 0,52°, 34 com 0,69°, 14 com 0,74°, 27 com 0,84°, 49 com 0,69°, 38 com 1,01°, 25 com 1,03°, 33 com 1,65°. **Piorou** nas esferas 26 (1,55°, era 1,16°) e 28 (1,70°, era 1,38°), depois que a foto colada na parede leste deu lugar a peças. Na sobreposição, as portas estão até 0,3 m fora na esfera 26, e o forro ondulado não modelado gera arestas falsas. Não separei as duas causas.
 
 ### Conferência por sobreposição
 
