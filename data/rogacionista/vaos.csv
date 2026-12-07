@@ -7,7 +7,7 @@ W_29,porta,0,W,-29.49,-28.13,0,2.8,esfera 13 de frente
 W_20,porta,0,W,-20.85,-20.03,0,2.8,esfera 13 de frente
 W_13,porta,0,W,-13.42,-12.64,0,2.8,esfera 13 de frente
 W_12,porta,0,W,-12.36,-11.55,0,2.8,esfera 13 de frente
-S_c,vao,0,S,8.38,9.91,0,2.75,"corredor amarelo: esfera 13 az 62,9/68,6; mapa do chão"
+S_c,vao,0,S,8.38,9.91,0,2.35,"corredor amarelo: esfera 13 az 62,9/68,6; mapa do chão; verga a 2,35 m pelas esferas 16 e 21; vão aberto para o corredor modelado"
 S_cap,vidro,0,S,6.17,8.01,0,2.75,"capela: esfera 13 az 70/77,5; esfera 16"
 S_5,porta,0,S,4.73,5.74,0,2.8,"esfera 16 az -33/-26; placa ilegível, uso não identificado"
 S_j,janela,0,S,2.72,3.95,.9,2.6,"esfera 13 az 87/92,3"

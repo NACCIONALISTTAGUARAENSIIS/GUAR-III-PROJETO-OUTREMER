@@ -4,7 +4,7 @@ from scipy import ndimage as ni
 O=sys.argv[1];A=json.load(open('data/rogacionista/ajuste_patio.json'));K=json.load(open(f'{O}/rog/ordem_folha.json'));INC=json.load(open('data/rogacionista/inclinacao.json'));AX=83.1
 ES=[10,12,13,14,15,16,43,44,45,46,47,48];G=.1;U=np.arange(-7.5,16,G);V=np.arange(-31,-.5,G);Z=np.arange(7.5,14,G);vol=np.zeros((len(U),len(V),len(Z)),np.uint8)
 for e in ES:
-    su,sv,sh=A['esferas'][str(e)];zc=1.75 if e<43 else 4.95;a,b=(-.75,.67) if e==46 else (INC[str(e)]['A'],INC[str(e)]['B']);im=cv2.imread(f'{O}/rog/eqr/{K[e]}.jpg')[...,0];H,W=im.shape;d=cv2.morphologyEx(im,cv2.MORPH_BLACKHAT,np.ones((15,15),np.uint8));d=cv2.GaussianBlur(d,(0,0),1.5);d[:int(H*(90-82)/180)]=0;d[int(H*(90-14)/180):]=0
+    su,sv,sh=A['esferas'][str(e)];zc=1.75 if e<43 else 5.12;a,b=(-.75,.67) if e==46 else (INC[str(e)]['A'],INC[str(e)]['B']);im=cv2.imread(f'{O}/rog/eqr/{K[e]}.jpg')[...,0];H,W=im.shape;d=cv2.morphologyEx(im,cv2.MORPH_BLACKHAT,np.ones((15,15),np.uint8));d=cv2.GaussianBlur(d,(0,0),1.5);d[:int(H*(90-82)/180)]=0;d[int(H*(90-14)/180):]=0
     pts=cv2.goodFeaturesToTrack(d,1500,.04,9,blockSize=9,useHarrisDetector=True,k=.04).reshape(-1,2);azi=pts[:,0]/W*360-180;eli=90-pts[:,1]/H*180;r=np.radians(azi);t=np.tan(np.radians(eli));az=azi-t*(a*np.cos(r)+b*np.sin(r));el=eli-(b*np.cos(r)-a*np.sin(r));th=np.radians(az-AX+sh);occ=np.zeros(vol.shape,bool)
     for k,z in enumerate(Z):
         if z<=zc:continue

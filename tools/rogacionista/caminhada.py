@@ -1,4 +1,5 @@
 # Teste de caminhada: voxeliza o modelo, marca pisos e procura caminho a pé entre as fotos ligadas no tour.
+# Amostragem dos triângulos determinística por triângulo (sequência de baixa discrepância), para que acrescentar peças em outro lugar não mude o resultado.
 # Regras: degrau até 0,22 m por célula, 1,7 m livres acima do piso, corpo de 0,2 m de raio. Vidro, fotos e carteiras não contam como obstáculo.
 # Uso: caminhada.py O modelo.glb saida_dir [esfera_inicial]
 import sys,json,struct,math,collections,numpy as np,cv2
@@ -11,11 +12,11 @@ a=math.radians(AX);ux,uy=math.sin(a),math.cos(a);vx,vy=math.cos(a),-math.sin(a)
 NU,NV,NZ=int((U1-U0)/G),int((V1-V0)/G),int((Z1-Z0)/DZ);SOL=np.zeros((NU,NV,NZ),bool);PIS=np.zeros((NU,NV,NZ),bool)
 rng=np.random.default_rng(0)
 for m in J['meshes']:
-    if m['name'] in('vidro','carteira','fotos'):continue
+    if m['name'] in('vidro','carteira','fotos') or m['name'].startswith('tela_') or m['name']=='portao_folhas':continue
     pr=m['primitives'][0];V=ac(pr['attributes']['POSITION'],'f4');I=ac(pr['indices'],'u4').ravel();E_,Z_,N_=V[:,0],V[:,1],-V[:,2];P=np.stack([E_*ux+N_*uy,E_*vx+N_*vy,Z_],1)[I].reshape(-1,3,3)
     nr=np.cross(P[:,1]-P[:,0],P[:,2]-P[:,0]);ar=np.linalg.norm(nr,axis=1)/2;nz=np.abs(nr[:,2])/np.maximum(np.linalg.norm(nr,axis=1),1e-9);ok=(P[:,:,0].max(1)>U0)&(P[:,:,0].min(1)<U1)&(P[:,:,1].max(1)>V0)&(P[:,:,1].min(1)<V1);P=P[ok];ar=ar[ok];nz=nz[ok];cnt=np.clip((ar/.0015).astype(int)+6,6,60000)
     for i0 in range(0,len(P),20000):
-        Pb=P[i0:i0+20000];cb=cnt[i0:i0+20000];nzb=nz[i0:i0+20000];idx=np.repeat(np.arange(len(Pb)),cb);r1=np.sqrt(rng.random(len(idx)));r2=rng.random(len(idx));Q=Pb[idx,0]*(1-r1)[:,None]+Pb[idx,1]*(r1*(1-r2))[:,None]+Pb[idx,2]*(r1*r2)[:,None];iu=((Q[:,0]-U0)/G).astype(int);iv=((Q[:,1]-V0)/G).astype(int);iz=((Q[:,2]-Z0)/DZ).astype(int);k=(iu>=0)&(iu<NU)&(iv>=0)&(iv<NV)&(iz>=0)&(iz<NZ);SOL[iu[k],iv[k],iz[k]]=True;f=k&(nzb[idx]>.97);PIS[iu[f],iv[f],iz[f]]=True
+        Pb=P[i0:i0+20000];cb=cnt[i0:i0+20000];nzb=nz[i0:i0+20000];idx=np.repeat(np.arange(len(Pb)),cb);jj=np.arange(len(idx))-np.repeat(np.cumsum(cb)-cb,cb)+.5;r1=np.sqrt((jj*.6180339887)%1.);r2=(jj*.7548776662)%1.;Q=Pb[idx,0]*(1-r1)[:,None]+Pb[idx,1]*(r1*(1-r2))[:,None]+Pb[idx,2]*(r1*r2)[:,None];iu=((Q[:,0]-U0)/G).astype(int);iv=((Q[:,1]-V0)/G).astype(int);iz=((Q[:,2]-Z0)/DZ).astype(int);k=(iu>=0)&(iu<NU)&(iv>=0)&(iv<NV)&(iz>=0)&(iz<NZ);SOL[iu[k],iv[k],iz[k]]=True;f=k&(nzb[idx]>.97);PIS[iu[f],iv[f],iz[f]]=True
 print('voxels',SOL.sum(),PIS.sum())
 # altura livre e corpo: coluna ocupada entre piso+0,35 e piso+1,7, dilatada pelo corpo em planta
 H0=int(.35/DZ);H1=int(1.7/DZ);ACC=np.cumsum(SOL,axis=2);rad=ni.generate_binary_structure(2,1);disk=np.zeros((5,5),bool);yy,xx=np.ogrid[-2:3,-2:3];disk[(xx*xx+yy*yy)<=5]=True
@@ -38,8 +39,8 @@ def snap(u,v,z,r=.8):
                 ks=np.nonzero(c)[0]+max(0,iz-rz);k=ks[np.argmin(np.abs(ks-iz))];d=du*du+dv*dv+((k-iz)*DZ/G)**2
                 if best is None or d<best[0]:best=(d,a_,b_,k)
     return best
-EX={17:(-16.3,-1.95,1.75,87.),49:(-15.9,-3.3,4.3,74.)};P_={}
-for e,v in A['esferas'].items():P_[int(e)]=(v[0],v[1],1.75 if int(e)<43 else 4.95)
+EX={17:(-16.3,-1.95,1.75,87.),49:(-15.9,-3.3,4.45,74.)};P_={}
+for e,v in A['esferas'].items():P_[int(e)]=(v[0],v[1],1.75 if int(e)<43 else 5.12)
 for k,v in PE.items():P_[int(k)]=(v[0],v[1],v[3])
 for e,v in EX.items():P_.setdefault(e,(v[0],v[1],v[2]))
 ES=json.load(open(f'{O}/rog/web/'+open(f'{O}/rog/token.txt').read().strip()+'/esferas.json'))['e'];pos={i:s['i'] for i,s in enumerate(ES)};L={s['i']:sorted(pos[j] for j in s.get('lig',[])) for s in ES};INT=[10,12,13,14,15,16,43,44,45,46,47,48]

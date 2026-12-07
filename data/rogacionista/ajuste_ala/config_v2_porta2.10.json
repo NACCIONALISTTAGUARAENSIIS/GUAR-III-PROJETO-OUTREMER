@@ -1,0 +1,196 @@
+{
+ "esferas": [
+  52,
+  53,
+  54,
+  55,
+  56,
+  57,
+  58,
+  59
+ ],
+ "pares": [
+  [
+   52,
+   53
+  ],
+  [
+   54,
+   55
+  ],
+  [
+   54,
+   56
+  ],
+  [
+   56,
+   58
+  ],
+  [
+   57,
+   59
+  ]
+ ],
+ "estrutura": {
+  "FW": [
+   3.37,
+   3.37,
+   0.05
+  ],
+  "G": [
+   -8.0,
+   -8.0,
+   0.05
+  ],
+  "Wc": [
+   -9.49,
+   null,
+   1
+  ],
+  "ME": [
+   -9.64,
+   null,
+   1
+  ],
+  "MW": [
+   -15.27,
+   null,
+   1
+  ],
+  "SN": [
+   25.6,
+   null,
+   1
+  ],
+  "SS": [
+   30.62,
+   null,
+   1
+  ],
+  "LE": [
+   -9.64,
+   null,
+   1
+  ],
+  "LW": [
+   -14.4,
+   null,
+   1
+  ],
+  "CE": [
+   -14.55,
+   null,
+   1
+  ],
+  "CW": [
+   -18.04,
+   null,
+   1
+  ],
+  "GX": [
+   -7.8,
+   null,
+   1
+  ],
+  "SE": [
+   46.4,
+   null,
+   1
+  ],
+  "HP": [
+   2.1,
+   2.1,
+   0.02
+  ]
+ },
+ "relacoes": [
+  [
+   "ME",
+   "Wc",
+   -0.15,
+   0.05
+  ],
+  [
+   "LE",
+   "ME",
+   0,
+   0.05
+  ],
+  [
+   "GX",
+   "G",
+   0.2,
+   0.15
+  ],
+  [
+   "LW",
+   "MW",
+   0,
+   0.15
+  ],
+  [
+   "MW",
+   "CE",
+   0.15,
+   0.05
+  ]
+ ],
+ "piso_rel": {
+  "53": -0.03
+ },
+ "prior_pose": {
+  "padrao": [
+   1.0,
+   1.0,
+   10.0,
+   0.5
+  ],
+  "54": [
+   1.0,
+   0.2,
+   10.0,
+   0.5
+  ],
+  "56": [
+   1.0,
+   0.2,
+   10.0,
+   0.5
+  ],
+  "58": [
+   1.0,
+   0.2,
+   10.0,
+   0.5
+  ],
+  "52": [
+   1.0,
+   0.3,
+   0.5,
+   0.5
+  ],
+  "53": [
+   1.0,
+   0.3,
+   10.0,
+   0.5
+  ],
+  "57": [
+   1.0,
+   1.0,
+   0.5,
+   0.5
+  ],
+  "59": [
+   1.0,
+   1.0,
+   0.5,
+   0.5
+  ]
+ },
+ "sigma_ang": 0.25,
+ "sigma_lg": 0.004,
+ "peso_par": 30,
+ "nota_pares": "só pares com >= 30 casamentos coerentes na pose de partida; os demais (54-59, 55-56, 55-59, 56-57, 57-58, 52-54) têm 1 a 7 e puxavam rumos em até 19° (janelas e bancadas repetidas)",
+ "nota_v2": "rumos de 52, 57 e 59 presos a ±0,5°: conferidos a olho na sobreposição por raios (o ajuste anterior os girava 7,5°, 10,4° e −2,5°, e a foto desmente); rodapés da parede oeste do laboratório pela 57 e pela 59 retirados (detecção entre bancadas, retas tortas em 13,6° e 4,4°)"
+}

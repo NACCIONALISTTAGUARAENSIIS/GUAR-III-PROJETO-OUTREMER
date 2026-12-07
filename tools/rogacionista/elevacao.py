@@ -4,7 +4,7 @@ import sys,json,math,numpy as np,cv2
 O,e,eixo,c,a0,a1,z0,z1,sai=sys.argv[1],int(sys.argv[2]),sys.argv[3],*map(float,sys.argv[4:9]),sys.argv[9];S=int(sys.argv[10]) if len(sys.argv)>10 else 60
 K=json.load(open(f'{O}/rog/ordem_folha.json'));INC=json.load(open('data/rogacionista/inclinacao.json'));A=json.load(open('data/rogacionista/ajuste_patio.json'));PE=json.load(open('data/rogacionista/poses_entrada.json'));AX=83.1
 if str(e) in PE:su,sv,sh,zc=PE[str(e)]
-else:su,sv,sh=A['esferas'][str(e)];zc=1.75 if e<43 else 4.95
+else:su,sv,sh=A['esferas'][str(e)];zc=1.75 if e<43 else 5.12
 Ai,Bi=(-.75,.67) if e==46 else (INC[str(e)]['A'],INC[str(e)]['B'])
 im=cv2.imread(f'{O}/rog/eqr/{K[e]}.jpg');H,W=im.shape[:2];Nx,Ny=int((a1-a0)*S),int((z1-z0)*S);X,Z=np.meshgrid(a0+(np.arange(Nx)+.5)/S,z1-(np.arange(Ny)+.5)/S)
 U,V=(np.full_like(X,c),X) if eixo=='u' else (X,np.full_like(X,c));d0=U-su;d1=V-sv;az=(np.degrees(np.arctan2(d1,d0))+AX-sh+180)%360-180;el=np.degrees(np.arctan2(Z-zc,np.hypot(d0,d1)));r=np.radians(az);az2=az+np.tan(np.radians(np.clip(el,-80,80)))*(Ai*np.cos(r)+Bi*np.sin(r));el2=el+Bi*np.cos(r)-Ai*np.sin(r)

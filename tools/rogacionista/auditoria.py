@@ -2,8 +2,10 @@
 # Uso: auditoria.py O modelo.glb esferas(ou all) saida_dir
 import sys,json,struct,math,csv,numpy as np,cv2
 O,GLB,ES,SAI=sys.argv[1:5];AX=83.1;W_,H_=2000,1000;px=W_/360
-A=json.load(open('data/rogacionista/ajuste_patio.json'));PE=json.load(open('data/rogacionista/poses_entrada.json'));K=json.load(open(f'{O}/rog/ordem_folha.json'));INC=json.load(open('data/rogacionista/inclinacao.json'));EX={50:(3.62,1.57,4.95,151.3),51:(-6.9,1.38,5.28,216.1),17:(-16.3,-1.95,1.75,87.),49:(-15.9,-3.3,4.3,74.)}
+A=json.load(open('data/rogacionista/ajuste_patio.json'));PE=json.load(open('data/rogacionista/poses_entrada.json'));K=json.load(open(f'{O}/rog/ordem_folha.json'));INC=json.load(open('data/rogacionista/inclinacao.json'));EX={50:(3.62,1.57,5.12,151.3),51:(-6.9,1.38,5.45,216.1),17:(-16.3,-1.95,1.75,87.),49:(-15.9,-3.3,4.45,74.)}
 for k,v in PE.items():EX[int(k)]=(v[0],v[1],v[3],v[2])
+import os;AJG=json.load(open(os.environ['AJG']))['esferas'] if os.environ.get('AJG') else {}  # AJG=ajuste_global.json: audita nas poses ajustadas (teste)
+for k,v in AJG.items():EX[int(k)]=tuple(v['ajustada'][:3])+(v['ajustada'][3],)
 b=open(GLB,'rb').read();n=struct.unpack('<I',b[12:16])[0];J=json.loads(b[20:20+n]);bn=b[20+n+8:]
 def ac(i,tp):
     x=J['accessors'][i];v=J['bufferViews'][x['bufferView']];c={'VEC3':3,'SCALAR':1,'VEC2':2,'VEC4':4}[x['type']];return np.frombuffer(bn,tp,x['count']*c,v['byteOffset']).reshape(-1,c)
@@ -14,7 +16,7 @@ PV=[];PC=[]
 FL={'fotos':(.55,.5,.5),'vidro':None,'piso_bege':(.7,.62,.5),'piso_granilite':(.45,.4,.33),'piso_ceramica':(.68,.66,.62),'piso_mez':(.6,.52,.4),'piso_pastilha':(.75,.75,.8),'piso_sala':(.62,.56,.5)}
 for no,m in zip(J['nodes'],J['meshes']):
     pr=m['primitives'][0]
-    if m['name']=='vidro':continue
+    if m['name']=='vidro' or m['name'].startswith('tela_'):continue
     V=ac(pr['attributes']['POSITION'],'f4');I=ac(pr['indices'],'u4').ravel();T=V[I].reshape(-1,3,3);
     if 'COLOR_0' in pr['attributes']:
         C=ac(pr['attributes']['COLOR_0'],'f4')**(1/2.2);Cf=C[I].reshape(-1,3,3).mean(1)
@@ -40,22 +42,24 @@ def render(s):
     ar=.5*np.abs((x[:,1]-x[:,0])*(y[:,2]-y[:,0])-(x[:,2]-x[:,0])*(y[:,1]-y[:,0]));ns=np.clip((ar*3).astype(int)+3,3,4000)
     Z=np.full((H_,W_),1e9,'f4');im=np.full((H_,W_,3),(235,205,170),np.uint8);rng=np.random.default_rng(0);bl=300000
     for i0 in range(0,len(T),bl):
-        Tb=T[i0:i0+bl];Cb=C[i0:i0+bl];nb=ns[i0:i0+bl];idx=np.repeat(np.arange(len(Tb)),nb);r1=np.sqrt(rng.random(len(idx),'f4'));r2=rng.random(len(idx),'f4');w0=1-r1;w1=r1*(1-r2);w2=r1*r2
+        Tb=T[i0:i0+bl];Cb=C[i0:i0+bl];nb=ns[i0:i0+bl];idx=np.repeat(np.arange(len(Tb)),nb);jj=(np.arange(len(idx))-np.repeat(np.cumsum(nb)-nb,nb)+.5).astype('f4');r1=np.sqrt((jj*.6180339887)%1.);r2=(jj*.7548776662)%1.;w0=1-r1;w1=r1*(1-r2);w2=r1*r2
         Pt=(Tb[idx,0]*w0[:,None]+Tb[idx,1]*w1[:,None]+Tb[idx,2]*w2[:,None]);xs,ys,ds=proj(Pt,s);xi=np.clip(xs.astype(int),0,W_-1);yi=np.clip(ys.astype(int),0,H_-1);np.minimum.at(Z,(yi,xi),ds.astype('f4'));m=ds.astype('f4')<=Z[yi,xi];im[yi[m],xi[m]]=(np.clip(Cb[idx[m]][:,::-1],0,1)*255).astype(np.uint8)
     return im,Z
-ids=[int(e) for e in (ES.split(',') if ES!='all' else [10,12,13,14,15,16,43,44,45,46,47,48,0,1,2,3,4,5,6,7,8,9,17,39,40,41,42,49,50,51])]
+ids=[int(e) for e in ES.split(',')] if ES!='all' else sorted({int(k) for k in A['esferas']}|set(EX))  # todas as esferas com pose (antes, uma lista fixa de 30)
 R=[]
 for e in ids:
     if e in EX:su,sv,zc,sh=EX[e]
     else:
-        su,sv,sh=A['esferas'][str(e)];zc=1.75 if e<43 else 4.95
-    Ai,Bi=(-.75,.67) if e==46 else (INC[str(e)]['A'],INC[str(e)]['B']);s=(su,sv,zc,0,sh,Ai,Bi)
+        su,sv,sh=A['esferas'][str(e)];zc=1.75 if e<43 else 5.12
+    Ai,Bi=(-.75,.67) if e==46 else (INC[str(e)]['A'],INC[str(e)]['B'])
+    if str(e) in AJG:Ai+=AJG[str(e)].get('dA',0);Bi+=AJG[str(e)].get('dB',0)
+    s=(su,sv,zc,0,sh,Ai,Bi)
     im,Zb=render(s);ph=cv2.resize(cv2.imread(f'{O}/rog/eqr/{K[e]}.jpg'),(W_,H_),interpolation=cv2.INTER_AREA)
     gm=cv2.medianBlur(cv2.cvtColor(im,cv2.COLOR_BGR2GRAY),3);gp=cv2.cvtColor(ph,cv2.COLOR_BGR2GRAY);em=cv2.Canny(gm,25,70);nl,lab,st,_=cv2.connectedComponentsWithStats(em,connectivity=8);em=np.where(st[lab,cv2.CC_STAT_AREA]>=35,em,0).astype(np.uint8);ep=cv2.Canny(cv2.GaussianBlur(gp,(0,0),1.2),40,110)
     dt=cv2.distanceTransform(255-ep,cv2.DIST_L2,3)/px;mask=np.zeros_like(em);mask[int(H_*.12):int(H_*.88)]=1;m=(em>0)&(mask>0)
     dv=dt[m] if m.any() else np.array([9.]);az_sec=[]
     yy,xx=np.nonzero(m)
-    for s0 in range(0,W_,int(W_/12)):
+    for s0 in np.arange(12)*W_/12:  # 12 setores de 30° a partir de az -180; antes range(0,W_,166) criava um 13º setor de 1,4° na emenda (artefato: a distância não dá a volta na borda)
         q=(xx>=s0)&(xx<s0+W_/12)
         az_sec.append(round(float(np.median(dt[yy[q],xx[q]])),2) if q.any() else None)
     # ajuste de pose contra o modelo: o que melhora movendo só a câmera é erro da pose; o que sobra é erro do modelo

@@ -98,7 +98,7 @@ Ressalva antiga, já resolvida: a foto aérea colocava o telhado do pátio a les
 
 ### Versão 2: paredes, pisos, portas e escadas
 
-Estado atual: 285 peças em `data/rogacionista/modelo_patio_pecas.csv`; a contagem por situação está no próprio arquivo. "Medida" vale para a posição; a aparência pode ser simplificada. As versões anteriores estão em `tools/rogacionista/modelo_patio_v1.py` e `modelo_patio_v2.py`.
+Estado atual: 353 peças em `data/rogacionista/modelo_patio_pecas.csv`; a contagem por situação está no próprio arquivo. "Medida" vale para a posição; a aparência pode ser simplificada. As versões anteriores estão em `tools/rogacionista/modelo_patio_v1.py` e `modelo_patio_v2.py`.
 
 **Planos pelo contorno do piso.** `contorno_piso.py` lê, em cada coluna da foto, o ângulo onde o chão termina e, com a altura da câmera, calcula a posição. Só usa a segmentação; nenhuma distância vem de IA.
 
@@ -488,7 +488,7 @@ O teste só prova que o caminho existe no modelo, não que seja o caminho real, 
 |---|---|---|---|---|
 | Laranja | 6,54 × 6,86 m | 45 m² | 18,0 a 18,9 | 25 |
 | Rosa | 6,57 × 6,29 m | 41 m² | 27,63 a 28,83 | 27 |
-| Laboratório | 7,08 × 8,54 m | 60 m² | 41,46, com 0,73 m | 33, 34 e 37 |
+| Laboratório | 7,26 × 6,7 m (**corrigido** depois; antes 7,08 × 8,54 m) | 48,6 m² | 43,3, com 0,71 m | 31, 33, 34 e 37 |
 
 As paredes levam a própria foto, então móveis, TV e estantes estão achatados nelas; no laboratório as 3 bancadas têm volume. Os forros em arco foram simplificados para plano. Nas salas, as janelas do corredor são peças reais.
 
@@ -529,6 +529,2431 @@ Isso também confirma a altura de câmera de 3,2 m, que antes vinha de trave e a
 Largura de 4,35 m (±0,15 m) e 36,1 m de comprimento até o fim visto, em u = 21,4. A foto aérea continua até u = 26, sem foto. O teto cai da parede norte (3,95 m) para a sul (3,2 m). Parede sul de 2,72 m, com grade acima. Tatames: xadrez azul e preto (13 × 4 peças, contadas em parte) e bloco amarelo de 4,8 × 3,76 m, com limites iguais nas duas fotos, a 4 cm. Paredes com a própria foto, então janelão, ventiladores e armários estão achatados nelas. Mesas (6), divisória e colchões têm posição aproximada.
 
 **Caminhada e auditoria:** as ligações passam de 43 para 48, sem falha; 14 seguem sem pose. Auditoria: 36 com 0,34°, 31 com 0,34°, 35 e 37 com 0,49°, 29 e 30 com 0,52°, 34 com 0,69°. Boa parte das paredes dessas fotos é a própria foto, então a nota fica favorecida: **comparam-se poucas peças independentes**. O teste válido aqui é o da tabela de escala, não essas notas.
+
+### Quadra modelada: paredes, cobogó, grades, arquibancada e treliças
+
+> **Valores substituídos:** os números desta seção e da seguinte usam a base antiga das esferas 29 e 30. Os que valem estão em "Quadra: escala corrigida, piso desenhado e portão de duas folhas".
+
+O pedido desta rodada era trocar o que ainda era papelão na quadra, com escala e detalhe corretos. As quatro paredes-foto saíram. Da quadra, só o piso continua sendo fotografia, e só dentro das linhas externas.
+
+**Método novo: varredura de plano.** `varre_plano.py` retifica as esferas 29 e 30 no mesmo plano vertical e procura a posição em que as duas fotos concordam. É medida em estéreo, com 13,9 m de base, e não depende de achar o rodapé no piso. Foi ela que derrubou as medidas anteriores:
+
+| Peça | Antes | Agora | Evidência |
+|---|---|---|---|
+| Parede leste, face dos pilares | 23,83 | **25,3** | correlação 0,70 em 25,3; eu tinha lido a grade como parede |
+| Grade alta leste | não existia | **23,95** | correlação 0,69; 1,35 m antes dos pilares |
+| Grade alta oeste | −6,6 | **−5,55** | correlação 0,71 |
+| Parede norte | 19,9 | **18,12 a 18,32** | arestas e cobogó entre 18,2 e 18,4; degraus terminam em 18,12 |
+| Parede sul | 48,1 | **48,25 a 48,45** | de 48,3 a 48,6 na varredura |
+| Parede oeste, parte alta | −8,2 | −8,2 no modelo | a varredura dá −8,3; fica em −8,2 para não invadir as salas, medidas por dentro em −8,3 |
+| Topo do telhado | arco, 11,4 m | **duas águas, 10,52 m** | planos das treliças nas duas fotos |
+| Aro | 3,05 (suposto) | **2,85 m** | leitura em 3 tabelas |
+| Porta do laboratório | v = 41,46 | **v = 43,2** | na esfera 31, pé a −10° e topo a +2,1°: de 9,5 a 9,9 m |
+
+**Três conferências independentes confirmam a planta.** As grades são simétricas em torno de u = 9,25, o centro da quadra já medido no piso (9,2). Os montantes dão centro em v = 36,5, o mesmo do piso. A cumeeira, em v = 33,25, cai no meio das paredes (33,3). As 10 luminárias trianguladas caem sobre os eixos dos pilares, com até 0,14 m de diferença, sem que isso tenha entrado na conta.
+
+**Plano geral.** Módulo de pilares de 5,07 m, em u = −5, 0,05, 5,1, 10,17, 15,24, 20,3 e 25,35. O ginásio mede 33,7 m de leste a oeste (de −8,2 a 25,5) e 30,3 m de norte a sul (de 18,12 a 48,45).
+
+**Paredes.**
+
+| Parede | Composição medida |
+|---|---|
+| Sul | Barra azul até 2,86 m; junta a 5,67 m; topo a 8,05 m; 7 pilares de 0,33 m; porta em u 24,05 a 24,7; persiana azul estreita em u −5,25 a −4,8 |
+| Norte | Azul-clara até 5,38 m; viga até 5,71 m; cobogó de 5,79 a 7,69 m; 7 painéis |
+| Leste | Barra azul até 2,86 m; creme até 5,62 m; cobogó até 7,62 m; pilares em v 23,67, 30,8, 36, 42,8 e 48,3; porta azul de correr em v 43,6 a 45,86, com trilho; hidrante e extintor em v ≈ 29,8; 3 tubos brancos, uso desconhecido; faixa em diagonal que acompanha a arquibancada |
+| Oeste | 5 persianas de 3,95 a 5,14 m; 2 basculantes de 1,81 a 2,38 m; hidrante; trilho azul em v 30,43 a 43,1; triângulo azul-claro até v ≈ 30,5; 3 trechos de balaústres em arco |
+| Topo | Faixa alaranjada de 8,05 a 8,47 m, com nervuras a cada 1 m (norte e sul); empena leste em chapa alaranjada; empena oeste creme |
+
+**Cobogó.** Autocorrelação em 9 painéis de 2 fotos dá módulo de 0,21 × 0,20 m, refinado para 0,2065 × 0,2035 m. O desenho do bloco é a média de 5 m de painel dobrada nesse módulo (`bloco_cobogo.py`), gravada como transparência em `data/rogacionista/cobogo_bloco.png`: só a forma, sem imagem da foto. Cada painel tem dois planos, para dar espessura, e a cor do bloco é lida naquele painel. **Não se sabe o que há atrás:** um fundo claro imita o céu da foto. As cores variam de painel para painel, de laranja a branco e lilás, e não sei se isso é o bloco, o sol ou o que está atrás.
+
+**Balaústres.** Vão de 0,13 m, módulo de 0,231 m, de 5,98 a 6,62 m, com capeamento até 6,84 m. O arco virou chanfro.
+
+**Grades.** Montantes em v = 29,5, 32,2, 34,35, 38,68, 40,85 e 43,62, lidos nas duas fotos com até 0,15 m de diferença. Travessas a 1,04 e 3,95 m, cabos a 1,76, 2,42 e 3,14 m, tela entre 1,04 e 3,95 m. Grade baixa a oeste de v = 25,64 a 43,62, e a leste com vão de 34,35 a 38,68 atrás da trave. A varanda chega à quadra pela passagem de 1,2 m ao norte da grade baixa.
+
+**Arquibancada.** O ajuste de 10 arestas tem resíduo de 1,5 cm: espelho de 0,451 m, piso de 0,814 m, topo a 2,71 m, encontrando a parede em v = 18,12. Isso **corrige** os degraus de 0,75 m. O banco baixo da frente tem 0,445 m de altura e dois vãos, em u −2,45 a −0,12 e 18,24 a 20,6, sob as duas grades pretas. As grades pretas foram trianguladas: v ≈ 21,6, de 1,05 a 2,16 m, com base no piso de 0,90 m. Escadas contra os volumes e no meio, com meio degrau; a alternância amarela foi contada em parte.
+
+**Traves e tabelas.** Traves com 3,2 m externos e 2 m de altura, pés lidos nas plantas. As tabelas não ficam nas paredes: a largura aparente nas duas fotos dá 1,85 m e as coloca em v = 27,1 (poste com proteção azul em v = 25 e braço), v = 46,4 (mão-francesa até o pilar) e u = −3,45 e 21,85 (braços até a grade, tirantes até a treliça, ligação estimada).
+
+**Treliças.** Banzo de baixo reto a 8,15 m; banzo de cima de 10,4 m na cumeeira a 8,51 m na parede, caimento de 12,45%. Montantes a cada 1,95 m, emenda em ±7,8 m, painéis de 0,95 m nas pontas. As diagonais foram lidas na treliça u = 10,25, ao sul, e espelhadas ao norte. Uma correção de leitura: **não encontrei treliça transversal**; o que parecia isso são terças e treliças vistas de lado. Terças a cada 1,95 m. Sete treliças, uma em cada eixo.
+
+**Telhas translúcidas.** 13 faixas de 0,85 m, lidas em `forro_ginasio.py`. Estão em posições diferentes das 5 da foto aérea de 2016; vale a foto de 02/2024.
+
+**Luminárias.** `luminarias_ginasio.py` e a planta do telhado dão 10 pares com altura de 7,88 a 8,05 m, em quincunce. Três posições, (0,05; 23), (0,05; 33,2) e (20,4; 33,2), vêm de uma só foto e completam a grade.
+
+**Laboratório corrigido.** Medir a porta pela esfera 31 mudou a parede norte de 41,46 para 43,2. O laboratório passa a ter 6,84 × 6,8 m (46,5 m²), contra 60 m² antes. As esferas 33 e 34 andaram 1,74 m para o sul, junto com as bancadas e o corredor. A parede leste foi para −5,72, encostando na face vista da quadra. **Erro meu:** a parede norte vinha só da porta vista de perto, sem conferir a distância por outra foto.
+
+**Escala das portas:** nos planos novos, as duas portas azuis dos volumes dão 2,2 m de altura e cerca de 0,7 m de largura.
+
+**Piso.** A foto só vale dentro das linhas (u −4,4 a 22,5; v 26,1 a 46,85), porque os borrões de traves e postes saem da câmera para fora e caem todos nas faixas externas. Elas têm cor medida por lado. No centro, a foto mantém o cabo da rede e uma mancha escrita em u 6,8 a 10,8, v 30 a 31, **ilegível**.
+
+**O que ainda não é medida:**
+
+- **Redes altas:** a tela de cerca de 10 cm aparece em vista oblíqua nas duas fotos, e há um cabo no piso em u ≈ 8,7. A rede ao longo da arquibancada é deduzida. Extensão e altura não foram medidas.
+- **Pórtico azul na varanda:** **errado, corrigido na seção seguinte:** é o portão, no plano da grade.
+- **Volume noroeste:** sem foto de dentro. O usuário informou depois que a porta é de armário e a janela, de sala de cima.
+- **Volume sudoeste:** o usuário informou depois que a porta é de armário e a janela, de sala de cima; o que sobra está na seção seguinte.
+- **Borda norte do telhado:** a foto aérea dá v ≈ 19, e paredes e treliça dão de 18,1 a 18,3. Mantive as paredes.
+- **Câmera a 3,2 m:** o aro a 2,85 m e as tabelas baixas seriam oficiais com câmera 0,2 m mais alta, mas isso esticaria a quadra de vôlei para 19,4 m. Mantive 3,2 m.
+
+**Caminhada e auditoria:** 48 ligações passam, nenhuma falha, 14 sem pose. A auditoria da quadra agora compara peças independentes acima do piso, porque as paredes não são mais a própria foto. O piso segue sendo foto, e isso ainda favorece a nota.
+
+| Esfera | Rodada anterior (paredes-foto) | Agora |
+|---|---|---|
+| 29 | 0,52° | 0,34° |
+| 30 | 0,52° | 0,42° |
+| 31 | 0,34° | 0,34° |
+| 34 | 0,69° | 0,67° |
+| 33 | sem nota | 1,33° |
+
+A esfera 33 tem nota alta porque quase não há arestas nas paredes lisas; a sobreposição mostra paredes, piso e laterais da porta no lugar, com uma diferença: o topo da porta do laboratório fica mais baixo na foto (cerca de 2 m) do que no modelo (2,1 m). Nas 30 esferas do pátio e da entrada, a mediana quase não mudou (0,59° para 0,60°), sem regressão causada por esta rodada. A sobreposição das esferas 29 e 30 mostrou cobogó, pilares, grades, porta de correr, traves e degraus no lugar, e a tabela leste com poucos centímetros de diferença.
+
+
+### Quadra: informações do usuário, esfera 31 refeita e erro por peça
+
+**O que o usuário informou.** As portas azuis pequenas são armários. As janelas gradeadas são de salas do andar de cima. Ele acredita que há divisão entre as quadras. A estrutura grossa é um portão. Isso entrou no modelo como informação dele, sem foto que prove o uso. Tratei como armários as 3 portas de cerca de 0,7 m: as duas dos volumes e a do canto sudeste. A porta de correr da parede leste, com 2,26 m e trilho, continua como porta; **não sei se ele a incluía**.
+
+**A esfera 31 estava 1 m fora do lugar.** A pose antiga era (−9,9; 33,5; rumo 85). O portão não fechava: nas esferas 29 e 30 os batentes ficavam em v = 34,35 e 38,68, e a esfera 31 os lia em outro lugar, o que me fez modelar um pórtico fantasma em u = −6,8. Ajustei a pose pelos 5 montantes da grade oeste, medidos nas esferas 29 e 30, mais o pé de um deles: **(−8,91; 33,14; rumo 83,49), com resíduo de até 0,14° nos montantes e 0,61° no pé**. Três conferências que não entraram na conta:
+
+| Conferência | Resultado |
+|---|---|
+| Mancha vermelha do piso, vista das esferas 31 e 32 | a menos de 0,3 m; antes, cerca de 1 m |
+| Parede norte da alcova, esferas 31 e 32 | as duas leem v = 31,0 |
+| Auditoria da esfera 31, sem ajuste de pose | 0,34°, igual à melhor nota de antes, e agora com as paredes modeladas |
+
+**Portão.** Fica no plano da grade oeste: batentes em v = 34,35 e 38,68, com cerca de 0,3 m de fundo, e travessa de 2,51 a 2,67 m. O montante do meio, em v = 36,52, estava escondido pela tabela nas esferas 29 e 30; também existe na grade leste. Nas fotos o portão está fechado; **como ele abre não se vê**.
+
+**Parede oeste com duas faces.** A parte alta está em u = −8,3 (varredura pelas persianas, correlação 0,81, muito nítida). A parte baixa está em u = −7,75 até 3,18 m. Essa segunda leitura vem da planta da esfera 31 e de uma varredura fraca pelos basculantes (0,15). O degrau fica quase na altura da câmera das esferas 29 e 30, 3,2 m, e por isso nenhuma das duas o mostra. A altura coincide com o piso de cima, e as persianas ficam 0,78 m acima dele, o que combina com a informação de que há salas em cima.
+
+**Alcova e corredor do laboratório.** Foram lidos com a pose errada da esfera 31 e mudaram:
+
+| Peça | Antes | Agora |
+|---|---|---|
+| Alcova, de norte a sul | 30,6 a 36,2 | **31,0 a 35,7** |
+| Vão para a varanda | u = −9 | **soleira em u = −8,22 a −7,75**, com o trilho no piso |
+| Altura do vão | 2,9 m | **2,35 m**, com viga azul até 2,46 m |
+| Corredor do laboratório, u | −10,42 a −9,17 | **−9,6 a −8,37** |
+| Porta do laboratório, u | −9,94 a −9,21 | **−9,12 a −8,41** |
+| Esfera 33, u | −9,76 | **−8,94** |
+| Mesas da alcova, centro em u | −11,4, −12,85, −14,3 | **−10,45, −12,45, −14,1** |
+
+**Grades, com mais detalhe.** Barras a cada 0,102 m, não 0,14. Trilhos a 0,02, 0,30, 0,83 e 1,07 m. Arabesco entre 0,30 e 0,83 m, com desenho aproximado; a leste a foto não define o arabesco, e ele não foi posto. Tela com losango de cerca de 0,10 × 0,11 m por autocorrelação.
+
+**Persianas e basculantes.** 4 folhas com aletas, em vez de bloco com barras; as aletas a cada 0,06 m vêm de uma janela só. Basculantes com 12 vãos. Balaústres com arco de meio círculo.
+
+**Divisão entre as quadras.** Varredura de linhas finas com pico largo em u de 9,0 a 9,8, no centro da quadra. Modelada em u = 9,25, de v = 23 a 47, até o banzo. O cabo no piso em u ≈ 8,7 continua na foto. A extensão ao norte e a altura são estimadas. A rede na frente da arquibancada, em v ≈ 23, segue **inferida**: a tela aparece de frente nas duas fotos, mas o pico é fraco (0,45 contra 0,40) e o usuário não a mencionou.
+
+**Novos objetos.** Extintor e placa na parede norte (u = 7,34; identificado em ampliação a 300 px/m; a placa está ilegível) e 4 caixinhas brancas junto aos pilares da parede sul, de uso desconhecido.
+
+**Erro por peça: `confere_quadra.py`.** Até aqui não havia número de erro por peça. A ferramenta projeta arestas conhecidas em cada esfera, procura a aresta mais forte da foto a até ±1,2° e converte o desvio em metros. Resultado em `data/rogacionista/confere_quadra.csv`:
+
+| Grupo | Leituras | Mediana | Máximo | Média com sinal |
+|---|---|---|---|---|
+| pilar S | 20 | 9,6 cm | 39,5 cm | −7,1 cm |
+| pilar N | 20 | 19,1 cm | 40,0 cm | −0,5 cm |
+| pilar L | 9 | 11,4 cm | 30,2 cm | −3,5 cm |
+| trave | 24 | 3,8 cm | 41,8 cm | −2,3 cm |
+| tabela | 24 | 3,0 cm | 8,0 cm | −0,3 cm |
+| porta | 8 | 8,9 cm | 50,6 cm | −10,5 cm |
+| persiana O | 20 | 5,6 cm | 37,3 cm | +7,7 cm |
+| grade O | 14 | 4,0 cm | 10,3 cm | +4,0 cm |
+| grade L | 14 | 5,3 cm | 9,2 cm | +3,6 cm |
+| barra S | 4 | 1,8 cm | 3,4 cm | −1,5 cm |
+| topo S | 4 | 1,9 cm | 4,0 cm | −1,3 cm |
+| barra L | 2 | 6,3 cm | 9,2 cm | +2,8 cm |
+| cobogó N base | 4 | 11,3 cm | 11,8 cm | −4,8 cm |
+| cobogó N topo | 4 | 5,0 cm | 33,0 cm | +5,5 cm |
+| cobogó L base | 4 | 2,8 cm | 9,1 cm | +2,2 cm |
+| cobogó L topo | 4 | 4,0 cm | 12,4 cm | +2,5 cm |
+| persiana topo | 4 | 7,5 cm | 12,5 cm | +7,6 cm |
+| persiana base | 2 | 4,7 cm | 7,0 cm | +2,4 cm |
+| trilho O | 2 | 3,7 cm | 4,8 cm | −1,1 cm |
+| faixa topo | 2 | 8,2 cm | 14,5 cm | +8,2 cm |
+| grade topo L | 4 | 5,4 cm | 11,7 cm | +2,0 cm |
+| grade topo O | 2 | 5,1 cm | 9,3 cm | +4,2 cm |
+| banzo baixo | 3 | 7,7 cm | 13,3 cm | +4,7 cm |
+| **Total** | 198 de 202 | **5,1 cm** | p90 24,4 cm | |
+
+**Como ler esses números.** A conferência serve para achar erro, não prova independente em tudo:
+
+- **Ajustados por ela:** a parede leste (cobogó para 5,77 a 7,7 m), o banzo (8,2 m), traves e tabelas. Nessas peças a nota final está favorecida.
+- **Desvios acima de 25 cm:** suspeito de aresta falsa (trave, grade ou tela na frente da peça, ou vista muito oblíqua), mas **não conferi um a um**. Não removi nenhum do cálculo, e é por isso que o p90 fica em 24 cm.
+- **Pilares da parede norte:** o contraste é baixo (branco contra azul-claro, com tela na frente), e essa é a medida menos confiável da tabela.
+
+**Caminhada e auditoria.** 48 ligações passam, nenhuma falha, 14 sem pose. Auditoria: esferas 29 e 31 com 0,34°, 30 com 0,42°, 34 com 0,69°, sem ajuste de pose. As esferas 32 (1,18°) e 38 (1,16°) pedem ajuste de até 0,54 m e 2° e **não foram refeitas**. A rodada completa das 30 esferas do pátio e da entrada é anterior a esta passada, que não mexeu nessas áreas.
+
+**Laboratório: a planta não fecha.** A cadeia esfera 31 → corredor → porta → esfera 34 pede que a esfera 34 ande cerca de 0,8 m para leste. Com isso, a bancada leste chegaria a u ≈ −5,1 e o quadro branco, a cerca de −4,1, além da grade (−5,55) e da face do volume (−5,5). O quadro é plano, confirmado pela altura aparente nas duas pontas, e a altura da porta confirma a distância de cerca de 3,6 m. **Deixei a esfera 34, as bancadas e as paredes como estavam e só movi a porta**, de modo que por dentro a foto mostra a porta cerca de 0,8 m a oeste do vão real. Precisa de uma rodada própria. As janelas gradeadas vistas da quadra não contam mais como conflito, pois são de cima. As janelas vistas de dentro do laboratório, a cerca de 1,2 a 2 m, continuam sem correspondente na parede vista da quadra.
+
+### Quadra: escala corrigida, piso desenhado e portão de duas folhas
+
+**A escala da quadra estava 2,7% longa. Isso muda os números das duas seções anteriores: valem os desta.**
+
+**Como apareceu.** Ao preparar o desenho do piso, voltei à diferença de até 0,3 m entre as plantas das esferas 29 e 30, que estava em aberto. Testei hipóteses contra o campo de deslocamento entre as duas plantas (`ajusta_piso.py`):
+
+| Hipótese | Resíduo entre as plantas |
+|---|---|
+| Sem mudança | 21,3 cm |
+| Câmera de altura diferente (±0,1 a ±0,2 m) | 47 a 78 cm: descartada |
+| Otimização livre das inclinações, sem mover as esferas | 17,4 cm |
+| Inclinações opostas de 0,2° **e** base 0,38 m menor | **5,9 cm** |
+
+A distância entre as duas esferas passa de 13,94 para 13,56 m, e as esferas 29 e 30 ficam em u = 15,98 e 2,42. Quatro conferências que não entraram no ajuste:
+
+| Conferência | Antes | Agora |
+|---|---|---|
+| Retângulo laranja, com o vôlei oficial de 18 × 9 m | 18,3 × 8,9 m | **17,96 × 8,86 m**, pelo gradiente da cor em 2 pontos de cada lado |
+| Parede sul: varredura contra contato com o piso | 48,4 contra 48,05 | **48,05 nos dois** |
+| Borda norte do telhado na foto aérea (v ≈ 19) | parede a 18,3 | **pilar a 18,85** |
+| Beirais até a borda do telhado na foto aérea | sul 1,55 m, leste 1,1 m | **sul 1,75 m, leste 1,55 m**, mais próximos entre si |
+
+A nova base também melhorou a esfera 31: a mancha vermelha do piso fica a cerca de 0,1 m entre as esferas 31 e 32, medida em planta a 120 px/m, contra cerca de 0,3 m antes.
+
+**Medidas que valem agora** (u leste, v sul, em metros):
+
+| Peça | Valor |
+|---|---|
+| Pilares, eixos em u | −4,62, 0,27, 5,21, 10,15, 15,09, 20,03, 24,97 (módulo de 4,94) |
+| Parede norte, face / pilar | 18,7 / 18,85 |
+| Parede sul, face / pilar | 48,25 / 48,05 |
+| Parede leste, face / pilar | 25,05 / 24,85; pilares em v = 24, 30,95, 36, 42,65, 48,05 |
+| Parede oeste | alta −7,8; baixa −7,4 até 3,18 m |
+| Grades altas | u = −5,2 e 23,5; montantes em 29,6, 32,28, 34,35, 36,5, 38,68, 40,72, 43,33 |
+| Ginásio por dentro | 32,85 × 29,55 m |
+| Cobogó | de 5,65 a 7,58 m ao norte e de 5,67 a 7,57 m a leste, agora concordando |
+| Treliça | cumeeira em v = 33,29 e 10,3 m; banzo de baixo a 8,1 m; montantes a cada 1,92 m |
+| Luminárias | 13, a cerca de 7,8 m, em grade de 4,9 m sobre os eixos dos pilares |
+| Esfera 31 | (−8,5; 33,17; rumo 83,74), resíduo de até 0,33° em 5 montantes |
+| Corredor do laboratório | u = −9,25 a −8,02; porta em −8,77 a −8,06; esfera 33 em u = −8,59 |
+| Laboratório | 7,26 × 6,7 m (48,6 m²); parede leste em −5,3 |
+
+**Limite:** a escala em u agora tem como base o vôlei oficial. O ajuste de 0,2° e 0,38 m vem de uma varredura em poucos valores, então pode restar erro da ordem de 5 cm em cada esfera. O eixo v não mudou de forma comparável: não encontrei inclinação comum às duas esferas, porque a altura lida no travessão fica igual nas 6 traves e nas 2 fotos, de 2,01 a 2,09 m.
+
+**Piso da quadra: agora é desenho.** `piso_quadra.py` descreve cada linha por geometria aproximada, procura o centro da linha na planta das duas fotos, refaz a reta, o arco ou a curva e redesenha tudo limpo em `data/rogacionista/piso_quadra.png`, a 100 px/m. A geometria ajustada e o resíduo de cada peça estão em `data/rogacionista/piso_quadra.json`. As retas foram alinhadas aos eixos no desenho final, o que tira uma pequena torção de cerca de 0,1 m em 20 m que restava na planta.
+
+| Cor | Peças | Resíduo mediano | Pior peça |
+|---|---|---|---|
+| Branco | 34 | 2,6 cm | 14 cm |
+| Preto | 17 | 0,5 cm | 8,8 cm |
+| Amarelo | 32 | 0,9 cm | 11,3 cm |
+| Vermelho | 20 | 0,7 cm | 1,8 cm |
+
+O que o desenho mostra:
+
+- **Quadra principal, no sentido leste-oeste:** de u = −4,06 a 22,48 e de v = 29,12 a 43,92 (26,5 × 14,8 m). Futsal com área de raio 5 m e linha tracejada de 7 m. Basquete em preto, com garrafão de 5,8 × 4,82 m (o oficial tem 5,8 × 4,9) e arco de 3 pontos de cerca de 6,5 m.
+- **Duas quadras transversais, no sentido norte-sul:** de v = 26,26 a 46,77, em u = −4,06 a 8,39 e 9,98 a 22,48. Garrafão amarelo de 3 m de largura, 3 pontos, área branca e tracejada, faixas verdes nos fundos. A da direita é a da esquerda **deslocada** 14,03 m, não espelhada: espelhar errou até 0,4 m na primeira tentativa.
+- **Vôlei:** retângulo laranja de 17,96 × 8,86 m, com linhas de ataque a 3 m do centro. Mais 2 retângulos vermelhos de cerca de 7,9 × 15,9 m nas quadras transversais, que tratei como **minivôlei por dedução**.
+- **Módulo do piso:** 0,25 m, por autocorrelação; a fase não foi medida, então as juntas não coincidem com as reais.
+- **Logotipo central:** recomposto em vetor; o desenho é aproximado.
+- **Inscrição rosa em u 7,3 a 11,3, v 29,7 a 30,95:** **ilegível**, copiada da planta; não dá para saber se é pintura ou reflexo, embora esteja no mesmo lugar nas duas fotos.
+- **Cores:** mediana de cada zona, sem o brilho. O verde foi escolhido entre os das fotos, porque o sol o clareia muito ao sul (RGB 70, 190, 80). As faixas de borda são uma cor só. **O canto sudeste, em azul-claro, pode ser só reflexo.**
+
+**Pé da rede.** O maço escuro no piso virou um cabo 3D (u ≈ 8,9, v de 28,2 a 40,5), traçado na planta. A forma é aproximada.
+
+**Portão de duas folhas.** Fica na grade oeste, de frente para a alcova e a varanda, entre v = 34,35 e 38,68. **Duas folhas, conforme a impressão do usuário:** o par de montantes no meio, 0,13 m somados na esfera 31, combina com isso. Batentes de 0,3 m de fundo e travessa de 2,51 a 2,67 m são medidos; dobradiças e fecho são suposição. As folhas ficam em malha à parte, que o teste de caminhada não trata como obstáculo. **Isso é necessário porque o portão é o único caminho da varanda para a quadra:** a grade baixa começa em v = 24,95 (nas esferas 29 e 30) e o volume noroeste termina em 24,6, então sobram só 0,35 m. **Corrige** a "passagem de 1,2 m" que eu tinha posto: a esfera 31 não vê esse trecho, cortada pelo batente, e li o limite da visão como início da grade. As fotos mostram o portão fechado, mas o tour liga as esferas 30 e 31.
+
+**Armários.** O usuário informou que a folha azul da parede leste também é armário: agora são 4 no total.
+
+**Redes visíveis** (a rede da arquibancada foi tirada depois, e a evidência da divisão foi refeita na seção seguinte). Os fios ficaram mais grossos e opacos, e o painel do site tem a opção "Realçar redes", ligada por padrão: a divisão aparece em amarelo e a da arquibancada, em rosa. **As cores são só para o usuário avaliar.** A rede da arquibancada segue inferida, e o usuário não sabe se existe.
+
+**Traves e tabelas: triangulação, e um erro meu.** Até aqui eu ajustava traves e tabelas pela conferência de arestas, uma foto de cada vez. Isso reduzia a nota, mas **empurrou as traves para o lado errado**, para v = 25,95 e 47. Combinar os desvios das duas fotos dá a correção real de cada aresta: as traves caem em v = 26,33 e 46,63, em cima das linhas de fundo medidas (26,26 e 46,77). A correção em u é quase nula, e isso confirma a escala nova. Depois da mudança, 16 das 19 arestas com geometria aproveitável têm correção restante abaixo de 0,2 m; as outras 3 parecem aresta falsa, com correção de 0,44 a 1,5 m.
+
+| Peça | Antes | Agora |
+|---|---|---|
+| Traves norte, v | 25,95 | **26,3** |
+| Traves sul, v | 47 | **46,7** |
+| Largura, de eixo a eixo | 3,12 m | **3,08 m** (de 3,0 a 3,13) |
+| Altura do travessão | 2 m | **cerca de 2,05 m** |
+| Fundo | 0,95 m | **cerca de 1,1 m** (de 0,97 a 1,3) |
+| Tabelas norte, v | 26,95 | **27,3** |
+| Tabelas sul, v | 46,6 | **46,65** |
+| Poste das tabelas norte, v | 25 | **25,15**, proteção azul até 1,83 m |
+
+**Os aros não têm a mesma altura.** Corrige os 2,85 m que eu tinha aplicado a todos. Lidos em elevação a 400 px/m, no plano de cada aro (`aros_quadra.py` para os de cor forte):
+
+| Tabelas | Altura do aro | Observação |
+|---|---|---|
+| Norte e sul, em u ≈ 2 | **3,01 a 3,07 m** | dentro do oficial de 3,05 m |
+| Norte e sul, em u ≈ 16 | **2,89 a 2,92 m** | chapa cinza entre o quadrado e o aro |
+| Pontas, em u = −3,11 e 21,51 | **2,85 a 2,86 m** | fotos diferentes, mesma leitura |
+
+Não dá para saber pela foto se o desnível é proposital. **Tamanho das tabelas:** norte 1,775 × 1,15 m, sul 1,875 × 1,22 m, pontas 1,77 × 1,185 m. A diferença entre norte e sul pode ser erro de plano; se forem iguais, as do sul ficam até 0,4 m mais perto da trave, e a triangulação não favorece isso.
+
+**Erro por peça, medidas finais:**
+
+| Grupo | Leituras | Mediana | Máximo |
+|---|---|---|---|
+| pilar S | 20 | 8,2 cm | 35,1 cm |
+| pilar N | 20 | 17,5 cm | 43,3 cm |
+| pilar L | 9 | 7,9 cm | 32,0 cm |
+| trave | 24 | 4,4 cm | 38,6 cm |
+| tabela | 24 | 3,5 cm | 34,2 cm |
+| armário | 8 | 7,6 cm | 36,5 cm |
+| persiana O | 20 | 1,7 cm | 31,2 cm |
+| grade O | 14 | 3,2 cm | 37,6 cm |
+| grade L | 14 | 4,5 cm | 14,1 cm |
+| barra S | 4 | 3,9 cm | 4,3 cm |
+| topo S | 4 | 10,3 cm | 36,1 cm |
+| barra L | 2 | 1,0 cm | 1,3 cm |
+| cobogó N base | 4 | 6,7 cm | 13,5 cm |
+| cobogó N topo | 4 | 10,8 cm | 24,0 cm |
+| cobogó L base | 4 | 4,3 cm | 7,2 cm |
+| cobogó L topo | 4 | 3,9 cm | 44,3 cm |
+| persiana topo | 4 | 1,4 cm | 1,5 cm |
+| persiana base | 2 | 1,7 cm | 2,7 cm |
+| trilho O | 2 | 8,1 cm | 9,8 cm |
+| faixa topo | 2 | 4,1 cm | 5,3 cm |
+| grade topo L | 4 | 3,9 cm | 4,5 cm |
+| grade topo O | 2 | 0,8 cm | 1,1 cm |
+| banzo baixo | 3 | 6,1 cm | 11,7 cm |
+| **Total** | 198 de 202 | **4,5 cm** | p90 24,6 cm |
+
+Cobogó norte, trilho e armários ainda foram ajustados por essa conferência, então a nota deles está favorecida. As demais peças vêm de elevação ou triangulação. Desvios acima de 25 cm seguem sem conferência individual.
+
+**Caminhada e auditoria.** 48 ligações passam, nenhuma falha, 14 sem pose. Isso depende de tratar as folhas do portão como passagem. A auditoria, sem ajuste de pose, dá 0,42° nas esferas 29 e 30, 0,34° nas 31 e 36, 0,49° nas 35 e 37 e 0,69° na 34. A nota da esfera 29 subiu de 0,34° para 0,42° com a correção; **não investiguei a causa**, e a conferência por peça, mais direta, não piorou. As esferas 32 (1,16°), 33 (1,03°) e 38 (1,20°) seguem altas, e a 38 ainda pede ajuste de 0,45 m. A rodada completa das 30 esferas do pátio e da entrada dá mediana de 0,60°, contra 0,59° no último commit. A esfera 17 piorou de 1,40° para 1,62°, sem peça alterada perto dela nesta rodada: fica para investigar.
+
+**O que ainda falta na quadra**, na ordem em que eu faria:
+
+(lista atualizada na seção seguinte)
+
+### Quadra: redes medidas contra as paredes, aros e juntas do piso
+
+**O que o usuário informou.** Ele acredita que a rede na frente da arquibancada não existe, não sabe se existe a divisão entre as quadras e confirma o desnível dos aros. A rede da arquibancada foi tirada do modelo. Os aros ficam como medidos: 3,01 a 3,07 m, 2,89 a 2,92 m e 2,85 a 2,86 m.
+
+**Erro de método: a varredura estéreo não serve no meio da quadra.** As esferas 29 e 30 ficam quase simétricas em torno de u = 9,2 (2,42 e 15,98), e o ginásio também é quase simétrico. No plano de simetria, o fundo visto pelas duas coincide mesmo sem nada ali: as janelas de 1 m dão correlação de até 0,96 em pontos onde não há objeto. Por isso a evidência que eu tinha dado para a divisão, o "pico largo de 9,0 a 9,8 m", **não vale**. Isso ficou registrado na ferramenta `mapa_rede.py`.
+
+**Método que funciona: a tela contra uma parede lisa** (`tela_contra_parede.py`). Uma tela entre a câmera e a parede aparece na parede retificada como losango. O período é a malha vezes a razão entre a distância da parede e a distância da tela. Cada esfera mede sozinha, e a combinação das duas resolve posição e malha.
+
+| Esfera | Parede | Período na parede | Onde aparece |
+|---|---|---|---|
+| 30 | leste (u = 25,05), de 4 a 5,6 m | 0,30 m | nos pontos cujo raio cruza o meio da quadra |
+| 29 | oeste (u = −7,8), de 6,9 a 8 m | 0,309 m | idem |
+| 30 | sul (v = 48,25) | 0,11 a 0,35 m, crescendo com a obliquidade | só em u > 11,75, onde o raio cruza u ≈ 9 |
+| 29 | sul | 0,10 a 0,30 m | só em u < 6,5, idem |
+
+Resolvidas juntas, as duas primeiras linhas dão **tela em u = 9,13, com malha de 0,089 m** entre fios paralelos. A tela aparece até a faixa de 6,9 a 8 m, então chega à treliça. Na parede sul o losango some ao mesmo tempo nas duas esferas, para raios que cruzariam o meio além de v ≈ 45,3 a 45,5: **essa é a ponta sul da divisão**. A ponta norte não pôde ser lida (ver abaixo) e foi posta em 27,6, **por simetria** em torno do meio da quadra (36,5). Conclusão: **a divisão existe**, a menos que outra tela no mesmo plano explique o mesmo período nas duas esferas, o que não vejo como.
+
+**Parede norte: há outro losango, que não sei explicar.** Visto das duas esferas, com período constante de 0,15 m, nas faixas lisas de 2,5 a 5,5 m. Ele aparece também onde nenhum raio cruza a divisão: da esfera 30 em u = −4 a −1, e da 29 em u = 19 a 23,5. Não aparece na parede sul, que é igualmente lisa, nem sobre a arquibancada abaixo de 2,5 m. Some atrás das tabelas norte. Período constante nas duas esferas é o que se espera tanto de uma tela paralela à parede quanto de uma textura na própria parede. A varredura estéreo não separa as duas hipóteses, porque os raios da esfera 29 cruzam a divisão nessa área.
+
+| Hipótese | Posição | Contra |
+|---|---|---|
+| Tela de malha 0,089 m | v ≈ 25,7 | atravessaria as traves norte (fundo até 25,2) |
+| Tela de malha 0,12 m | v ≈ 22,1 | o usuário acredita que não há rede na frente da arquibancada |
+| Textura ou tela presa na parede | v = 18,7 | a varredura estéreo nesse plano dá correlação perto de zero |
+
+**Não modelei nada para esse losango.** Uma imagem com as duas paredes lado a lado, vistas da esfera 30, foi mostrada ao usuário.
+
+**Divisão no modelo.** Tela em u = 9,13, de v = 27,6 (suposto) a 45,4 (medido), do piso até o banzo a 8,1 m, com corda no topo e no meio. O realce amarelo continua no site.
+
+**Juntas do piso.** Na planta das duas fotos, fora das linhas pintadas, as juntas escuras ficam em u ≡ 0,125 e v ≡ 0,13 (módulo de 0,25 m), com diferença de até 0,011 m entre 4 e 6 regiões. Duas regiões com linha pintada no meio deram outra fase em v e foram descartadas. O desenho do piso agora usa essa fase.
+
+**Conferido sem mudar:** as traves vistas de lado (esfera 29) e o portão visto da esfera 30 (montante grosso do meio até o piso, compatível com 2 folhas) concordam com o modelo.
+
+**Caminhada e auditoria.** 48 ligações passam, nenhuma falha, 14 sem pose. Auditoria: 0,42° nas esferas 29 e 30 e 0,34° na 31. Erro por peça: 198 leituras, mediana de 4,5 cm, p90 de 24,6 cm.
+
+**O que ainda falta na quadra:**
+
+1. ~~Decidir o losango da parede norte~~: resolvido na seção seguinte (tela presa à parede).
+2. Redes das traves: a parte de baixo ainda é simplificada.
+3. Braços das tabelas das pontas, ligados a uma armação branca na grade, e estrutura sul, lida em uma tabela só.
+4. Conduítes, fios e caixas nas paredes e na treliça.
+5. Placas pequenas, hoje retângulos de cor e todas ilegíveis nas fotos.
+6. Esferas 32 e 38 e a planta do laboratório.
+
+### Quadra: tela na parede norte
+
+**O que o usuário informou.** Olhando a imagem das duas paredes, ele vê na parede norte "uma espécie de rede". Sobre a divisão entre as quadras, segue sem certeza.
+
+**Onde o losango aparece em altura** (`tela_contra_parede.py`, força do pico diagonal de 0,15 m):
+
+| Faixa da parede norte | Esfera 30, u −4,3 a −1,2 | Esfera 30, u 4,5 a 7,8 | Esfera 29, u 11 a 14,5 | Esfera 29, u 19 a 23,5 |
+|---|---|---|---|---|
+| 2,7 a 3,7 m, azul-claro | 3.070 | 2.036 | 2.916 | 3.045 |
+| 3,7 a 4,7 m, azul-claro | 3.255 | 1.743 | 2.707 | 4.487 |
+| 4,5 a 5,3 m, azul-claro | 2.825 | 1.334 | 1.515 | 4.193 |
+| 5,33 a 5,6 m, viga creme | 742 | 280 | 219 | 763 |
+| 7,6 a 8,05 m, creme | 75 | 59 | 95 | 123 |
+| 8,05 a 8,45 m, faixa | 111 | 92 | 44 | 82 |
+
+O losango **acompanha a pintura azul-clara e some na viga creme logo acima**, nas quatro áreas e nas duas fotos. Uma rede pendurada à frente não respeitaria a divisão das cores. Abaixo de 2,7 m a parede fica escondida pela arquibancada. Conclusão: **é uma tela presa à parede norte**, na área azul-clara, ao longo de todo o comprimento, de acordo com o que o usuário vê. Isso também resolve a hipótese da rede na frente da arquibancada.
+
+**Conferências:**
+
+- Na face sul do volume noroeste, também azul-clara, a esfera 30 não vê losango (força de cerca de 100).
+- No triângulo azul-claro da parede leste, a leitura fica dominada pela própria faixa diagonal pintada e não serve.
+
+**Modelo.** Uma tela de losango com 0,15 m entre fios paralelos (módulo de 0,212 m), entre os pilares, de 2,71 a 5,33 m, a 1,2 cm da face da parede. **São suposições:** o plano exato, se a tela passa por cima dos pilares e o trecho atrás da arquibancada, que não foi posto. A peça fica de fora do teste de caminhada, como as outras telas.
+
+**Divisão entre as quadras.** Continua no modelo pela medida da seção anterior: tela em u = 9,13, vista pelas duas esferas de lados opostos com a mesma malha. A ponta norte segue suposta.
+
+**Caminhada e auditoria.** 48 ligações passam, nenhuma falha. Auditoria das esferas 29 e 30: 0,42°, sem mudança.
+
+### Quadra e entorno: o que faltava
+
+O pedido era fazer tudo o que ainda faltava na quadra. Item por item:
+
+**1. Redes das traves.** De frente, na esfera 30, a rede tem cerca de 27 malhas na largura, o que dá 11,5 cm (antes, 13 cm). Agora tem o fundo inclinado, do travessão ao quadro de baixo, e a parte que fica deitada no piso, que aparece nas fotos. As laterais seguem como fios verticais. A rede verdadeira cai em curva, e isso não foi reproduzido.
+
+**2. Estrutura das tabelas sul.** Antes ela vinha de uma tabela só, vista de lado, e repetida. Agora as duas foram lidas, cada uma no plano lateral retificado: a de u ≈ 2 pela esfera 29 e a de u ≈ 16 pela esfera 30. As duas mostram o mesmo desenho:
+
+| Elemento | Valor |
+|---|---|
+| Montantes | v ≈ 46,65 (tabela), 47, 47,62 e na parede (48,25) |
+| Banzos | cerca de 2,75 e 3,88 m |
+| Diagonais | uma longa, de (47; 2,75) até a parede a 3,88 m, e uma no primeiro quadro |
+
+Isso **corrige** os banzos de 3,05 e 4,1 m e o montante em 47,3. A espessura das barras é estimada.
+
+**3. Tabelas das pontas.** Vistas de perto (esfera 29 para a leste, esfera 30 para a oeste), ficam presas por trás a uma armação branca na própria grade alta. Elas não ficam penduradas. Os braços e os tirantes do modelo concordam com isso; a ligação ao banzo segue estimada.
+
+**4. Conduítes, fios e caixas.** Procurei nas paredes retificadas a 70 px/m e na treliça, junto a uma luminária, a cerca de 5 m.
+
+| O que | Resultado |
+|---|---|
+| Barra azul mais clara na parede leste, v 42,75 a 47,95 | igual nas duas fotos, modelada |
+| Tirantes das tabelas das pontas até a treliça | já modelados |
+| Fios das luminárias | **não dá para separar** das terças e das telhas na resolução das fotos |
+| Placas pequenas | verdes em v ≈ 26,4 (leste) e u ≈ 14 (sul), placa sobre o extintor norte, caixinhas brancas junto aos pilares sul; já modeladas como retângulos de cor, todas **ilegíveis** |
+| Caixa escura na parede leste, v ≈ 36,9 | já modelada |
+
+Não inventei fiação.
+
+**5. Juntas do piso.** Medidas na seção anterior.
+
+**6. Esferas 32 e 38, a porta para o pátio e o pátio coberto.** Aqui apareceu um erro maior.
+
+`campo_piso.py` aceita agora janelas menores (64 px a 50 px/m). Com isso, as plantas do piso das esferas 28, 32 e 38 concordam entre si a menos de 1 cm, com resíduo de 3,6 a 9,7 cm, e a 31 com a 32, a 1 a 5 cm. A varredura de plano 32 × 38 põe a parede leste do corredor em u = −14,8 a −14,9, igual ao modelo. **As poses das esferas 32 e 38 estão certas.** A nota alta da 32 (1,16°) vem da parede oeste, que ainda é foto, e das ripas da entrada da alcova, que não estão no modelo.
+
+A esfera 38 tinha nota alta por outro motivo: a parede leste do corredor estava errada perto do pátio. Na elevação retificada:
+
+| Peça | Antes | Agora |
+|---|---|---|
+| Porta do corredor para o pátio | v 48,6 a 50,3, até 2,2 m | **48,6 a 49,38 (0,78 m), até 2,05 m**; placa SALA DE ATIVIDADES ESPORTIVAS |
+| Mureta com grade ao lado | não existia | **49,42 a 51,85**: azulejo até 1,72 m, grade azul até 2,75 m |
+| Janelas com grade | 42,3-43,7 e 44,7-46,7, de 1,3 a 2,3 m | **40,1-41,4, 42,6-43,8 e 45,6-47,6**, de 2,0 a 2,62 m |
+| Veneziana azul | não existia | **36,75 a 38,6**, de 1,4 a 2,1 m (esfera 32) |
+| Vão da alcova | 30,6 a 36,2 | **31,0 a 35,7**, até 2,35 m |
+
+Pela porta, a esfera 38 vê o próprio pátio coberto (piso cerâmico, mesas, cadeiras vermelhas). A esfera 37 vê a mesma porta, com placa SAÍDA, quase de frente, a 3,8 m, e através dela o piso azul do corredor. **O vestíbulo que eu tinha posto entre o corredor e o pátio não existe.**
+
+**O pátio coberto estava 1,7 m ao sul.** Com a porta fixada pela esfera 38, a esfera 37 vê o centro da porta 0,13 m ao norte da câmera e a parede norte do pátio a 0,61 m. Isso põe a parede norte do pátio em v ≈ 48,39, junto da face externa da parede sul do ginásio (48,45), que passa a ser a parede comum. Todo o pátio (paredes, telhado, tatames, divisória, mesas, colchões) e as esferas 35, 36 e 37 andaram 1,70 m para o norte. A largura de 4,35 m e o encadeamento pelos tatames não mudam: o erro estava só na âncora em v = 50, que vinha da foto aérea. **Na foto aérea de 2016, a borda sul do telhado fica em v ≈ 54,2**, cerca de 1,4 m além da parede sul. Pode ser beiral; não há foto que confirme.
+
+**Laboratório:** a parede sul era o mesmo janelão visto da esfera 37 e vai para 48,3. O laboratório fica com 7,26 × 5 m. O canto sudeste visto da esfera 34 fica entre a previsão antiga e a nova, sem decidir. **A planta do laboratório continua sem fechar.**
+
+**Caminhada e auditoria.** 48 ligações passam, nenhuma falha, 14 sem pose. Auditoria, sem ajuste de pose:
+
+| Esfera | Antes desta passada | Agora |
+|---|---|---|
+| 38 | 1,20° (pedia 0,45 m) | **0,67°** |
+| 37 | 0,49° (pedia −0,57 m em u) | 0,49° |
+| 35 | 0,49° | 0,49° |
+| 36 | 0,34° | 0,34° |
+| 34 | 0,69° | 0,69° |
+| 32 | 1,16° | 1,16°, pela razão acima |
+
+Na rodada completa, as 30 esferas do pátio, da entrada e do mezanino têm mediana de **0,52°**, contra 0,59° no último commit. A esfera 17 piorou de 1,40° para 1,55°, sem peça alterada perto dela, e fica para investigar.
+
+**Mais duas peças fora da quadra.** A grade entre o corredor e o pátio coberto ficou aberta, sem o fundo escuro, porque as esferas 37 e 38 veem através dela. A grade de ripas brancas na entrada da alcova, que só a esfera 32 mostra, foi posta como **estimada**, com cerca de 1 m de largura e 2,55 m de altura.
+
+**Conferido e mantido:** o banco do corredor. Na planta das esferas 26, 28, 32 e 38, o azul do piso termina em u = −19,1 ± 0,1 em todo o comprimento, igual à face do banco no modelo (−19,15). Uma leitura visual minha, que sugeria piso até −20, estava errada: a face do banco aparece esticada na planta.
+
+**O que continua em aberto:**
+
+1. **Laboratório:** resolvido; o rumo da esfera 34 estava errado em 87° (ver a seção do laboratório refeito).
+2. **Esfera 17:** a nota piorou sem causa conhecida.
+3. **Pátio coberto:** a borda sul do telhado na foto aérea fica cerca de 1,4 m além da parede.
+4. **Paredes que ainda são foto:** parede oeste do corredor e paredes do pátio coberto.
+5. **Fios das luminárias:** não dá para medir nas fotos.
+6. **Placas pequenas:** todas ilegíveis.
+
+### Pátio coberto e corredor: paredes modeladas, esferas 35 e 36 corrigidas, laboratório
+
+**1. As esferas 35 e 36 estavam 3,1 m a leste.** Ao modelar as paredes do pátio, comparei a parede sul retificada nas esferas 37 e 36. Três peças aparecem nas duas com o mesmo deslocamento em u:
+
+| Peça | Esfera 37 | Esfera 36 (pose antiga) | Diferença |
+|---|---|---|---|
+| Cano vermelho vertical | −3,45 | −0,42 | 3,03 m |
+| Caixinha de alarme com fio | −4,40 | −1,25 | 3,15 m |
+| Pilarete | −5,71 | −2,62 | 3,09 m |
+
+A divisória confirma por outro caminho. A esfera 37 vê a face oeste dela pela base, em u ≈ −6,6, e a esfera 36 vê a face leste com o painel em −3,05 na pose antiga, ou seja, −6,15 depois da correção. Além disso, a esfera 37 enxerga pela porta da divisória o começo do tatame a cerca de 6,3 m, em u ≈ −4,8; depois da correção, o tatame começa em −4,61.
+
+A esfera 37 vale como âncora porque vê a porta do corredor de frente, a 4 m (largura aparente de 11,1° para 0,78 m), e essa porta foi medida pela esfera 38. As esferas 35 e 36 concordam entre si a 0,1 m nos tatames (`campo_piso.py`), por isso as duas e tudo o que vinha delas foram para oeste 3,1 m:
+
+- tatames e bloco amarelo;
+- divisória, estante e painel;
+- fundo do pátio (u = 21,4 passa a 18,3);
+- colchão e almofada.
+
+**Conferência independente:** depois da correção, os pilaretes da parede sul lidos nas 3 esferas caem num módulo único de 3,07 m a partir de u = −11,87, a menos de 0,15 m.
+
+**Ressalva:** o fundo do pátio em 18,3 deixa o telhado da foto aérea (até u ≈ 22,7) passando 4,4 m além da parede do fundo. A porta azul no fundo leva para lá. Modelei esse trecho como bloco fechado, **inferido**.
+
+**2. Paredes do pátio deixam de ser foto.** Norte, sul, oeste e fundo foram modelados peça por peça a partir das elevações. O detalhe está nas peças `parede_N_patio`, `parede_S_patio`, `parede_O_patio` e `parede_L_patio`.
+
+| Parede | O que tem |
+|---|---|
+| Norte | janelas azuis com grade; 6 pilaretes; 7 ventiladores (posição ±0,5 m); 2 extintores; armários de aço com colchonetes em cima; 2 bancos de madeira |
+| Sul | azulejo até 1,45 m e pintura até 2,72 m; 9 pilaretes a cada 3,07 m; quadro branco; hidrante com cano; caixa de alarme; placas de saída |
+| Oeste | porta e mureta com grade, ligadas ao corredor |
+| Fundo | porta azul, 3 camas elásticas, prateleira, mesa e cadeiras, colchonetes |
+
+A divisória ganhou 1,95 m de altura, a abertura junto à parede norte e a porta branca de vidro, aberta contra a parede, com o aviso "Por favor, retirar o calçado antes de pisar no tatame!". **As mesas foram medidas** numa planta à altura do tampo (0,75 m), em que aparecem em tamanho real (`planta_altura.py`): 5 mesas de cerca de 0,77 × 0,55 m e 4 carteiras junto à divisória. O beiral sul do telhado vai até v = 54,2, pela foto aérea. O painel de artes marciais segue como imagem, porque é um impresso plano.
+
+**3. Parede oeste do corredor deixa de ser foto.** Lida nas 5 esferas do corredor:
+
+- painel azul na ponta norte;
+- pastilhas azuis com pintura amarela de v 6,8 a 14,8;
+- azulejo branco de cerca de 0,19 m daí ao fim, sem juntas desenhadas;
+- 8 pilaretes;
+- mural de 3,3 m;
+- 4 placas de saída.
+
+O trecho escuro da parede é sombra, como a esfera 28 mostra de perto. O banco do corredor está certo: o piso azul termina em u = −19,1 ± 0,1 nas plantas de 4 esferas.
+
+**4. Os testes passam a ser determinísticos.** O teste de caminhada e a auditoria sorteavam pontos nos triângulos com uma sequência aleatória única para o modelo inteiro. Assim, acrescentar peças num lugar mudava os pontos de todos os outros. Isso explica a esfera 17, que piorou sem que nada tivesse mudado perto dela, e uma falha falsa na ligação 31-33. Agora cada triângulo usa sua própria sequência de baixa discrepância. **As notas da auditoria antes e depois desta mudança não se comparam.** Novo ponto de partida:
+
+| Grupo | Auditoria (mediana dos desvios) |
+|---|---|
+| 30 esferas do pátio, entrada e mezanino | 0,59° |
+| Quadra (29, 30, 31) | 0,34° a 0,42° |
+| Pátio coberto (35, 36, 37) | 0,59° a 0,86° |
+| Corredor (22, 26, 28, 32, 38) | 0,69° a 1,62° |
+
+Pátio e corredor pioraram porque **deixaram de comparar a foto com ela mesma**: o teto ondulado, as vigas, as claraboias e o forro do corredor não estão modelados em detalhe. Na sobreposição da esfera 26, paredes, portas e banco caem no lugar; quase todas as arestas sem par estão no teto ondulado. **O próximo ganho de conferência no corredor é modelar o forro ondulado e as vigas transversais.** A caminhada passa nas 48 ligações. Erro por peça na quadra: mediana de 4,5 cm.
+
+**5. Laboratório: duas leituras incompatíveis.** Da esfera 34, a porta aparece no rumo 63° (az. da foto), a 3,45 m, pela altura de 2 m. As janelas da parede sul, com 0,35 m de altura vistas de fora, ficam a cerca de 1,85 m. Combinado com a porta medida de fora (u −8,77 a −8,06) e a parede sul (48,3), isso põe a esfera 34 em (−6,97; 46,41), 1,6 m a leste da pose atual. Mas aí a bancada leste, medida pela própria esfera 34, atravessaria a parede leste (u ≈ −5,3), encostada no volume sob a sala de cima. Se a porta estivesse onde estava antes da correção da esfera 31 (u ≈ −9,6), a esfera 34 iria só 0,45 m para leste e tudo caberia. Não há uma terceira foto do laboratório para decidir. **Mantive a pose atual e registro o conflito.** Para resolver, falta uma medida da porta do laboratório que não dependa da esfera 31.
+
+### Forro do corredor e o laboratório visto da esfera 33
+
+**1. Vigas do forro medidas.** O modelo tinha vigas a cada 3,2 m, com face de baixo a 2,75 m, sem leitura. Agora:
+
+- **Posição:** planta retificada à altura da face de baixo, logo acima de cada esfera do corredor (22, 26, 28, 32 e 38), onde o raio é quase vertical e o erro de altura pouco pesa (`faixas_vigas.py` e leitura das faixas). São 17 vigas medidas: v = 7,1, 8,95, 10,75, 12,9, 17,3, 19, 20,8, 25,95, 27,7, 29,3, 30,6, 32,2, 33,85, 35,6, 47, 48,8 e 50,3. Largura de cerca de 0,15 m e espaçamento de 1,6 a 1,85 m, não 3,2.
+- **Trechos sem leitura:** 9 vigas **estimadas** em espaçamento uniforme, nos trechos 13 a 17, 21 a 25,5 e 36 a 46,5.
+- **Altura:** a face de baixo fica a cerca de 2,95 m, pelo estéreo entre as esferas 28 e 32 (`altura_forro.py`, janelas de 0,6 m: 2,92 a 2,97 nas vigas, correlação 0,41 a 0,58). Os pares 26 × 28 e 22 × 26 dão leituras mais fracas, de 2,82 a 2,95.
+
+**2. Chapa e faixa translúcida.**
+
+- **Chapa:** é uma chapa ondulada, com as nervuras **ao longo do corredor**. Isso foi conferido na planta: o perfil é periódico só ao longo de u, com 0,36 a 0,375 m entre nervuras, se a chapa estiver a 3,2 m. Eu tinha lido o contrário na foto panorâmica, e a planta desfaz o engano. **As nervuras não foram desenhadas:** com a fase desconhecida e a altura incerta, elas pioraram a conferência da esfera 38 de 0,74° para 1,03° num teste.
+- **Faixa translúcida:** ao longo da parede oeste há uma faixa translúcida de cerca de 1,1 m (de u = −20 a −18,9), entre as vigas, em v = 14,6 a 20,4, 26,5 a 33,4 e 41,3 a 44. Foi localizada pelo brilho na mesma faixa, vista da esfera mais próxima. Ela explica a luz forte que entra junto ao mural.
+
+**3. Pista para a altura entre andares (erro em aberto nº 10).** O estéreo 28 × 32 põe a chapa a 3,35 a 3,37 m, nas janelas entre vigas, e o par 22 × 26 dá 3,35. O modelo tem a laje a 3,2 m e o piso do corredor de cima a 3,34 m. Se a chapa estiver mesmo a 3,36 m, o piso de cima fica em cerca de 3,45 m. Isso concorda com as leituras por portas e parapeito (3,35 a 3,6) e discorda da escada (3,09 a 3,25). **Não mudei a altura entre andares**: a medida é fraca nos outros pares, e a mudança mexeria em escadas, rampa e mezanino.
+
+**4. Laboratório visto da esfera 33.** A esfera 33 vê a porta do laboratório de frente, com a placa LABORATÓRIO, centrada em cerca de −1° de azimute, a 1,47 m. Isso dá o centro da porta em u ≈ −8,41, igual ao modelo. **Não é uma medida independente**, porque a posição da esfera 33 também vem da esfera 31. O conflito com a esfera 34 continua: ela vê a mesma porta a 63° de azimute, a 3,45 m, o que pediria a esfera 34 em (−6,95; 46,43) e poria a bancada leste além da parede do volume, vista da quadra em u = −5,1. Uma diferença de 28° de rumo não é a ambiguidade de 90° do rejunte. Sem uma terceira foto, o conflito fica registrado.
+
+**Conferência.** As plantas do piso das esferas 26 e 28 concordam a 2 cm, e as das esferas 22 e 26, a 4 cm (`campo_piso.py`). A nota alta da esfera 26 (1,58°) vem do forro ondulado não desenhado, não da pose. Auditoria do corredor:
+
+| Esfera | Antes do forro | Depois |
+|---|---|---|
+| 22 | 0,91° | 0,86° |
+| 26 | 1,55° | 1,58° |
+| 28 | 1,62° | 1,55° |
+| 32 | 1,03° | 1,03° |
+| 38 | 0,69° | 0,74° |
+
+Nas 30 esferas do pátio, da entrada e do mezanino, a mediana fica em 0,59°. A caminhada passa nas 48 ligações.
+
+### Altura entre andares pelos pedestais das colunas
+
+**Método** (`base_pedestal.py`, `pedestais_elev.py`). As 6 colunas vermelhas do pátio têm posição conhecida, com erro mediano de 0,1° em 12 fotos. Retificando a face do pedestal voltada para a câmera, com a câmera suposta a ZC0, a base aparece em z' = ZC0 − zc. Cada esfera mede assim a própria altura de câmera, sem depender da escada nem das paredes.
+
+**Controle no térreo** (ZC0 = 1,75): esfera 13, colunas C1 e C4, base em 0,00 ± 0,01. Pelas faces de C1, C6 (esfera 16) e C3 (esfera 10), lidas a olho, a base fica entre 0 e +0,05. **A altura de 1,75 m no térreo se confirma.**
+
+**Mezanino** (ZC0 = 4,95):
+
+| Esfera | Base aparente | Altura da câmera |
+|---|---|---|
+| 45 (C4, C5) | −0,205 | 5,16 |
+| 47 (C1, C4) | −0,215 | 5,17 |
+| 44 (C1, um lado) | −0,225 | 5,18 |
+| 43 (C5, dois lados) | −0,115 | 5,07 |
+| 46 (C1) | −0,11 | 5,06; a inclinação desta esfera é de valor fixado à mão |
+
+Mediana: câmera a 5,16 m. **Com o mesmo tripé (1,75), o piso do mezanino fica a cerca de 3,37 a 3,41 m**, com faixa de 3,31 a 3,43, e não a 3,20 do modelo. Isso concorda com portas e parapeito (3,35 a 3,6), com o forro do corredor (chapa a cerca de 3,36) e com o piso do corredor de cima no modelo (3,34). Discorda só da escada vista de frente na esfera 10 (3,10 a 3,26), que foi a base dos 3,20 adotados.
+
+**A altura entre andares ainda não foi mudada no modelo.** São 83 usos no modelo, além da escada, da rampa, das poses do mezanino nos testes e da conferência. A mudança precisa de uma rodada própria, a começar pela releitura da escada.
+
+**Achado lateral: os pedestais têm 0,36 m, não 0,5.** No térreo, a aresta de cima da face aparece a cerca de 0,35. No mezanino, a separação entre as arestas é de 0,36 m. Corrigido no modelo.
+
+### Altura entre andares: escada relida e valor adotado (3,37 m)
+
+**A escada vista de frente** (esfera 10, `degraus_escada.py` e leitura das linhas de sombra sob os bocéis, inclinação de 0,79° descontada). Li 15 bocéis nítidos e ajustei o espelho e o piso de cada degrau e o pé da escada aos ângulos:
+
+| Ajuste | Espelho | Piso | Resíduo |
+|---|---|---|---|
+| Livre, 15 bocéis | 0,1868 m | 0,241 m | 0,11° |
+| Só os 10 primeiros | 0,1857 m | 0,251 m | 0,07° |
+| Piso fixado em 0,272 m (lance do modelo) | 0,1879 m | — | 0,21° |
+
+O espelho é **0,186 a 0,189 m em qualquer hipótese**. Com 18 espelhos, dá 3,36 a 3,39 m. Com 17, daria 3,18. Os 3,20 antigos vinham da altura aparente do topo, sem contar espelhos. Não consigo contar os últimos degraus: no topo, a luz que vem de cima clareia os pisos numa faixa inclinada, e as linhas somem.
+
+**Valor adotado: 3,37 m.** Três medidas que não dependem umas das outras concordam:
+
+| Medida | Piso a piso |
+|---|---|
+| Pedestais das colunas, câmera do mezanino a 5,16 m | 3,37 a 3,41 |
+| Escada, 18 × 0,187 m | 3,36 a 3,39 |
+| Portas e parapeito vistos do térreo, rodada anterior | 3,35 a 3,6 |
+
+O forro do corredor (chapa a cerca de 3,36 m) é coerente, mas é uma medida fraca. **Corrige 3,20.**
+
+**O que mudou no modelo e nas ferramentas:**
+
+- **Piso do mezanino, laje e degraus:** piso FF = 3,37. Os degraus passam a 18 de 0,187 m, igual ao medido. A laje fica de 3,0 a 3,37 m: o forro de 3,03 m, medido do térreo, não muda.
+- **Altura da câmera nas fotos de cima:** passa a 5,12 m (1,75 + 3,37) em `auditoria.py`, `caminhada.py`, `sobrepoe.py`, `elevacao.py` e nas poses das esferas 39 a 42 e 50. A esfera 51, na sala de piso elevado, passa a 5,45.
+- **Telhado do corredor do mezanino:** de 7,15 para **7,28 m**. A leitura pela esfera 47, refeita com a câmera a 5,12, dá 7,32. A esfera 13, do térreo, dá 7,25. Usei a média.
+
+**Conferência.** Comparei a auditoria antes e depois da mudança, sem ajuste de altura nas fotos. A esfera 42 vai de 0,86° para 0,76°; as esferas 40, 41 e 51 melhoram cerca de 0,05°; a esfera 8 melhora pouco. As demais ficam iguais, inclusive as do mezanino, que veem o pátio de cima. A mediana das 30 esferas fica em 0,59°. A caminhada passa nas 48 ligações. Erro por peça na quadra: mediana de 4,5 cm, sem mudança. A auditoria quase não distingue as duas alturas, porque as peças de cima foram desenhadas em relação ao piso. **A decisão vem das três medidas acima, não da auditoria.**
+
+**Consequências em aberto:**
+
+1. **Rampa sobre o portão: resolvida.** Ver o parágrafo seguinte.
+2. **Lance da escada: resolvido a favor do modelo.** Na elevação retificada da banda lateral da escada (plano v = −22,12, esfera 13, com a esfera 12 de conferência), a aresta de cima da banda sobe de (u ≈ 5,7; z ≈ 1,0) a (1,0; 4,22). A inclinação é 0,687, ou 34,5°. **Em plano retificado, a inclinação não depende da distância suposta**, porque u e z escalam juntos. Com 3,37 m de altura, o lance fica em 4,9 m, igual aos 4,89 da razão de larguras. Então o piso do degrau é 0,272 m e o espelho 0,187: 2E + P = 0,65 m, dentro do usual. O ajuste de frente, que preferia 0,24, dependia dos últimos bocéis, os menos nítidos. A chegada no mezanino, em u ≈ 1,0, também confere com o modelo (0,81).
+3. **Outras alturas absolutas lidas das esferas de cima:**
+    - **Abertura de luz:** começa no telhado do corredor do mezanino, que agora está a 7,28 m. O topo a sul (8,1 m) vem das esferas 43 e 10 juntas e não mudou.
+    - **Treliça do pátio:** refiz a votação de nós (`nos_trelica_3d.py`, agora com a câmera de cima a 5,12) e ela não distingue as duas alturas. O apoio médio fica igual (5,17 contra 5,18) e o z mediano dos nós sobe 0,1 m. As camadas de 8,7 e 10,05 m ficam como estão.
+4. **Corredor de cima a oeste e cantina:** continuam a 3,34 m, uma medida própria, e concordam com o novo valor.
+
+**Rampa sobre o portão, medida pelas faixas** (`rampa_faixas.py`). A esfera 48 vê a rampa de frente, com 15 faixas antiderrapantes. As faixas são igualmente espaçadas ao longo da rampa, então os ângulos de depressão delas **dão a declividade sem depender de escala**: **7,8%**, com resíduo de 0,08°. Isso concorda com os 8% que eu tinha calculado antes e com os 7,4% do corredor externo. A escala vem de outra fonte:
+
+- Com a câmera 1,75 m acima do piso do mezanino no começo da rampa, a primeira faixa fica em u = −7,42, exatamente o começo da rampa no modelo, e o passo entre faixas é de 0,275 m.
+- O passo de 0,45 m que eu tinha adotado vem da esfera 49, no trecho seguinte, depois do patamar, e ali não muda.
+- Supor um degrau no começo, com o passo de 0,45, pediria a câmera a 2,87 m do piso, o que é impossível. **Não há degrau.**
+
+A rampa vai de 3,37 a **2,93 m** (antes, de 3,20 a 2,76). Os 2,76 lidos nas esferas 15 e 17 eram a base da grade sobre o portão, que fica 0,17 m abaixo do piso da rampa: é a espessura da laje com a viga. O patamar oeste (fim da rampa seguinte) sobe de 2,52 para 2,70 m. A câmera da esfera 49, que está nele, passa de 4,30 para 4,45 m. A auditoria das esferas 48 e 49 não muda (0,34° e 0,69°) e a caminhada passa.
+
+### Corredores: trechos abertos no modelo e fechados nas fotos
+
+**Pedido do usuário.** Concentrar a rodada nos corredores. O usuário esclareceu que há partes **abertas no 3D que não estão abertas nas fotos**.
+
+**Método novo: detector de furos** (`furos.py`, com `corte_planta.py` para conferir em planta). Para cada esfera, a ferramenta compara a renderização do modelo, vista do ponto da câmera, com a foto. Marca os pontos em que o modelo mostra o fundo vazio e a foto mostra algo que não é céu. Ficam de fora o zênite e o nadir (|el| > 50°, tripé e borda do forro) e a costura em az ±180°. Rodei em todas as 44 esferas com pose:
+
+| Esfera | Furos | O que era |
+|---|---|---|
+| 0, 1, 5 (rua) | 9 a 23% | exterior não modelado (congelado por decisão do usuário) |
+| 53, 49 (corredor de cima) | 5 a 6% | janelas a oeste: no modelo, só vidro transparente |
+| 17 (passagem) | 1,5% | **parede oeste inexistente no modelo** |
+| 28 | 1,4% | faixa translúcida do forro: correto, é translúcida |
+| 3, 6, 2 | cerca de 1% | vista para fora pelas janelas e grades da entrada: correto |
+| 37 | 0,4% | vão acima da parede oeste do pátio coberto |
+| demais | menos de 0,3% | — |
+
+**1. Passagem entre as esferas 17 e 22: parede oeste.** Era o trecho aberto. No modelo, de v = −4,3 a 5,3 o lado oeste da passagem não tinha nada; vista da esfera 17, aparecia a rua. Nas fotos:
+
+- **Esfera 17:** parede com barra azul até 0,95 m, no plano u = −20,0, o mesmo da parede do corredor. A base cai em z ≈ 0 na elevação retificada nesse plano, o que confirma a distância.
+- **Esfera 22, mesmo plano:**
+    - portão azul de correr de v = 3,36 a 6,57, até 2,6 m, com nervuras verticais;
+    - pilar amarelo de v = 2,2 a 2,8, com pastilha embaixo.
+- **Corrige** o "painel azul de 5,3 a 6,6" que eu tinha posto na parede do corredor: era só a parte do portão visível de dentro do corredor.
+- **Corrige** também o banco de pastilha, que passava na frente do portão: agora começa em v = 6,6, ao lado dele, como na foto.
+
+**Nicho a noroeste da esfera 17.** Lido pelo topo da barra azul (0,95 m) em 4 rumos:
+
+- **Parede oeste:** em u = −20 até v = −2,7; ao norte disso, recuada para −19,45. O canto fica em (−19,44; −4,31).
+- **Parede norte:** em v = −4,3.
+- **Poste metálico fino:** no recuo, com chapa de base a el −28°.
+- **Pilar branco de base azul:** em (−18,83; −3,15), com 0,34 m, sob a borda do patamar. A distância (2,8 ± 0,3 m) vem do topo a el 14°. **Erro meu, corrigido na mesma rodada:** primeiro pus esse pilar no canto, a 4,5 m; a comparação da renderização com a foto mostrou que ele está mais perto.
+- **Forro:** é a laje do patamar, a 2,38 m, já modelada. A luz forte na parede norte entra pelo lado; não modelei fresta.
+- **3 vasos:** por contato com o piso (±0,3 m).
+
+Resultado: os furos da esfera 17 caem de 1,5% para 0,07%. A auditoria vai de 1,40° para 1,20°, e a esfera 22 fica fechada.
+
+**2. Corredor de cima, lado oeste.** No modelo havia só vidro transparente e montantes a cada 2,6 m, e por isso parecia aberto. As esferas 49 e 53 mostram mureta de azulejo, janelas com caixilho branco e **tela metálica** por trás.
+
+- **Mureta:** estendida do patamar (v = −1,9) até 4,9, onde a esfera 49 a vê sobre a escada externa.
+- **Caixilhos e tela:** do patamar até o fim do corredor (v = 44). Caixilhos a cada cerca de 2 m, com montante no meio, por uma autocorrelação **fraca** (1,9 a 2,1 m); a tela tem malha de cerca de 6 cm. São **estimados**.
+- **Não modelados:** o caixote saliente de janelas (v ≈ 16 a 21,5) e o banco de azulejo, vistos na esfera 53.
+- **Limite:** a varredura estéreo entre as esferas 49 e 53 não fixou bem o plano das janelas (correlações de 0,2 a 0,28, entre u = −20,5 e −19,2), então o plano ficou no da mureta já medida (u = −18,2).
+
+**3. Pátio coberto, parede oeste.** A parede parava a 3,2 m e o telhado sobe até 3,95 m junto à parede norte; vista da esfera 37, a fresta aparecia aberta. Fechei a parede até o telhado. Furos da esfera 37: de 0,36% para 0%.
+
+**Conferido e sem furo:** corredor do térreo (esferas 26, 28, 32, 38, 31 e 33), mezanino (43 a 48), salas, laboratório e quadra.
+
+**Caminhada e auditoria.** 48 ligações passam, nenhuma falha. Mediana das 30 esferas do pátio, da entrada e do mezanino: 0,59°. Quadra: erro por peça com mediana de 4,5 cm.
+
+### Janela flutuando, escada cortada e salas sem foto
+
+**O que o usuário apontou**, com duas capturas de tela do site:
+
+1. uma janela flutuando;
+2. parte de uma escada cortada;
+3. salas ainda sem modelo ou com paredes de foto ("papelão").
+
+**1. Janela flutuando: parede leste da passagem entre as esferas 17 e 22.** O modelo tinha a parede em u = −14 com 3 janelas de grade (de "az 33 a 70", posição lida, não medida). A 3ª janela, em v 6,6 a 8,9, passava do fim da parede (v = 8) e ficava solta no ar; a parede também parava a 2,5 m, abaixo do forro.
+
+- **Medida nova:** casei as bordas das janelas nas esferas 17 e 22 (estéreo pelas bordas, com 11,8 m de base) e as duas bordas dão o mesmo plano: u = −14,67 e −14,74.
+- **Conferência:** no plano u = −14,7, as duas fotos dão as mesmas alturas: barra azul até 1,1 m, janelas de 1,12 a 2,33 m. Num plano errado, as alturas divergiriam, e divergiam em u = −14.
+- **Resultado:** **2 janelas, não 3**, em v 0,5 a 4,2 e 4,62 a 7,4; parede em u = −14,7 até o forro (3,2 m). O desenho da grade decorada foi simplificado.
+
+**2. Escada cortada: escada externa a oeste.** No modelo a escada ficava em u = −18,44 a −17,1, com o pé em v = 2,6. Vista de baixo, a passarela de cima parecia cortá-la.
+
+- **Medida nova:** o pé do primeiro degrau pelo contato com o piso na esfera 22, nas duas laterais (az 77,5 e 91, el −12 e −12,5): **u = −19,56 a −17,64 por fora, v = 2,07**. A escada estava **1 m a leste e com o pé 0,5 m ao sul**.
+- **Conferência:** a sobreposição das arestas na esfera 22 cai sobre a escada real; antes caía à direita dela.
+- **O que mudou:** o patamar foi estendido para oeste até −19,6, para receber a escada.
+- **A passarela de cima ficou onde estava** (u −16,56 a −15,3, largura de 1,26 m pela esfera 49). A planta do forro vista da esfera 17 sugere a passarela mais a oeste, até cerca de −17,8, mas a auditoria da esfera 49 piora com a mudança (p90 de 3,68 para 4,1°). Não há medida que resolva. Com a escada no lugar certo, as duas não se tocam.
+
+**3. Salas laranja (esfera 25) e rosa (esfera 27): as paredes deixam de ser foto.** Fiz elevações a 60 px/m nas 4 paredes de cada sala e modelei os elementos:
+
+| Sala | Parede | Elementos |
+|---|---|---|
+| Laranja | norte | vidro de 1,4 m junto à porta; pilastra preta de 1,9 m no canto nordeste; pia com bancada preta |
+| Laranja | leste | ripas de madeira até v = 16,9; parede preta de 16,9 a 21,4, até 2,75 m |
+| Laranja | sul | quadro branco de 2,9 m (0,8 a 2,02 m); painel de ripas com TV; ar-condicionado; ventilador |
+| Laranja | oeste | vidro estreito em v 16,04 a 16,5; porta e janela do corredor, já modeladas, conferem (18,0 a 18,9 e 19,9 a 22,1) |
+| Rosa | norte | ripas de madeira em toda a largura até 2,6 m; 4 arandelas a 1,4 m; ar-condicionado |
+| Rosa | leste | parede preta; 2 janelas altas com grade, v 22,98 a 25,2 e 26,2 a 28,5, de 2,15 a 2,6 m |
+| Rosa | sul | quadro branco de 2,95 m; prateleira de madeira a 2,05 m; TV; trecho rosa junto ao canto |
+
+**Outros pontos:**
+
+- **Móveis:** em posição aproximada (±0,3 m).
+- **Forros:** as abóbadas laranja e rosa ficaram planas.
+- **Parede invadindo a sala laranja:** a parede do recuo da escada azul entrava 0,2 m na sala; foi encurtada até v = 15,39.
+- **Pendência:** na elevação oeste da sala rosa, o vão aberto da porta aparece em v 26,36 a 27,53, 1,2 m ao norte do medido pelo corredor (27,63 a 28,83). A janela do mesmo plano confere com o corredor. Fica sem explicação nesta rodada. **Resolvida depois** (ver "Salas laranja e rosa deslocadas 0,85 a 0,9 m para o sul").
+
+**Auditoria:** sala laranja 0,86°, sala rosa 0,69°. Antes eram a foto comparada com ela mesma, então não há comparação justa com as notas antigas. A caminhada passa nas 48 ligações. Mediana das 30 esferas: 0,59°.
+
+**Ainda com paredes de foto:**
+
+- laboratório (esfera 34): 4 paredes;
+- fundo do canto noroeste do térreo;
+- parede sul do corredor oeste do mezanino;
+- 2 painéis de janela do mezanino;
+- armário leste e o vidro da escada leste.
+
+**Sem modelo**, porque não têm pose:
+
+- capela (18);
+- auditório (19 e 20);
+- foyer (21);
+- salão (23 e 24);
+- andar de cima ao sul (52 e 54 a 59: sala de música e laboratórios de informática).
+
+### Laboratório: a orientação da foto 34; paredes de foto restantes; capela
+
+**1. Laboratório: o conflito ficou maior e mais claro.** Fiz várias medidas novas. Nenhuma foi aplicada ao modelo, pelas razões abaixo.
+
+**a) Profundidade pela esfera 34**, com o rumo atual (265°). Medi a base das paredes "norte" (porta e quadro) e "sul" (capela de exaustão e armários):
+
+- parede norte a 3,0 m, em v = 43,29: confere com a porta medida pelo corredor;
+- parede sul a 3,4 a 3,6 m, em v = 49,7 a 49,9.
+
+A sala teria **6,5 m**, e a parede sul passaria 1,4 m para dentro do pátio coberto (cuja parede norte foi medida em 48,45 pelas esferas 37 e 38).
+
+**b) Janelas da sala × janelas do corredor.** A parede "sul" do laboratório tem 3 janelas. O corredor do térreo tem 3 janelas com grade na parede leste, medidas pela esfera 38 (v 40,1 a 41,4, 42,6 a 43,8 e 45,6 a 47,6). Ajustei a pose da esfera 34 para que as 6 bordas caíssem sobre essas janelas no plano u = −14,7:
+
+| Rumo inicial | Rumo ajustado | Resíduo |
+|---|---|---|
+| 265° (atual) | 256° | **até 3,8 m: não serve** |
+| 355° | **351,75°** | **até 0,18 m nas 6 bordas** |
+
+O ajuste fica em (−11,05; 43,51) e coincide quase com o rumo original do Google (353°). **A "correção de 88°" que eu tinha feito no rumo da esfera 34 parece errada:** o rejunte só dá o rumo módulo 90°, e eu escolhi pelas bancadas.
+
+Com esse rumo, a sala muda de orientação:
+
+- as janelas olham para o corredor, a oeste;
+- o quadro branco fica na parede leste, junto da parede oeste do ginásio (u ≈ −7,9);
+- a parede sul fica em v ≈ 47, antes do pátio coberto;
+- a vista da esfera 33 pela porta (janelinha e esqueleto ao fundo, a cerca de 7 m) fica coerente;
+- a porta vista de dentro cai em (−8,2; 41,65), **exatamente onde está a porta do corredor**, sem que ela tenha entrado no ajuste.
+
+**c) O que não fecha.** Nessa orientação, a porta fica na parede **leste** da sala, virada para leste. Mas a esfera 33 está no fim de um corredor norte-sul e vê a porta de frente, ao sul. A posição bate; a orientação da porta, não. Além disso, o recanto das estantes (u −13,76 a −9,26, v 39,5 a 41,65) invadiria a "sala da porta escura" e o próprio corredor do laboratório.
+
+**Decisão:** voltei o laboratório e as esferas 33 e 34 ao estado anterior. Mudar o rumo sem fechar a porta quebraria o corredor e o teste de caminhada. **Fica registrado como o problema em aberto mais importante:** a solução exige saber se a porta do laboratório é de frente para o corredor ou na lateral dele. A melhor pista que falta é o próprio usuário, ou uma foto do corredor do laboratório olhando para o norte.
+
+**Ferramenta medida, sem uso no modelo:** um ajuste de pose pelas bordas de janelas vistas de dois lados de uma parede. Fica no registro desta seção.
+
+**2. Paredes de foto que restavam perto do pátio:**
+
+- **Passagem atrás do portal (parede u = 5,625):** elevação a 120 px/m da esfera 10. Barra cinza até 0,95 m, mural azul com moldura de madeira (v −28,1 a −26,52, de 1,19 a 2,32 m) e placa de saída. O letreiro ROGACIONISTA acima do mural sai cortado na foto e não foi modelado.
+- **Parede sul do corredor oeste:** as esferas 15 e 17 a veem de raspão, sem detalhe legível. Ficou parede lisa com barra e um vão escuro tratado como porta, **estimado**.
+- **Fundo do canto noroeste (v = −30):** **mantido como foto.** Não é uma parede, é o que se vê ao fundo; as elevações das esferas 13 e 45 mostram colunas e guarda-corpo em profundidades diferentes.
+
+**3. Capela (esfera 18): ambiente novo.**
+
+- **Posição:** pelo vidro S_cap (u 6,17 a 8,01), que já estava medido do pátio, e pela faixa tátil do pátio. Vista pela porta da capela, a faixa cai a 0,15 m da posição modelada. A pose fica em (7,09; 1,25), rumo 173,1. A inclinação da foto foi medida para esta e para as demais esferas sem pose (19 a 24, 52, 54 a 59).
+- **Medidas:** pela planta do piso de madeira, a capela tem 2,25 × 4,07 m (u 5,95 a 8,2; v −0,45 a 3,62). As 3 paredes foram retificadas.
+- **Peças:**
+    - crucifixo;
+    - interruptor;
+    - 2 prateleiras com santos;
+    - mesa redonda com estante e bíblia;
+    - imagem de Maria;
+    - 4 bancos vermelhos de 0,5 m;
+    - folhas de vidro abertas para dentro;
+    - o mural "Aprendei de mim", retificado da esfera 18 como imagem plana.
+- **Estimado:** o forro em arcos, simplificado para plano a 3 m.
+
+**Caminhada e auditoria.** Agora são **49 ligações**, com a nova 16–18, sem falha; 13 seguem sem pose. Auditoria da capela: 1,20°. Mediana das 30 esferas: 0,59°.
+
+**Ainda sem modelo:**
+
+- auditório (19, 20);
+- foyer (21);
+- salão (23, 24);
+- andar de cima ao sul (52, 54 a 59).
+
+Para cada um, o primeiro passo é a pose: a ligação de cada esfera com uma vizinha já posicionada (16–21, 53–52) e uma peça visível das duas.
+
+### Laboratório refeito: o rumo da esfera 34 estava errado em 87°
+
+**O que o usuário informou.** A porta do laboratório fica no fim do corredor estreito, de frente.
+
+**O que faltava na análise anterior.** Vista de dentro, a porta aparece **na parede norte, junto ao canto nordeste**, e não na parede leste. Com o rumo ajustado pelas janelas (351,75°), a porta cai em (−8,42; 41,82). A parede leste, onde está o quadro, fica em u = −7,9, então a porta está 0,5 m a oeste do canto, na parede norte. Isso coincide com a porta do corredor (u −8,77 a −8,06). A largura aparente de 16° confere melhor com a porta vista quase de frente nessa parede. Na rodada anterior eu tinha lido a porta na elevação da parede leste, onde ela aparece projetada e deformada.
+
+**Tudo fecha agora:**
+
+| Conferência | Resultado |
+|---|---|
+| 3 janelas da sala × 3 janelas com grade do corredor (esfera 38) | 6 bordas a até 0,18 m |
+| Porta vista de dentro × porta do corredor | coincide (não entrou no ajuste) |
+| Porta no fim do corredor, de frente | confirma o usuário e a esfera 33 |
+| Vista da esfera 33 pela porta: janelinha e esqueleto a cerca de 7 m | parede sul em 46,9 |
+| Parede leste da sala | u = −7,9, junto à parede oeste do ginásio (−7,8) |
+| Recanto de estantes (u −13,76 a −9,4) | encosta na parede oeste do corredor do laboratório |
+| Rumo | 351,75°, contra 353° do Google; **a minha correção de 88° estava errada** (o rejunte só dá o rumo módulo 90°, e eu escolhi pelas bancadas) |
+
+**Como ficou:**
+
+- **Esfera 34:** (−10,9; 43,51), rumo 351,75°.
+- **Esfera 33:** volta para v = 40,18 (o valor original era 40,1), 1,47 m antes da porta.
+- **Sala:** 6,65 × 5,1 m (u −14,55 a −7,9; v 41,8 a 46,9), mais o recanto de estantes ao norte (v 39,5 a 41,8; forro a 2,6 m), 44,2 m² no total.
+- **Vizinhos:** a "sala da porta escura" encurta para v 35,85 a 39,35. Entre a parede sul (46,9) e o pátio coberto (48,3) sobra uma faixa de 1,2 m sem foto, para onde olham as janelas da parede sul; pode ser poço de luz, **inferido**.
+- **As paredes deixam de ser foto.** Peças pelas elevações com a pose nova:
+    - **oeste:** as 3 janelas, a capela de exaustão, o armário de vidro, a estufa e o armário marrom;
+    - **recanto:** estantes brancas, pia e armário cinza;
+    - **leste:** o quadro branco;
+    - **sul:** 2 janelas com veneziana e grade, a janelinha alta, o ventilador, o extintor e a bancada.
+- **Bancadas:** convertidas da planta antiga para a pose nova.
+- **Ficou de fora:** cartazes e modelos anatômicos; o forro em arcos ficou plano.
+
+**Conferência.** Na auditoria, a renderização da esfera 34 mostra porta, quadro, estantes, janelas e bancadas nos lugares da foto. Nota: 1,03°, contra 0,69° quando as paredes eram a própria foto. Na esfera 33, as paredes do corredor e a porta coincidem na sobreposição, mas a nota é alta (2,9°): o corredor tem paredes lisas, quase sem arestas na foto, e as arestas do modelo no encontro com o forro ficam sem par. A caminhada passa nas 49 ligações. Mediana das 30 esferas: 0,59°.
+
+### Mezanino conferido; foyer da estátua e corredor amarelo (esferas 16 e 21)
+
+**Mezanino.** Rodei o detector de furos (`furos.py`) nas esferas 39 a 51. Ele marca os pontos onde a renderização do modelo mostra o fundo e a foto mostra outra coisa que não é céu.
+
+| Esferas | Furos | Leitura |
+|---|---|---|
+| 39, 40, 42, 45, 50, 51 | 0% | sem furo |
+| 41, 43, 44, 46, 47, 48 | 0,02 a 0,25% | vista para fora pelas portas de vidro e pelo fim do corredor, fora do lote |
+| 49 (patamar da passarela) | 4,2% → 3,9% | quase tudo é céu atrás da tela da passarela (a tela tira a cor de céu da foto) e a paisagem a oeste; **havia um furo real** em az 64, el −20 |
+
+**O furo da esfera 49.** A foto mostra a face branca ao sul da rampa contínua do chão ao telhado (az 25 a 57). No modelo havia um vão de 2,5 a 3,6 m nessa face, entre u = −14,7 e −13,1 (v = −0,4), por onde se via o céu. Fechei a faixa. O furo sumiu, e a nota da 49 ficou igual (0,69°).
+
+**Foyer da estátua: esfera 21 posicionada.** O foyer fica no fim do corredor amarelo que sai do corredor do térreo entre a capela e o banheiro feminino. Antes, a esfera 21 não tinha pose, e o vão S_c era só uma foto.
+
+- **Rumo:** 173,1°, a mesma convenção da esfera 18. Com ele, o eixo do corredor cai exatamente em az 180, e as paredes do piso retificado saem alinhadas aos eixos do prédio.
+- **Planta (piso retificado da 21, câmera a 1,75 m):** parede norte em v = 8,51; oeste e leste a 2,5 m e 2,09 m do eixo; duas paredes diagonais até a boca do nicho (1,19 m de largura, em v = 12,82). As quatro quinas previstas caem nas quinas da foto (az 74, 113, −117 e −71).
+- **Conferência de escala:** a base das duas portas corta-fogo cai em z ≈ 0 (−0,05 e +0,05). As duas janelas das diagonais dão o mesmo tamanho, 1,25 × 1,4 m, de 0,5–0,6 a 2,0 m.
+- **Distância desde a esfera 16.** O corredor tem uma rampa com 11 a 12 faixas antiderrapantes perto do foyer. Da 21, as faixas estão a 0,21 m umas das outras, com a mais próxima a 1,52 m (resíduo de 1 cm). A inclinação não sai da 21 sozinha: de 0 a 12% dão resíduos parecidos.
+    - O começo da rampa cai em v ≈ 5,8 pela 16 (piso ainda no nível dela) e em 5,72 pela 21.
+    - A base do pedestal e a borda do foyer, vistas da 16, contra as distâncias medidas da 21, dão **desnível de 0,35 m** (0,24 a 0,41 conforme a leitura), com o foyer mais alto.
+    - **Confirmação independente:** a verga da boca do corredor fica a 2,33 m vista da 16 e a 0,35 + 2,03 = 2,38 m vista da 21.
+- **Pose final:** (9,08; 9,55), câmera a 2,10 m (piso do foyer a 0,35 m).
+
+**Peças novas:**
+
+| Peça | Situação |
+|---|---|
+| Corredor amarelo (v −0,45 a 6,35, teto a 2,35 m) | medida |
+| Rampa de 0,35 m com faixas (v 5,75 a 8,1; cerca de 15%, alta, ±0,1 m) | estimada |
+| Vestíbulo com grades brancas dos dois lados (o que fica atrás das grades não foi visto) | estimada |
+| Foyer: paredes, porta simples a oeste (1,0 × 2,05 m), porta dupla a leste (1,61 × 2,0 m), janelas escuras, hidrante, rodapé preto, piso de granilite | medida |
+| Nicho: faixas de LED nas quinas, painel de madeira a 1,16 m, pedestal de 0,66 m, estátua (simplificada) e vaso | estimada |
+| Cobertura translúcida em abóbada e hastes radiais a partir do anel | inferida |
+
+- **Vão S_c aberto:** deixou de ser foto. A verga ficou a 2,35 m, e o batente azul saiu, porque a foto da 16 não mostra batente.
+- **Ilegível:** nas duas janelas escuras aparece uma figura de estátua. Pode ser reflexo da estátua do nicho ou objeto atrás do vidro, então os vidros ficaram escuros e sem nada atrás.
+- **Ficaram de fora:** as bolas de flores penduradas e a porta na parede oeste do corredor (vista da 21, sem medida).
+
+**Conflito em aberto: largura do corredor.**
+
+| Fonte | Largura | Faces |
+|---|---|---|
+| Esfera 16 (piso retificado) | 1,66 m | oeste em 8,12 |
+| Esfera 21 | 1,55 m | oeste em 8,2 |
+| Vão S_c, esfera 13 | 1,53 m | 8,38 a 9,91 |
+| Capela (esfera 18) e banheiro feminino | — | parede leste da capela de 8,2 a 8,35; parede do banheiro em 9,85 |
+
+Adotei as paredes da capela e do banheiro como paredes comuns: corredor de 8,35 a 9,85, com 1,50 m. Com isso, a 21 fica 0,13 m a leste da leitura pela 16. A diferença de 0,1 a 0,2 m entre as esferas 16, 18 e 21 fica registrada.
+
+**Conferência.** Da esfera 16, a renderização mostra o corredor, a rampa, a boca do foyer, a janela e a estátua nos lugares da foto. A boca e a base do pedestal ficam a menos de 0,5° (a quina da capela ainda está a cerca de 3°, ou 0,1 m). Notas: esfera 21 com 0,49° na primeira rodada, sem ajuste (du = dv = 0); esfera 16 com 0,52°, igual a antes. A caminhada passa a testar a ligação 16–21. Caminhada: 50 ligações passam (eram 49), nenhuma falha. Mediana das 30 esferas da lista fixa: 0,59°, sem mudança. Total: 324 peças (247 medidas, 51 estimadas, 26 inferidas).
+
+### Auditório (esferas 19 e 20)
+
+**Esfera 20: pela porta dupla.** A esfera 20 fica logo depois da porta dupla leste do foyer. Pelo vão ela vê o foyer inteiro: a porta oeste ao fundo, a janela da diagonal sudoeste, o hidrante da parede norte e as grades do vestíbulo. Usei 8 pontos já medidos pela 21: as quinas do vão, as 4 quinas da porta oeste e o hidrante.
+
+- **Pose:** (12,50; 9,55), câmera a 2,10 m (piso do auditório a 0,35 m, igual ao foyer), rumo 78,55.
+- **Ajuste:** resíduo de 0,37°, desvio de 1,5 cm em planta e 0,28° no rumo.
+- **Porta:** na foto da 20 a porta dupla está aberta (folha norte a cerca de 35°, folha sul encostada); na foto da 21, fechada. O modelo segue a 20, para a ligação 20–21 passar.
+
+**Esfera 19: v e rumo se compensam.** No primeiro ajuste usei a porta dupla, a janela sudeste do foyer e o hidrante. Deu (21,31; 12,83), com resíduo de 0,18°. Mas esse resultado punha o palco e os símbolos de cadeirante do piso cerca de 0,9 m ao sul da leitura da 20. O motivo: vistas de 10 m, essas peças quase não separam v do rumo. Forçar v = 11,9 custava só 0,06° a mais de resíduo.
+
+**Ajuste conjunto.** Juntei 4 símbolos de cadeirante, vistos pelas duas esferas, como pontos de posição desconhecida no piso da frente, de altura também desconhecida.
+
+- **Pose da 19:** (21,33; 12,46), câmera a 2,44 m, rumo 355,14.
+- **Qualidade:** resíduo de 0,15° em tudo; desvio de 3 cm em v e 0,15° no rumo.
+- **Piso da frente:** a 0,26 m (±0,02).
+- **Símbolos:** 0,88 m de eixo a eixo em cada par (vagas de cadeira de rodas).
+- **Câmera alta:** a câmera fica a 2,18 m acima do piso da frente. Ou o tripé estava mais alto, ou a esfera está num degrau da plateia (com degraus de 0,15 m, cerca de 0,6 m): **não resolvido**.
+
+**Achado sobre o foyer.** Pela janela sudeste do foyer, a esfera 19 vê a estátua do nicho. Logo, essa janela é um vidro entre o foyer e o auditório, e a figura de estátua que a 21 vê nos vidros fica explicada para essa janela. A janela sudoeste continua ilegível.
+
+**Medidas pelas duas esferas:**
+
+| Peça | Pela 19 | Pela 20 | Adotado |
+|---|---|---|---|
+| Frente do palco | v = 8,97 | 8,8 a 9,0 | 8,95 |
+| Fundo do palco | 6,48 | 6,3 a 6,7 (cerca de 2° de desvio) | 6,45 |
+| Topo do palco | 0,76 m | (3 degraus de cerca de 0,14 m) | 0,76 |
+| Porta de emergência (fundo do palco) | triangulada | | (30,0; 6,39) |
+| Quina leste do palco | triangulada | | (31,1; 6,42) |
+| Relógio na parede do fundo | triangulado | | (21,40; 17,28) |
+| Quina sudoeste | triangulada | | (9,82; 17,09) |
+| Parede de madeira na ponta oeste do palco | triangulada | | diagonal de (13,49; 8,44) a (15,79; 6,93), com porta da coxia |
+| Hidrante da entrada | (12,49; 8,44) | (12,48; 8,44) | igual |
+
+- **Parede oeste:** em u = 9,8, do nicho até o fundo. Ela encosta na parede leste do nicho (9,75), o que fecha com o foyer.
+- **Cadastro do GDF:** põe a face norte do prédio em v = 8,02 no trecho leste, mas o fundo do palco medido fica em 6,45. O cadastro já errava 3 m na face oeste deste prédio, então não serviu de prova.
+- **Peças cortadas:** a segunda pele leste (inferida por simetria), o forro do corredor leste e o piso a leste iam até v = 9,55 e atravessavam o palco; agora terminam em v = 6,3. O fecho sul da cobertura, que descia a 3,0 m em v = 9,55 e cortava o foyer e o auditório, agora começa a 5,4 m.
+
+**Peças novas:**
+
+| Peça | Situação |
+|---|---|
+| Paredes do auditório, palco, escada de 3 degraus, porta de emergência, hidrante, relógio, símbolos de cadeirante | medida |
+| Plateia: 7 degraus de 0,15 m a partir de v = 11, corredor central de 1,6 m, cadeiras em blocos com cores sorteadas (não contadas) | estimada |
+| Forro plano a 4,5 m com sanca e LED a 3,9 m (o topo da parede do fundo lê cerca de 3,9 m); grade de luz e tela simplificadas | inferida |
+
+**Conferência.** A caminhada passa em 52 ligações, com nenhuma falha; 19–20 e 20–21 entram no teste. Notas: esfera 19 com 0,86°; esfera 20 com 0,86°. A esfera 21 fica em 0,52°, mas os setores que olham para a janela sudeste e para a porta dupla pioram: na foto da 21 o auditório está escuro e a porta, fechada. Mediana das 30 esferas da lista fixa: 0,59°. Total: 328 peças (249 medidas, 52 estimadas, 27 inferidas).
+
+**Próxima área: o salão (esferas 23 e 24).** A pose da 23 já foi medida, mas ainda não entrou no modelo: (4,89; 9,97), câmera a 2,13 m (piso a 0,38), rumo 83,56, por 6 pontos das portas do foyer vistos pela porta oeste aberta, com resíduo de 0,45°. A verga da porta dupla sai cerca de 0,1 m abaixo da leitura da 21. Na planta retificada da 23, a parede leste do salão é a face externa da parede oeste do foyer (u ≈ 6,4 a 6,6, contra 6,43), e a parede sul fica em v ≈ 17,4, alinhada com o fundo do auditório (17,2).
+
+### Salão a oeste do foyer (esferas 23 e 24)
+
+**Esfera 23: pela porta oeste do foyer.** A porta está aberta na foto. Por ela a esfera 23 vê a porta dupla leste do foyer, fechada nessa foto, e a grade do vestíbulo.
+
+- **Pontos:** 6 pontos das duas portas, já medidas pela 21.
+- **Pose:** (4,89; 9,97), câmera a 2,13 m (piso a 0,38, praticamente no nível do foyer), rumo 83,56.
+- **Ajuste:** resíduo de 0,45°. A verga da porta dupla sai cerca de 0,1 m abaixo da leitura da 21.
+
+**Esfera 24: pelos pilares.** A 23 vê dois pilares de 0,6 m. Pela base deles, os centros ficam em (1,27; 14,58) e (1,30; 10,73), a 3,85 m um do outro. A 24 vê um pilar a 2,7 m e o outro a 4,7 m, com 55° entre eles.
+
+- **Distância entre os pilares:** pela lei dos cossenos, 3,85 m, a mesma da 23.
+- **Pose:** (3,97; 14,58), rumo 263,1, câmera a 2,13 m.
+
+| Conferência da pose da 24 | Previsto | Lido |
+|---|---|---|
+| Bordas do pilar próximo | ±7,1° | ±7,25° |
+| Bordas do pilar distante | 50,1° e 60,3° | 50,5° e 60,5° |
+| Batentes da porta oeste do foyer | 114,8° e 119,6° | 115,2° e 119,7° |
+
+**A parede da janela (norte).** As leituras pareciam contraditórias. Na planta retificada da 23 havia uma linha em v = 5,63, e o vidro terminava em az −50, longe da quina esperada. Resolvi olhando a parede de frente pela 24:
+
+- **Pela 24:** base em v = 8,48, peitoril a 1,14 m do piso e topo do vidro a 2,56 m.
+- **Pela 23:** com esse peitoril, a parede fica em 8,58. É a linha da parede norte do foyer (8,51).
+- **Quina com a parede leste:** em u = 6,43 vista da 24, e no az −50 da 23. Fecha com a face externa do foyer.
+- **A linha em v = 5,63:** é a base da parede do outro lado de um poço de luz, vista por cima do peitoril. A 23 enxerga o piso além de v ≈ 6,0.
+
+**Medidas:**
+
+| Peça | Medida | Fonte |
+|---|---|---|
+| Parede sul | v = 17,45 | 17,49 pela 24 e 17,4 pela 23; alinhada com o fundo do auditório (17,2 + parede) |
+| Parede oeste com arandelas | u ≈ −2,35 | base a 6,5–6,7 m da 24 |
+| Recuo com porta azul | u ≈ −2,9, v 9,1 a 9,9 | esfera 24 |
+| Janelas da parede norte | u −2,89 a −0,93 e 0,54 a 6,43 (montante em 1,71) | esfera 24 |
+| Forro principal | 3,8 m | esfera 24, acima do ar-condicionado |
+| Trecho oeste | forro rebaixado a 2,65 m | altura da viga |
+| Viga sobre os pilares e mural | z 2,65 a 3,24; v 10,47 a 16,57 | bordas na 24 |
+| Tela de projeção | u = 9,64 (face oeste da parede do auditório), v 14,6 a 17,1, de 1,52 a 3,7 m | a 24 a vê de frente; a 23 em az 42–56, como previsto |
+
+O mural "MESSINA ▸ ITÁLIA – TERRA NATAL DE SANTO ANÍBAL" fica na face leste da viga. Foi retificado da 24 como imagem plana, igual ao mural da capela.
+
+**As janelas do foyer não são mais ilegíveis.** As duas são de vidro transparente:
+
+- a sudeste dá para o auditório: a 19 vê por ela a estátua do nicho;
+- a sudoeste dá para o salão: a 24 vê por ela a porta dupla vermelha do foyer.
+
+Na foto da 21 os dois ambientes estavam escuros. A figura de estátua nos vidros deve ser reflexo da estátua do nicho, mas isso não foi conferido.
+
+**Situação das peças:**
+
+| Peça | Situação |
+|---|---|
+| Salão, pilares, mural | medida |
+| Palco baixo e tela | estimada (altura do palco suposta) |
+| Poço de luz atrás da janela (piso, parede de concreto com faixa de azulejo; laterais e janelas do outro lado não medidas; paredes só até o forro do térreo) | inferida |
+| Móveis (carteiras, mesas, quadro branco, ventilador, quadros com fotos) | não modelados |
+
+A porta oeste do foyer foi aberta no modelo, como está na foto da 23.
+
+**Conferência.** Notas na primeira rodada, sem ajuste: esfera 23 com 0,69°; esfera 24 com 0,69°. A caminhada passa em 54 ligações, com nenhuma falha; 21–23 e 23–24 entram no teste.
+
+**Erro meu, corrigido.** Na primeira rodada completa, a mediana subiu para 0,665°. A causa era a parede de concreto do poço, que eu tinha subido até 7,6 m: ela atravessava a sala do andar de cima (esfera 50), que fica em parte sobre o poço. A foto da 50 mostra no lugar a parede sul da sala, com janelas. Com as paredes do poço limitadas ao forro do térreo, a esfera 50 volta de 0,665° para 0,52°, e a mediana volta a 0,59°. Isso também mostra que o poço não é aberto para o céu em toda a extensão.
+
+A esfera 21 piora de 0,52° para 0,59°. Na foto dela as portas estão fechadas e os dois ambientes estão escuros atrás dos vidros. No modelo, as portas seguem as fotos de dentro (abertas) e os vidros são transparentes.
+
+**O térreo desta ala está fechado.** Falta a ala sul do andar de cima (esferas 52 e 54 a 59). Mediana das 30 esferas da lista fixa: 0,59°. Total: 334 peças (252 medidas, 53 estimadas, 29 inferidas).
+
+### Ala sul do andar de cima (esferas 52 e 54 a 58)
+
+**Onde fica.** Do corredor oeste de cima (esfera 53), uma passagem leva para leste até o hall da escada da gaiola azul (esfera 52). Do hall sai, para o sul, um corredor estreito encostado na parede oeste do ginásio:
+
+- a oeste do corredor: salas com portas de vidro (música e informática), com janelas foscas para o corredor oeste;
+- a leste: venezianas escuras, que são as janelas altas do ginásio.
+
+As posições antigas do site para essas esferas eram grosseiras; a 56 e a 58 cairiam dentro do ginásio.
+
+**Esfera 52.** Pela 53, a passagem tem 2,75 m de largura entre o guarda-corpo do vão da escada e a parede sul, e a gaiola aparece a cerca de 8,3 m. Pela 52, a mureta azulejada das janelas oeste (1,21 m, medida pela 53) dá a altura da câmera: cerca de 2,03 m acima do piso, num tripé mais alto, como na 19.
+
+- **Pose:** cerca de (−8,0; 16,5), câmera a 5,40 m, rumo 344.
+- **Rumo:** pelo quadrado vermelho do piso e pelo corredor sul, que saem alinhados aos eixos.
+
+**Esferas 54, 56 e 58: ao longo do corredor pelos quadrados dos hidrantes.** Retifiquei o piso do corredor por cada esfera e casei os quadrados vermelhos dos hidrantes:
+
+| Par | Quadrados | Resultado |
+|---|---|---|
+| 54 ↔ 56 | 3 quadrados; espaçamentos 6,55/7,55 contra 6,55/7,75 | 56 a 4,7 m da 54 (±0,1) |
+| 56 ↔ 58 | 1 quadrado | 58 a 9,17 m da 56 |
+| 52 ↔ 54 | 1 quadrado | 54 a 12,15 m da 52 |
+
+Os rumos saem dos pontos de fuga do corredor. A largura sai de 1,4 a 1,75 m nas plantas retificadas.
+
+**Conferência independente pelo ginásio.** A parede alta do ginásio vai de u = −8,0 a −7,8. A face do corredor fica em −8,0, e a largura em 1,45 m, contra 1,4 pela 54. As venezianas vistas do corredor são as mesmas janelas da parede oeste do ginásio, medidas pelas esferas 29 e 30. As do corredor caíam 0,38 m ao norte das do ginásio, e corrigi isso nas esferas 54, 55, 56 e 58.
+
+- **Resíduo em aberto:** na 56 ainda sobra cerca de 0,5 m. Isso conflita com o espaçamento dos hidrantes. Ou a posição das janelas pelo lado do ginásio tem esse erro, ou as venezianas não coincidem exatamente com os caixilhos vistos do ginásio.
+- **Antes da correção:** a face do corredor ficava dentro da parede do ginásio, e a renderização mostrava o bege do ginásio no lugar da parede branca.
+
+**Poses:**
+
+| Esfera | Posição (u; v) | Rumo | Câmera |
+|---|---|---|---|
+| 54 | (−8,72; 29,03) | 81,35 | 5,12 m |
+| 56 | (−8,72; 33,78) | 263,1 | 5,12 m |
+| 58 | (−8,72; 42,95) | 87,6 | 5,12 m |
+| 55 (sala de música) | (−13,13; 29,03) | 358,1 | 5,12 m |
+
+A 55 foi posta pelas distâncias às paredes da sala: violões a 3,0 m, quadro a 2,7 m, porta de vidro a 3,63 m, na frente da porta vista pela 54.
+
+**Salas:**
+
+| Sala | Limites | Como | Situação |
+|---|---|---|---|
+| Música (forro azul-turquesa) | v 26,0 a 31,7 | pela 55 e pela 54 | medida |
+| Laboratório de informática | de 31,7 até o fim sul do corredor (porta escura em v ≈ 45,8) | fundo pelas janelas foscas vistas da 56: com peitoril de 1,1 m suposto, a parede fica a 5,45 m, em u ≈ −14,1; a primeira leitura, de 9,5 m, estava errada | estimada |
+| Trecho entre o hall e a música | — | nunca fotografado por dentro | inferido |
+
+As salas ocupam a faixa entre o corredor (u = −9,45) e a parede leste do corredor oeste (u = −14,5).
+
+**Peça antiga removida.** Uma parede em u = −11,7, de uma rodada anterior, fechava a passagem da 53. A 53 vê a passagem seguir até a gaiola da escada, então a parede saiu, e a ligação 52–53 passa.
+
+**Conferência.** A caminhada passa nas 59 ligações, com nenhuma falha. Notas:
+
+| Esfera | Nota |
+|---|---|
+| 52 | 1,33° (a gaiola e a escada não foram modeladas) |
+| 54 | 1,89° |
+| 55 | 2,75° |
+| 56 | 1,26° |
+| 58 | 2,26° |
+
+São mais altas que no resto, porque as salas estão sem móveis, o forro do corredor está sem as sancas e há o resíduo das venezianas. As esferas 57 e 59 (dentro do laboratório) seguem sem pose.
+
+**Ficou de fora:** gaiola azul e escada da 52, vão da escada ao norte da passagem, móveis das salas (computadores, violões, cadeiras), divisões internas do laboratório e sancas do forro. Mediana das 30 esferas da lista fixa: 0,59°, sem mudança (a esfera 53, vizinha, segue com 0,52°). Total: 339 peças (254 medidas, 55 estimadas, 30 inferidas).
+
+### Laboratório de informática por dentro (esferas 57 e 59) e gaiola da escada (52)
+
+**Esfera 57.** A planta retificada enganava: as bancadas cheias de computadores pareciam paredes. Pela planta, a sala sairia com cerca de 8 m de largura, até a fachada. Mas a esfera 53 vê o corredor oeste de cima (cantina, mesas, balcão) seguir até v ≈ 42–44, então o laboratório não pode chegar à fachada.
+
+Refiz a conta pelas bases das paredes vistas da 57:
+
+- porta de vidro do corredor a 2,9 m;
+- peitoril das janelas foscas a cerca de 2,05 m (com 1,1 m de altura suposta);
+- largura de 4,95 m, contra 4,9 do modelo;
+- pose: (−12,5; 36,8), rumo 333 (as fileiras de bancadas saem alinhadas aos eixos), pelo batente norte da porta do laboratório (az 57,1).
+
+**Divisória com janela interna.** Na esfera 58, o vidro do lado oeste do corredor se divide na própria esfera, com uma sala de cada lado, e na sala sul se vê uma janela interna. A 59 vê uma parede com porta de vidro (SAÍDA), janela interna para outra sala com computadores e uma porta branca. Pus a divisória em v ≈ 42,95, com janela de 1,8 m entre 1,2 e 1,85 m do piso (estimada).
+
+**Esfera 59: resolvida na mesma rodada.** Eu tinha deixado a 59 sem pose por um rumo ambíguo, e a ambiguidade vinha de uma suposição minha: a de que a outra sala ficava do mesmo lado da 57. A 59 fica no laboratório norte, perto da divisória, e olha para o sul. Assim tudo fecha:
+
+- a janela interna e a porta branca ficam na divisória;
+- as portas de vidro (SAÍDA) ficam a sudeste, no trecho de vidro do corredor entre v 41,6 e 42,95, visto pela 58;
+- as janelas foscas ficam a oeste;
+- o quadro branco fica na parede do corredor, por volta de v 36,9.
+
+**Pose da 59:** (−12,5; 39,3), rumo 175,6.
+
+- **Em v:** pela base da divisória, a 3,65 m.
+- **Em u:** pela porta branca da divisória, que só cabe antes da parede oeste (u = −14,5) com a esfera em u ≈ −12,5.
+- **Divisória, com a 59 de frente:** janela interna de u −13,48 a −11,17, entre 1,04 e 1,75 m do piso; porta branca de −14,4 a −13,6. A divisória passa a medida.
+
+Com isso, todas as esferas do passeio têm pose: a caminhada passa em todas as 62 ligações, com nenhuma falha e nenhuma pendente. Nota da 59: 1,72° (laboratório sem bancadas).
+
+**Gaiola azul da escada (esfera 52).** Pela 52, com a câmera a 2,03 m:
+
+- base das grades a el −48 em az 90, logo a 1,8 m (u ≈ −6,2);
+- pontas em az 22 e 153, logo de v 11,7 a 18,7;
+- topo a cerca de 3,4 m do piso.
+
+Modelei a grade de barras e o piso do hall. A nota da 52 caiu de 1,33° para 0,69°.
+
+**Ficam faltando:**
+
+- a escada que sobe dentro da gaiola e a que desce ao norte do hall;
+- a parede com veneziana azul e extintor (a 53 e a 52 a veem, mas as duas leituras não fecham num plano);
+- o vão da escada, que aparece como céu na renderização da 52.
+
+**Conferência.** A caminhada passa em 60 ligações, com nenhuma falha (56–57 entrou). Notas: esfera 57 com 2,2° (laboratório vazio no modelo, sem bancadas nem computadores); esfera 52 com 0,69°. Mediana das 30 esferas da lista fixa: 0,59°. Total: 341 peças (255 medidas, 56 estimadas, 30 inferidas).
+
+### Bancadas do laboratório e a frente de vidro corrigida
+
+**A primeira tentativa não fechava.** Retifiquei a planta no plano do tampo das bancadas (câmera 1,0 m acima dele), porque no plano do piso o que está acima dele sai deslocado para fora. As frentes saíram em:
+
+- v 35,0 e 36,85, vistas da 57;
+- v 37,9 e 39,7, vistas da 59.
+
+Entre os dois corredores de cadeiras sobraria uma bancada de 0,25 m, e as bancadas duplas têm cerca de 1 m. Uma das poses estava errada.
+
+**A causa: a porta do laboratório.** Eu tinha posto uma porta de 1,6 m (v 32,98 a 34,58). Pela 56, a frente de vidro vai de az −66,6 a +62,1 a 0,88 m, ou seja, de v 32,12 a 35,82: 3,7 m de painéis fixos e porta dupla. O batente que a 57 lê em az 57,1 é a ponta norte desse vidro, o que leva a 57 de v 36,8 para **36,0**.
+
+**Resultado.** Com a pose nova, as bancadas fecham num padrão regular: três bancadas duplas de cerca de 1,05 m, a cada 2,9 m (33,95–35,0, 36,85–37,9 e 39,7–40,75), e cada esfera fica no corredor entre duas delas.
+
+| Esfera | Nota antes | Nota depois |
+|---|---|---|
+| 57 | 2,4° | 0,99° |
+| 59 | 1,72° | 0,69° |
+| 56 | 1,26° | 1,89° |
+
+**A piora da 56 é um conflito em aberto.** Pela frente de vidro, a 56 vê o laboratório continuar para o norte, com uma mesa, além da parede norte do modelo (v 31,73). Essa parede vem da parede sul da sala de música, a 2,7 m da 55. As duas leituras não fecham. Pode haver um vão entre as salas, ou a medida da 55 estar curta.
+
+**Medida do conflito (rodada seguinte).** Pela 56, a quina noroeste do laboratório aparece em az 40,5, com a base a el −19,1. Com a câmera a 1,75 m, isso dá 5,05 m, ou seja, a parede norte em v ≈ 30,5. A parede sul da sala de música, pela 55, fica em 31,73. As duas salas se sobrepõem cerca de 1,2 m. As duas leituras dependem de poses fracas em v:
+
+- **Esfera 55:** posta supondo que a porta de vidro fica bem em frente à 54.
+- **Esfera 56:** tem o resíduo de 0,5 m das venezianas. Com ele corrigido, a parede iria para cerca de 31,0.
+
+Não movi nenhuma parede; falta uma terceira leitura.
+
+**Situação das peças.** As bancadas são estimadas: extensão em u de −14,2 a −10,6, pontas curvas simplificadas, um posto a cada 0,62 m de cada lado. Caminhada: 62 ligações, nenhuma falha. Mediana das 30 esferas da lista fixa: 0,59°. Total: 342 peças (255 medidas, 57 estimadas, 30 inferidas).
+
+### Conferência no visualizador (Chrome) das áreas novas
+
+Nas últimas rodadas eu conferia só pela auditoria. Ela renderiza o modelo aqui e o sobrepõe à foto, mas desenha os quadros de foto em cinza e não mostra o que o usuário vê. Voltei a abrir o visualizador no Chrome, no modo Modelo, pondo a câmera nas esferas novas: foyer, auditório, salão, capela, corredor de cima e laboratório. Achei dois erros que a auditoria não mostrava.
+
+**1. Janelas de foto da Sala 05 dentro do palco.** Na parede do fundo do palco apareciam janelas com textura de foto. São da Sala 05, do térreo, ao sul do pátio, cujo interior nunca foi fotografado; o fundo de 7,0 m dela era suposto. Com 7,0 m, a parede do fundo da sala (v ≈ 6,8) e as janelas entravam 0,4 m no palco, cuja parede do fundo foi medida em v = 6,45 pelas esferas 19 e 20. O fundo passou para 6,5 m, e a parede da sala fica atrás da do palco.
+
+**2. Murais com as cores trocadas.** A função que amostra a foto devolve as cores na ordem da imagem lida (azul, verde, vermelho), e o painel grava a imagem sem converter. Os outros caminhos do atlas convertem; os murais não. O mural da capela estava com o vermelho e o azul trocados desde a rodada em que entrou, e o de Messina, no salão, saiu com o céu laranja. Corrigi os dois: agora o manto do mural da capela é azul e vermelho, e o céu de Messina é azul, como nas fotos.
+
+**Conferido e sem defeito:**
+
+- foyer: vidros transparentes para o auditório e o salão, nicho e estátua;
+- auditório: plateia, palco e grade de luz;
+- salão: pilares (com rodapé preto, como nas fotos), mural, porta azul;
+- corredor de cima: venezianas, portas de vidro, forro turquesa da sala de música;
+- laboratório: bancadas e frente de vidro.
+
+**Total:** 342 peças (255 medidas, 57 estimadas, 30 inferidas).
+
+### Ala sul de cima: a âncora pelas janelas do ginásio (correção de 0,55 m)
+
+**Terceira leitura do conflito entre a sala de música e o laboratório.** Pela 59, a parede norte do laboratório depende demais da posição lateral e do rumo da esfera: sai entre v 28,2 e 30,8. Não decide.
+
+**A âncora melhor.** As venezianas que as esferas do corredor veem são as janelas da parede oeste do ginásio, medidas por duas esferas no ginásio. Como as esferas do corredor estão a 0,72 m da parede, cada borda de veneziana dá uma posição em v. A largura confere em todas (1,52 contra 1,46 m), o que confirma a distância de 0,72 m.
+
+| Esfera | Venezianas vistas | Em relação às janelas do ginásio | Espaçamento interno (vista / ginásio) |
+|---|---|---|---|
+| 54 | 2 | ±0,1 m | 3,11 / 3,24 |
+| 56 | 2 | 0,55 a 0,7 m ao norte | 4,27 / 4,43 |
+| 58 | 1 | 0,55 m ao norte | — |
+
+**Conclusão.** O erro estava na distância entre a 54 e a 56. Pelos quadrados de hidrante no piso retificado, ela dava 4,75 m. Pelas janelas, dá 5,3 m. O piso retificado depende da altura da câmera de cada esfera; as janelas não. Fiquei com as janelas.
+
+**Correções (+0,55 m):**
+
+| Esfera | Antes (v) | Agora (v) |
+|---|---|---|
+| 56 | 33,78 | 34,33 |
+| 57 | 36,0 | 36,55 |
+| 58 | 42,95 | 43,5 |
+| 59 | 39,3 | 39,85 |
+
+A 59 vai a 39,85 pela divisória. Deslocaram-se junto as peças medidas a partir dessas esferas: frente de vidro do laboratório (32,67 a 36,37), vitrine junto à 58, divisória (43,5), bancadas e fim do corredor (46,33).
+
+**Resultado.**
+
+| Esfera | Nota antes | Nota agora |
+|---|---|---|
+| 56 | 1,89° | 1,55° |
+| 57 | 0,99° | 0,93° |
+| 58 | 2,26° | 2,06° |
+| 59 | 0,69° | 0,69° |
+
+A caminhada passa nas 62 ligações.
+
+**O conflito restante.** A parede norte do laboratório vista da 56 passa a v ≈ 31,05, e a parede sul da sala de música, pela 55, fica em 31,73. Sobra 0,7 m, contra 1,2 m antes. A 55 continua posta pela suposição de que a porta fica em frente à 54, e esse é o ponto mais fraco.
+
+### Sala de música: a esfera 55 pela veneziana do corredor (conflito resolvido)
+
+**O ponto fraco era a pose da 55.** Eu a tinha posto supondo que a porta de vidro da sala ficava bem em frente à esfera 54. Pela porta, porém, a 55 vê a veneziana do outro lado do corredor, que é uma das janelas da parede oeste do ginásio (v 28,27 a 29,76).
+
+- **Bordas da veneziana:** az 84,9 e 100,8, a 5,08 m da parede.
+- **Largura:** 1,45 m, contra 1,49 da janela do ginásio, o que confirma a distância e o rumo.
+- **Pose nova:** a 55 fica em **v = 28,30** (antes 29,03). Em u, fica em −13,23, pela base da porta de vidro a 3,63 m.
+
+**O conflito some.** As paredes da sala, medidas da 55, passam a ficar em:
+
+- norte (violões): 25,30;
+- sul (quadro branco): **31,0**.
+
+A parede norte do laboratório, medida pela 56 depois da correção pelas janelas do ginásio, fica em **31,05**. As duas leituras independentes fecham a 5 cm. A parede comum fica em v = 31,0. O trecho sem foto ao norte termina em 25,30.
+
+**Janelas foscas da sala.** Vistas da 55, as bordas ficam em az −126 e −56: 4 folhas de v 27,19 a 29,12, de 1,25 a 1,90 m do piso. Na primeira tentativa os caixilhos ficaram invisíveis, por um erro meu: a face da parede oeste voltada para as salas está em u = −14,35, e não em −14,5, porque a caixa da parede do corredor oeste vai de −14,5 a −14,35. As janelas do laboratório tinham o mesmo problema; corrigi as duas.
+
+**Conferência.** Os setores da 55 que olham para as janelas caíram de cerca de 20° para cerca de 1°. Isso confirma a pose e as janelas por uma via independente. A nota da 55 vai de 2,92° para 2,38°. O que resta vem dos violões, do ventilador e do quadro branco, que não foram modelados.
+
+### Esfera 33: portão escondido na parede e a porta escura
+
+**A nota alta da 33 tinha uma causa real.** Antes eu a atribuía só às paredes lisas. Recortando a foto e a renderização lado a lado, apareceram duas diferenças:
+
+1. **Portão azul de correr.** Na foto, o portão está aberto e encostado na face leste do corredor estreito, de az 182 a 193. No modelo, ele ficava em u = −7,89 a −7,85, dentro da parede leste (−8,02 a −7,87), e a 33 não o via. Pelas plantas retificadas das duas esferas, o pé do portão vai de v ≈ 35,9 (pela 31) a 37,1 (pela 33), em u ≈ −7,9 a −8,0. O portão agora fica na face do corredor, com as barras.
+2. **Posição da 33 em v.** Na planta retificada da 33, o piso cerâmico do laboratório começa 1,33 m ao sul da câmera. A soleira fica na face da parede, em 41,65. A 33 vai de 40,18 para **40,32**. A largura angular da porta (33° na foto, contra 27,5° no modelo) também pede a esfera mais perto.
+
+**Resultado.** A nota da 33 vai de 2,71° para **1,73°**, e a da 31 fica em 0,34°. Os setores que restam altos (az 40 a 125 e −150 a −40) olham para as paredes azulejadas a 0,6 m. As juntas dos azulejos geram arestas que não existem no modelo, o que é limitação da medida, não erro de peça.
+
+**Porta escura: em aberto.**
+
+| Esfera | Leitura | Posição |
+|---|---|---|
+| 31 | azimute com a parede em u = −9,25 | v 37,85 a 38,75 (a do modelo) |
+| 31 | pé no piso retificado | u ≈ −9,5, a partir de v ≈ 38,6 |
+| 33 | parede sem porta | v 37,85 a 38,75 (az 161 a 170) |
+| 33 | faixa escura (az 172 a 174) | v ≈ 35,4 a 36,6 |
+
+**Resolvida na rodada seguinte, com ±0,3 m:** lidos pela distância (cantos de baixo da faixa escura na 31, el −29,4 e −25,2), e não pelo azimute com a parede suposta, os cantos ficam em v 36,23 a 36,86. Com a porta em 36,1 a 36,95, a 33 a vê em az 175 a 177, a 2 a 3° da foto, e a parede lisa de az 161 a 170 fica livre. A leitura antiga usava o azimute contra uma parede em −9,25, mas a planta retificada da 31 põe a parede em −8,98, e isso empurrava a porta 1,5 m para o sul. O que segue é o registro anterior. As duas leituras não fecham. As plantas retificadas também põem as paredes do corredor em lugares diferentes: a face oeste em −8,98 pela 31 e −9,38 pela 33, e a largura em 1,13 contra 1,21 m. A diferença é de cerca de 0,35 m em u entre as duas poses, nesse corredor. O modelo fica com as paredes em −9,25 e −8,02 (largura de 1,23 pelo rodapé) e com a porta como estava, marcada como pendência.
+
+### Hall da esfera 52: guarda-corpo, degraus e o que a parede cheia escondia
+
+**Erro meu, da rodada anterior.** Eu tinha fechado o lado norte da passagem entre as esferas 53 e 52 (v = 15,55, de u −14,5 a −9,0) com uma parede cheia até o forro. Essa parede tampava duas coisas: a chegada da escada metálica azul, que desce para o recuo de pé-direito duplo (peças já existentes, das esferas 22 e 53), e o guarda-corpo. As fotos mostram:
+
+- **Esfera 53 (planta retificada):** guarda-corpo azul de cerca de 1 m em v ≈ 15,5. Atrás dele, a escada desce; o corrimão desce em az −125 a −115.
+- **Esfera 52:** 3 degraus com faixas antiderrapantes descendo para oeste junto à parede norte do hall (az −58 a −28); no pé deles, um patamar com porta de vidro (az −60 a −50) na parede do recuo (u = −11,45).
+
+**Como ficou:**
+
+| Peça | Situação |
+|---|---|
+| Guarda-corpo azul (v = 15,5, de −11,45 a −9,6) | medida |
+| 3 degraus de 0,27 × 0,175 m (espelho suposto) | estimada |
+| Patamar e porta de vidro | estimada |
+| Parede norte do hall em v ≈ 14,1 | medida |
+
+**Detalhes da parede norte do hall:**
+
+- **Posição:** base a el −40,5 na direção norte, com a câmera a 2,03 m.
+- **Veneziana azul:** de u −11,1 a −9,12, entre 1,02 e 2,03 m.
+- **Quina com o recuo:** em az −47, ou seja u = −11,57. Confere com a parede do recuo, em −11,45.
+- **Quadrado vermelho e amarelo no piso:** 1,1 m de lado, centrado em (−8,3; 14,8).
+
+**Buraco no piso.** O piso do hall não cobria a faixa junto à parede norte, e a renderização mostrava céu ali. A faixa agora está coberta.
+
+**Janela azul no alto do recuo.** Vista da 53 em az −133 a −125 e el −10 a −2, no plano u = −11,45, ela fica em v 11,5 a 12,9 e z 3,85 a 4,8. O modelo a tinha em v 8,8 a 10,6 e z 4,2 a 5,3, e foi corrigida.
+
+**Conferência.**
+
+- **Esfera 52:** nota de 0,69°, a mesma de antes. Na sobreposição, a veneziana passou de 8° para menos de 1° de diferença e o quadrado, de 25° para cerca de 2°.
+- **Esferas 53, 22 e 17:** notas sem mudança.
+- **Caminhada:** passa nas 62 ligações.
+
+**Pendente:** a escada que sobe dentro da gaiola continua sem degraus. A gaiola foi modelada só como grade.
+
+**Total:** 343 peças (255 medidas, 58 estimadas, 30 inferidas).
+
+### Gaiola da escada e canto sudeste do hall: céu visível no Chrome
+
+No Chrome, olhando da esfera 52 para leste e sudeste, apareciam céu e o telhado do ginásio onde a foto mostra a escada azul, paredes brancas e uma porta. A auditoria só mostrava esses trechos como setores ruins. Havia três buracos:
+
+1. **A leste da grade da gaiola**, onde não havia nada. A 52 vê ali a escada subindo para o sul (az 40 a 80), a escada vista por baixo (az 85 a 125) e paredes brancas.
+2. **Na ponta sul da gaiola** (v = 18,7).
+3. **No canto sudeste do hall**, entre o fim do corredor (v 17,3) e a parede norte do ginásio (18,7), a leste de u = −8,0. A foto mostra piso contínuo e uma porta azul com vidro, aberta, junto à gaiola (base do batente a el −48, cerca de (−6,6; 17,7)).
+
+**Fechamentos, todos inferidos:**
+
+- **Gaiola:** parede do fundo em u = −2,9 (linha da parede do recuo do salão, no térreo; não medida aqui), paredes norte e sul, piso azul, forro e um lance de 10 degraus de 0,27 × 0,175 m, estimado.
+- **Hall:** piso e parede contra o ginásio.
+- **Porta azul:** ficou só indicada, porque a posição dela não fecha com o corredor medido pelas esferas 54 a 58.
+
+**Total:** 345 peças (255 medidas, 58 estimadas, 32 inferidas).
+
+### Salas laranja e rosa deslocadas 0,85 a 0,9 m para o sul (pendência da porta da sala rosa resolvida)
+
+**A pendência.** De dentro da sala rosa (esfera 27), o vão da porta aparecia 1,2 m ao norte do vão medido pelo corredor. A janela no mesmo plano conferia, então a pendência ficou sem explicação.
+
+**O que mostrou a causa.** Medi as aberturas da parede leste do corredor pelas duas esferas do corredor, a 26 e a 28, cada uma pelo azimute das bordas no plano da parede (u = −14,85):
+
+| Abertura | Pela 26 | Pela 28 | No modelo |
+|---|---|---|---|
+| Vidro alto ao norte | 16,7 a 17,3 | — | 15,8 a 16,4 |
+| Porta da sala laranja | 18,94 a 19,85 | — | 18,0 a 18,9 |
+| Janela da sala laranja | 20,9 a 23,2 | — | 20,0 a 22,2 |
+| Pilar entre as janelas | 23,2 a 24,2 | — | — |
+| Janela da sala rosa | 24,24 a 26,14 | ponta sul em 26,05 | 23,07 a 25,2 |
+| Porta da sala rosa | — | 27,54 a 28,33 | 27,63 a 28,83 |
+
+Pela 27 (de dentro), a janela da sala rosa fica em 23,07 a 25,2, igual ao modelo, e a porta em 26,85 a 27,75 (a porta tem um painel fixo ao lado, em 26,54 a 26,85).
+
+**Conclusão.** As esferas do corredor concordam entre si. Elas são encadeadas à 22 pelo piso retificado, com diferença de 2 a 4 cm (`campo_piso.py`). Já as aberturas do modelo e as duas salas estavam 0,85 a 0,95 m ao norte. A explicação provável é que as aberturas foram medidas quando as esferas do corredor ainda tinham as posições antigas (±1 m em v) e não foram atualizadas depois do refinamento. As salas foram medidas a partir das esferas de dentro (25 e 27), cuja posição veio da porta, e herdaram o mesmo erro. A pendência de 1,2 m era a soma das duas leituras.
+
+**A auditoria não decide.** Mover a 26 e a 28 0,9 m para o norte muda a nota da 26 de 1,58° para 1,45° e deixa a da 28 igual, porque forro e vigas dominam a nota. A decisão saiu das medidas diretas acima.
+
+**Correções:**
+
+- **Aberturas do corredor:** passam às posições medidas pela 26 e pela 28. A porta da sala rosa fica em 27,6 a 28,45, média da 28 com a 27 corrigida.
+- **Sala laranja e esfera 25:** +0,9 m (v 16,44 a 23,3; esfera em 20,1).
+- **Sala rosa e esfera 27:** +0,85 m (v 23,46 a 29,75; esfera em 26,95).
+- **Trecho novo entre o recuo da escada (15,54) e a sala laranja:** 0,75 m sem foto, fechado como bloco inferido.
+- **Bloco junto à alcova:** passa a começar em 29,75.
+
+**Conferência.**
+
+- **Da 26:** o vidro alto, a porta da sala laranja com a parede preta ao fundo e as duas janelas caem no lugar da foto, com diferença de menos de 1°. Antes a diferença era de 10 a 15°.
+- **Da 25 (de dentro):** janela e porta continuam no lugar.
+- **Notas:** 25 com 0,86°, 26 de 1,58° para 1,48°, 27 com 0,69° e 28 com 1,55°.
+- **Caminhada:** passa nas 62 ligações.
+- **Trecho sul do mesmo corredor:** conferido pela esfera 32. O vão largo para a área da esfera 31 (v 31 a 35,7), a grade sanfonada e a janela com veneziana (36,75 a 38,6) caem no lugar com diferença de menos de 1°. O deslocamento ficou restrito às duas salas.
+- **Varredura de furos nas 59 esferas** (`furos.py`): furos grandes só nas esferas externas (0, 1 e 5: rua e prédios fora do lote) e na 53 (exterior pelas telas). Por dentro, o maior é na 28 (1,4%), na claraboia do forro do corredor, que não está modelada como cobertura.
+
+**Total:** 346 peças (255 medidas, 58 estimadas, 33 inferidas).
+
+### Passarela: a ambiguidade de posição resolvida pela esfera 53
+
+A pendência vinha de duas fontes que não fechavam. A planta do forro vista da esfera 17 sugeria a passarela mais a oeste, até cerca de u = −17,8. A auditoria da esfera 49 preferia a posição modelada (u −16,56 a −15,3).
+
+A esfera 53 vê a entrada da passarela de frente, a cerca de 10,7 m, entre dois painéis azuis de guarda-corpo, com o topo a el −3,8.
+
+| Medida | Foto | Renderização do modelo |
+|---|---|---|
+| Vão entre os painéis (az) | 185,5 a 189,8 | 186,5 a 190,5 |
+| Vão em u | −16,63 a −15,83 | 0,17 m mais a leste |
+
+A diferença é de cerca de 1°, ou 0,2 m. **A passarela fica onde está, com ±0,2 m.** A leitura pelo forro da 17 está refutada por uma segunda fonte independente.
+
+### Parede oeste do corredor: conferida pelas esferas 26, 28 e 32
+
+Depois do deslocamento das salas, conferi a parede oeste do corredor, que poderia ter o mesmo erro de poses antigas.
+
+- **Pilastras, fim da parede e placas de saída:** caem no lugar pelas três esferas, com até 1,5° de diferença.
+- **Exceção corrigida:** a 2ª placa de saída. Pela 26 ela está em az −65 e el 0, no plano u = −20,0, ou seja v = 24,65. O modelo a tinha em 22,04 (az −48).
+- **Quadro azul de avisos:** a 28 o lê em v 28,55 a 31,61, e a 32 em 29,21 a 32,04. As duas discordam 0,55 m entre si, e o modelo (28,5 a 31,8) fica entre elas. Como as duas o veem muito de lado, a diferença está dentro da incerteza; não mexi.
+
+### Triagem por setores nas 59 esferas; janelas da ala sul de cima refeitas
+
+**Método.** Rodei a auditoria nas 59 esferas com o modelo atual e listei os setores de 28° com erro mediano acima de 5°. Isso aponta o que ainda está errado sem depender de eu olhar cada vista.
+
+**Setores sem defeito de peça:**
+
+- **Paredes lisas ou azulejadas** perto da câmera. Na esfera 56 o setor chega a 67°, e na 33 a 51 e 63°: as arestas da foto não têm par no modelo (juntas de azulejo, parede vazia).
+- **Móveis não modelados:** violões, quadro branco e ventilador.
+
+**Venezianas do corredor (54 a 58).** Eu tinha copiado as alturas das janelas lidas pelo lado do ginásio (z 3,96 a 5,14). Pelo corredor elas ficam a 0,95 a 1,95 m do piso de cima, ou seja 4,32 a 5,32. A 54 já dava essa leitura, e a 56 vê o topo a el +14,5, ou z ≈ 5,32. Pelo lado do corredor a janela fica 0,18 m mais alta; corrigido.
+
+**Janelas da parede oeste do laboratório (57 e 59).** O modelo tinha três janelas contínuas de 1,1 a 2,3 m, uma delas atravessando a divisória. As fotos mostram:
+
+- **Esfera 57:** janela A de frente, peitoril a 1,13 m e topo a 1,92 m. Entre az −130 e −100 vê a face norte de um pilar com viga.
+- **Esfera 59:** a face sul do mesmo pilar, com a TV, e a janela B de 2,10 m, com peitoril a 1,17 m e topo a 1,94 m.
+
+As duas janelas são iguais, de 4 folhas, e isso dá uma conferência independente da pose da 57. Com a 57 em u = −12,5, a janela A sairia com 1,65 m. Com a 57 em **u = −12,02**, sai com 2,07 m (v 35,52 a 37,59), igual à B (38,21 a 40,31). Adotei −12,02; a auditoria fica indiferente entre as duas posições (1,16° e 1,20°). O pilar fica em 37,6 a 38,2, com profundidade de 0,3 m suposta. A 3ª janela, depois da divisória (44,2 a 46,2), é estimada.
+
+**Sala de música (55).** Na foto, a janela ocupa 63°, e a quina com a parede sul fica em az −128. No modelo eram 77° e −163.
+
+- **Pose:** pela planta retificada do piso, a base da parede da janela fica a 1,6 m da esfera, e não a 1,12 m. A 55 vai para **u = −12,78**.
+- **Conferência pelas paredes:** a parede leste (porta de vidro) cai em −9,38, contra a face do corredor em −9,45. As paredes norte e sul caem em 25,2 e 30,8, contra 25,3 e 31,0 no modelo. A veneziana vista pela porta mantém a 55 em v = 28,3.
+- **Janela:** v 27,32 a 29,24, peitoril a 1,15 m e topo a 2,05 m.
+
+**Resultado.**
+
+| Esfera | Antes | Depois | Pior setor |
+|---|---|---|---|
+| 54 | 1,89° | 1,38° | — |
+| 55 | 2,38° | 1,72° | — |
+| 56 | 1,55° | 1,38° | — |
+| 57 | 1,03° | 1,20° | 22,6° → 2,2° |
+| 59 | 0,69° | 0,74° | 10,1° → 0,7° |
+
+**Setores examinados e mantidos:**
+
+- **Esfera 31 (az 152 a 180, 34,5°):** pelo vão largo ela vê a parede oeste do corredor a 11,5 m. Quadro azul, placa de saída, grade sanfonada e o degrau entre a alcova e o corredor caem nos lugares da foto; a 11,5 m quase não há arestas para comparar.
+- **Esfera 58 (az −83 a −55, 12°):** a veneziana confere com cerca de 1,5° de diferença. O erro vem da sanca do forro que atravessa o corredor nesse ponto, não modelada.
+- **O "setor de az 152 a 180" era artefato da ferramenta, e não do modelo (conferido na rodada seguinte).** A auditoria dividia os 2000 px do panorama em fatias de 166 px, ou seja 29,9° (e não 27,7°, como eu vinha convertendo). Sobrava uma 13ª fatia de 8 px (1,4°) bem na emenda de ±180°, onde a distância às arestas não dá a volta na borda da imagem. Os valores de 10 a 35° nesse "setor" (esferas 25, 27, 31, 52 e 53) vinham dessa fatia. Corrigido em `auditoria.py`: 12 setores iguais de 30°. A nota mediana e o p90 não mudaram de cálculo, para manter a comparação com as rodadas anteriores. Nos setores que examinei acima, a faixa de azimute que olhei cobre a correta (−180 + 29,9·i), então as conclusões valem.
+
+**Total:** 347 peças (256 medidas, 58 estimadas, 33 inferidas).
+
+### Hall da 52 refeito com a esfera 54; quadro e violões da sala de música
+
+**A segunda fonte para o hall.** A esfera 54 é ancorada pelas janelas do ginásio e olha para o norte ao longo do corredor, até o hall:
+
+- **Quadrado vermelho:** na foto, com o extintor acima, em az −91 a −87. O centro fica em u ≈ −8,9; a 52 o punha em −8,47.
+- **Veneziana da parede norte do hall:** a 54 não a vê. Ela está escondida atrás do fim da parede oeste do corredor, logo a oeste de u = −9,68. A 52 a punha em −11,1 a −9,12.
+- **Poste sul da grade da gaiola:** a 54 o vê em cerca de u = −8,3 (leitura mais incerta).
+
+As duas primeiras diferenças são o mesmo deslocamento da 52 em u. Com a **52 em u = −8,5** (antes −8,0), quadrado e veneziana fecham com a 54. A planta retificada da 52 põe o pé da grade a 0,7 m da câmera, ou seja **u ≈ −7,8**. Isso é a face externa da parede oeste do ginásio, a 0,5 m da leitura da 54.
+
+**Erro meu.** Na rodada anterior li a grade a 1,8 m da 52. Usei a travessa de baixo, e não o pé.
+
+**Peças movidas 0,5 m para oeste, com a 52:**
+
+| Peça | Nova posição |
+|---|---|
+| Veneziana | −11,6 a −9,62 |
+| Quadrado vermelho | centro (−8,9; 14,85) |
+| Degraus | topo em −10,1 |
+| Patamar | até −10,91 |
+| Guarda-corpo da passagem | até −10,1 |
+
+A grade foi para −7,8. O fechamento da gaiola (inferido) passa a ir de −7,8 a −2,9.
+
+**Pendente:** o tamanho do quadrado vermelho (1,21 × 1,07 m com a câmera a 2,03 m) sugere a câmera a cerca de 1,8 m e o piso do hall uns 0,25 m acima da passagem. Isso não foi mudado.
+
+**Sala de música.** Peças estimadas, a partir da 55:
+
+- **Quadro branco na parede sul:** u −14,2 a −10,3, de 0,48 a 2,15 m. A quina com a parede da janela cai em az −152, como prevê a planta do piso.
+- **9 violões na parede norte:** u −13,9 a −10,7.
+
+**Resultado.**
+
+| Esfera | Antes | Depois | Pior setor |
+|---|---|---|---|
+| 52 | 0,69° | 0,59° | 10,0° → 3,3° (sem deslocamento sugerido) |
+| 55 | — | — | 11,5° e 7,4° → 3,5° e 1,9° |
+
+A caminhada passa nas 62 ligações.
+
+**Total:** 348 peças (256 medidas, 59 estimadas, 33 inferidas).
+
+### Ligação da passarela com o colégio e buraco no fim do corredor da cantina (apontados pelo usuário)
+
+**O que o usuário disse.** A passarela em si parece certa, mas a conexão está errada. Há também um buraco mais adiante, fora da passarela.
+
+**1. Buraco no fim do corredor da cantina.** O corredor de cima a oeste terminava em v = 44, aberto para o céu: no Chrome, olhando para o sul, via-se o céu no fim. A foto da esfera 53 mostra o corredor seguindo além disso, sob a mesma cobertura, com mesas compridas e bancos de refeitório, parede leste com janelas e luz forte ao fundo.
+
+- **Correção:** o corredor vai até v = 53, o fim do corredor do térreo. O fechamento tem mureta e tela, e há duas mesas compridas com bancos.
+- **Situação:** inferido. O fim e as mesas não foram medidos.
+
+**2. Cobertura da ligação.** O forro do patamar e da passarela estava a 5,75 m (estimado) e ia até v = 6,1. O do corredor da cantina, a 6,74 m, começava em v = 4,9. Entre os dois ficava um vão de cerca de 1 m aberto para o céu, visto da 53 (az 177 a 197, el −3 a +7). Na foto a cobertura é contínua.
+
+- **Medidas:** a esfera 53 vê as vigas da passarela a el +4,5° a cerca de 16 m (≈ 6,3 m). O estéreo 49 × 53 no forro dá 6,30 m (v −2 a 1,5) e 6,15 m (v 1,5 a 4,9), com correlação fraca (0,14 a 0,22).
+- **Correção:**
+  - forro da passarela e do patamar a **6,3 m**, até v = 4,9;
+  - testeira até o forro do corredor;
+  - vigas, caixilhos e tela das janelas oeste até a nova altura.
+
+**3. Vão de pé-direito duplo no canto entre as rampas.**
+
+- **Esfera 49 (planta retificada no nível do patamar):**
+  - a rampa do mezanino tem a borda sul em v ≈ −2,3, e a rampa da cantina fica em u −16,57 a −15,4, as duas iguais ao modelo;
+  - o guarda-corpo azul curvo contorna o canto e segue para leste;
+  - dentro dele há um vão aberto até o térreo, com a grade sobre o portão do corredor oeste (u = −13) lá embaixo.
+- **Esfera 17 (no térreo, embaixo):** vê sobre si uma abóbada nervurada. Para leste, através de um arco (topo a el 58–62°), vê o vão aberto até o telhado, com a grade de barras sobre o portão (el 16–28°) e o guarda-corpo da rampa.
+- **Parede ao sul do vão (v ≈ −0,4):** nas duas fotos sobe do chão até o telhado. Um cano vertical, triangulado pelas esferas 49 (az 55) e 17 (az 22), fica em (−13,07; −0,38). A 49 vê duas janelas altas (az 65,5–72,5 e 75–82, el +5 a +20).
+
+**Erros do modelo nessa ligação:**
+
+- uma laje plana a 2,15–2,3 m ia de v = −2,38 e u −17,1 a −14 e fechava o vão;
+- a parede ao sul parava em 3,6 m;
+- não havia guarda-corpo do lado sul da rampa do mezanino entre a rampa da cantina e o portão.
+
+**Correções:**
+
+- **Laje plana:** fica só ao sul da parede, sobre a passagem do térreo. Ao norte, ficam a face inferior inclinada da própria rampa (≈ 2,55 m) e a laje do patamar.
+- **Parede de v = −0,4:** sobe até 6,3 m entre u −15,3 e −13, com as duas janelas e o cano.
+- **Guarda-corpo:** acrescentado na borda do vão.
+
+**Conferência.**
+
+| Esfera | Antes | Depois | Observação |
+|---|---|---|---|
+| 17 | 1,23° | 1,03° | o vão, a grade sobre o portão e o guarda-corpo aparecem onde a foto mostra |
+| 49 | 0,69° | 0,74° | parede com janelas altas e guarda-corpo do vão no lugar da foto |
+| 53 | 0,52° | 0,59° | cobertura contínua; fim do corredor não é mais céu |
+| 15 e 22 | — | — | iguais |
+
+No Chrome, do patamar, o vão aparece aberto, com a grade do portão embaixo.
+
+**Em aberto nesta área:**
+
+- **Arco da abóbada:** não foi desenhado. Pela 17 o vão aparece até el ≈ 58°; no modelo, até ≈ 40°.
+- **Janelas altas:** pela leitura teriam só 0,4 a 0,5 m de largura, o que sugere que a face com janelas fica mais ao sul.
+- **Portão do fim do corredor oeste:** fechado na foto da 15 e aberto na da 17 (fotos de momentos diferentes). O modelo segue a 15.
+- **Fim do corredor da cantina:** a posição (v = 53) não foi medida.
+
+**Total:** 350 peças (257 medidas, 59 estimadas, 34 inferidas).
+
+### Patamar da passarela: borda oeste, vidraça e escada externa (mesma área, rodada seguinte)
+
+O usuário avisou que a área ainda tem problemas. Comparei a volta completa da esfera 49 e a da 17.
+
+**4. Borda oeste do patamar.**
+
+- **No modelo:** a oeste do patamar havia uma plataforma de u −20,5 a −18,3 (v −4,34 a −2,38, a 2,38–2,52 m), com guarda-corpos em u = −20,55 e v = −2,42.
+- **Na foto da 49:** o piso termina numa mureta perto, a el −33°, e além dela é ar livre, com árvores e rua.
+- **Medida:** pela planta retificada no nível do patamar, a mureta fica em u −18,4 a −18,9 (curva nas pontas); adotei −18,7. O guarda-corpo tem painel azul de 0,3 a 0,8 m, travessas a 1,0, 1,2 e 1,38 m e corrimão a 1,6 m (el −28, −20, −16, −12, −8 e −3 a 2,7 m).
+- **Correção:** a plataforma saiu, e o patamar vai até −18,7, com mureta e guarda-corpo.
+- **Rampa do mezanino:** a planta também mostra que ela segue para oeste até u ≈ −17,6 (faixas perpendiculares a u).
+
+**5. Vidraça sobre a escada externa.**
+
+- **No modelo:** a mureta e as janelas do corredor de cima, em u = −18,1, tinham sido prolongadas de v = −1,9 a 4,9, por cima da escada externa (u −19,4 a −17,8), e a vidraça do patamar ficava em u = −18,32, dentro do guarda-corpo medido.
+- **Nas fotos:** a 49 vê a escada por dentro da vidraça, com o exterior ao fundo, e a 53 vê a fachada oeste dar um ressalto para fora na entrada da passarela.
+- **Correção:**
+  - sobre a escada (v −1,9 a 4,9), mureta e vidraça na linha da parede oeste da passagem do térreo (u = −20,06), com um trecho de parede em v = 4,9 ligando ao corredor;
+  - vidro do patamar sobre o guarda-corpo (u = −18,77).
+- **Situação:** estimado. A posição da vidraça sobre a escada não foi medida diretamente.
+
+**Conferência.**
+
+| Esfera | Antes | Depois |
+|---|---|---|
+| 49 | 0,74° | 0,69° |
+| 53 | — | 0,52° |
+| 22 | — | sem mudança |
+| 17 | 1,03° | 1,18° |
+
+No Chrome, olhando para oeste do patamar, a cena tem a estrutura da foto.
+
+**Por que a 17 piorou.** O setor de az 120 a 150 foi de 1,1° para 1,6°. A foto da 17 mostra ali, logo acima, uma abóbada nervurada (el 35 a 55°) sobre a escada externa. No modelo aparece céu entre os montantes da vidraça; antes, a mureta em −18,1 ocupava esse lugar por acaso. Não acrescentei a abóbada, porque a 49 vê a escada descendo exatamente ali e uma laje sobre ela contradiria essa foto. **Em aberto:** altura e extensão dessa abóbada.
+
+**Pendências desta área:**
+
+- **Chegada da rampa oeste ao patamar (feito na mesma rodada):** a esfera 5 está a 37 m, longe demais para resolver meio metro. Usei a própria 49.
+    - O guarda-corpo norte do patamar termina numa volta em (−17,2; −3,9) (az 215, el −50), e não em u = −18 como no modelo. A oeste dele fica a abertura por onde a rampa entra (mureta e faixas diagonais a az 195–215).
+    - Os guarda-corpos da rampa vistos da 49 (az 219 e 241, el −10 a −30) conferem com a posição modelada da rampa.
+    - **Correção:** o guarda-corpo norte começa em −17,2, e a faixa de piso na abertura foi completada. A 49 fica em 0,69°.
+- **Marquise vermelha da rampa:** na foto da 49, o fim dela parece mais perto e mais alto do que no modelo, mas a distância pela largura do arco (≈ 4,9 m) e pela elevação do topo (≈ 2,4 m) se contradizem. Não mexi.
+- **Arco da abóbada sobre a 17:** não desenhado.
+- **Abóbada sobre a escada externa:** não desenhada.
+
+**Total:** 351 peças (257 medidas, 60 estimadas, 34 inferidas).
+
+### Pendências da área da passarela resolvidas (o usuário pediu para não deixar pendente o que pode ser feito)
+
+**Marquise vermelha da rampa oeste.**
+
+- **Posição:** vista da esfera 49, a base oeste do arco no fim da marquise fica a az 200,5° e el +5°, ou seja u −20,7, v −4,27 e z 4,88. O modelo tem −20,7, −4,34 e 4,92, então a posição confere.
+- **Flecha do arco:** o topo do fim aparece a el 24,6° em az 207°, z ≈ 6,05 m, incluindo o rufo. Com os topos medidos pela esfera 5 (3,1 m ao norte e 5,4 m em v = −8), uma flecha de **0,8 m** ajusta melhor que 0,65. Corrigido.
+- **A contradição anterior:** a distância que eu tinha calculado pela largura do arco estava errada, porque o arco é visto em parte, encoberto pela borda do forro do patamar.
+
+**Abóbada sobre a escada, vista da 17.**
+
+- **Hipótese testada:** uma laje nervurada a ≈ 2,35–2,5 m na faixa entre a escada externa e a rampa da cantina (u −17,78 a −16,66, v −1,9 a 1,0). É o único lugar em que uma laje nessa altura não tapa a escada vista de cima pela 49.
+- **Resultado:** a 17 melhora de 1,18° para 1,11°, com o setor az 120–150 de 1,55° para 1,16°. A 49 e a 22 não mudam.
+- **Situação:** estimada (altura, extensão para o sul e nervuras).
+
+**Arco sobre a 17.** É uma viga curva vista de baixo (az −55° el 42°, az 0° el 60°, az 50° el 40°).
+
+- No plano u = −15,8, ela nasce a 2,47 m (v −2,57 e −1,26) e fecha a 2,62 m, logo abaixo do piso da rampa (2,74).
+- Em u = −15,6, o fecho subiria a 2,96 m e furaria o piso, por isso esse plano foi descartado.
+- **Situação:** desenhado, estimado.
+
+**Janelas altas junto ao vão.** As duas leituras empatam na auditoria (49 com 0,69°, 17 com 1,11°, 53 com 0,52°, 22 com 0,76°). Adotei a face voltada a oeste, pelas razões abaixo:
+
+| Leitura | Onde ficam as janelas | Largura | Conferência na foto da 49 |
+|---|---|---|---|
+| Face norte (v = −0,4) | — | 0,4–0,5 m (incomum) | — |
+| **Face oeste (u = −13,35), adotada** | v 0,78–2,1 e 2,73–4,0, a 5–6 m | 1,3 m cada | az 68–75° e 77–80° (na foto 67–74° e 76–81°); quina a 1,5–5° |
+
+- **Quina:** fica no cano vertical, em (−13,07; −0,38).
+- **Parede v = −0,4:** entre o vão e a quina, fica a 3,6 m, e a 49 vê as janelas por cima dela. A leste da quina, sobe até o telhado.
+
+**Fim do corredor da cantina.**
+
+- **Aresta da parede leste fechada:** a 53 a vê a az 3,5°, com a base a el −3,45°, ou seja 28,4 m, v ≈ 45,7. Isso confere a 0,6 m com o fim do laboratório de informática (46,33, esferas 58 e 59), cuja parede oeste é a mesma.
+- **Correção:** a parede fechada termina em 46,48. Daí em diante, o lado é aberto, com pilares.
+- **Mesas:** os tampos mais distantes (el −1,5°) ficam a ≈ 37 m, em v ≈ 54, o que sustenta o fim em v = 53.
+- **Situação:** pilares e fechamento final inferidos.
+
+**Cobertura vista do mezanino (esfera 48).** Olhando a passarela no sentido do patamar, a foto mostra a cobertura contínua: as telhas metálicas sobre a rampa encontram, numa viga branca, o forro do patamar. No modelo aparecia uma faixa de céu (el 8–12°) entre o forro do patamar (6,3 m, borda em u = −14) e o telhado da rampa (7,15 m, desde u = −14,4).
+
+- **Correção:** testeira de 6,3 a 7,15 m ao longo de toda a borda leste do forro (v −4,44 a 4,9).
+- **Resultado:** o céu sumiu, e as notas não mudaram (48 com 0,34°, 49 com 0,69°, 17 com 1,11°, 53 com 0,52°).
+
+**Fica sem correção:**
+
+- **Portão do fim do corredor oeste:** fechado na foto da 15 e aberto na da 17. As fotos são de momentos diferentes, então não é erro de medida. O modelo segue a 15.
+
+**Total:** 353 peças (257 medidas, 62 estimadas, 34 inferidas).
+
+### Passarela e passagem 17–22 refeitas depois da crítica do usuário (erros meus)
+
+**O que o usuário mostrou no Chrome.** Duas vistas da versão anterior, que eu tinha dado como corrigida:
+
+- **Vista de cima, a oeste:** a rampa oeste terminava sem ligação com o patamar, numa confusão de guarda-corpos.
+- **Vista do térreo, ao sul da escada:** lajes soltas no ar sobre a escada e sobre a passagem.
+
+Eu tinha conferido pela auditoria e por vistas escolhidas por mim, não pelos ângulos que mostram a ligação.
+
+**Erros meus, encontrados ao refazer:**
+
+1. **Plataforma a oeste do patamar.** Eu a removi porque a esfera 49 não a vê. Com isso a rampa oeste ficou sem a virada para o patamar, que o usuário já tinha informado.
+2. **Marquise da rampa oeste sumida.** Ao trocar a flecha do arco, inseri um comentário no meio de uma linha de código, e o resto da linha (o desenho da marquise) virou comentário. A auditoria não acusou nada, porque a marquise pesa pouco na nota.
+3. **O mesmo defeito em outras três linhas.**
+   - A altura da marquise sumiu ao mexer na rampa.
+   - Um trecho do piso cinza junto ao portão sumiu.
+   - O portão de correr do corredor do laboratório, que eu tinha relatado como exposto, nunca entrou no modelo.
+   - Uma varredura automática por código depois de comentário encontrou as linhas; as três foram corrigidas.
+4. **Lajes soltas.** Duas já existiam e uma eu acrescentei:
+   - a laje plana a 3,2 m sobre a escada externa (u −20,15 a −18,3, de v −2,38);
+   - a "laje de arcos" plana sobre a passagem (u −17,1 a −14, v −0,55 a 4,9, a 2,15–2,3 m);
+   - a faixa nervurada entre a escada e a rampa, que eu acrescentei. Interpretei errado o que a esfera 17 vê acima de si: é a face de baixo da própria ponte da rampa da cantina.
+
+**O que as fotos mostram, de novo e com mais cuidado:**
+
+- **Esfera 22, olhando para o norte:**
+  - a abóbada nervurada da passagem termina numa viga transversal a el ≈ 11° (v ≈ 3,9);
+  - ao norte dela passa só a ponte estreita da rampa da cantina, com escoras inclinadas (az 94–104), sobre a faixa vermelha;
+  - a escada externa sobe a oeste, aberta para cima;
+  - o vão a leste é aberto.
+- **Esferas 22 e 17, planta do piso:** concordam que a faixa vermelha vai de u −17,35 a −16,3 (1,05 m). O modelo tinha 1,8 m.
+- **Esfera 49, canto noroeste:**
+  - a mureta curva da borda oeste do patamar passa por (−18,52; −2,64), (−18,55; −3,34), (−18,36; −3,77) e (−18,12; −4,02);
+  - o guarda-corpo norte começa num poste em (−17,34; −3,94);
+  - entre os dois fica a abertura, com faixas antiderrapantes curvas, e além dela vêm os guarda-corpos da rampa oeste;
+  - a oeste do patamar, ao sul de v ≈ −4,3, é vazio até o chão.
+- **Esferas 5 e 49:** a rampa oeste está na posição do modelo (u −20,5 a −18), com a faixa vermelha do chão e a fachada azul a leste.
+- **Guarda-corpo oeste do patamar (esfera 49):** painel de 0,32 a 0,93 m, travessas a 1,04, 1,27 e 1,62 m, corrimão a 1,85 m.
+
+**Correções:**
+
+- **Rampa oeste:**
+  - sobe até o nível do patamar (2,695 m) em v = −6,3 (8,3 por cento);
+  - de −6,3 a −4,34 é patamar de virada plano, sob o fim da marquise;
+  - liga-se ao patamar da passarela pela abertura noroeste (u −18,1 a −17,3), com guarda-corpos no lado leste e no norte do patamar de virada;
+  - a largura até u = −17,3 é a necessária para alinhar com a abertura, não foi medida.
+- **Lajes:**
+  - a laje sobre a escada passa a começar em v = 3,9;
+  - a laje plana sobre a passagem e a faixa nervurada saíram;
+  - no lugar delas entram a viga do fim da abóbada (v 3,9 a 4,15, de 2,85 a 3,34 m) e o forro de 4,15 a 4,9, dos dois lados da ponte;
+  - sob a ponte, nervuras.
+- **Ponte da rampa da cantina:** de u −16,56 a −15,3 para **−17,03 a −15,77**. As quatro esferas dão o centro entre −16,9 (17), −16,55 (22), −16,23 (53) e −15,9 (49); adotei a média, com a largura medida de 1,26 m. **A dispersão de 1 m entre as esferas de cima e as do térreo fica registrada**: indica erro de cerca de 0,5 m em u na pose de 49 ou de 17.
+- **Faixa vermelha da passagem:** u −17,35 a −16,3. Subiu de 6 para 12 mm acima do piso, porque estava a 2 mm do piso azul e sumia na tela.
+- **Marquise:** ganhou face de cima, porque vista de cima não aparecia.
+- **Mureta e guarda-corpo oeste do patamar:** trecho reto e trecho diagonal até a abertura, com as alturas medidas.
+
+**Conferência no Chrome**, pelos dois ângulos que o usuário mostrou:
+
+- de cima, a rampa sobe sob a marquise, chega ao patamar de virada e entra no patamar da passarela;
+- do térreo, a escada aparece aberta para cima, a ponte estreita com nervuras passa sobre a faixa vermelha, e não há lajes soltas.
+
+Notas: 17 com 1,08°, 22 com 0,76°, 49 com 0,69°, 53 com 0,52°, 5 com 0,42°. A caminhada passa nas 62 ligações.
+
+**Lição registrada.** Conferir cada correção no Chrome pelos ângulos que mostram ligações entre peças, e não só pela auditoria. Depois de editar linhas longas, procurar código que tenha ficado depois de um comentário.
+
+**Total:** 353 peças (257 medidas, 62 estimadas, 34 inferidas).
+
+### Patamar da passarela pela sobreposição verde (rodada seguinte)
+
+O usuário perguntou pelos "raios verdes" e por que eu tinha deixado de usá-los. É a sobreposição que a auditoria grava (`aud{N}.jpg`): as arestas visíveis do modelo em verde sobre a própria foto. Eu tinha trocado essa leitura por recortes lado a lado, que escondem deslocamentos de meio metro e peças a mais. Voltei a usá-la, junto com o Chrome, as plantas, os raios contra o modelo e o detector de furos.
+
+**O que ela mostrou, e o que foi corrigido:**
+
+- **Janela sobre o guarda-corpo oeste do patamar.** Na foto há caixilho com vidro e verga a ≈ 5,2 m (el 13 a 20° a 2,7 m), com faixa branca até o forro e, atrás, árvores nítidas, sem tela. O modelo tinha tela e caixilhos até 6,3 m.
+- **Lado norte do patamar.** A foto mostra a tela (moiré, az 215 a 245), e não vidro. Trocado.
+- **Poste do guarda-corpo norte.** Pela base na foto (az 219, el −50), fica em (−17,17; −4,04), e não em (−17,2; −4,32).
+- **Forro sobre a escada externa.** Faltava: o detector de furos apontou céu em az 150, el 22, onde a foto mostra forro branco. Acrescentei um forro inclinado da verga da janela (5,55 m, el ≈ 11° a 5,4 m) até o forro do patamar (6,3 m), com caixilhos e vidro até a verga. Os furos da 49 caíram de 3,97% para 3,15%; o restante é céu visto pela tela.
+- **Guarda-corpos da escada externa.** No modelo (0,5 a 1,0 m) caíam 5 a 8° abaixo dos da foto. Pela 22, são altos, com painel, travessas e corrimão no topo. Passaram a painel de 0,32 a 0,95 m, travessas a 1,05 e 1,25 m e corrimão a 1,45 m, com montantes.
+- **Faixa vermelha vista pelo lado norte.** Aparece pela tela, no chão lá fora; a foto também a mostra, então não é defeito.
+- **Mais uma linha com código engolido por comentário,** criada pela própria edição desta rodada: encontrada pela varredura e corrigida.
+
+**Fica para a próxima rodada:**
+
+- o poste do topo da escada, mais alto na foto (corrimão superior a el +8°);
+- o tamanho do arco no fim da marquise, maior na foto.
+
+**Notas:** 49 com 0,69°, 22 com 0,76°, 17 com 1,11°. A caminhada passa nas 62 ligações.
+
+**Total:** 353 peças (257 medidas, 62 estimadas, 34 inferidas).
+
+### Ferramentas novas: teste automático de geometria e poses por SuperPoint + LightGlue
+
+O usuário perguntou se as ferramentas do piloto são de vanguarda. **Não são.** As poses eram ajustadas à mão, esfera por esfera, e encadeadas, com ±0,3 a 1 m de erro em u. A geometria é um script de mais de 2.000 linhas sem verificação automática. Vários erros, porém, foram de processo (meus), e não de ferramenta. O usuário autorizou:
+
+1. testes automáticos, modelo como dados e ajuste global de poses;
+2. baixar e rodar as ferramentas mais adequadas: SuperPoint + LightGlue, MASt3R/VGGT, profundidade e reconstrução.
+
+**Restrições da máquina:**
+
+- ARM, 4 núcleos, sem GPU, 23 GB de RAM e cerca de 4 GB livres em disco;
+- VGGT (pesos de cerca de 5 GB) não cabe;
+- SuperPoint + LightGlue é leve e roda em CPU.
+
+**1. `testa_modelo.py` (teste automático de geometria).**
+
+- **Código anulado por comentário:** procura `  # ` seguido de mais código na mesma linha de `modelo_patio.py`. Isso aconteceu seis vezes nas rodadas anteriores.
+- **Peças soltas:** voxeliza o GLB a 0,15 m, junta os voxels vizinhos e lista os grupos que não tocam o chão por nenhuma cadeia de peças.
+- **Primeiro resultado:** o letreiro do oitão norte do galpão estava solto no ar. O nome de variável `RV0` tinha sido reaproveitado em dois blocos posteriores (ginásio e foyer), e o letreiro ia parar sobre o ginásio ou o corredor amarelo, em vez de v = −29,6. Corrigido com o valor explícito.
+- **Hoje:** 0 código anulado, 0 grupos soltos.
+- **Limite:** lajes apoiadas só pela borda numa parede não aparecem como soltas. Para essas continua valendo a conferência no Chrome por vários ângulos.
+
+**2. `pontos_lg.py` e `casa_lg.py` (SuperPoint + LightGlue, código oficial em github.com/cvg/LightGlue, pesos de 45 MB).**
+
+- Cada panorama vira 8 vistas perspectivas de 90°, já sem a inclinação da foto.
+- Os pares de esferas vizinhas são casados vista a vista.
+- Com os rumos atuais fixos (e busca de ±3° no rumo relativo), a direção de uma esfera para a outra sai por RANSAC sobre a restrição epipolar.
+
+**Primeiros resultados:**
+
+| Par | Casados | Coerentes | Diferença para as poses atuais |
+|---|---|---|---|
+| 16–13 | 609 | 296 | 0,23° |
+| 15–16 | 855 | 217 | 1,55° |
+| 48–15 | 358 | 97 | 2,4° |
+| 22–26 | 778 | 73 | 0,53° (confirma o encadeamento pelo piso) |
+| 22–17 | 398 | 56 | 1,73° (a 17 ficaria só 0,18 m a leste) |
+| 49–53 | 384 | 31 | 5,5° (53 cerca de 1,8 m a oeste em relação à 49) |
+| 17–49 | 181 | 12 | inconclusivo: esferas quase uma sobre a outra |
+
+A diferença em 49–53 é a mesma dispersão já vista na ponte da rampa da cantina.
+
+**Rodando:** pontos das 60 esferas e casamento de 224 pares vizinhos, de 3 a 4 h em CPU. Depois vem o ajuste global de todas as poses juntas, com incerteza, para decidir quem está errado (49, 53 ou ambas) e propagar às peças medidas a partir de cada esfera.
+
+### Primeira varredura completa: balanços, auditório e auditoria que não cobria todas as esferas
+
+**Casamento dos 224 pares terminado** (3 h 14 min). Dos 224, 112 têm 30 ou mais casamentos coerentes; mediana de 2,5° entre a direção medida e a das poses atuais.
+- **Concordam (< 1,5°):** pátio, entrada, corredor da cantina (22–26) e foyer (19–20, 20–21, 23–24).
+- **Discordam bastante:** ala sul de cima (54 a 59: 10 a 35°), 16–18, 36–37, 32–38, 4–5, 10–41, 15–50/51 e 48–51.
+- **Limite do primeiro cálculo:** o rumo relativo só podia variar ±3° e vários pares bateram no limite. Por isso essas diferenças ainda não são conclusivas. Vêm do ajuste global (`ajuste_global.py`), com rumos livres e todos os pares juntos.
+- **Rodando agora:** novo casamento de 142 pares com os pontos casados gravados.
+
+**`testa_modelo.py` ganhou o teste de lajes em balanço.**
+- **O que acusa:** placas horizontais acima de 1 m e maiores que 1 m², cujos apoios (encosto em parede, pilar, viga ou tirante) ficam todos numa linha só enquanto a placa avança mais de 1 m para fora dela.
+- **Primeira rodada, 4 candidatas:**
+  - **Laje a 3,2 m de 43,6 m², erro real.** É o "bloco baixo ao fim do pátio" (estimado pela foto aérea de 2016), que ficou **dentro do auditório** modelado depois. A laje e a parede em v = 8,2 cortavam o palco. Na sobreposição verde da esfera 19, a parede aparecia na frente do fundo do palco e a borda da laje a el 5° sobre a parede leste. As duas saíram: o telhado branco da foto aérea é a cobertura do auditório.
+  - **Escada azul da cantina (duas candidatas), falso alarme.** Foi acusada por ser inclinada. O teste agora só considera placas com menos de 0,6 m de desnível.
+  - **Beiral de 1,0 m sobre a ala leste da entrada:** balanço real (exterior congelado).
+
+**Achado na mesma sobreposição: o muro leste do cadastro (u = 30,25) ia até v = 8,73.** Entrava 2,3 m no auditório, que tem o fundo do palco em v = 6,45, e aparecia como um bloco cinza sobre o palco na renderização da 19. Foi cortado em v = 6,3. A quina leste do palco, em az 56,4°, agora cai sobre a quina da foto.
+
+**Corte vertical em u = 27:** o telhado a 6,2 m (foto aérea) passava 1,65 m acima do forro do auditório, sem nada entre os dois, e de fora parecia flutuar. Foram fechadas as bordas entre 4,55 e 6,2 m (peça inferida).
+
+**Erro de processo meu: a auditoria com `all` usava uma lista fixa de 30 esferas, escrita antes das esferas 18 a 38 e 52 a 59.**
+- **Consequência:** a "auditoria completa" e sua mediana de 0,59° não incluíam o foyer, o auditório, o corredor da cantina nem a ala sul de cima. Foi por isso que o bloco no palco passou.
+- **Correção:** `all` agora usa todas as esferas com pose.
+
+**Ainda em aberto no auditório, pelas sobreposições das esferas 19 e 20:**
+- **Forro:** o real tem vigas escuras curvas e linhas de LED em sancas; o do modelo é plano, a 4,5 m (peça inferida).
+- **Grade de luz:** na foto fica mais baixa, cerca de 3,6 a 3,7 m pela 19; no modelo está a 4,1 m.
+
+Esses dois pontos serão medidos pela nuvem de pontos triangulada (`nuvem_lg.py`), que dá a altura de cada ponto casado entre as esferas 19, 20 e 21.
+
+### Ajuste global das poses: feito, testado e **não aplicado**
+
+**`ajuste_global.py`** resolve juntas posição, altura, rumo e inclinação (dA, dB, σ 0,3°) de 59 esferas.
+- **Dados:** 142 pares e até 600 casamentos SuperPoint + LightGlue por par.
+- **Resíduo de cada casamento:** distância do raio ao plano epipolar.
+- **Perda robusta:** Cauchy, com escala de 0,03 → 0,01 → 0,004 rad.
+- **Âncoras:** 12, 13 e 16, que concordam entre si a 0,3–0,6°.
+- **Demais esferas:** prioridade fraca nas poses atuais (3 m na planta, 0,3 m em z, 5° no rumo).
+
+**Erro meu no caminho: inclinação errada na esfera 46.** A extração dos pontos lia a inclinação do `inclinacao.json`. Para a esfera 46, o projeto usa uma correção manual, (−0,75; 0,67), e a diferença de cerca de 1,3° fazia o ajuste subir a câmera 0,48 m. Corrigido; com a inclinação certa, a 46 fica a 0,11 m da pose atual.
+
+**Outro erro meu, de novo um comentário engolindo código** (`;im=cv2.imread(...)` ficou depois de um `#` em `pontos_lg.py`). O lint de `testa_modelo.py` agora varre todos os scripts de `tools/rogacionista`, e não só `modelo_patio.py`.
+
+**Resultado do ajuste:**
+
+| Grupo | Mudança proposta | Incerteza |
+|---|---|---|
+| Âncoras e pátio (10, 12–16, 43, 44, 46, 48) | 0 a 0,3 m | 0,01–0,05 m |
+| Pátio (45, 47) e mezanino norte (39–41, 50, 51) | 0,4 a 0,8 m | 0,02–0,2 m |
+| Entrada (1–9) | 0,2 a 0,7 m | 0,05–0,25 m |
+| Capela (18) | 0,88 m e 9 cm mais baixa | 0,02–0,03 m |
+| Corredor da cantina, salão, auditório (19–38) | 0,1 a 1,7 m | 0,7 a 3 m (indeterminado) |
+| Ala sul de cima (52–59) | 1 a 2,8 m, ampliando o grupo | 0,7–0,9 m |
+
+**Teste independente:** auditoria nas poses ajustadas contra as atuais, em 30 esferas.
+- **Piora em 27:** por exemplo, esfera 9 de 0,86° para 1,38°, 18 de 1,20° para 3,95°, 54 de 1,38° para 4,30°, 56 de 1,38° para 13,8° e 58 de 1,89° para 6,91°.
+- **Empata em 2 e melhora em 1** (32, de 1,031° para 1,009°).
+- **Ressalva:** o teste é em parte circular, porque o modelo foi medido com as poses atuais e a capela, por exemplo, só pela própria esfera 18.
+- **Nuvem de pontos:** concorda com a auditoria. Com as poses atuais, 28% dos pontos ficam a mais de 0,35 m do modelo; com as ajustadas, 35%.
+
+**Decisão: as poses não mudam.** Os motivos:
+1. Fora do pátio, quase todas as esferas têm só 2 a 6 pares, vários deles através de vidro ou com poucos casamentos coerentes; o ajuste fica com incerteza de 0,7 a 3 m.
+2. No pátio, as mudanças de 0,2 a 0,5 m contradizem o ajuste por 74 pontos lidos à mão (erro mediano de 0,1°), e a auditoria não as confirma.
+3. **A divergência 49–53 da ponte continua indefinida:** o ajuste deixa a 49 a 0,2 m e a 53 a 0,36 m, mas com σ de 0,8 m em u.
+
+O ajuste e os testes ficam como ferramenta (`ajuste_global.py`; a auditoria aceita `AJG=arquivo` para testar poses).
+
+**Nuvem de pontos com as poses atuais (`nuvem_lg.py`): 9.672 pontos triangulados, distância mediana ao modelo de 0,17 m.** Os 12 blocos de pontos fora do modelo foram conferidos na foto:
+- **Parede leste do pátio** (u ≈ 13,7, de 1,2 a 2 m): palmeiras em vaso e quadros de aviso, simplificados de propósito.
+- **Atrás da parede oeste**, com pontos abaixo do piso: reflexos no vidro e no piso polido.
+- **Entrada:** catracas, plantas e pessoas.
+
+Nenhum desses blocos é erro de geometria. O forro do auditório quase não tem pontos, por ser liso; as vigas curvas continuam sem medida (ver a seção anterior).
+
+### Forro do auditório medido por síntese de arestas
+
+O forro do auditório era um plano a 4,5 m com sanca de 1,2 m a 3,9 m, **inferido**. As fotos 19 e 20 mostram outra coisa: uma faixa central rebaixada no sentido do comprimento, com cassetes de ar e difusores, ladeada por planos inclinados com luminárias embutidas e LED escondido nas bordas; sobre a frente do palco, um sanefão branco; ao fundo, sanca de LED junto à parede. As "vigas curvas" anotadas antes eram arestas retas, curvadas só pela projeção equirretangular (e, no palco, vigas escuras retas presas ao forro do palco).
+
+**Ferramentas novas:**
+- `vista_ret.py`: vista retilínea de uma esfera no referencial do prédio, com a inclinação corrigida; modo zênite com régua de razão distância/altura.
+- `retifica_plano.py`: projeta a foto sobre um plano vertical conhecido (parede). O que está no plano cai no mesmo lugar em qualquer esfera; o que está à frente se desloca.
+- `ajusta_arestas.py`: **ajuste por síntese**. Cada aresta do forro é uma reta 3D; amostras dela são projetadas nas fotos e comparadas com a transformada de distância das arestas Canny, com perda robusta. O modo `MAPA=1` varre (v, z) e lista os mínimos locais, para ver se a solução é única ou se há um vale ambíguo.
+- `perfil_faixa.py`, `luzes_topo.py`, `tri_vista.py`, `raio_plano.py`: perfis de borda por duas esferas, luminárias pelas vistas de zênite, triangulação de pontos marcados e interseção de raios com um plano horizontal.
+- `sobrepoe.py` passou a subdividir as arestas em 3D antes de projetar: peças longas que passam perto da câmera desenhavam um leque falso.
+
+**Medidas (eixo do forro girado −1,1° em relação a u):**
+
+| Elemento | Resultado | Como |
+|---|---|---|
+| Giro do forro | −1,1° | bordas da faixa nas vistas de zênite da 19 (−0,84° e −1,37°) e da 20 (−1,7° e −0,7°); faixas de LED 0,4 m deslocadas entre as paredes leste e oeste |
+| Faixa central, borda sul | v 12,89, z 3,82 | mínimo único nas duas esferas (o segundo custa o dobro) |
+| Faixa central, borda norte | v 11,36, z 3,91 | mínimo único, mas a 20 pode estar vendo o topo da face; fundo adotado plano a 3,86 ± 0,05 |
+| Pontas da faixa | u 11,4 e 29,5 | fim da faixa contra as paredes oeste e leste, pela 19 e pela 20 (29,38 e 29,59); 1,6 m de cada parede, centrada no auditório |
+| Sanefão da boca de cena | fundo 3,48, de v 8,0 a 9,42; face sul até 3,87; u 13,6 a 27,5 | borda sul 9,33 pelo ajuste 19-20 e 9,5-9,65 pela 20 sozinha (quase embaixo dela); a face oeste vista pela 20 dá 13,62 na base e 13,28 no topo projetado, a mesma face |
+| Plano inclinado norte | 3,87 → 4,09, inclinação 0,088 | junção na parede leste retificada pela 19 |
+| Dobras do lado sul | v 14,41 z 4,13 e v 15,62 z 4,19 | a segunda é mínimo único; a primeira é um vale ambíguo desempatado pelas junções nas paredes |
+| Sanca do fundo | 3,75 | junção na parede do fundo: 3,77 pela 19 e 3,73 pela 20 |
+| Grade de luz | 3,55-3,63 (**estimada**) | pontos LightGlue 19-20 em v 6,8-7,05 com z 3,5-3,9; o modelo tinha 4,1 |
+
+**Incerteza e o que não fechou.** Olhando para leste, a 20 lê os detalhes da parede 0,13 m abaixo da 19; olhando para o sul, as duas concordam a 0,04 m. A linha entre as câmeras, pelos 1.106 casamentos LightGlue, põe a 19 só 0,03-0,06 m abaixo do valor atual, então a causa mais provável é a inclinação da 20 nessa direção (a correção é de 0,8° ali). Rumo e inclinação relativos não ficam determinados pelos casamentos (±1,2° a ±1,5°), porque eles se concentram ao longo da linha entre as câmeras. Por isso as alturas do forro valem ±0,07 m, e a borda sul do sanefão tem 0,2 m de diferença entre as duas esferas.
+
+**Primeiro ajuste local errado.** O ajuste por mínimos quadrados a partir do chute fez arestas pularem para vizinhas (boca de cena em z 3,09, topo da face norte fora do lugar), com incertezas minúsculas e sem sentido. A varredura exaustiva (`MAPA=1`) e a sobreposição de conferência evitaram adotar esses valores.
+
+**Resultado:** auditoria da 19 de 0,86° para 0,67° (p90 3,44° → 3,09°) e da 20 de 0,86° para 0,74° (p90 4,64° → 3,95°). Testes: 0 linhas anuladas, 0 peças soltas, 1 balanço (o beiral real da entrada). Caminhada: 62 ligações ok. Auditoria completa (60 esferas): mediana de 0,714° para 0,688°; a 21 (saguão) foi de 0,516° para 0,59° só por quantização (setores, p90, fração abaixo de 1° e mediana robusta iguais).
+
+### Sobreposição com oclusão e ajuste por renderizar-e-comparar
+
+**Por que.** O `sobrepoe.py` desenha todas as arestas do modelo, inclusive as escondidas atrás de outras peças, o que polui a imagem. As arestas também vêm só dos vértices, e dobras da mesma cor (forro branco) não aparecem na auditoria, que tira arestas da cor renderizada. O método padrão de vanguarda é renderizar o modelo do ponto da câmera com oclusão e comparar.
+
+**Ferramenta pronta usada: Open3D 0.20** (`RaycastingScene`, Embree em CPU). Tem roda para ARM (aarch64) no pip, 48 MB. Foi instalada isolada, sem dependências, numa pasta de trabalho fora do repositório. O pacote importa `plotly` e `dash` ao iniciar, só para gráficos web; uma pasta de módulos vazios supre isso, sem mexer no pacote. O `pycolmap` não tem roda para ARM, e o LIMAP exige compilar o COLMAP; nenhum dos dois foi instalado. Uso: `PYTHONPATH=<open3d>:<módulos vazios>`. Velocidade: 1 milhão de raios em cerca de 0,05 s numa cena simples; uma panorâmica inteira com o modelo todo (346 mil triângulos) leva cerca de 3,6 s.
+
+**`sobrepoe_raios.py`.**
+- Cada pixel da foto vira um raio, com a inclinação desfeita; a inversão foi conferida contra a fórmula direta, com erro máximo de 0,00001° em todas as esferas.
+- O raio devolve o triângulo visto e a distância.
+- A aresta geométrica (verde) aparece onde muda o plano (normal > 8°), há salto de profundidade (> 3%) ou passagem para o vazio; a aresta só de cor aparece em ciano.
+- Também mede a distância das arestas geométricas à aresta Canny mais próxima da foto.
+
+Nas 60 esferas (`data/rogacionista/auditoria_raios.json`), a mediana por esfera fica em 0,38°. As piores são 27 (2,13°), 55 (1,26°), 58 (1,16°), 57, 56 e 54 (0,8-0,94°), 23 e 18. Conferi a olho: na 19, cassetes, luminárias, portas e frente do palco caem sobre a foto.
+
+**`ajusta_render.py`.** Otimiza parâmetros de uma peça candidata (`tools/rogacionista/candidatos/*.py`), ou a pose de uma esfera (`pose_delta`), renderizando por raios a cada avaliação.
+- **Custo simétrico:** média da distância das arestas do modelo às da foto mais média da distância das arestas da foto às do modelo, truncadas em 2°. O segundo termo pune peça faltando.
+- **Busca:** Nelder-Mead em várias partidas.
+- **Perfil de custo:** em ±1 e ±2 meios-passos por parâmetro, para distinguir mínimo nítido de parâmetro não determinado.
+
+**Sala rosa (esfera 27).** O forro estava "simplificado para plano". A sobreposição mostrou um arco, que era uma viga reta leste-oeste vista de baixo. As vistas de zênite e retilíneas mostraram a forma completa: sanca no perímetro, viga e painéis mais altos.
+
+| Parâmetro | Resultado | Determinação |
+|---|---|---|
+| Fundo da viga e da sanca | 2,94 (2,92 na 2ª melhor partida) | perfil nítido (+0,09 a +0,36 de custo) |
+| Painéis | 3,20 (3,18) | nítido |
+| Viga | v 25,52 a 26,33 (25,54-26,34) | nítido |
+| Larguras da sanca | N 0,45, S 0,43, L 0,25, O 0,55 | **não determinadas**: perfil plano, partidas de 0,25 a 1,0 m; estimadas |
+
+A nota da 27 continua alta (2,05°): é dominada pelas ripas do painel de madeira, milhares de arestas em espaçamento diferente do real, e não pela forma.
+
+**Sala de música (esfera 55): inconsistência medida, não corrigida.**
+- **Linhas giradas:** as linhas do forro na vista de zênite saem a +5,6° dos eixos do prédio, medido pela orientação dos gradientes, linear com o rumo (5,57 + 0,99·Δrumo). As outras esferas ficam a menos de 1,3° (54: 0,56; 27: 0,80; 56: −0,87; 19: −0,98, o giro do forro do auditório).
+- **Hipóteses testadas por renderizar-e-comparar, com o mobiliário medido da própria 55 retirado:**
+
+| Hipótese | Custo |
+|---|---|
+| Inicial | 2,84 |
+| Só rumo | 2,64 (Δrumo −5,0 a −6,8°) |
+| Só paredes norte e sul livres | 2,70 (giradas 3,5° e 4,5°) |
+| Paredes e rumo | 2,61 (Δrumo −3,9°, paredes ainda giradas cerca de 3°) |
+
+- **Por que nenhuma foi adotada:** a olho, a quina noroeste fica 12-15° fora em todas. As quinas do lado sul batem com as paredes no rumo atual (−14,39 contra −14,35; −9,70 contra −9,6) e deixam de bater com o rumo corrigido.
+- **Causa provável:** a altura da câmera (abaixo). As distâncias da sala foram medidas na planta do piso supondo tripé de 1,75 m.
+
+**Altura da câmera na ala sul de cima: evidência de tripé de cerca de 1,9-2,0 m.**
+- **Largura do corredor:** com 1,45 m entre a parede das salas (u −9,45) e a do ginásio (−8,0) e os rodapés vistos perpendicularmente, a altura sai 1,98 m na 54, 1,96 na 56 e 1,85 na 58.
+- **Esfera 58:** a parede da frente tem base a −71,1° e topo a 48,8°. Com 1,75 m, a parede fica a 0,60 m e o forro a 2,44 m do piso; com cerca de 2,0 m, a parede fica a 0,69 m, onde está no modelo, e o forro a cerca de 2,8 m. O modelo usa 3,0 (`ZUC = piso + 3,0`, nunca medido).
+- **Contraponto:** a planta do piso da 55 aponta no sentido contrário, e a largura de 1,45 m pode depender dessas mesmas fotos.
+- **Tentativa que falhou:** a triangulação LightGlue do piso não serviu (0 a 10 pontos por par: piso liso e abaixo da faixa extraída).
+- **Próximo passo:** resolver juntas a altura das câmeras 52 a 59 e o forro da ala, com renderizar-e-comparar sobre várias esferas, antes de mexer nas peças medidas a partir delas.
+
+### Modelo como dados: tabela de medidas (começando pela ala sul de cima)
+
+**Por quê.** O modelo era só código: o `modelo_patio.py` tinha 2.398 linhas, cerca de 4.800 números escritos direto, 810 caixas, 168 cilindros e 575 laços. A tabela `modelo_patio_pecas.csv` registra só a evidência de cada peça. Quando uma base muda (pose, altura de câmera), os números derivados dela ficam espalhados e a conta só existe em comentário. A correção pendente da altura das câmeras 52 a 59 exige saber o que depende dela.
+
+**Formato: `data/rogacionista/medidas.csv`.** Uma linha por medida, com estas colunas:
+
+| Coluna | Conteúdo |
+|---|---|
+| `nome` | nome usado no código |
+| `valor` | número ou expressão com outros nomes e + − × ÷ |
+| `unidade` | unidade |
+| `situacao` | medida, estimada, inferida, suposta ou derivada |
+| `metodo` | como foi obtida |
+| `fontes` | esferas e referências |
+| `incerteza` | quando conhecida |
+| `dep_camera` | esferas de cuja altura de câmera o valor depende |
+| `observacao` | observação bruta estruturada, quando registrada |
+| `nota` | observações livres |
+
+- **`medidas.py`:** lê a tabela. Avalia as expressões por árvore sintática, sem `eval`. Acusa cabeçalho errado, nome inválido ou repetido, situação desconhecida, nome indefinido, chamada de função e ciclo.
+- **`testa_medidas.py`:** testa cada um desses erros. Testa também que a expressão sai idêntica bit a bit à conta original em Python.
+
+**Prova de que a migração não mexeu em nada (`equivalencia.py`).**
+- **O que compara:** os GLB gerados antes e depois, malha por malha: índices exatos, posições, cores, instâncias, texturas e o CSV de peças.
+- **Gerador:** é determinístico (duas rodadas do mesmo código dão diferença zero).
+- **Teste negativo:** o comparador acusa uma mudança de 1 mm e aponta o vértice.
+- **Tolerância:** 1e-9 m. Isso aceita arredondamento de ponto flutuante: só 1 de 8 contas de borda de caixilho sai idêntica bit a bit em precisão dupla, e o GLB grava em precisão simples. Qualquer mudança real a partir de 1 µm é acusada.
+- **Resultado:** as cinco etapas da ala saíram equivalentes, com diferença máxima zero no GLB.
+
+**Ala sul de cima migrada.** São 106 medidas:
+
+| Situação | Quantidade |
+|---|---|
+| Medida | 63 |
+| Estimada | 30 |
+| Suposta | 5 |
+| Inferida | 4 |
+| Derivada | 4 |
+
+Os blocos foram:
+- constantes da ala;
+- aberturas do corredor, porta do fim sul e venezianas;
+- sala de música;
+- laboratório: janelas, pilar e TV, divisória, bancadas;
+- passagem, hall da 52, degraus, quadrado do piso, gaiola e escada azul.
+
+Há 80 medidas que dependem da altura de câmera de alguma esfera entre 52 e 59; 16 delas têm a observação bruta estruturada. Ficaram no código os números construtivos (espessura de parede, folgas de caixilho, afastamentos anti-cintilação, contagens) e o mobiliário estimado (monitores, cadeiras). Ainda dependem de nomes definidos no código: `FF`, `GW` e `CU1`.
+
+**`confere_obs.py`.** Recalcula cada medida a partir da observação bruta, com as poses atuais, e mostra a diferença para a tabela. Tipos de observação:
+- distância no piso retificado, com a altura de câmera usada;
+- raio até uma parede conhecida, que pode referir nomes da tabela;
+- elevação a uma distância.
+
+Com `--alt esfera=altura`, mostra o valor que sairia com outra altura de câmera. As paredes recalculadas são propagadas aos pontos sobre elas. Limitação: a pose da esfera fica fixa no cenário. Já revelou:
+- **Ponta oeste do quadro (`QD_U0`):** a observação dá −14,53, além da parede (−14,35); a tabela tinha −14,2, ajustado sem registro.
+- **Janelas da sala de música:** ficam 0,07 m ao norte da observação, de forma sistemática.
+- **Câmera da 55 a 2,0 m:** as paredes da sala iriam para 24,87 e 31,39, e a sul passaria a conflitar com a parede norte do laboratório vista pela 56 (31,05). Por isso a altura das câmeras e as paredes precisam ser resolvidas juntas.
+
+**Próximas etapas.**
+1. Peças simples como linhas de uma tabela de peças.
+2. Migrar `FF`, `GW`, `CU1` e as outras regiões, cada uma com prova de equivalência.
+3. Na correção da altura das câmeras, passar as medidas observadas a serem recalculadas pela observação.
+
+### Ala sul de cima: altura das câmeras e pé-direito medidos (e aplicados pela tabela)
+
+**O problema.** As esferas 54 a 59 estavam com a câmera a 1,75 m do piso, valor suposto. O pé-direito da ala era 3,0 m, também suposto. Várias leituras apontavam para tripé mais alto (a 52 está a 2,03 m pela mureta) e forro mais baixo (esfera 58).
+
+**Altura relativa entre câmeras (`alturas_lg.py`).**
+- **Método:** para cada par de esferas, ajusto pelos casamentos LightGlue a elevação da linha entre as câmeras e o rumo relativo. Com as câmeras quase niveladas, Δz = L·tan(elevação) sai preciso mesmo com erro na distância L. As alturas saem por mínimos quadrados sobre o grafo, e os laços conferem.
+- **Teste cego:** a partir só da 45 (z 5,16 pelos pedestais), a cadeia prevê a 43 em 5,066 (medido 5,07), a 47 em 5,167 (5,17) e a 44 em 5,236 (5,18, ±0,064). A 46 sai 0,21 acima, mas a medida dela pelos pedestais já tinha inclinação fixada à mão.
+- **Resultado na ala:** 54, 55, 56, 57 e 59 estão na mesma altura, ±0,03 m. Os laços 54–55–56, 55–56–59 e 56–57–59 fecham a ±0,03.
+- **Pares descartados:**
+  - 56–58 não fecha o laço com a 59 (erro de 0,10 m);
+  - 57–58 tem só 15 casamentos coerentes;
+  - 50–51 pede rumo relativo de −80°;
+  - a ligação ao mezanino por 48–49–53–52 põe a ala a 0,7 m do piso, o que é absurdo (49–53 e 52–53 são fracos).
+- **Casamentos falsos achados:** há casamentos entre esferas do térreo e da ala de cima (27–54, 27–55, 27–56, 31–54, 31–56, 31–58, 32–56, 33–56, 34–57, 34–59, 36–58, 25–55), sem linha de visão entre os andares. São falsos, em padrões repetidos. Eles entraram no ajuste global rejeitado antes, o que explica parte da falha dele nessa ala.
+
+**Altura absoluta pela razão das elevações de portas (`altura_porta.py`).** Com folha de altura H conhecida, h = H·tan(−e_base)/(tan e_topo − tan e_base), sem depender da distância. As bordas são lidas por perfil de intensidade numa vista de alta resolução e conferidas a olho. A folha de 2,10 m é a mesma validada no térreo (porta da Sala 15).
+
+| Esfera | Porta | Distância | Altura da câmera |
+|---|---|---|---|
+| 58 | fim sul, de frente | 3,0 m | 1,848 pela base; 1,83 pela maçaneta |
+| 59 | porta branca da divisória | 3,9 m | 1,82 a 1,85 pela maçaneta (a base fica escondida) |
+| 54 | fim sul, de longe | 19 m | 1,90 |
+| 56 | fim sul, de longe | 13 m | 1,76 |
+
+De longe, 0,4° de erro de inclinação já muda a altura em cerca de 0,1 m; de perto, em cerca de 0,01 m. **Adotado: 1,84 ± 0,05 m** (`ALT_CAM_ALA`), com a incerteza vindo principalmente da folha de 2,10.
+
+**Tentativas que não serviram.**
+- **Triangulação da parede do ginásio entre 54 e 56:** só 17 pontos, muito espalhados.
+- **Venezianas contra as janelas do ginásio:** pela altura, a câmera ficaria a 1,57 m, o que contradiz as outras leituras. A veneziana do lado do corredor não tem a mesma altura que o caixilho visto do ginásio. A comparação horizontal mostrou erro de rumo nas janelas distantes (até 3 m na 58).
+
+**Pé-direito (`RAZAO_FORRO`).** A razão (forro − câmera)/(câmera − piso), lida numa parede, não depende da distância:
+
+| Esfera | Parede | Razão |
+|---|---|---|
+| 54 | parede do ginásio retificada | 0,391 |
+| 56 | parede do ginásio retificada | 0,442 |
+| 58 | parede de frente (+48,8° e −71,1°) | 0,391 |
+
+A média é 0,408, e o pé-direito fica em 1,84 × 1,408 = **2,59 m**. O forro passa a z 5,96, e não 6,37: o valor suposto estava 0,4 m alto. Ainda faltam no modelo a viga rebaixada que cruza o corredor e a sanca junto ao topo da parede do ginásio, vistas na 58.
+
+**Aplicação pela tabela.** Cada medida da ala que depende da câmera virou expressão de `ESC_ALA` = `ALT_CAM_ALA`/`ALT_CAM_ANT` (1,0514). A classificação ficou registrada na nota de cada medida:
+- **Alturas lidas a distâncias tiradas do piso (escalam):** venezianas, verga das portas de vidro, janelas e quadro da sala de música, janela da divisória, violões.
+- **Alturas lidas a distâncias independentes (somam a mudança da câmera, +0,09):** janelas e TV do laboratório, porque a posição da 57 veio da largura das janelas.
+- **Paredes tiradas do piso (escalam em torno da referência):** corredor a partir da face do ginásio, paredes da sala de música a partir da 55, fim sul a partir da 58.
+- **Poses:** câmeras de 54 a 59 a 5,21; 54, 56 e 58 em u = −8,757 (distância ao ginásio escalada); 55 em u = −12,699. As posições v e as das esferas 57 e 59 ficaram como estavam.
+- **Posições ao longo das paredes medidas por rumo** (quadro, primeiro violão, janelas da sala de música): valor antigo mais a variação da observação recalculada, para preservar ajustes anteriores.
+
+**Prova da reescrita.** Com `ALT_CAM_ALA` = 1,75 e o forro antigo, o modelo saiu equivalente ao anterior (diferença zero). Só então os valores medidos foram aplicados.
+
+**Resultado** (sobreposição por raios, mediana e p75 em graus, antes → depois):
+
+| Esfera | Mediana | p75 |
+|---|---|---|
+| 54 | 0,81 → 0,73 | 3,23 → 2,31 |
+| 55 | 1,26 → 1,21 | igual (2,77) |
+| 56 | 0,92 → 0,81 | 2,62 → 1,85 |
+| 57 | 0,94 → 0,86 | 2,66 → 2,43 |
+| 58 | 1,16 → 0,92 | 3,00 → 2,54 |
+| 59 | igual (0,56) | 1,50 → 1,44 |
+
+A 52 e a 53, que não mudaram, ficaram iguais. A olho, a junção forro-parede na 58 passou de y 105 para 190, contra 175 na foto. A caminhada passa nas 62 ligações. `confere_obs.py` agora usa a altura atual de cada câmera, e as paredes e alturas observadas concordam com a tabela.
+
+**Auditoria completa** (60 esferas): só a ala mudou, e toda ela melhorou:
+
+| Esfera | Mediana |
+|---|---|
+| 54 | 1,375 → 1,031 |
+| 55 | 1,719 → 1,375 |
+| 56 | 1,375 → 1,083 |
+| 57 | 1,203 → 1,106 |
+| 58 | 1,891 → 1,450 |
+| 59 | 0,739 → 0,688 |
+
+Na sobreposição por raios das 60 esferas, só há melhoras (27, 54 a 58), nenhuma piora.
+
+**Furo achado no Chrome e corrigido.** Olhando para o norte a partir da 56, aparecia uma lasca rosa junto ao piso, sob as portas de vidro da sala de música: era o forro da sala rosa, no térreo. Sob as aberturas da parede oeste do corredor, a espessura da parede (0,15 m) ficava sem piso, e o térreo aparecia pela fresta. O defeito era antigo. Agora cada abertura tem soleira. **O detector de furos não acusou o problema nem antes nem depois**: ele só marca onde o modelo mostra o fundo vazio, e aqui o raio passava pela fresta e achava outra superfície. Fica registrado como lacuna de cobertura do método.
+
+**Divergência entre as auditorias.** Com a soleira, a sobreposição por raios da 56 melhora (0,81 → 0,78; p75 1,85 → 1,78), mas a auditoria antiga piora (1,08 → 1,16), num setor só (0,86 → 3,0). A auditoria antiga tira as arestas da cor renderizada em baixa resolução, e a emenda entre soleira e piso, de mesma cor, gera uma aresta falsa. Adotei a medida geométrica. Um setor da 56 com valor 65,95, igual antes e depois, é artefato da auditoria antiga (setor sem arestas).
+
+**Em aberto.**
+- **Sala de música:** o giro de +5,6° das linhas da 55 continua sem solução rígida.
+- **Esfera 52:** o par 52–54 põe a 52 0,09 m abaixo dos 2,03 da mureta (2,7σ).
+- **Corredor:** viga e sanca do forro ainda não estão no modelo.
+
+### Sala de música (esfera 55): rumo errado em 8°, pose refeita e um conflito de referencial exposto
+
+**Rumo.** As linhas da sala saíam giradas +5,6° na vista de zênite. Com a altura de câmera corrigida (1,80), a detecção automática dos quatro rodapés (`rodape_plano.py`: transição parede/piso coluna a coluna na retificação de cada parede, reta por RANSAC, conversão exata para a posição real) dá paredes giradas −8,8°, +0,8°, +7,5° e −10,8° com o rumo gravado (358,1). Com Δrumo −7,6° as quatro ficam a menos de 1,4° dos eixos, e com −9° a menos de 1,3°. Os casamentos com a 54 dão −7,6° de forma independente. O rumo de 358,1 estava errado em cerca de 8°.
+
+**Posição.** O v da 55 (28,30) tinha sido fixado pela veneziana vista pela porta, com o rumo errado. As paredes da sala foram medidas a partir da própria 55 e andam junto com ela. Só são externas a porta, a parede do corredor e o ginásio. A pose foi refeita com essas referências e com os casamentos com a 54 (`ajusta_pose_obs.py`): **(−13,27; 28,93), rumo 350,5**. Os casamentos coerentes com a 54 sobem de 25 para 213 de 681, e a parede do ginásio vista pela porta fecha a ±0,08 m.
+
+**A porta era maior.** Pela 54, numa vista larga com as bases dos batentes cruzadas com o piso (`tri_vista.py --piso`), o conjunto de vidro vai de v 27,70 a 30,43 (2,73 m): duas folhas, com puxadores em 28,55 e 29,73, e painéis fixos. O modelo tinha 1,5 m, que eram só as folhas. A largura angular do conjunto vista pela 55 (40°, centrada no rumo 84,7) confirma a pose nova.
+
+**Paredes e peças medidas na pose nova** (rodapé detectado e retificação no plano real de cada parede):
+
+| Elemento | Resultado |
+|---|---|
+| Parede norte (face) | 25,60 |
+| Parede sul (face) | 30,62; a 56 já via a parede norte do laboratório em cerca de 30,5, conflito antigo agora resolvido |
+| Parede leste (face) | −9,65, contra −9,64 do corredor |
+| Quadro | u −14,02 a −10,86, de 0,69 a 1,99 m |
+| Violões | 5 na parede norte (u −14,75 a −11,80) e 3 na oeste, junto à quina; corpo de 0,79 a 1,40 m, braço até 1,83 |
+| Ar-condicionado | parede sul, de −12,84 a −11,86, a partir de 2,15 m |
+| Armário cinza | quina nordeste, −10,68 a −9,70, 1,99 m (novo) |
+| Janela oeste | v 27,62 a 30,51 pela 55; **27,66 a 30,51 pela 54, de forma independente**; de 0,95 a 2,13 m |
+
+Antes eram 9 violões a cada 0,38 m e um quadro de 3,9 m, leituras feitas com o rumo errado.
+
+**Conflito de referencial em aberto: a parede oeste.**
+
+| Fonte | Parede oeste da sala de música |
+|---|---|
+| Esfera 55, a 2,0 m | −15,27 (face) |
+| Esfera 54, pela porta, a 6,35 m | −15,09 |
+| Esfera 53, parede leste do corredor oeste de cima (162 colunas, reta) | −14,55 (o modelo tem −14,5) |
+| Esfera 53, parede oeste do corredor | −18,04 (o modelo tem −18,1) |
+| Esfera 59, laboratório | oeste −14,4 a −14,5 (ruidoso, bancadas na frente) e leste −9,2 a −9,4, dentro do corredor; a 59 também estaria 0,3 m a leste |
+
+O referencial da ala (54 a 59, ancorado na parede do ginásio) e o da 53 (corredor oeste, posição absoluta pela escada azul, ±1 m) divergem 0,7 a 0,85 m em u nesse trecho. Não pode ser parede grossa: a sala tem janela para o corredor. Mover a parede oeste para −15,27 a faria entrar 0,9 m no corredor que a 53 vê reto. Por isso **a parede oeste ficou em −14,35**. A 55 está na pose externamente correta, e a sobreposição dela piora (0,81° → 1,04°): o erro aparece onde está, no lado oeste, em vez de ser compensado por uma pose errada. As peças da parede oeste (janela, violões) estão no v medido, sobre a parede do modelo.
+
+**Para resolver:** ligar os dois referenciais por pares de esferas com linha de visão comum (52–53 e 52–54 são fracos: 63 e 86 casamentos coerentes). Uma possibilidade é refazer a extração em resolução maior nessas esferas, ou ler a gaiola e o hall nas duas.
+
+**Conferência:**
+- **Sobreposição por raios:** 53 0,33 (sem mudança), 54 0,69, 55 1,04, 56 0,78.
+- **Caminhada:** 62 ligações.
+- **Testes do modelo:** sem peças soltas nem código anulado.
+- **Chrome:** sala vista da 55.
+- **Outras ferramentas:** `retifica_plano.py` ganhou plano horizontal (z=) e `DH`; `sobrepoe_raios.py` ganhou `POSES` (poses alternativas para teste); `confere_obs.py` usa a altura atual de cada câmera.
+
+**Altura de câmera revista: 1,80, e não 1,84.** A porta do fim sul tem bandeira em arco. Os 1,848 supunham folha de 2,10 até o início do arco; com a abertura inteira, sai 1,75. A porta branca retangular da divisória (pela 59) dá 1,82 a 1,85. A sobreposição com a geometria reescalada é quase insensível à escala: a soma das medianas de 54 a 59 dá 5,10, 4,85, 4,94 e 5,09 para 1,75, 1,80, 1,84 e 1,90. Adotado **1,80 ± 0,05**: câmeras a 5,17 e forro a 1,80 × 1,408 = 2,53 m.
+
+### Conflito da parede oeste da ala: o que foi medido e por que ainda não fecha
+
+**A 53 e a ala concordam no hall.** Pela 53, a base da grade da gaiola, a 8,5 m, cai em u ≈ −7,84 (três pontos, de −7,80 a −7,89). O modelo, lido de perto pela 52, tem −7,8. Não há deslocamento de referencial no hall.
+
+**A linha que a 53 vê em −14,55** (v 23,5 a 30) é de fato a parede leste do corredor oeste no trecho da sala de música: na retificação aparecem as janelas e as divisórias.
+
+**O sistema, com k = altura real da câmera da ala / 1,80:**
+
+| Grandeza | Expressão |
+|---|---|
+| 54 | u = −8,0 − 0,741·k (ginásio a 0,741·k) |
+| Parede oeste da sala | −8,0 − 7,09·k, pela 54 e pela 55, que concordam para qualquer k |
+| Parede leste da sala | −8,0 − 1,47·k |
+| Face do corredor | −8,0 − 1,49·k − 0,15; fecha com a anterior a 0,13 m para qualquer k |
+| Parede oeste pela 53 | −14,40 (face do corredor −14,55, parede de 0,15) |
+
+Com a última igualdade, k = 0,903 (câmera a 1,63 m). Com k = 1 (1,80 m), a 53 teria de estar 0,39 m mais a oeste.
+
+**Altura da câmera da ala, evidências independentes:**
+
+| Evidência | Resultado |
+|---|---|
+| Fechamento horizontal acima | 1,63 |
+| Porta do fim sul (58): h = 0,880·H | 1,80 com folha de 2,05 até o arco; 1,63 com 1,85 |
+| Porta branca da divisória (59), pela maçaneta | 1,82 a 1,85, se a maçaneta estiver a 1,0–1,05 |
+| Cadeia de casamentos 52 → 54 (Δz −0,10), com a 52 a 2,03 m pela mureta lida pela 53 | 1,90 |
+| Quadrado de hidrante no piso (0,775 m lido a 1,75 m) | 1,58 (0,70), 1,81 (0,80) ou 2,26 (1,00); a norma do DF não foi achada, e a do RJ dá 1,00 de lado externo |
+
+A mesma cadeia de casamentos põe a 53 a 2,13 m do piso, contra 1,71 na pose. Com 2,13, a grade da gaiola vista pela 53 cairia em −5,6, e não em −7,8, então o elo 52–53 (63 casamentos coerentes) não é confiável.
+
+**Conclusão provisória.** São cinco incógnitas acopladas: u da 53, altura da 53, u da 55, altura da câmera da ala e face do ginásio no andar de cima. As ligações entre elas são fracas, e nenhuma leitura isolada decide. O modelo ficou como está (câmera a 1,80, parede oeste em −14,35) até o ajuste conjunto.
+
+**Próximo passo: ajuste conjunto local** das esferas 52 a 59 e 53 (u, v, rumo, z), com:
+- casamentos LightGlue entre as esferas de cima, sem os pares falsos entre andares (27–54, 31–56 etc.);
+- leituras de piso e de parede com a dependência explícita da altura;
+- razões de porta e a grade da gaiola;
+- as paredes do corredor e o ginásio como estruturas compartilhadas.
+
+O ajuste global anterior falhou nessa ala por incluir os pares falsos e não ter essas restrições estruturais.
+
+### Ajuste conjunto da ala sul de cima (`ajuste_ala.py`): a escala da ala não sai das fotos
+
+**Montagem.**
+- **Incógnitas:** u, v, rumo e z das esferas 52 a 59 (inclusive a 53). Na estrutura: piso (FW), face do ginásio no corredor (G), faces do corredor da ala (Wc), sala de música (leste ME, oeste MW, norte SN, sul SS), laboratório (LE, LW), corredor oeste de cima (CE, CW), grade da gaiola (GX), fim sul (SE) e folha da porta do fim sul (HP).
+- **Observações** (`data/rogacionista/ajuste_ala/observacoes.jsonl`, 798 direções brutas):
+  - rodapés detectados automaticamente (`rodape_plano.py` com `OBS_SAIDA`): o raio cruza o piso e tem de cair no plano rotulado;
+  - pontos marcados (`tri_vista.py --piso`);
+  - a gaiola pela 52, reconstruída da observação registrada;
+  - topo e base da porta do fim sul;
+  - casamentos LightGlue.
+- **Pesos e relações:** cada grupo (esfera, plano) vale no máximo cerca de 10 observações. Relações: espessura de parede 0,15, laboratório alinhado à sala, grade 0,2 além do ginásio e, na variante "ligada", parede oeste da sala = parede leste do corredor + 0,15.
+- **Prioridades:** G = −8,0 ± 0,05 (térreo) e FW = 3,37 ± 0,05 (escada e pedestais); poses fracas.
+
+**Tentativas descartadas.**
+1. **Com todos os pares de casamentos:** os rumos saltam até 19° (57) e a 53 anda 2,6 m. Os pares 54–59, 55–56, 55–59, 56–57, 57–58 e 52–54 têm só 1 a 7 casamentos coerentes na pose atual: são falsos, de janelas e bancadas repetidas.
+2. **Só com os 5 pares consistentes** (52–53, 54–55, 54–56, 56–58, 57–59, com 31 a 158 coerentes) **e a folha da porta solta:** as câmeras "descem" até 0,5–0,8 m do piso e a porta encolhe para 0,6–1,0 m.
+
+**Achado central: a escala da ala não é determinada pela geometria das fotos.** Os casamentos dão só direções. Com as paredes livres, ampliar ou reduzir tudo em torno da parede do ginásio é igualmente compatível. Prova:
+
+| Folha da porta fixada | Custo final | Altura das câmeras 54 a 59 | Parede oeste da sala (MW) | Corredor (CE) | u da 53 |
+|---|---|---|---|---|---|
+| 1,85 | 15 459 | 1,44 a 1,61 | −13,75 | −13,91 | −15,56 |
+| 2,00 | 15 464 | 1,56 a 1,74 | −14,22 | −14,36 | −16,14 |
+| 2,10 | 15 467 | 1,64 a 1,82 | −14,52 | −14,67 | −16,53 |
+
+Os custos são praticamente iguais. Assim, o "1,63 m" da rodada anterior também não era independente: a 53 está na mesma bolha sem escala, e só a folha suposta, o quadrado de hidrante ou a mureta lida pela 53 (que depende da altura da própria 53) dão escala.
+
+**Escala externa: a janela do ginásio vista de frente.** As janelas da parede oeste do ginásio foram medidas por dentro, no referencial do térreo. Pela 54, a janela bem em frente (28,19 a 29,66) mede 1,47 m, contra 1,49 por dentro, o que dá k ≈ 1,01 e câmera a cerca de 1,82 m, compatível com a folha de 2,10.
+- **Janelas distantes:** servem pouco, porque vistas de lado 1° de rumo desloca a borda 0,3 a 0,8 m.
+- **Janela da 56:** a 1,1 m de lado, dá 1,64 m, mas 1° de rumo muda a largura em 0,08 m.
+- **Altura da janela:** 1,07 m pelo corredor, contra 1,18 pelo ginásio. Aponta para câmera mais alta, mas caixilho e vão podem ter alturas diferentes.
+
+**Melhor estimativa: folha de 2,10 m, variante ligada** (`relatorio_porta2.10.txt`).
+- **Fecha o corredor:** a 53 fica onde está (u −16,53 contra −16,40) e o corredor oeste sai em −14,67, contra −14,55 lido por ela.
+- **Fecha a sala:** a parede oeste da sala de música fica sobre a do corredor (−14,52).
+- **Mudanças:** 55 em u −12,68, câmeras de 54 a 56 a cerca de 1,65 m e de 57 a 59 a 1,75–1,82.
+- **Relação violada:** a parede leste da sala (lado da sala) e a face do corredor saem quase no mesmo plano (+0,04, contra −0,15 esperado). As leituras pelo corredor são poucas (2 e 5 pontos pela 54 e pela 56).
+- **Rumos que mudam:** 52 em +7,5°, 57 em +10,4°, 59 em −2,5° e 58 em −1,9°.
+
+**Não aplicado.** Os rumos da 52 e da 57 precisam de conferência a olho: a 59 hoje acerta a foto a 0,46°, e uma mudança de 10° na 57 é grande demais para aceitar sem ver. Aplicar exige também passar a tabela para uma altura por esfera, e não mais uma altura única (`ALT_CAM_ALA`). Fica como próxima etapa, com equivalência e auditoria completas.
+
+### Ajuste conjunto da ala, segunda rodada: escala independente, observações ruins identificadas e o laço que fecha
+
+**1. Os rumos que o ajuste mudava estavam errados (conferência a olho).** Comparei a sobreposição por raios com o rumo atual e com o proposto, mantendo o resto igual:
+
+| Esfera | Rumo atual | Proposto | O que a foto mostra |
+|---|---|---|---|
+| 52 | 344,0 | 351,5 | a veneziana azul do hall e a grade da gaiola coincidem só com o atual (mediana igual, 0,46, por coincidência; as imagens diferem) |
+| 57 | 333,0 | 343,4 | a janela de quatro folhas e a porta de vidro coincidem só com o atual |
+| 58 | 87,6 | 85,7 | a porta do fim sul coincide com o atual; com o proposto, desloca-se para a direita |
+
+**2. As causas, identificadas e retiradas** (critérios registrados em `config_v2`, `v3` e `v5` em `data/rogacionista/ajuste_ala/`):
+- **Rodapés tortos:** grupos de rodapé detectados com reta torta, quando as paredes reais são alinhadas aos eixos: laboratório oeste pela 57 (+13,6°, entre bancadas), pela 59 (−4,4°), 58 ginásio (−3,2°), 58 fim sul (+5,9°), 58 corredor (−2,5°) e 59 laboratório leste (−2,6°). Eles giravam as esferas para endireitar a reta.
+- **Pares falsos:** 52–53 e 57–59 exigiam os rumos errados mesmo com prioridade de ±0,5°. São casamentos falsos coerentes entre si.
+- **Perda robusta:** com perda soft-L1, uma prioridade violada em 15σ pesa pouco. Prender um parâmetro só por prioridade não funciona; é preciso retirar a observação ruim.
+
+**3. Escala independente: largura das janelas do ginásio vistas de frente.** Observação nova no ajuste (`tipo='borda'`): dois raios às bordas do caixilho no plano do ginásio, com a largura verdadeira medida por dentro do ginásio (referencial do térreo): 1,49 m pela 54 e 1,46 m pela 56, σ 0,04.
+- **Folha solta:** a folha da porta do fim sul sai **2,145 ± 0,049** (com todas as observações) e **2,059 ± 0,046** (sem os grupos ruins). As duas concordam com a folha padrão de 2,10.
+- **Concordância:** duas escalas independentes (janelas do térreo e porta padrão) concordam.
+
+**4. Solução (`relatorio_v5.txt`).**
+
+| Grandeza | Antes | Solução v5 |
+|---|---|---|
+| Câmera acima do piso, 54 / 55 / 56 / 58 / 53 | 1,80 (53: 1,68) | 1,75 / 1,77 / 1,74 / 1,81 / 1,81 |
+| 55 | (−13,27; rumo 350,5) | u −12,96, rumo 351,3 |
+| 53 | u −16,40 | **−17,03 ± 0,20** |
+| Corredor oeste de cima, face leste (CE) | −14,5 | **−15,06 ± 0,15** |
+| Corredor oeste de cima, face oeste (CW) | −18,1 | **−18,80 ± 0,24** |
+| Parede oeste da sala de música (face da sala) | −14,35 | −14,92 |
+| Paredes norte e sul da sala | 25,60 e 30,62 | 25,85 e 30,76 |
+
+**O laço fecha:** parede do ginásio → 54 → 55 → sala de música → parede leste do corredor oeste → 53 → grade da gaiola. A gaiola, que não foi forçada, sai a +0,194 da face do ginásio (esperado +0,20). As larguras das janelas fecham a 1–2 cm. A 53 passa a 1,81 m do piso, igual à ala, contra 1,68 suposto antes.
+
+**Única relação violada:** as duas faces da parede leste do corredor da ala (lado da sala, ME, e lado do corredor, Wc) saem 0,07 m em vez de −0,15. As leituras do lado do corredor são poucas (2, 5 e 25 pontos) e ficam entre portas de vidro.
+
+**Plausibilidade:** a face leste do corredor oeste de cima (−15,06) fica 0,2 m a oeste da face do corredor do térreo logo abaixo (−14,85), e não mais 0,35 m a leste.
+
+**Em aberto na 58:** o par 56–58 ainda gira a 58 para 85,1, que a foto desmente. Só afeta a própria 58.
+
+**5. Não aplicado ainda.** Aplicar significa:
+- mover a 53 e o corredor oeste de cima (CU0 e CU1), que afetam a cantina, a ligação com a passarela (abertura noroeste), o mezanino e a rampa;
+- passar a tabela para altura por esfera;
+- refazer as paredes da sala de música;
+- conferir tudo: sobreposição, auditoria, caminhada, Chrome e furos.
+
+Fica como próxima rodada.
+
+### Aplicação do ajuste conjunto: corredor oeste de cima, esferas 53 a 59 e sala de música
+
+**Antes de aplicar: a pose nova da 53 confere com o térreo?** Na sobreposição da 53, no setor da escada azul e do recuo, a pose nova desalinha a janela do recuo e a escada (mediana 0,39 → 0,46). Mas esse teste é circular: a 53 tinha sido posta "pela escada azul, vista nas esferas 22 e 53: ±1 m". Duas evidências independentes apoiam a solução:
+- **Janelas do patamar:** as janelas oeste do patamar, medidas pela 49, ficam em u −18,77. A face oeste do corredor da solução sai em −18,80 (no modelo era −18,1).
+- **Empilhamento sobre o térreo:** no térreo, da face do corredor oeste (−14,85) à face do ginásio (−8,0), são 6,85 m. Na ala, da parede oeste da sala de música (−14,92) ao ginásio, a solução dá 6,92 m. As paredes de cima caem sobre as de baixo.
+
+**O que foi aplicado** (referência salva: `modelo_patio_v48.py`, tabela, poses e GLB anteriores):
+
+| Item | Antes | Depois | Fonte |
+|---|---|---|---|
+| Corredor oeste de cima, faces (CU0, CU1) | −18,1 / −14,5 | −18,80 / −15,06 | ajuste v5 |
+| Esfera 53 | (−16,40; 17,35; 166,35; 5,05) | (−17,026; 17,35; 166,58; 5,151) | ajuste v5 |
+| 54 / 55 / 56 | — | (−8,745; 29,102; 81,29; 5,125) / (−12,958; 29,096; 351,33; 5,136) / (−8,691; 34,252; 263,34; 5,105) | ajuste v5 |
+| 57 / 59 | u −12,02 / −12,50 | −12,37 / −12,85 | posição deles era relativa à parede oeste do laboratório (rodapés: oeste a ~1,97 m da 59 e ~2,6 m da 57, leste a ~3,2 m da 59) |
+| 57 a 59, z | 5,17 | 5,14 (58: 5,18, valor do ajuste) | |
+| `ALT_CAM_ALA` | 1,80 | 1,77 (média de 1,74 a 1,81) | ajuste v5 |
+| Paredes norte e sul da sala de música (faces) | 25,60 / 30,62 | 25,85 / 30,757 | ajuste v5 |
+| Peças lidas pela 55 (quadro, violões, ar, armário, janela) | — | transformadas da pose antiga para a nova (escala 0,981) | |
+| Armário | — | encostado na face leste do modelo | a leitura transformada cairia dentro da parede |
+| Mesas do refeitório (lidas pela 53) | — | u transformado (escala 1,059) | |
+| Peças do laboratório lidas pela 57 e pela 59 (divisória, porta, janela interna, bancadas) | — | −0,35 m em u | |
+| Referência da porta da sala | v 29,03 | v 29,102 (54) | |
+| Faixa de piso | — | nova, de −15,06 a −14,85 (v 4,9 a 15,55) | fechava uma fresta de 0,21 m até a borda do recuo medido pelo térreo |
+
+**Conferência:**
+- **Testes do modelo:** sem código anulado nem peças soltas; o balanço é o beiral real. Tabela carrega (123 medidas). Caminhada: 62 ligações.
+- **Sobreposição por raios, 60 esferas:** mediana geral igual (0,375).
+
+| Esfera | Mediana antes → depois |
+|---|---|
+| 55 | 1,16 → 0,81 (p75 2,54 → 1,50) |
+| 56 | 0,78 → 0,69 |
+| 59 | 0,56 → 0,46 |
+| 52 | p75 1,27 → 1,16 |
+| 57 | p75 2,26 → 2,08 |
+| 58 | 0,92 → 1,04 (ver abaixo) |
+| 53 | 0,33 → 0,35 (p75 0,86 → 1,04) |
+| Térreo e mezanino (22, 26 a 28, 46 a 51) | sem mudança |
+
+- **Esfera 53:** a piora é a escada e o recuo, posicionados pelo térreo com ±1 m. Pela solução, eles ficam cerca de 0,6 m a leste do que a 53 vê. Medir de novo a escada pela 22 é pendência registrada.
+- **Esfera 58:** a piora fica toda na junção do forro com a parede do ginásio, a 0,74 m da câmera. Ali a foto põe o forro 9 cm (antes) a 14 cm (agora) acima do modelo. A razão forro/câmera nessa junção dá 0,45 pela 58 e 0,442 pela 56; pela parede de frente da 58 e pela 54 dá 0,391. O forro não é plano: são 5,81 a 5,99 m absolutos ao longo do corredor. O forro único (2,49 m acima do piso) é a média. Viga e sanca entram na rodada do forro; não ajustei o forro só para a 58.
+- **Auditoria completa (cor), 60 esferas:** mediana igual (0,688).
+
+| Esferas | Mediana |
+|---|---|
+| 55 | 1,375 → 1,031 |
+| 52 | 0,665 → 0,59 |
+| 59 | 0,688 → 0,59 |
+| 26 | 1,479 → 1,33 |
+| 54 / 56 / 58 / 38 | pioram de 0,15 a 0,3 |
+
+Na 56, a piora é um único setor (0,75° → 17,9°), só a parede do ginásio a 0,74 m e a junção do forro. A olho, as duas versões coincidem com a foto: é instabilidade da auditoria por cor com poucas arestas. Vale a sobreposição por raios.
+
+- **Furos:** 49 e 53 têm 3,2% e 3,7%, iguais antes da aplicação (rodei a auditoria de referência com as poses e o GLB antigos: 3,15% e 3,56%). São as janelas com tela, que a auditoria não desenha. As demais esferas da ala: 0%.
+- **Chrome** (`?v=20261113a`): corredor oeste de cima contínuo visto da 53, com portas da cantina a leste e tela a oeste; piso contínuo do corredor até o guarda-corpo do recuo, sem fresta.
+
+**Conferência da escada pela 22** (térreo, a 3,4 a 6,8 m): no setor da escada, mediana 0,35°, p75 1,08°. A olho, porém, os degraus do modelo passam 0,3 a 0,5 m acima e à esquerda da escada real, e a caixa da janela azul do recuo também está deslocada. A escada e o recuo são aproximados nos dois referenciais (±1 m, como registrado), então não servem para contestar a posição nova da 53. A remedição da escada é trabalho de modelagem dela.
+
+**Pendências registradas:**
+- **Escada azul e recuo:** remodelar pela 22 e pela 53 nova (degraus deslocados 0,3 a 0,5 m na própria 22).
+- **Forro do corredor da ala:** viga e sanca; varia de 5,81 a 5,99 m.
+- **Parede leste da sala de música:** a face vista pela 55 fica 0,24 m a leste da face do modelo, cuja posição vem do corredor (relação ME–Wc).
+- **Altura por esfera na tabela:** hoje é única (1,77), com variação de ±0,04.
+
+### Revisão independente de 16/11/2026 e roteiro das próximas rodadas
+
+Revisão feita por outro modelo (Fable 5.2) sobre o ajuste da ala aplicado em 13/11. **Nenhuma peça foi alterada nesta revisão.** O estado aplicado fica como **provisório**.
+
+**1. O que a revisão achou.**
+
+- **Uma das duas "confirmações independentes" do deslocamento do corredor não vale.** As janelas do patamar em u −18,77 (esfera 49) são outro trecho da fachada, que é em degraus: −18,77 no patamar, −20,06 sobre a escada externa e só depois o corredor. Elas não dizem onde fica a face oeste do corredor.
+- **Foto aérea de 2016 (10 cm) e de 2021, medidas agora.** Em u não há deslocamento por altura (o ajuste foto→modelo é 3,4 tanto no chão quanto nos telhados). Na seção v 24 a 31:
+
+| Elemento | u (modelo) |
+|---|---|
+| Borda oeste do telhado do corredor | −19,5 (2016); cadastro: −19,27 |
+| Borda leste do telhado metálico do corredor | −16,2 ± 0,15 |
+| Faixa de outro material, presente nos dois anos | de −16,2 a −14,5 (1,7 m) |
+| Beiral oeste do telhado grande (salas e ginásio) | −14,5 ± 0,15 |
+
+  O telhado grande é um só sobre as salas, o corredor da ala e o ginásio; a parede do ginásio não aparece de cima.
+- **A faixa de 1,7 m não foi identificada.** Não é sombra: tem a mesma largura nos dois anos e, em 2016, cor diferente do telhado azul. Não é telha translúcida: pela 53, o forro do corredor é opaco e uniforme de lado a lado. Na passagem da 53 vê-se céu por uma tela logo a leste da borda do forro. O mais provável é uma calha ou laje entre os dois telhados.
+- **Parede única confirmada.** A janela de 4 folhas que a 53 vê na parede leste do corredor (v 27,6 a 30,8, retificação no plano da parede) é a mesma da sala de música lida pela 54 e pela 55 (27,6 a 30,5). Não há poço de luz entre corredor e sala. A relação "parede oeste da sala = parede leste do corredor + espessura" vale, e o registro em v entre a 53 e a ala fecha a cerca de 0,2 m.
+- **Tensão que continua.** Com a parede em −15,06, ela fica 0,56 m a oeste do beiral do telhado grande (−14,5), sob a faixa não identificada. Na posição antiga (−14,5) ficava exatamente sob o beiral. Do beiral à face interna do ginásio (−7,8) há 6,7 m; a ala medida com câmera a 1,77 m ocupa 6,99 m de interiores mais cerca de 0,5 m de paredes. Para caber sob o telhado grande, a câmera teria de estar a cerca de 1,6 m.
+
+**2. Escala da ala: o que cada evidência diz** (altura da câmera, 54 a 59):
+
+| Evidência | Altura | Fraqueza |
+|---|---|---|
+| Largura da janela do ginásio vista de frente (1,49 por dentro; padrão comercial 1,50 × 1,20) | 1,80 a 1,82 | a altura da mesma janela dá 1,98 |
+| Portas (folha de 2,10) | 1,75 a 1,85 | bandeira em arco; base escondida na outra |
+| Quadro branco, se for o padrão 3,00 × 1,20 (lido 3,16 × 1,295 a 1,80) | 1,69 a 1,73 | tamanho suposto |
+| Violões, se forem 4/4 de 1,00 m (lido 1,04 a 1,80) | 1,73 | 7/8 daria 1,63; 3/4, 1,57 |
+| Caber sob o telhado grande | 1,57 a 1,63 | depende do que é a faixa de 1,7 m |
+| Mesmo tripé do térreo (validado pelos pedestais) | 1,75 | a 52 e a 19 usaram tripé mais alto |
+
+Estimativa honesta: **1,70 ± 0,10 m**. O valor aplicado (1,77) está dentro, mas a incerteza real é o dobro da registrada (±0,05). Em um dia o valor mudou quatro vezes dentro dessa mesma faixa.
+
+**3. Medições que decidem, em ordem.**
+
+1. **Altura e posição da 53 pelo térreo, pela escada azul.** O desnível entre pisos (3,34 a 3,37) é a medida vertical mais sólida do prédio. Remedir primeiro a escada pela 22 (térreo, tripé validado): base, topo e comprimento L. Depois, pela 53, ler a depressão do bocel do topo (θ1) e do pé (θ0). Com d = h/tan θ1: h + 3,34 = tan θ0 · (h/tan θ1 + L), linear em h. Isso dá a altura e o u da 53 sem depender da ala, e fixa a parede do corredor.
+2. **Identificar a faixa de 1,7 m.** Procurar a junção dos telhados nas esferas 49, 52 e 53 (olhando para cima e para leste) e nas do ginásio (29 e 30, olhando para o beiral oeste).
+3. **Objeto de tamanho certo visto de perto na ala.** Moldura do quadro (medir proporção 2,5:1 = 3,00 × 1,20), teclado de 61 teclas (oitava de 164 a 165 mm), extintor e abrigo de hidrante.
+
+**4. Regras para não repetir os erros desta semana.**
+
+- **Não aplicar ao modelo** enquanto duas fontes independentes não concordarem dentro da incerteza de cada uma. Para cada "confirmação", escrever que dados posicionaram a referência; se forem os mesmos, o teste é circular.
+- **Antes de confiar num ajuste:** decompor o jacobiano e listar as combinações de parâmetros mal determinadas. Medidas só de direção com paredes livres deixam a escala solta; isso se sabe antes de rodar.
+- **Incerteza:** pontos vizinhos de uma mesma reta detectada são correlacionados; valem como uma observação por reta, não por pixel. Incertezas de ±0,001 m saídas do jacobiano não são reais.
+- **Triagem das observações:** retirar retas de rodapé tortas mais de 2° e pares de casamentos com menos de 30 coerentes na pose de partida. Prioridade fraca não segura parâmetro sob perda robusta.
+
+**5. Trabalho pronto para seguir sem depender da escala.**
+
+- Migração do modelo para a tabela, região por região, com `equivalencia.py`.
+- Remodelar a escada azul e o recuo pela 22 (degraus 0,3 a 0,5 m fora na própria 22); é também o primeiro passo da medição 1.
+- Viga e sanca do forro do corredor da ala (5,81 a 5,99 m).
+- Altura de câmera por esfera na tabela.
+
+### Escada azul pela 22 e elo entre o térreo e a 53 (18/11/2026)
+
+**Dados de trabalho movidos.** Fotos, ambiente Python, Open3D e casamentos saíram da pasta temporária da sessão (que some numa reinicialização) para `/home/ubuntu/rogacionista_trabalho`, fora do repositório porque tem fotos de terceiros. O caminho antigo é um atalho para lá.
+
+**1. Escada azul, medida pela 22** (térreo, câmera a 1,75 m, validada pelos pedestais).
+- **Controle:** a base do pilar branco do recuo, cruzada com o piso, cai em (−14,84; 13,23); o modelo tem a borda do recuo em −14,85.
+- **Pés das longarinas no piso** (z 0): oeste (−13,25; 11,22), leste (−12,06; 11,17). Largura de 1,19 m.
+- **Borda inferior da longarina oeste** (retificação nos planos u −13,10, −13,25 e −13,40, borda azul detectada coluna a coluna e ajustada por reta, 58 a 63 pontos, desvio 0,03 m): inclinação de 32° a 33°; cruza z 0 em v 10,9 a 11,35. Com os bocéis cerca de 0,35 m acima da borda inferior, o topo dos degraus fica perto de v 15,75 e o primeiro bocel perto de 10,5.
+
+| Elemento | Modelo | Medido pela 22 |
+|---|---|---|
+| Longarina oeste | u −13,7 | **−13,25** |
+| Longarina leste | u −12,6 | **−12,06** |
+| Topo dos degraus | v 15,75 | ~15,75 (concorda) |
+| Pé | v 10,2 | ~10,5 (bocel) |
+| Inclinação | 31° (piso 0,327 m) | 32° a 33° |
+
+A escada está cerca de 0,5 m a leste do modelo, o que explica o desvio visto na sobreposição da 22 (degraus do modelo à esquerda dos reais). **Não aplicado nesta rodada** (ver abaixo).
+
+**2. Elo entre o térreo e a 53.**
+- **Piso do recuo:** a 53 não o vê (os painéis do guarda-corpo bloqueiam a vista para baixo), então a comparação das manchas do piso não é possível.
+- **Guarda-corpo e parede leste do corredor são colineares no referencial da 53:** base do guarda-corpo de −14,96 a −15,10 (v 6 a 15, `rodape_plano.py`, 203 colunas) e rodapé da parede leste de −15,06 a −15,07 (v 23 a 30, 176 colunas), com a mesma pose e altura (1,81). Concordam a 0,04 m. A parede leste do corredor oeste fica, portanto, sobre a borda da laje do recuo, seja qual for a altura da câmera.
+- **Pilar azul visto pela 53**, junto ao guarda-corpo, com a base cruzada com o piso de cima: (−15,15; 13,60). Pilar branco do recuo pela 22: (−14,84; 13,23). Se forem o mesmo eixo, o referencial da 53 está deslocado cerca de **+0,31 m em u** e −0,37 m em v (este dentro da incerteza já registrada de 0,3 m). A identidade dos dois pilares é provável, mas **não foi verificada**: nenhuma esfera vê os dois de uma vez.
+
+**Onde fica a parede leste do corredor oeste de cima, por fonte:**
+
+| Fonte | u |
+|---|---|
+| Ajuste conjunto da ala v5 (escala pela janela do ginásio), hoje no modelo | −15,06 |
+| Elo pelo pilar (22 → 53) | −14,75 |
+| Beiral do telhado grande na foto aérea, com beiral de 0,2 a 0,5 | −14,7 a −15,0 |
+| Modelo antigo (53 posta pela escada, ±1 m) | −14,5 |
+
+O elo pelo pilar e o beiral concordam (−14,75); o ajuste da ala fica 0,3 m a oeste. Com a parede em −14,75 (face da sala −14,60), a ala de −14,60 ao ginásio (−8,0) mede 6,60 m, contra 6,92 medidos pela 55 com câmera a 1,766. Isso dá **câmera da ala a cerca de 1,69 m**, de acordo com a estimativa da revisão (1,70 ± 0,10) e com o tripé do térreo (1,75) dentro de 0,06.
+
+**Confirmação por três pares (mesma rodada).** Pela 22 há um segundo pilar branco na borda do recuo, junto à quina sul (−14,68; 15,28; centro pela média das duas faces). Pela 53, o guarda-corpo faz quina para leste nesse mesmo ponto (−15,11; 15,53, base cruzada com o piso de cima). O painel sul do guarda-corpo termina na cabeça da escada em u −13,75 (53), onde a 22 mede a longarina oeste em −13,25.
+
+| Par | Térreo (22) | Referencial da 53 | Diferença |
+|---|---|---|---|
+| Pilar branco ↔ pilar azul | (−14,84; 13,23) | (−15,15; 13,60) | +0,31; −0,37 |
+| Pilar da quina ↔ quina do guarda-corpo | (−14,68; 15,28) | (−15,11; 15,53) | +0,43; −0,25 |
+| Longarina oeste ↔ fim do painel na escada | −13,25 | −13,75 | +0,50 (só u) |
+
+Os três pares concordam a 0,1 m, que é o ruído de marcar pilares. A identidade está confirmada.
+
+**Modelos para a diferença** (mínimos quadrados nos 5 números):
+
+| Hipótese | Ajuste | Resíduo rms |
+|---|---|---|
+| Só translação | du +0,41, dv −0,31 | 0,072 |
+| Só escala (altura errada da 53) | escala 1,139, ou seja, a 53 a 2,06 m do piso | 0,103 |
+| Translação + escala | du +0,23, dv −0,10, escala 1,077 (53 a 1,95) | 0,038 |
+
+Os pares não distinguem as hipóteses (todas dentro do ruído). Mas **a parede leste do corredor oeste de cima sai em −14,72 ± 0,07 m em todas** (−14,65, −14,79 e −14,68). Isso concorda com o beiral do telhado grande na foto aérea (−14,5; beiral de 0,2 m). O valor aplicado no dia 13 (−15,06) está 0,34 m a oeste: o ajuste da ala errou a escala.
+
+**O que continua aberto: posição e altura da 53.** Dois testes independentes discordam:
+- **Gaiola** (medida pela 52 a 0,7 m: −7,8): vista pela 53 cai em −7,96 com a altura atual (1,81), em −7,55 com só translação e em **−6,4 com só escala** (1,4 m de erro). Favorece a translação.
+- **Empilhamento sobre o térreo:** com só translação, o corredor de cima teria 3,74 m de largura, com a parede oeste em −18,39. O corredor do térreo logo abaixo tem 4,30 m (−19,15 a −14,85), e o cadastro traça a fachada oeste em −19,27. Com só escala, o corredor teria 4,26 m e a parede oeste em −19,05 de face interna, cerca de −19,25 de face externa. Favorece a escala.
+
+A fachada oeste é em degraus (janelas do patamar em −18,77, sobre a escada externa em −20,06), então o empilhamento é uma suposição, não um fato. A gaiola depende do referencial da ala (52), cujo elo com o térreo ainda é fraco. Nenhum dos dois testes é decisivo.
+
+**Desempate da 53 pelo guarda-corpo** (razão entre as elevações do topo e da base, lida de perto pela 53, sem depender de distância): na quina, a 2,6 m, topo a −14,83° e base a −34,40°, h/H = 1,63; no meio do painel sul, h/H = 1,67. Com o guarda-corpo na altura mínima de norma (1,10 m), a câmera fica a 1,79–1,84 m, o valor atual. A hipótese de escala (2,06) exigiria guarda-corpo de 1,25 m.
+
+**Decisão sobre a 53: translação, altura mantida.** São dois testes independentes a favor: a gaiola (0,25 m de resíduo, contra 1,4 m na hipótese de escala) e o guarda-corpo de norma. A 53 fica em **(−16,61; 17,04)**, com a câmera a 1,81 m. O corredor oeste de cima vai para **−18,39 a −14,65** (3,74 m de largura, mais estreito que o do térreo, 4,30; a fachada oeste não é empilhada, como já mostravam os degraus do patamar e da escada externa). **Ainda não aplicado:** depende da ala (abaixo).
+
+**Consequência para a ala** (já que a parede leste do corredor fica em −14,72): com parede de 0,15 m, a face oeste da sala de música fica em −14,57, e a ala até o ginásio (−8,0) mede 6,57 m, contra 6,92 medidos pela 55 com câmera a 1,766. Isso dá **câmera da ala a cerca de 1,68 m** (1,65 com parede de 0,25). A largura da janela do ginásio vista do corredor (que dava 1,80) compara dois elementos diferentes: o caixilho com veneziana pelo corredor e o vão por dentro do ginásio. A altura da mesma janela dava 1,98, então essa referência fica rebaixada.
+
+**Próximos passos:**
+1. **Resolver a escala da ala**, o último elo. O corredor amarrado ao térreo dá câmera a cerca de 1,66 m (parede de 0,15; ala de 6,50 m); as portas dão cerca de 1,80. As causas a testar, nesta ordem:
+   - a espessura real da parede entre o corredor oeste e a sala de música, lida pela 53 e pela 55 na janela comum (batentes dos dois lados);
+   - a face do ginásio no andar de cima (o prior de −8,0 vem do térreo; a parede pode mudar de espessura acima da laje);
+   - as alturas de folha supostas (2,10) nas duas portas.
+2. **Aplicar juntos:** a 53 e o corredor (decididos acima), a parede oeste da sala encostada no corredor e a escala da ala que sair do item 1, com equivalência, sobreposição, auditoria, caminhada, furos e Chrome.
+3. **Escada pela 22**, independente de tudo isso.
+
+
+### Aplicação de 18/11/2026: corredor e 53 amarrados ao térreo, ala reescalada, escada pela 22
+
+**Resolução da escala da ala.** Com a parede leste do corredor oeste presa no valor amarrado ao térreo, o ajuste conjunto v6 (`relatorio_v6.txt`) dá:
+- câmeras de 54 a 56 a 1,63–1,66 m e 58 a 1,71;
+- folha da porta do fim sul **1,945 ± 0,035**, solta (compatível com porta de bandeira em arco);
+- parede oeste da sala de música em −14,51, sobre o corredor (−14,65 + 0,15).
+
+O custo é praticamente o mesmo do v5 (6 049 contra 6 051): as fotos não decidem a escala; quem decide é o elo com o térreo. As referências "a 1,80" eram fracas:
+- a folha de 2,10 na porta em arco;
+- a maçaneta suposta a 1,0–1,05, que com h 1,66 fica a ~0,92, dentro da NBR 9050 (0,80 a 1,10);
+- as janelas do ginásio, que comparavam elementos diferentes.
+
+**Aplicado** (referência salva: `modelo_patio_v49.py`, tabela, poses e GLB):
+
+| Item | Antes | Depois |
+|---|---|---|
+| Corredor oeste de cima (CU0; CU1) | −18,80; −15,06 | **−18,387; −14,647** |
+| 53 | (−17,026; 17,35) | **(−16,613; 17,039)**, câmera mantida a 1,81 |
+| 54 / 55 / 56 | — | v6: (−8,697; 29,179; z 5,025) / (−12,662; 29,173; 5,036) / (−8,648; 34,172; 5,006) |
+| 58 | — | u −8,704, z 5,085, rumo mantido (87,6; o v6 o girava para 85,1, que a foto desmente) |
+| 57 / 59 | — | u −12,287 / −12,742, z 5,034 (distâncias à parede oeste do laboratório reescaladas) |
+| `ALT_CAM_ALA` | 1,77 | **1,66 ± 0,05** |
+| Paredes norte e sul da sala de música (faces) | — | 26,118 / 30,736 |
+| Peças da sala lidas pela 55 | — | transformadas para a pose v6 (escala 0,941) |
+| Peças do laboratório lidas pela 57/59 | — | valor original − 0,15 |
+| Portas da cantina e mesas do refeitório (lidas pela 53) | — | +0,413 em u, −0,311 em v |
+| Fim do guarda-corpo do recuo | 15,55 | 15,24 |
+| Faixa de piso de 13/11 | — | retirada |
+| **Escada azul** | u −13,7 a −12,6, v 10,2, 31° | **u −13,25 a −12,06, 32,5°, 17 degraus de 0,196 × 0,308, de v 10,51 a 15,75** |
+
+**Conferência:**
+- **Testes do modelo:** sem código anulado nem peças soltas; balanço só o beiral real. Tabela carrega (123 medidas). Caminhada: 62 ligações.
+- **Sobreposição por raios, antes → depois:**
+
+| Esfera | Mediana | p75 |
+|---|---|---|
+| 52 | 0,45 → 0,40 | 1,16 → 1,04 |
+| 53 | igual (0,35) | 1,04 → 0,97 |
+| 22, 26, 49, 54, 55 | iguais | — |
+| 56 | 0,69 → 0,81 | — |
+| 57 | igual | 2,08 → 2,25 |
+| 58 | 1,04 → 1,27 | — |
+| 59 | 0,46 → 0,58 | — |
+
+- **Escada na 22:** a olho, os degraus passam a cair dentro do corpo azul real (antes ficavam acima e à esquerda). A mediana do setor sobe de 0,35 para 0,40 por causa do corrimão modelado, que passa um pouco acima do real.
+- **56 a 59:** a piora fica quase toda acima de 15° de elevação, no forro. Na 56 sobe de 1,44 para 1,85 e na 58 de 2,10 para 2,53; abaixo de 15° sobe de 0,58 para 0,69 e de 0,92 para 1,04.
+
+**Tensão em aberto: o forro do corredor da ala.** O forro sai da razão medida forro/câmera (0,408) × altura da câmera. Com 1,66, fica a 2,34 m do piso: baixo para corredor de escola, e a 58 já via o forro acima do modelo com 1,77. Ou o forro não é plano (sanca e viga, já registradas: de 5,81 a 5,99 m absolutos), ou a câmera da ala é mais alta (~1,75, com forro a 2,46). **O estado aplicado fica provisório nesse ponto.**
+
+**Tentativa de medir o forro pela 52** (câmera a 2,03 pela mureta lida pela 53, fora da escala da ala), olhando o corredor inteiro até a parede do fim, a cerca de 30 m:
+- **O hall** tem a estrutura do telhado aparente, sem o forro do corredor: não serve.
+- **Parede do fim:** a faixa clara no alto, a +0,30°, é o rebaixo (viga) sobre a porta, que a 58 vê de perto; daria um forro de 2,05 a 2,20 m, implausível. Inconclusivo.
+- **Porta do fim**, perfil de intensidade em alta resolução: topo da folha a +0,10° e base a −3,58°, h/H = 0,973. Com a folha de 1,945 (ajuste v6), a câmera da 52 fica a 1,89 m do piso do corredor, contra 2,03 pela mureta (7%). A folha de 1,945 é ela mesma resultado do ajuste com a escala da ala, então isto não é independente.
+
+**Erro meu: a conferência do rumo da 52 era circular.** O fundo do corredor, visto pela 52, cai no rumo 166,0 (ponto de fuga, porta do fim). Com a pose atual, deveria cair em 173,5. O rumo da 52 está, portanto, errado em cerca de **+7,5° (351,5)**, exatamente o que o ajuste conjunto propunha. Em 13/11 eu tinha rejeitado essa correção porque a veneziana azul do hall e a gaiola só coincidiam com 344. Mas as duas peças foram modeladas a partir da própria 52, com o rumo 344, e por isso coincidem com ele. O corredor, medido pelas esferas 54 a 58, é independente. Corrigir o rumo da 52 desloca as peças lidas por ela, girando em torno dela: a gaiola, a 0,7 m, anda cerca de 0,09 m; a veneziana e a parede norte do hall, a 2,4 m, cerca de 0,3 m; os degraus do hall e o quadrado do piso, pouco. Entra na próxima rodada, com a releitura dessas peças.
+
+**Estado da escala da ala** (altura da câmera, 54 a 59):
+
+| Evidência | Valor |
+|---|---|
+| Elo com o térreo (pilares → corredor → largura da sala) | 1,63–1,66, aplicado 1,66 |
+| Folha da porta do fim sul (solta no ajuste) | 1,945, coerente com porta em arco |
+| Quadro e violões de tamanho padrão | 1,69–1,73 |
+| Forro com a razão medida | 2,34 m; a 58 vê o forro mais alto junto ao ginásio; o forro não é plano |
+
+Fica aplicado 1,66 ± 0,05, provisório no forro.
+
+**Próximos passos:**
+1. Rumo da 52 para 351,5 e releitura das peças lidas por ela (veneziana e parede norte do hall, gaiola, degraus, quadrado do piso), com conferência pelo corredor.
+2. Forro do corredor da ala modelado como não plano (viga sobre a porta do fim, sanca junto ao ginásio), medido pela 54, 56 e 58 de perto.
+3. Altura de câmera por esfera na tabela (hoje única, 1,66; o v6 dá de 1,63 a 1,71).
 
 ### Conferência por sobreposição
 
@@ -571,15 +2996,19 @@ Varredura de planos horizontais entre pares de fotos para achar a altura da trel
 
 ## Erros em aberto
 
-1. **Ginásio:** as duas fotos não coincidem (o piso laranja sai em dois blocos), e a posição depende de leituras do círculo central.
+1. **Ginásio:** a divergência de até 0,3 m entre as plantas do piso foi **resolvida** com 0,2° de inclinação e base 0,38 m menor, e a escala caiu 2,7%. A rede na frente da arquibancada segue inferida; a planta do laboratório não fecha (ver as seções da quadra).
 2. **Objetos:** móveis e colunas usam profundidade de IA, com manchas e bordas moles ao andar.
 3. **Camada de fundo:** a imagem atrás dos objetos é preenchimento, não dado observado.
 4. **Vãos:** ainda não há classificação de aberto, fechado e nunca fotografado.
-5. **Fora do pátio e do mezanino:** o resto da escola ainda não foi modelado à mão, e 48 esferas seguem com as poses anteriores.
+5. **Fora do pátio e do mezanino:** a capela, o corredor amarelo, o foyer, o auditório e o salão já foram modelados, e a ala sul do andar de cima tem corredor e salas (52, 54, 55, 56 e 58). Todas as esferas têm pose. Faltam a escada dentro da gaiola da 52, a porta escura do corredor do laboratório (leituras das esferas 31 e 33 não fecham) e os móveis.
 6. **Blocos do Minecraft:** voxelização da maquete antiga, ainda ruidosa, e não do modelo novo; o `.schem` nunca foi colado no jogo.
 7. **Áreas sem foto:** trechos sem nenhuma esfera.
 8. **Cores:** a luz muda de foto para foto (o fechamento é laranja na esfera 10 e bege na 13), então cada cor é um valor único e aproximado.
 9. **Inclinação nas poses:** o ajuste por pontos ainda não incorpora a inclinação; fazer isso pode mudar poses em poucos centímetros.
-10. **Altura entre andares:** de 0,2 a 0,3 m sem explicação. A escada dá de 3,09 a 3,25 m e a câmera do mezanino vista pelo térreo, de 3,1 a 3,25 m; portas e parapeito vistos do térreo, de 3,35 a 3,6 m. O modelo mantém 3,20 m. A inclinação foi descartada como causa.
+10. **Altura entre andares:** **resolvida em 3,37 m** (pedestais, 18 espelhos de 0,187 m na escada, portas e parapeito). A rampa sobre o portão foi medida em 7,8% e vai de 3,37 a 2,93 m. O lance da escada (4,89 m) foi confirmado pela inclinação da banda lateral.
 11. **Maquete:** é anterior ao ajuste à mão e está desatualizada.
 12. **Desempenho:** testado só no navegador do usuário por este acesso, sem medir quadros por segundo.
+13. **Corredor amarelo:** a largura diverge entre as esferas 16 (1,66 m), 21 (1,55 m) e 13 (1,53 m pelo vão S_c), e o lado oeste diverge até 0,2 m da parede da capela (esfera 18). A rampa ao foyer tem desnível de 0,35 ± 0,1 m, o que dá cerca de 15%: a inclinação não foi medida diretamente.
+14. **Auditório:** os degraus e as fileiras da plateia e o forro em sancas são estimados. A câmera da esfera 19 fica 2,18 m acima do piso da frente: ou o tripé estava mais alto, ou a esfera está num degrau. A parede do fundo do palco pode ter cerca de 2° de desvio.
+15. **Ala sul de cima:** as venezianas vistas da 56 caem cerca de 0,5 m ao norte das janelas do ginásio, mesmo depois de corrigir 0,38 m, e isso conflita com o espaçamento dos hidrantes. A câmera da 52 está a 2,03 m do piso, num tripé mais alto (inferido pela mureta). O fundo do laboratório depende de um peitoril suposto de 1,1 m. A parede norte do laboratório (v 31,73, pela sala de música) fica mais perto do que a 56 vê pelo vidro.
+16. **Hall da esfera 52: resolvido na mesma rodada** (ver "Hall da 52 refeito com a esfera 54").

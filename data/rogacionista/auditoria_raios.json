@@ -1,0 +1,306 @@
+{
+"metodo": "sobrepoe_raios.py (Open3D, oclusão), panorâmica de -60 a 80°, escala 0,5",
+"modelo": "13/11/2026, depois do ajuste conjunto da ala aplicado",
+"esferas": [
+{
+"esfera": 0,
+"mediana": 0.58,
+"p75": 2.08
+},
+{
+"esfera": 1,
+"mediana": 0.46,
+"p75": 1.24
+},
+{
+"esfera": 2,
+"mediana": 0.23,
+"p75": 0.69
+},
+{
+"esfera": 3,
+"mediana": 0.35,
+"p75": 0.92
+},
+{
+"esfera": 4,
+"mediana": 0.23,
+"p75": 0.58
+},
+{
+"esfera": 5,
+"mediana": 0.23,
+"p75": 0.68
+},
+{
+"esfera": 6,
+"mediana": 0.28,
+"p75": 0.81
+},
+{
+"esfera": 7,
+"mediana": 0.4,
+"p75": 1.5
+},
+{
+"esfera": 8,
+"mediana": 0.35,
+"p75": 1.16
+},
+{
+"esfera": 9,
+"mediana": 0.58,
+"p75": 1.44
+},
+{
+"esfera": 10,
+"mediana": 0.17,
+"p75": 0.46
+},
+{
+"esfera": 11,
+"mediana": 0.61,
+"p75": 1.73
+},
+{
+"esfera": 12,
+"mediana": 0.23,
+"p75": 0.58
+},
+{
+"esfera": 13,
+"mediana": 0.17,
+"p75": 0.45
+},
+{
+"esfera": 14,
+"mediana": 0.33,
+"p75": 0.92
+},
+{
+"esfera": 15,
+"mediana": 0.23,
+"p75": 0.58
+},
+{
+"esfera": 16,
+"mediana": 0.23,
+"p75": 0.69
+},
+{
+"esfera": 17,
+"mediana": 0.58,
+"p75": 1.77
+},
+{
+"esfera": 18,
+"mediana": 0.68,
+"p75": 1.96
+},
+{
+"esfera": 19,
+"mediana": 0.45,
+"p75": 1.04
+},
+{
+"esfera": 20,
+"mediana": 0.46,
+"p75": 1.46
+},
+{
+"esfera": 21,
+"mediana": 0.35,
+"p75": 1.39
+},
+{
+"esfera": 22,
+"mediana": 0.28,
+"p75": 0.92
+},
+{
+"esfera": 23,
+"mediana": 0.69,
+"p75": 2.13
+},
+{
+"esfera": 24,
+"mediana": 0.46,
+"p75": 1.32
+},
+{
+"esfera": 25,
+"mediana": 0.46,
+"p75": 1.27
+},
+{
+"esfera": 26,
+"mediana": 0.46,
+"p75": 1.11
+},
+{
+"esfera": 27,
+"mediana": 2.05,
+"p75": 4.48
+},
+{
+"esfera": 28,
+"mediana": 0.51,
+"p75": 1.29
+},
+{
+"esfera": 29,
+"mediana": 0.17,
+"p75": 0.35
+},
+{
+"esfera": 30,
+"mediana": 0.17,
+"p75": 0.35
+},
+{
+"esfera": 31,
+"mediana": 0.12,
+"p75": 0.35
+},
+{
+"esfera": 32,
+"mediana": 0.35,
+"p75": 0.97
+},
+{
+"esfera": 33,
+"mediana": 0.58,
+"p75": 3.47
+},
+{
+"esfera": 34,
+"mediana": 0.46,
+"p75": 1.24
+},
+{
+"esfera": 35,
+"mediana": 0.35,
+"p75": 1.33
+},
+{
+"esfera": 36,
+"mediana": 0.28,
+"p75": 0.91
+},
+{
+"esfera": 37,
+"mediana": 0.28,
+"p75": 0.73
+},
+{
+"esfera": 38,
+"mediana": 0.35,
+"p75": 0.92
+},
+{
+"esfera": 39,
+"mediana": 0.66,
+"p75": 1.85
+},
+{
+"esfera": 40,
+"mediana": 0.46,
+"p75": 1.39
+},
+{
+"esfera": 41,
+"mediana": 0.5,
+"p75": 1.73
+},
+{
+"esfera": 42,
+"mediana": 0.56,
+"p75": 1.39
+},
+{
+"esfera": 43,
+"mediana": 0.23,
+"p75": 0.68
+},
+{
+"esfera": 44,
+"mediana": 0.23,
+"p75": 0.58
+},
+{
+"esfera": 45,
+"mediana": 0.17,
+"p75": 0.46
+},
+{
+"esfera": 46,
+"mediana": 0.23,
+"p75": 0.69
+},
+{
+"esfera": 47,
+"mediana": 0.23,
+"p75": 0.58
+},
+{
+"esfera": 48,
+"mediana": 0.23,
+"p75": 0.58
+},
+{
+"esfera": 49,
+"mediana": 0.4,
+"p75": 1.16
+},
+{
+"esfera": 50,
+"mediana": 0.35,
+"p75": 0.94
+},
+{
+"esfera": 51,
+"mediana": 0.46,
+"p75": 1.27
+},
+{
+"esfera": 52,
+"mediana": 0.45,
+"p75": 1.16
+},
+{
+"esfera": 53,
+"mediana": 0.35,
+"p75": 1.04
+},
+{
+"esfera": 54,
+"mediana": 0.69,
+"p75": 2.36
+},
+{
+"esfera": 55,
+"mediana": 0.81,
+"p75": 1.5
+},
+{
+"esfera": 56,
+"mediana": 0.69,
+"p75": 1.85
+},
+{
+"esfera": 57,
+"mediana": 0.81,
+"p75": 2.08
+},
+{
+"esfera": 58,
+"mediana": 1.04,
+"p75": 2.77
+},
+{
+"esfera": 59,
+"mediana": 0.46,
+"p75": 1.29
+}
+]
+}
