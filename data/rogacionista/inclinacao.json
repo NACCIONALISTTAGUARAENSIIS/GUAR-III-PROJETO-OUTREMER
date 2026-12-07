@@ -256,12 +256,16 @@
 "tot": 206
 },
 "46": {
-"A": 0.578,
-"B": 0.977,
+"A": -0.75,
+"B": 0.67,
+"manual": true,
+"A_medido": 0.578,
+"B_medido": 0.977,
 "tau": 1.13,
 "az0": 59.4,
 "n": 134,
-"tot": 434
+"tot": 434,
+"origem": "fixado \u00e0 m\u00e3o: a medida pelas verticais destoa das outras fotos (59\u00b0 contra cerca de 140\u00b0); usa o valor t\u00edpico (docs, se\u00e7\u00e3o inclina\u00e7\u00e3o; erro da 46 corrigido em 12/11). Antes de 07/12/2026 estava s\u00f3 no c\u00f3digo de 12 ferramentas, e as outras liam o medido"
 },
 "47": {
 "A": -0.687,

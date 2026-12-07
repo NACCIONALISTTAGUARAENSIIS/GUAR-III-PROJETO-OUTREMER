@@ -1,13 +1,14 @@
 # Afina a inclinação das esferas 29 e 30 e a altura da câmera pela concordância das duas plantas do piso. Mede o campo de deslocamento em janelas e procura (dA,dB) de cada esfera.
 # Uso: ajusta_piso.py O. A diferença entre as duas é bem determinada; a soma é fixada mantendo a menor mudança total.
 import sys,json,numpy as np,cv2
+import geo  # geometria canônica (inclinação exata, rumo do eixo, poses)
 from scipy.optimize import minimize
 O=sys.argv[1];u0,u1,v0,v1=-4.,22.,26.5,46.5;S=24
-K=json.load(open(f'{O}/rog/ordem_folha.json'));INC=json.load(open('data/rogacionista/inclinacao.json'));PE=json.load(open('data/rogacionista/poses_entrada.json'));AX=83.1
+K=json.load(open(f'{O}/rog/ordem_folha.json'));AX=geo.AX
 IM={e:cv2.imread(f'{O}/rog/eqr/{K[e]}.jpg',0).astype('f4') for e in (29,30)}
 Nx,Ny=int((u1-u0)*S),int((v1-v0)*S);U,V=np.meshgrid(u0+(np.arange(Nx)+.5)/S,v0+(np.arange(Ny)+.5)/S)
 def pl(e,dA,dB,zc=None,du=0,dv=0):
-    su,sv,sh,z=PE[str(e)];z=zc or z;su+=du;sv+=dv;Ai,Bi=INC[str(e)]['A']+dA,INC[str(e)]['B']+dB;im=IM[e];H,W=im.shape;d0=U-su;d1=V-sv;az=(np.degrees(np.arctan2(d1,d0))+AX-sh+180)%360-180;el=np.degrees(np.arctan2(-z,np.hypot(d0,d1)));r=np.radians(az);az2=az+np.tan(np.radians(np.clip(el,-80,80)))*(Ai*np.cos(r)+Bi*np.sin(r));el2=el+Bi*np.cos(r)-Ai*np.sin(r);return cv2.remap(im,((az2+180)/360*W).astype('f4'),((90-el2)/180*H).astype('f4'),cv2.INTER_LINEAR)
+    su,sv,sh,z=geo.pose(e);z=zc or z;su+=du;sv+=dv;Ai,Bi=np.add(geo.inclinacao(e),(dA,dB));im=IM[e];H,W=im.shape;d0=U-su;d1=V-sv;az=(np.degrees(np.arctan2(d1,d0))+AX-sh+180)%360-180;el=np.degrees(np.arctan2(-z,np.hypot(d0,d1)));az2,el2=geo.nivel_para_foto(az,el,Ai,Bi);return cv2.remap(im,((az2+180)/360*W).astype('f4'),((90-el2)/180*H).astype('f4'),cv2.INTER_LINEAR)
 N=96;han=cv2.createHanningWindow((N,N),cv2.CV_64F)
 def campo(A,B):
     R=[]

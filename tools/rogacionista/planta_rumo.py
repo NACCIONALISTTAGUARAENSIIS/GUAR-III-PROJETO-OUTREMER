@@ -1,9 +1,10 @@
 # Planta do chão com rumo achado pelas linhas longas, para esferas ainda sem pose. Uso: planta_rumo.py O esfera rumo0 raio saida [H=1.75]. Imprime rumo e linhas de piso/parede agrupadas.
 import sys,json,math,numpy as np,cv2
-O,e,h0,R_,sai=sys.argv[1],int(sys.argv[2]),float(sys.argv[3]),float(sys.argv[4]),sys.argv[5];H0=float(sys.argv[6]) if len(sys.argv)>6 else 1.75;AX=83.1;S=40
-K=json.load(open(f'{O}/rog/ordem_folha.json'));INC=json.load(open('data/rogacionista/inclinacao.json'));a,b=INC[str(e)]['A'],INC[str(e)]['B'];im=cv2.imread(f'{O}/rog/eqr/{K[e]}.jpg');HH,W=im.shape[:2];N=int(2*R_*S);I,J=np.meshgrid((np.arange(N)+.5)/S-R_,(np.arange(N)+.5)/S-R_);D=np.hypot(I,J)
+import geo  # geometria canônica (inclinação exata, rumo do eixo, poses)
+O,e,h0,R_,sai=sys.argv[1],int(sys.argv[2]),float(sys.argv[3]),float(sys.argv[4]),sys.argv[5];H0=float(sys.argv[6]) if len(sys.argv)>6 else 1.75;AX=geo.AX;S=40
+K=json.load(open(f'{O}/rog/ordem_folha.json'));a,b=geo.inclinacao(e);im=cv2.imread(f'{O}/rog/eqr/{K[e]}.jpg');HH,W=im.shape[:2];N=int(2*R_*S);I,J=np.meshgrid((np.arange(N)+.5)/S-R_,(np.arange(N)+.5)/S-R_);D=np.hypot(I,J)
 def planta(h):
-    th=np.arctan2(J,I);az=(np.degrees(th)+AX-h+180)%360-180;el=-np.degrees(np.arctan2(H0,D));r=np.radians(az);az2=az+np.tan(np.radians(np.clip(el,-80,80)))*(a*np.cos(r)+b*np.sin(r));el2=el+b*np.cos(r)-a*np.sin(r);return cv2.remap(im,((az2+180)/360*W).astype('f4'),((90-el2)/180*HH).astype('f4'),cv2.INTER_LINEAR,borderMode=cv2.BORDER_WRAP)
+    th=np.arctan2(J,I);az=(np.degrees(th)+AX-h+180)%360-180;el=-np.degrees(np.arctan2(H0,D));az2,el2=geo.nivel_para_foto(az,el,a,b);return cv2.remap(im,((az2+180)/360*W).astype('f4'),((90-el2)/180*HH).astype('f4'),cv2.INTER_LINEAR,borderMode=cv2.BORDER_WRAP)
 def linhas(p):
     g=cv2.cvtColor(p,cv2.COLOR_BGR2GRAY);ed=cv2.Canny(cv2.GaussianBlur(g,(0,0),1.2),30,90);ed[D>R_-.3]=0;ed[D<.7]=0;return cv2.HoughLinesP(ed,1,np.pi/720,60,minLineLength=60,maxLineGap=12)
 best=None

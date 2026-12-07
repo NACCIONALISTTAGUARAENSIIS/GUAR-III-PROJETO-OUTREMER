@@ -1,5 +1,5 @@
 nome,valor,unidade,situacao,metodo,fontes,incerteza,dep_camera,observacao,nota
-ZU,FF,m,derivada,piso do andar de cima = piso a piso do térreo,FF,,,,FF ainda definido no código (modelo_patio.py linha 9)
+ZU,FF,m,derivada,piso do andar de cima = piso a piso do térreo,FF,,,,FF definido em tools/rogacionista/geo.py (geo.FF = 3,37), lido por modelo_patio.py
 ZUC,FF+ALT_FORRO_ALA,m,medida,pé-direito do corredor pela razão forro/câmera (RAZAO_FORRO) e altura da câmera (ALT_CAM_ALA),,,,,"antes: FF+3,0, suposto e nunca medido (0,4 m alto)"
 DV_,.38,m,medida,venezianas vistas do corredor contra as janelas da parede oeste do ginásio,"esferas 29 e 30 (ginásio); 54, 55, 56, 58 (corredor)",0.1,"54,56,58",,desloca para o sul o que foi medido pelas esferas 54 a 58
 DV2,.55,m,medida,"as esferas 56 e 58 veem as venezianas 0,55 a 0,7 m ao norte das janelas do ginásio; a 54 as vê a ±0,1",esferas 56 e 58,0.15,"56,58",,"conflita com o espaçamento dos hidrantes (resíduo de 0,5 m na 56, docs)"

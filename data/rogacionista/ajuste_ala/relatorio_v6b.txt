@@ -1,0 +1,51 @@
+# v6 rodado de novo em 07/12/2026 com o ajuste_ala.py revisado (pesos na perda, covariância escalada, modos frouxos), mesmas entradas e poses de partida do v6 (ref_v49). Comparação com o código antigo e com obs_por_reta=3 em docs/ROGACIONISTA_VIRTUALIZACAO.md.
+/home/ubuntu/GUAR-III-PROJETO-OUTREMER/tools/rogacionista/ajuste_ala.py:86: RuntimeWarning: invalid value encountered in sqrt
+  p=r.x;J=r.jac;m_,n_=J.shape;s02=2*r.cost/max(1,m_-n_);Cv=np.linalg.pinv(J.T@J);sd0=np.sqrt(np.diag(Cv));sd=sd0*math.sqrt(max(1.,s02))
+custo final 1954.5 (inicial, mesma perda: 3711.9), 1717 resíduos, 38 parâmetros; obs_por_reta 10, f_scale 2.0
+fator de variância s0² = 2.33: os σ abaixo são os formais × 1.53
+parâmetros que nenhuma observação toca (só a prioridade os segura): u57, v57, h57, z57, u59, v59, h59, z59, LE, LW, CE, GX
+  **INDETERMINADOS** (nem observação, nem prioridade, nem relação; o σ impresso deles não vale): CW
+modos frouxos só pelas observações (SVD do jacobiano das observações, colunas em 0,1 m e 1°; número de condição 34777066863); σ_modo = quanto a combinação pode andar, em unidades naturais, sem as prioridades:
+  σ_modo 420833587.286: +0.71·SE +0.70·v58 +0.02·u58 +0.01·HP +0.01·z58 -0.00·v56
+  σ_modo 13677851.761: +0.59·MW -0.51·v56 +0.41·u55 +0.28·SN -0.17·HP -0.16·SS
+  σ_modo 2532358.519: -0.39·G -0.36·u56 -0.36·u54 -0.35·u58 -0.34·v56 -0.33·ME
+  σ_modo 2256485.034: -0.54·SN -0.44·v55 -0.43·v54 -0.38·SS -0.25·v56 +0.13·G
+  σ_modo 1660740.368: +0.43·FW +0.43·z58 +0.43·z56 +0.43·z54 +0.43·z55 +0.08·MW
+  σ_modo   36.976: +0.74·v56 -0.32·SS +0.32·MW -0.22·v54 -0.21·v55 +0.19·u55
+poses (atual → ajustada ± σ):
+  54: u  -8.745 →  -8.696 ±0.069  v  29.10 → 29.105 ±0.299  rumo  81.29 →  81.42 ±0.12  z 5.12 → 5.021 ±0.081  (acima do piso 1.647)
+  55: u -12.958 → -12.653 ±0.073  v  29.10 → 29.016 ±0.300  rumo 351.33 → 350.53 ±0.20  z 5.14 → 5.033 ±0.081  (acima do piso 1.659)
+  56: u  -8.691 →  -8.642 ±0.070  v  34.25 → 34.252 ±0.305  rumo 263.34 → 263.47 ±0.15  z 5.11 → 4.991 ±0.083  (acima do piso 1.617)
+  57: u -12.370 → -12.370 ±1.526  v  36.55 → 36.550 ±1.526  rumo 333.00 → 333.00 ±0.76  z 5.14 → 5.140 ±0.763  (acima do piso 1.766)
+  58: u  -8.741 →  -8.393 ±0.178  v  43.50 → 43.500 ±0.305  rumo  87.60 →  85.29 ±0.34  z 5.18 → 5.090 ±0.092  (acima do piso 1.716)
+  59: u -12.850 → -12.850 ±1.526  v  39.85 → 39.850 ±1.526  rumo 175.60 → 175.60 ±0.76  z 5.14 → 5.140 ±0.763  (acima do piso 1.766)
+estrutura (inicial → ajustada ± σ):
+  FW      3.370 →    3.374 ±0.075   (prior 3.37 ±0.05)
+  G      -8.000 →   -8.000 ±0.076   (prior -8.0 ±0.05)
+  Wc     -9.490 →   -9.354 ±0.067
+  ME     -9.640 →   -9.318 ±0.065
+  MW    -15.270 →  -14.500 ±0.097
+  SN     25.600 →   25.954 ±0.306
+  SS     30.620 →   30.577 ±0.301
+  LE     -9.640 →   -9.318 ±0.100
+  LW    -14.400 →  -14.500 ±0.249
+  CE    -14.647 →  -14.648 ±0.061   (prior -14.647 ±0.04)
+  CW    -18.040 →  -18.087 ±nan
+  GX     -7.800 →   -7.800 ±0.241
+  SE     46.400 →   46.286 ±0.323
+  HP      2.000 →    1.949 ±0.065   (prior 2.0 ±0.25)
+relações (valor ajustado da diferença, alvo): ME-Wc=+0.036 (alvo -0.15) LE-ME=+0.000 (alvo +0.00) GX-G=+0.200 (alvo +0.20) LW-MW=+0.000 (alvo +0.00) MW-CE=+0.148 (alvo +0.15)
+resíduos dos grupos de pontos (mediana em m, antes → depois):
+  (54, 'G'): -0.010 → -0.010  (n=185)
+  (56, 'G'): +0.017 → +0.010  (n=112)
+  (55, 'G'): -0.002 → +0.001  (n=33)
+  (54, 'Wc'): +0.103 → +0.064  (n=2)
+  (56, 'Wc'): +0.045 → +0.002  (n=5)
+  (55, 'ME'): +0.260 → +0.005  (n=14)
+  (55, 'MW'): +0.359 → -0.000  (n=35)
+  (55, 'SN'): +0.247 → -0.001  (n=39)
+  (55, 'SS'): +0.136 → +0.000  (n=54)
+  (54, 'MW'): +0.330 → -0.010  (n=3)
+  (58, 'SE'): +0.043 → -0.000  (n=1)
+  (58, 'topo SE'): +0.053 → -0.000  (n=1)
+pares (coerentes < 0,25°, antes → depois): 54-55:93→149/400 54-56:67→64/400 56-58:45→73/400

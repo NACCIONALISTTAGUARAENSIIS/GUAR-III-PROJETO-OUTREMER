@@ -2,8 +2,9 @@
 # Para cada pedestal visível, lê na foto (inclinação descontada) a aresta de baixo e a de cima da face voltada para a câmera; com a distância horizontal conhecida até essa face, cada aresta dá uma altura de câmera: zc = d·tan|el_base| e zc = 0,5 + d·tan|el_topo|. As duas precisam concordar.
 # Uso: altura_por_pedestal.py O [esferas]
 import sys,json,math,numpy as np,cv2
+import geo  # geometria canônica (inclinação exata, rumo do eixo, poses)
 O=sys.argv[1];ES=[int(x) for x in sys.argv[2].split(',')] if len(sys.argv)>2 else [43,44,45,46,47,48,10,12,13,14,15,16]
-K=json.load(open(f'{O}/rog/ordem_folha.json'));INC=json.load(open('data/rogacionista/inclinacao.json'));A=json.load(open('data/rogacionista/ajuste_patio.json'));AX=83.1;C=A['pontos'];HP=.5;MP=.85
+K=json.load(open(f'{O}/rog/ordem_folha.json'));A=json.load(open('data/rogacionista/ajuste_patio.json'));AX=geo.AX;C=A['pontos'];HP=.5;MP=.85
 def face(su,sv,u,v):
     "ponto da face do pedestal mais próxima no raio até o centro, e distância horizontal"
     du,dv=u-su,v-sv;L=math.hypot(du,dv);best=None
@@ -15,14 +16,14 @@ def face(su,sv,u,v):
     return best[1],best[2],best[0]*L
 R={}
 for e in ES:
-    su,sv,sh=A['esferas'][str(e)];Ai,Bi=(-.75,.67) if e==46 else (INC[str(e)]['A'],INC[str(e)]['B']);im=cv2.imread(f'{O}/rog/eqr/{K[e]}.jpg').astype('f4');H,W=im.shape[:2];zs=[]
+    su,sv,sh=geo.pose(e)[:3];Ai,Bi=geo.inclinacao(e);im=cv2.imread(f'{O}/rog/eqr/{K[e]}.jpg').astype('f4');H,W=im.shape[:2];zs=[]
     for c in ('C1','C2','C3','C4','C5','C6'):
         u,v,_=C[c];pu,pv,d=face(su,sv,u,v);th=math.degrees(math.atan2(v-sv,u-su));az=(th+AX-sh+180)%360-180
         # meia largura angular do pedestal e da coluna: lê-se ao lado da coluna, onde só há pedestal
         dang=math.degrees(math.atan2(.55,math.hypot(u-su,v-sv)))
         els=np.arange(-80,-3,.02);prof=[]
         for da in (-dang,dang):
-            a_=az+da;r=math.radians(a_);el2=els+Bi*math.cos(r)-Ai*math.sin(r);az2=a_+np.tan(np.radians(els))*(Ai*math.cos(r)+Bi*math.sin(r))
+            a_=az+da;az2,el2=geo.nivel_para_foto(a_,els,Ai,Bi)
             x=((az2+180)/360*W).astype('f4');y=((90-el2)/180*H).astype('f4');prof.append(cv2.remap(im,x[None],y[None],cv2.INTER_LINEAR)[0])
         p=np.median(np.array(prof),axis=0);g=np.linalg.norm(np.gradient(cv2.GaussianBlur(p,(1,7),0),axis=0),axis=1)
         # janela plausível: câmera entre 1,2 e 6 m

@@ -1,9 +1,10 @@
 # Corte horizontal do modelo: rasteriza os triângulos que cruzam a altura z (± faixa) numa planta, para achar paredes faltando. Sobrepõe as posições das esferas.
 # Uso: corte_planta.py O modelo.glb z u0 u1 v0 v1 saida [px_m]
 import sys,json,struct,math,numpy as np,cv2
+import geo  # geometria canônica (inclinação exata, rumo do eixo, poses)
 O,GLB=sys.argv[1:3];z=float(sys.argv[3]);u0,u1,v0,v1=map(float,sys.argv[4:8]);sai=sys.argv[8];S=int(sys.argv[9]) if len(sys.argv)>9 else 20
 g=open(GLB,'rb').read();jl=struct.unpack('<I',g[12:16])[0];J=json.loads(g[20:20+jl]);B=g[20+jl+8:]
-a=math.radians(83.1);ux,uy=math.sin(a),math.cos(a);vx,vy=math.cos(a),-math.sin(a)
+ux,uy,vx,vy=geo.UX,geo.UY,geo.VX,geo.VY
 def ac(i,t,n):
     A=J['accessors'][i];V=J['bufferViews'][A['bufferView']];return np.frombuffer(B,t,A['count']*n,V['byteOffset']).reshape(-1,n)
 Nx,Ny=int((u1-u0)*S),int((v1-v0)*S);im=np.full((Ny,Nx,3),255,np.uint8)

@@ -4,15 +4,12 @@
 # Com SALVA=dir, grava também os casamentos brutos (azimute e elevação nas duas esferas) em dir/m{a}-{b}.npz, para o ajuste global.
 # Uso (python3 com PYTHONPATH=rog/pylib:ext/LightGlue): casa_lg.py O dir_pontos pares(e1-e2,e1-e2,...) [saida.json]
 import sys,os,json,math,numpy as np,torch
+import geo  # geometria canônica (inclinação exata, rumo do eixo, poses)
 from lightglue import LightGlue
 O,D,PR=sys.argv[1],sys.argv[2],sys.argv[3];SAI=sys.argv[4] if len(sys.argv)>4 else f'{D}/pares.json'
-DYMAX=float(os.environ.get("DYMAX","50"));SCMIN=float(os.environ.get("SCMIN",".5"));torch.set_num_threads(4);AX=83.1;PODA=os.environ.get('PODA')=='1';mt=(LightGlue(features='superpoint') if PODA else LightGlue(features='superpoint',depth_confidence=-1,width_confidence=-1)).eval()  # PODA=1: poda adaptativa padrão do LightGlue (mais rápida)
-PE=json.load(open('data/rogacionista/poses_entrada.json'));AJ=json.load(open('data/rogacionista/ajuste_patio.json'))['esferas']
-def pose(e):
-    if str(e) in PE:u,v,h,z=PE[str(e)];return np.array([u,v,z]),h
-    u,v,h=AJ[str(e)];return np.array([u,v,5.12 if e in (43,44,45,46,47,48) else 1.75]),h
-def vec(az,el,h):
-    th=np.radians(az-AX+h);e=np.radians(el);return np.stack([np.cos(e)*np.cos(th),np.cos(e)*np.sin(th),np.sin(e)],-1)
+DYMAX=float(os.environ.get("DYMAX","50"));SCMIN=float(os.environ.get("SCMIN",".5"));torch.set_num_threads(4);AX=geo.AX;PODA=os.environ.get('PODA')=='1';mt=(LightGlue(features='superpoint') if PODA else LightGlue(features='superpoint',depth_confidence=-1,width_confidence=-1)).eval()  # PODA=1: poda adaptativa padrão do LightGlue (mais rápida)
+def pose(e):u,v,h,z=geo.pose(e);return np.array([u,v,z]),h
+def vec(az,el,h):return geo.direcao(az,el,h)
 res=json.load(open(SAI)) if os.path.exists(SAI) else {}
 for par in PR.split(','):
     a,b=map(int,par.split('-'))

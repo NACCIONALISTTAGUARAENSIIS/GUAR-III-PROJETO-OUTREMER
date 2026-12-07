@@ -8,13 +8,12 @@
 # Uso: vista_ret.py O esfera topo fov_graus saida
 #      vista_ret.py O esfera dir rumo elev fov_graus saida
 import sys,json,math,numpy as np,cv2
-O=sys.argv[1];e=int(sys.argv[2]);modo=sys.argv[3];AX=83.1;N=1400
+import geo  # geometria canônica (inclinação exata, rumo do eixo, poses)
+O=sys.argv[1];e=int(sys.argv[2]);modo=sys.argv[3];AX=geo.AX;N=1400
 if modo=='topo':fov=float(sys.argv[4]);sai=sys.argv[5]
 else:rumo,elev,fov=map(float,sys.argv[4:7]);sai=sys.argv[7]
-INC=json.load(open('data/rogacionista/inclinacao.json'));Ai,Bi=(-.75,.67) if e==46 else (INC[str(e)]['A'],INC[str(e)]['B'])
-PE=json.load(open('data/rogacionista/poses_entrada.json'));AJ=json.load(open('data/rogacionista/ajuste_patio.json'))['esferas']
-if str(e) in PE:su,sv,sh,zc=PE[str(e)]
-else:su,sv,sh=AJ[str(e)];zc=5.12 if e in (43,44,45,46,47,48) else 1.75
+Ai,Bi=geo.inclinacao(e)
+su,sv,sh,zc=geo.pose(e)
 import os
 sh=sh+float(os.environ.get('DH','0'))  # DH: teste de correção de rumo, em graus
 K=json.load(open(f'{O}/rog/ordem_folha.json'));im=cv2.imread(f'{O}/rog/eqr/{K[e]}.jpg');H,W=im.shape[:2]
@@ -27,7 +26,7 @@ else:
     up=np.array([0.,0.,1.])-fw*fw[2];up/=np.linalg.norm(up)  # (u, v, z) é canhoto: o produto vetorial inverteria
     D=fw[None,None,:]+a[...,None]*rt[None,None,:]-b[...,None]*up[None,None,:];du,dv,dz=D[...,0],D[...,1],D[...,2]
 az=(np.degrees(np.arctan2(dv,du))+AX-sh+180)%360-180;el=np.degrees(np.arctan2(dz,np.hypot(du,dv)))
-r_=np.radians(az);azp=az+np.tan(np.radians(np.clip(el,-80,80)))*(Ai*np.cos(r_)+Bi*np.sin(r_));elp=el+Bi*np.cos(r_)-Ai*np.sin(r_)
+azp,elp=geo.nivel_para_foto(az,el,Ai,Bi)
 mx=((azp+180)%360/360*W).astype('f4');my=((90-elp)/180*H).astype('f4')
 c=cv2.remap(im,mx,my,cv2.INTER_CUBIC,borderMode=cv2.BORDER_WRAP)
 import os

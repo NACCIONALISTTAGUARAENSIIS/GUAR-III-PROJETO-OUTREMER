@@ -9,20 +9,20 @@
 # Uso: ajusta_arestas.py O arestas.json saida_dir
 #   arestas.json: {"UC":20.45,"k":-0.0196,"esferas":[19,20],"arestas":[{"nome":..,"v":..,"z":..,"u0":..,"u1":..,"esferas":[19,20]}]}
 import sys,json,math,numpy as np,cv2,os
+import geo  # geometria canônica (inclinação exata, rumo do eixo, poses)
 from scipy.optimize import least_squares
-O,ARQ,SA=sys.argv[1:4];os.makedirs(SA,exist_ok=True);AX=83.1
+O,ARQ,SA=sys.argv[1:4];os.makedirs(SA,exist_ok=True);AX=geo.AX
 C=json.load(open(ARQ));UC=C['UC']
-INC=json.load(open('data/rogacionista/inclinacao.json'));PE=json.load(open('data/rogacionista/poses_entrada.json'))
 K=json.load(open(f'{O}/rog/ordem_folha.json'))
 ES={}
 for e in C['esferas']:
-    u,v,h,z=PE[str(e)];im=cv2.imread(f'{O}/rog/eqr/{K[e]}.jpg');H,W=im.shape[:2]
+    u,v,h,z=geo.pose(e);im=cv2.imread(f'{O}/rog/eqr/{K[e]}.jpg');H,W=im.shape[:2]
     g=cv2.GaussianBlur(cv2.cvtColor(im,cv2.COLOR_BGR2GRAY),(0,0),1.5);ed=cv2.Canny(g,25,60)
     dt=cv2.distanceTransform(255-ed,cv2.DIST_L2,5)
-    ES[e]=dict(c=np.array([u,v,z]),h=h,A=INC[str(e)]['A'],B=INC[str(e)]['B'],im=im,dt=dt,W=W,H=H)
+    ES[e]=dict(c=np.array([u,v,z]),h=h,A=geo.inclinacao(e)[0],B=geo.inclinacao(e)[1],im=im,dt=dt,W=W,H=H)
 def proj(e,X):
     s=ES[e];d=X-s['c'];az=(np.degrees(np.arctan2(d[:,1],d[:,0]))+AX-s['h']+180)%360-180;el=np.degrees(np.arctan2(d[:,2],np.hypot(d[:,0],d[:,1])))
-    r=np.radians(az);az=az+np.tan(np.radians(np.clip(el,-80,80)))*(s['A']*np.cos(r)+s['B']*np.sin(r));el=el+s['B']*np.cos(r)-s['A']*np.sin(r)
+    az,el=geo.nivel_para_foto(az,el,s['A'],s['B'])
     return (az+180)/360*s['W'],(90-el)/180*s['H'],el
 AR=C['arestas'];NA=len(AR)
 def amostras(a,vp,z,k):

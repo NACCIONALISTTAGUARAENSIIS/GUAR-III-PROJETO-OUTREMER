@@ -1,12 +1,13 @@
 # Mapa da rede de divisão: as esferas 29 e 30 olham o plano u=c de lados opostos, com fundos diferentes; só o que está no plano (a tela) coincide nas duas.
 # Uso: mapa_rede.py O saida.png [c0 c1 passo]. Para cada janela de 1 × 1 m em (v,z), correlação entre as duas retificações filtradas para linhas diagonais de cerca de 12 cm (Gabor a 45° e 135°), no melhor u da faixa; bordas horizontais e verticais do fundo, que coincidem por acaso, ficam de fora.
 import sys,json,numpy as np,cv2
+import geo  # geometria canônica (inclinação exata, rumo do eixo, poses)
 O,sai=sys.argv[1:3];c0,c1,dc=(float(x) for x in sys.argv[3:6]) if len(sys.argv)>5 else (8.6,9.8,.2)
-K=json.load(open(f'{O}/rog/ordem_folha.json'));INC=json.load(open('data/rogacionista/inclinacao.json'));PE=json.load(open('data/rogacionista/poses_entrada.json'));AX=83.1;S=100;A0,A1,Z0,Z1=19.,48.,0.,8.
+K=json.load(open(f'{O}/rog/ordem_folha.json'));AX=geo.AX;S=100;A0,A1,Z0,Z1=19.,48.,0.,8.
 GB=[cv2.getGaborKernel((25,25),3.,t,12.,1.,0) for t in (np.pi/4,3*np.pi/4)];GB=[k-k.mean() for k in GB]
 IM={e:cv2.imread(f'{O}/rog/eqr/{K[e]}.jpg',0).astype('f4') for e in (29,30)}
 def ret(e,c):
-    su,sv,sh,zc=PE[str(e)];Ai,Bi=INC[str(e)]['A'],INC[str(e)]['B'];im=IM[e];H,W=im.shape;Nx,Ny=int((A1-A0)*S),int((Z1-Z0)*S);V,Z=np.meshgrid(A0+(np.arange(Nx)+.5)/S,Z1-(np.arange(Ny)+.5)/S);d0=c-su;d1=V-sv;az=(np.degrees(np.arctan2(d1,d0))+AX-sh+180)%360-180;el=np.degrees(np.arctan2(Z-zc,np.hypot(d0,d1)));r=np.radians(az);az2=az+np.tan(np.radians(np.clip(el,-80,80)))*(Ai*np.cos(r)+Bi*np.sin(r));el2=el+Bi*np.cos(r)-Ai*np.sin(r);g=cv2.remap(im,((az2+180)/360*W).astype('f4'),((90-el2)/180*H).astype('f4'),cv2.INTER_LINEAR);return sum(cv2.filter2D(g,-1,GB[k]) for k in (0,1))
+    su,sv,sh,zc=geo.pose(e);Ai,Bi=geo.inclinacao(e);im=IM[e];H,W=im.shape;Nx,Ny=int((A1-A0)*S),int((Z1-Z0)*S);V,Z=np.meshgrid(A0+(np.arange(Nx)+.5)/S,Z1-(np.arange(Ny)+.5)/S);d0=c-su;d1=V-sv;az=(np.degrees(np.arctan2(d1,d0))+AX-sh+180)%360-180;el=np.degrees(np.arctan2(Z-zc,np.hypot(d0,d1)));az2,el2=geo.nivel_para_foto(az,el,Ai,Bi);g=cv2.remap(im,((az2+180)/360*W).astype('f4'),((90-el2)/180*H).astype('f4'),cv2.INTER_LINEAR);return sum(cv2.filter2D(g,-1,GB[k]) for k in (0,1))
 cs=np.arange(c0,c1+1e-6,dc);R=[(ret(29,float(c)),ret(30,float(c))) for c in cs];nv,nz=int(A1-A0),int(Z1-Z0);M=np.zeros((nz,nv));Cb=np.zeros((nz,nv))
 for j in range(nz):
     for i in range(nv):

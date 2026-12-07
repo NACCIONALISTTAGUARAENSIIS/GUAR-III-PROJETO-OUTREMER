@@ -7,6 +7,7 @@
 #    balanços de verdade; lajes presas só pela borda numa parede, não.
 # Uso: testa_modelo.py modelo.glb [voxel=0.15]. Sai com código 1 se achar código anulado.
 import sys,json,struct,math,re,numpy as np
+import geo  # geometria canônica (inclinação exata, rumo do eixo, poses)
 from scipy import ndimage as ni
 GLB=sys.argv[1];VX=float(sys.argv[2]) if len(sys.argv)>2 else .15
 falhas=0
@@ -18,7 +19,7 @@ for arq in ['tools/rogacionista/modelo_patio.py']+sorted(set(glob.glob('tools/ro
         print(f'CÓDIGO ANULADO {arq} linha {n}: {l[k:k+120]}');falhas+=1
 print('código anulado:',falhas)
 g=open(GLB,'rb').read();jl=struct.unpack('<I',g[12:16])[0];J=json.loads(g[20:20+jl]);B=g[20+jl+8:]
-A=math.radians(83.1);ux,uy=math.sin(A),math.cos(A);vx,vy=math.cos(A),-math.sin(A)
+ux,uy,vx,vy=geo.UX,geo.UY,geo.VX,geo.VY
 def ac(i,t,n):
     X=J['accessors'][i];V=J['bufferViews'][X['bufferView']];return np.frombuffer(B,t,X['count']*n,V['byteOffset']).reshape(-1,n)
 pts=[]

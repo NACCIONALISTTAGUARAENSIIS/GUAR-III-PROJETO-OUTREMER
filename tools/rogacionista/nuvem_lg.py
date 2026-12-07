@@ -6,18 +6,16 @@
 # (sem vidros, telas e foto aérea). Os pontos fora (> 0,35 m) são agrupados em blocos de 0,6 m e listados.
 # Uso: nuvem_lg.py dir_casamentos modelo.glb saida_dir [poses_ajuste_global.json]
 import sys,os,json,glob,math,struct,numpy as np,cv2
+import geo  # geometria canônica (inclinação exata, rumo do eixo, poses)
 from scipy import ndimage as ni
 D,GLB,SA=sys.argv[1:4];AJG=sys.argv[4] if len(sys.argv)>4 else None;os.makedirs(SA,exist_ok=True)
-AX=83.1;VX=.1;LIM=.35
-PE=json.load(open('data/rogacionista/poses_entrada.json'));AJ=json.load(open('data/rogacionista/ajuste_patio.json'))['esferas']
+AX=geo.AX;VX=.1;LIM=.35
 def pose(e):
     if AJG:
         G=json.load(open(AJG))['esferas']
         if str(e) in G:return G[str(e)]['ajustada']
-    if str(e) in PE:u,v,h,z=PE[str(e)];return [u,v,z,h]
-    u,v,h=AJ[str(e)];return [u,v,5.12 if e in (43,44,45,46,47,48) else 1.75,h]
-def vec(az,el,h):
-    th=np.radians(az-AX+h);e=np.radians(el);return np.stack([np.cos(e)*np.cos(th),np.cos(e)*np.sin(th),np.sin(e)],-1)
+    u,v,h,z=geo.pose(e);return [u,v,z,h]
+def vec(az,el,h):return geo.direcao(az,el,h)
 PTS=[];ORI=[]
 for f in sorted(glob.glob(f'{D}/m*-*.npz')):
     a,b=map(int,os.path.basename(f)[1:-4].split('-'));M=np.load(f);FA,FB=M['FA'].astype('f8'),M['FB'].astype('f8')
@@ -33,7 +31,7 @@ for f in sorted(glob.glob(f'{D}/m*-*.npz')):
 P=np.concatenate(PTS);ORI=np.array(ORI);print('pontos triangulados',len(P))
 # voxelização do modelo na caixa dos pontos
 g=open(GLB,'rb').read();jl=struct.unpack('<I',g[12:16])[0];J=json.loads(g[20:20+jl]);B=g[20+jl+8:]
-A=math.radians(AX);ux,uy=math.sin(A),math.cos(A);vx,vy=math.cos(A),-math.sin(A)
+ux,uy,vx,vy=geo.UX,geo.UY,geo.VX,geo.VY
 def ac(i,t,n):
     X=J['accessors'][i];V=J['bufferViews'][X['bufferView']];return np.frombuffer(B,t,X['count']*n,V['byteOffset']).reshape(-1,n)
 lo=P[:,:3].min(0)-1.;hi=P[:,:3].max(0)+1.;sh=np.ceil((hi-lo)/VX).astype(int)+1;vol=np.zeros(sh,bool)

@@ -1,7 +1,8 @@
 # Inclinação da foto por pontos de fuga: linhas horizontais do prédio cortam o horizonte verdadeiro. Dois eixos dão o erro de elevação em qualquer azimute, sem usar as verticais.
 # Saída: a,b tais que el_foto = el + a*cos(az) + b*sin(az), e o rumo refinado. Uso: inclinacao2.py O esferas
 import sys,json,math,numpy as np,cv2
-O=sys.argv[1];K=json.load(open(f'{O}/rog/ordem_folha.json'));A=json.load(open('data/rogacionista/ajuste_patio.json'));PE=json.load(open('data/rogacionista/poses_entrada.json'));INC=json.load(open('data/rogacionista/inclinacao.json'));AX=83.1;R={}
+import geo  # geometria canônica (inclinação exata, rumo do eixo, poses)
+O=sys.argv[1];K=json.load(open(f'{O}/rog/ordem_folha.json'));A=json.load(open('data/rogacionista/ajuste_patio.json'));PE=json.load(open('data/rogacionista/poses_entrada.json'));INC=json.load(open('data/rogacionista/inclinacao.json'));AX=geo.AX;R={}
 def uv(x,y,W,H):
     az=x/W*2*np.pi-np.pi;el=np.pi/2-y/H*np.pi;return np.stack([np.cos(el)*np.sin(az),np.cos(el)*np.cos(az),np.sin(el)],-1)
 for e in [int(x) for x in sys.argv[2].split(',')]:

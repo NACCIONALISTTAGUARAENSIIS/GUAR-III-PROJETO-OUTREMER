@@ -1,10 +1,11 @@
 # Triangula as luminárias do ginásio: manchas muito claras e pequenas nas esferas 29 e 30, casadas por interseção dos raios em planta e pela altura igual.
 import sys,json,numpy as np,cv2
-O=sys.argv[1];K=json.load(open(f'{O}/rog/ordem_folha.json'));INC=json.load(open('data/rogacionista/inclinacao.json'));PE=json.load(open('data/rogacionista/poses_entrada.json'));AX=83.1
+import geo  # geometria canônica (inclinação exata, rumo do eixo, poses)
+O=sys.argv[1];K=json.load(open(f'{O}/rog/ordem_folha.json'));AX=geo.AX
 def manchas(e):
-    su,sv,sh,zc=PE[str(e)];Ai,Bi=INC[str(e)]['A'],INC[str(e)]['B'];im=cv2.imread(f'{O}/rog/eqr/{K[e]}.jpg');H,W=im.shape[:2];g=cv2.cvtColor(im,cv2.COLOR_BGR2GRAY);g[int(H*.42):]=0;_,b=cv2.threshold(g,247,255,0);b=cv2.morphologyEx(b,cv2.MORPH_OPEN,np.ones((3,3),'u1'));n,_,st,c=cv2.connectedComponentsWithStats(b);R=[]
+    su,sv,sh,zc=geo.pose(e);Ai,Bi=geo.inclinacao(e);im=cv2.imread(f'{O}/rog/eqr/{K[e]}.jpg');H,W=im.shape[:2];g=cv2.cvtColor(im,cv2.COLOR_BGR2GRAY);g[int(H*.42):]=0;_,b=cv2.threshold(g,247,255,0);b=cv2.morphologyEx(b,cv2.MORPH_OPEN,np.ones((3,3),'u1'));n,_,st,c=cv2.connectedComponentsWithStats(b);R=[]
     for i in range(1,n):
-        x,y,w,h,a=st[i];cx,cy=c[i];az=cx/W*360-180;el=90-cy/H*180;r=np.radians(az);az_=az-np.tan(np.radians(min(el,80)))*(Ai*np.cos(r)+Bi*np.sin(r));el_=el-(Bi*np.cos(r)-Ai*np.sin(r));th=np.radians(az_+sh-AX)
+        x,y,w,h,a=st[i];cx,cy=c[i];az=cx/W*360-180;el=90-cy/H*180;az_,el_=geo.foto_para_nivel(az,el,Ai,Bi);th=np.radians(az_+sh-AX)
         ang=np.sqrt(a)*360/W
         if el_>3 and .25<ang<6:R.append((su,sv,zc,th,np.radians(el_),a,w,h))
     return R

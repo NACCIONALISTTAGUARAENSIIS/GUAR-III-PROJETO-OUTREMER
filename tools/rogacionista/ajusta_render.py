@@ -12,19 +12,17 @@
 # a cada avaliação (ajuste de pose contra o modelo fixo, sem mexer na geometria).
 # Uso: ajusta_render.py O modelo.glb candidato.py saida_dir
 import sys,json,struct,math,os,importlib.util,numpy as np,cv2
+import geo  # geometria canônica (inclinação exata, rumo do eixo, poses)
 from scipy.optimize import minimize
 import open3d as o3d
-O,GLB,CAND,SA=sys.argv[1:5];os.makedirs(SA,exist_ok=True);AX=83.1
+O,GLB,CAND,SA=sys.argv[1:5];os.makedirs(SA,exist_ok=True);AX=geo.AX
 sp=importlib.util.spec_from_file_location('cand',CAND);C=importlib.util.module_from_spec(sp);sp.loader.exec_module(C)
-INC=json.load(open('data/rogacionista/inclinacao.json'));A_=json.load(open('data/rogacionista/ajuste_patio.json'));PE=json.load(open('data/rogacionista/poses_entrada.json'))
 K=json.load(open(f'{O}/rog/ordem_folha.json'))
-def pose(e):
-    if str(e) in PE:u,v,h,z=PE[str(e)];return u,v,z,h
-    u,v,h=A_['esferas'][str(e)];return u,v,(1.75 if e<43 else 5.12),h
+def pose(e):u,v,h,z=geo.pose(e);return u,v,z,h
 b=open(GLB,'rb').read();n=struct.unpack('<I',b[12:16])[0];J=json.loads(b[20:20+n]);bn=b[20+n+8:]
 def ac(i,tp):
     x=J['accessors'][i];v=J['bufferViews'][x['bufferView']];c={'VEC3':3,'SCALAR':1,'VEC2':2,'VEC4':4}[x['type']];return np.frombuffer(bn,tp,x['count']*c,v['byteOffset']).reshape(-1,c)
-a=math.radians(AX);ux,uy=math.sin(a),math.cos(a);vx,vy=math.cos(a),-math.sin(a)
+ux,uy,vx,vy=geo.UX,geo.UY,geo.VX,geo.VY
 def uvz(V):E,Z,N=V[:,0],V[:,1],-V[:,2];return np.stack([E*ux+N*uy,E*vx+N*vy,Z],1)
 PV=[]
 for no,m in zip(J['nodes'],J['meshes']):
@@ -43,10 +41,10 @@ def tri_cand(p):
 # raios das esferas (fixos)
 ESF=[]
 for e,(a0,a1,e0,e1) in C.ESFERAS.items():
-    su,sv,zc,sh=pose(e);Ai,Bi=(INC[str(e)]['A'],INC[str(e)]['B']);ph=cv2.imread(f'{O}/rog/eqr/{K[e]}.jpg');H,W=ph.shape[:2];ESC=C.ESCALA
+    su,sv,zc,sh=pose(e);Ai,Bi=(geo.inclinacao(e));ph=cv2.imread(f'{O}/rog/eqr/{K[e]}.jpg');H,W=ph.shape[:2];ESC=C.ESCALA
     x0,x1=int((a0+180)/360*W),int((a1+180)/360*W);y0,y1=int((90-e1)/180*H),int((90-e0)/180*H);nx,ny=int((x1-x0)*ESC),int((y1-y0)*ESC)
     X,Y=np.meshgrid(x0+(np.arange(nx)+.5)/ESC,y0+(np.arange(ny)+.5)/ESC);azp=X/W*360-180;elp=90-Y/H*180;az,el=azp.copy(),elp.copy()
-    for _ in range(6):r=np.radians(az);el=elp-(Bi*np.cos(r)-Ai*np.sin(r));az=azp-np.tan(np.radians(np.clip(el,-80,80)))*(Ai*np.cos(r)+Bi*np.sin(r))
+    az,el=geo.foto_para_nivel(azp,elp,Ai,Bi)
     def raios(du=0.,dv=0.,dz=0.,dh=0.,az=az,el=el,su=su,sv=sv,zc=zc,sh=sh):
         th=np.radians(az-AX+sh+dh);er=np.radians(el);D=np.stack([np.cos(er)*np.cos(th),np.cos(er)*np.sin(th),np.sin(er)],-1).reshape(-1,3)
         return o3d.core.Tensor(np.concatenate([np.tile(np.array([su+du,sv+dv,zc+dz]),(len(D),1)),D],1).astype('f4'))

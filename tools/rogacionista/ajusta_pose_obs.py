@@ -7,14 +7,14 @@
 # Mostra o ajuste, a incerteza (jacobiano) e o resíduo de cada restrição antes e depois.
 # Uso: ajusta_pose_obs.py config.json
 import sys,json,math,numpy as np
+import geo  # geometria canônica (inclinação exata, rumo do eixo, poses)
 from scipy.optimize import least_squares
-AX=83.1;N=1400
+AX=geo.AX;N=1400
 C=json.load(open(sys.argv[1]));E=C['esfera']
-PE=json.load(open('data/rogacionista/poses_entrada.json'));INC=json.load(open('data/rogacionista/inclinacao.json'))
-u0,v0,h0,z0=PE[str(E)];A0,B0=INC[str(E)]['A'],INC[str(E)]['B']
-def pose(e):u,v,h,z=PE[str(e)];return np.array([u,v,z]),h,INC[str(e)]['A'],INC[str(e)]['B']
+u0,v0,h0,z0=geo.pose(E);A0,B0=geo.inclinacao(E)
+def pose(e):u,v,h,z=geo.pose(e);return np.array([u,v,z]),h,geo.inclinacao(e)
 def vec(az,el,h,dA=0.,dB=0.):
-    r_=np.radians(az);az=az-np.tan(np.radians(el))*(dA*np.cos(r_)+dB*np.sin(r_));el=el-(dB*np.cos(r_)-dA*np.sin(r_))
+    az,el=geo.foto_para_nivel(az,el,dA,dB)
     th=np.radians(az-AX+h);e=np.radians(el);return np.stack([np.cos(e)*np.cos(th),np.cos(e)*np.sin(th),np.sin(e)],-1)
 # pixels de vistas → direção no prédio (pose atual) → az/el da foto (já com a inclinação gravada desfeita, como os casamentos)
 def dir_vista(rumo,elev,fov,x,y):

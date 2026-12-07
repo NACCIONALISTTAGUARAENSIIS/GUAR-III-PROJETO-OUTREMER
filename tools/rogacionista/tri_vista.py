@@ -3,11 +3,9 @@
 # resolve o ponto de menor distância aos raios (mínimos quadrados), com a distância de cada raio ao ponto.
 # Uso: tri_vista.py "19 83 20 70 645 825; 20 95 18 70 740 848" [...]   (um argumento por ponto)
 import sys,os,json,math,numpy as np
-AX=83.1;N=1400
-PE=json.load(open('data/rogacionista/poses_entrada.json'));AJ=json.load(open('data/rogacionista/ajuste_patio.json'))['esferas']
-def pose(e):
-    if str(e) in PE:u,v,h,z=PE[str(e)];return np.array([u,v,z])
-    u,v,h=AJ[str(e)];return np.array([u,v,5.12 if e in (43,44,45,46,47,48) else 1.75])
+import geo  # geometria canônica (inclinação exata, rumo do eixo, poses)
+AX=geo.AX;N=1400
+def pose(e):return np.array(geo.pose(e))[[0,1,3]]
 def raio(rumo,elev,fov,x,y):
     F=N/2/math.tan(math.radians(fov/2));a=(x-N/2)/F;b=(y-N/2)/F
     if rumo=='topo':d=np.array([a,b,1.])

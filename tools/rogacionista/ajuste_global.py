@@ -8,18 +8,16 @@
 # 5° no rumo), para não ficarem indeterminadas onde há poucos pares.
 # Uso: ajuste_global.py dir_casamentos [saida.json] [ancoras=12,13,16] [max_por_par=600]
 import sys,os,json,glob,math,numpy as np
+import geo  # geometria canônica (inclinação exata, rumo do eixo, poses)
 from scipy.optimize import least_squares
 from scipy.sparse import lil_matrix
 D=sys.argv[1];SAI=sys.argv[2] if len(sys.argv)>2 else 'data/rogacionista/ajuste_global.json'
 ANC=[int(x) for x in (sys.argv[3] if len(sys.argv)>3 else '12,13,16').split(',')];MX=int(sys.argv[4]) if len(sys.argv)>4 else 600
-AX=83.1;SP,SZ,SH,ST=3.,.3,5.,.3
-PE=json.load(open('data/rogacionista/poses_entrada.json'));AJ=json.load(open('data/rogacionista/ajuste_patio.json'))['esferas']
-def pose0(e):
-    if str(e) in PE:u,v,h,z=PE[str(e)];return [u,v,z,h]
-    u,v,h=AJ[str(e)];return [u,v,5.12 if e in (43,44,45,46,47,48) else 1.75,h]
+AX=geo.AX;SP,SZ,SH,ST=3.,.3,5.,.3
+def pose0(e):u,v,h,z=geo.pose(e);return [u,v,z,h]
 def vec(az,el,h,dA=0.,dB=0.):
-    r_=np.radians(az);az=az-np.tan(np.radians(el))*(dA*np.cos(r_)+dB*np.sin(r_));el=el-(dB*np.cos(r_)-dA*np.sin(r_))
-    th=np.radians(az-AX+h);e=np.radians(el);return np.stack([np.cos(e)*np.cos(th),np.cos(e)*np.sin(th),np.sin(e)],-1)
+    az,el=geo.foto_para_nivel(az,el,dA,dB)
+    return geo.direcao(az,el,h)
 PA=[]
 rng=np.random.default_rng(0)
 for f in sorted(glob.glob(f'{D}/m*-*.npz')):

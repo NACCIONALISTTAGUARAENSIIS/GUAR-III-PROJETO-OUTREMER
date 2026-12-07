@@ -3,12 +3,13 @@
 # Regras: degrau até 0,22 m por célula, 1,7 m livres acima do piso, corpo de 0,2 m de raio. Vidro, fotos e carteiras não contam como obstáculo.
 # Uso: caminhada.py O modelo.glb saida_dir [esfera_inicial]
 import sys,json,struct,math,collections,numpy as np,cv2
+import geo  # geometria canônica (inclinação exata, rumo do eixo, poses)
 from scipy import ndimage as ni
-O,GLB,SAI=sys.argv[1:4];AX=83.1;G=.1;DZ=.05;U0,U1,V0,V1=-26.,32.,-60.,62.;Z0,Z1=-.1,8.;A=json.load(open('data/rogacionista/ajuste_patio.json'));PE=json.load(open('data/rogacionista/poses_entrada.json'))
+O,GLB,SAI=sys.argv[1:4];AX=geo.AX;G=.1;DZ=.05;U0,U1,V0,V1=-26.,32.,-60.,62.;Z0,Z1=-.1,8.
 b=open(GLB,'rb').read();n=struct.unpack('<I',b[12:16])[0];J=json.loads(b[20:20+n]);bn=b[20+n+8:]
 def ac(i,tp):
     x=J['accessors'][i];v=J['bufferViews'][x['bufferView']];c={'VEC3':3,'SCALAR':1}[x['type']];return np.frombuffer(bn,tp,x['count']*c,v['byteOffset']).reshape(-1,c)
-a=math.radians(AX);ux,uy=math.sin(a),math.cos(a);vx,vy=math.cos(a),-math.sin(a)
+ux,uy,vx,vy=geo.UX,geo.UY,geo.VX,geo.VY
 NU,NV,NZ=int((U1-U0)/G),int((V1-V0)/G),int((Z1-Z0)/DZ);SOL=np.zeros((NU,NV,NZ),bool);PIS=np.zeros((NU,NV,NZ),bool)
 rng=np.random.default_rng(0)
 for m in J['meshes']:
@@ -39,10 +40,7 @@ def snap(u,v,z,r=.8):
                 ks=np.nonzero(c)[0]+max(0,iz-rz);k=ks[np.argmin(np.abs(ks-iz))];d=du*du+dv*dv+((k-iz)*DZ/G)**2
                 if best is None or d<best[0]:best=(d,a_,b_,k)
     return best
-EX={17:(-16.3,-1.95,1.75,87.),49:(-15.9,-3.3,4.45,74.)};P_={}
-for e,v in A['esferas'].items():P_[int(e)]=(v[0],v[1],1.75 if int(e)<43 else 5.12)
-for k,v in PE.items():P_[int(k)]=(v[0],v[1],v[3])
-for e,v in EX.items():P_.setdefault(e,(v[0],v[1],v[2]))
+P_={e:tuple(geo.pose(e)[i] for i in (0,1,3)) for e in geo.esferas_com_pose()}  # (u, v, z) de todas as esferas
 ES=json.load(open(f'{O}/rog/web/'+open(f'{O}/rog/token.txt').read().strip()+'/esferas.json'))['e'];pos={i:s['i'] for i,s in enumerate(ES)};L={s['i']:sorted(pos[j] for j in s.get('lig',[])) for s in ES};INT=[10,12,13,14,15,16,43,44,45,46,47,48]
 SN={}
 for e,(u,w,zc) in P_.items():

@@ -12,7 +12,8 @@
 # A coluna 'recalc.' usa a altura atual de cada câmera (z da pose − FF), não a altura gravada na observação.
 # Uso: confere_obs.py [--alt 55=2.0 ...]
 import sys,json,math,csv
-AX=83.1
+import geo  # geometria canônica (inclinação exata, rumo do eixo, poses)
+AX=geo.AX
 PE=json.load(open('data/rogacionista/poses_entrada.json'))
 alt_nova={}
 if '--alt' in sys.argv:
@@ -25,7 +26,7 @@ def expr(txt,amb):
     from medidas import _avalia
     return float(_avalia(ast.parse(txt,mode='eval'),amb))
 def recalcula(o,nova=None,amb=None):
-    e=int(o['esf']);u,v,h,z=PE[str(e)];t=o['tipo'];amb=amb if amb is not None else V
+    e=int(o['esf']);u,v,h,z=geo.pose(e);t=o['tipo'];amb=amb if amb is not None else V
     if t=='dist_piso':
         d=float(o['dist'])*((nova/float(o['alt'])) if nova else 1.);sg=1 if o['dir'][0]=='+' else -1
         return (u if o['dir'][1]=='u' else v)+sg*d
@@ -38,7 +39,7 @@ def recalcula(o,nova=None,amb=None):
         return a+d*math.tan(math.radians(float(o['el'])))
     raise ValueError('tipo desconhecido '+t)
 sys.path.insert(0,'tools/rogacionista');from medidas import carrega
-FF=3.37;V,L=carrega('data/rogacionista/medidas.csv',{'FF':FF,'GW':-7.8,'CU1':-14.5})
+FF=geo.FF;V,L=carrega('data/rogacionista/medidas.csv',{'FF':FF,'GW':-7.8,'CU1':-14.5})
 print(f"{'medida':10s} {'tabela':>8s} {'recalc.':>8s} {'dif.':>6s}"+(''.join(f'  {"alt "+str(k)+"="+str(x):>12s}' for k,x in alt_nova.items()))+'   observação')
 # cenários de outra altura: primeiro as medidas lidas na planta do piso (paredes), depois as que dependem delas
 CEN={}

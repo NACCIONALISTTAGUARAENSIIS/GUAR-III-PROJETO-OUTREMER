@@ -1,0 +1,117 @@
+# Geometria canônica do piloto Rogacionista. Toda ferramenta ativa importa daqui (import geo); não copiar estas contas.
+#
+# Referencial do prédio: u = leste girado (rumo AX = 83,1°), v = sul girado, z para cima, em metros; z = 0 no piso do térreo.
+# Ângulos da foto: az em graus, de -180 a 180, relativo à esfera (rumo de bússola = az + h, h = rumo da esfera);
+# el em graus, positivo para cima. Na foto equirretangular, x = (az + 180)/360·W e y = (90 − el)/180·H.
+#
+# Inclinação da foto: cada esfera tem (A, B) em graus (data/rogacionista/inclinacao.json). Até 12/2026 as ferramentas usavam a
+# forma linear  az_foto = az + tan(el)(A cos az + B sin az),  el_foto = el + B cos az − A sin az,  que é a primeira ordem de uma
+# rotação pequena ω = (−A, −B, 0) no referencial da câmera (x para az = 0, y para az = 90°, z para cima). Aqui a rotação é
+# aplicada exatamente (fórmula de Rodrigues): concorda com a forma linear a menos de termos de 2ª ordem (cerca de 0,03° com
+# A, B de 2°, abaixo de 60° de elevação) e continua certa perto do zênite e do nadir, onde a forma linear explode com tan(el) e
+# as ferramentas cortavam a elevação em ±80° (erro de até cerca de 1° nas vistas de zênite). A inversa é a transposta.
+import json,math,os,numpy as np
+
+RAIZ=os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+DADOS=os.path.join(RAIZ,'data','rogacionista')
+AX=83.1                      # rumo de bússola do eixo u
+FF=3.37                      # piso a piso entre o térreo e o andar de cima (pedestais e espelhos da escada principal)
+Z_TERREO,Z_MEZANINO=1.75,5.12  # z padrão da câmera para esferas sem z próprio (tripé de 1,75 validado pelos pedestais)
+MEZANINO=(43,44,45,46,47,48)  # esferas do ajuste do pátio tiradas do mezanino
+_a=math.radians(AX);UX,UY=math.sin(_a),math.cos(_a);VX,VY=math.cos(_a),-math.sin(_a)  # (u,v) → (leste, norte)
+
+_cache={}
+def _json(nome):
+    if nome not in _cache:_cache[nome]=json.load(open(os.path.join(DADOS,nome)))
+    return _cache[nome]
+
+def recarrega():
+    "esquece os dados lidos (poses e inclinação), para ferramentas que regravam esses arquivos"
+    _cache.clear()
+
+# ---------------- inclinação ----------------
+def inclinacao(e):
+    "(A, B) da esfera e, em graus. Valores fixados à mão (esfera 46) estão no próprio arquivo, com o medido ao lado."
+    d=_json('inclinacao.json')[str(int(e))];return float(d['A']),float(d['B'])
+
+def _gira(d,A,B):
+    "gira os vetores d (…, 3) pela rotação ω = (−A, −B, 0) graus (Rodrigues); A e B podem ser escalares ou arrays (um por vetor)"
+    wx=np.radians(-np.asarray(A,float))[...,None];wy=np.radians(-np.asarray(B,float))[...,None];w=np.concatenate(np.broadcast_arrays(wx,wy,np.zeros_like(wx)),-1)
+    t2=(w*w).sum(-1,keepdims=True);t=np.sqrt(t2);pq=t2<1e-24
+    s=np.where(pq,1.,np.sin(t)/np.where(pq,1.,t));c=np.where(pq,.5,(1-np.cos(t))/np.where(pq,1.,t2))
+    return d*np.cos(t)+np.cross(w,d)*s+w*(w*d).sum(-1,keepdims=True)*c
+
+def _vec(az,el):
+    a=np.radians(np.asarray(az,float));e=np.radians(np.asarray(el,float))
+    return np.stack([np.cos(e)*np.cos(a),np.cos(e)*np.sin(a),np.sin(e)],-1)
+
+def _ang(d):
+    az=np.degrees(np.arctan2(d[...,1],d[...,0]));el=np.degrees(np.arctan2(d[...,2],np.hypot(d[...,0],d[...,1])))
+    return (az+180)%360-180,el
+
+def _sai(az,el):
+    return (float(az),float(el)) if np.ndim(az)==0 else (az,el)
+
+def nivel_para_foto(az,el,A,B):
+    "direção nivelada (az, el) → coordenadas na foto inclinada (az_foto, el_foto). Escalares ou arrays; A, B escalares ou arrays."
+    if np.ndim(A)==0 and np.ndim(B)==0 and A==0 and B==0:return az,el
+    return _sai(*_ang(_gira(_vec(az,el),A,B)))
+
+def foto_para_nivel(azp,elp,A,B):
+    "coordenadas na foto inclinada → direção nivelada; inversa exata de nivel_para_foto (rotação por −ω, a transposta)"
+    if np.ndim(A)==0 and np.ndim(B)==0 and A==0 and B==0:return azp,elp
+    return _sai(*_ang(_gira(_vec(azp,elp),-np.asarray(A,float),-np.asarray(B,float))))
+
+def nivel_para_foto_linear(az,el,A,B,lim=80.):
+    "forma linear antiga, só para comparação e testes"
+    r=np.radians(az);return az+np.tan(np.radians(np.clip(el,-lim,lim)))*(A*np.cos(r)+B*np.sin(r)),el+B*np.cos(r)-A*np.sin(r)
+
+# ---------------- poses ----------------
+def pose(e):
+    """(u, v, h, z) da esfera e. Regra única: poses_entrada.json, se a esfera estiver lá; senão ajuste_patio.json (u, v, h) com
+    z = Z_MEZANINO para as esferas do mezanino e Z_TERREO para as demais."""
+    e=int(e);PE=_json('poses_entrada.json')
+    if str(e) in PE:u,v,h,z=PE[str(e)];return float(u),float(v),float(h),float(z)
+    u,v,h=_json('ajuste_patio.json')['esferas'][str(e)]
+    return float(u),float(v),float(h),(Z_MEZANINO if e in MEZANINO else Z_TERREO)
+
+def pose_teste(e):
+    """como pose(e), mas se a variável de ambiente POSES apontar para um arquivo no formato de poses_entrada.json, as esferas
+    que estiverem nele usam a pose de lá (teste de hipótese). As outras seguem a regra de pose()."""
+    arq=os.environ.get('POSES')
+    if arq:
+        P=json.load(open(arq))
+        if str(int(e)) in P:u,v,h,z=P[str(int(e))];return float(u),float(v),float(h),float(z)
+    return pose(e)
+
+def esferas_com_pose():
+    return sorted({int(k) for k in _json('poses_entrada.json')}|{int(k) for k in _json('ajuste_patio.json')['esferas']})
+
+# ---------------- direções e pontos ----------------
+def az_el_de(U,V,Z,u,v,h,z):
+    "ponto (U, V, Z) do prédio visto da câmera em (u, v, z) com rumo h → (az, el) nivelados, relativos à esfera"
+    d0=np.asarray(U,float)-u;d1=np.asarray(V,float)-v
+    az=(np.degrees(np.arctan2(d1,d0))+AX-h+180)%360-180;el=np.degrees(np.arctan2(np.asarray(Z,float)-z,np.hypot(d0,d1)))
+    return az,el
+
+def direcao(az,el,h):
+    "(az, el) nivelados de uma esfera de rumo h → vetor unitário (u, v, z) no prédio"
+    th=np.radians(np.asarray(az,float)-AX+h);e=np.radians(np.asarray(el,float))
+    return np.stack([np.cos(e)*np.cos(th),np.cos(e)*np.sin(th),np.sin(e)],-1)
+
+def uv_para_en(u,v):
+    u=np.asarray(u,float);v=np.asarray(v,float);return u*UX+v*VX,u*UY+v*VY
+
+def en_para_uv(E,N):
+    E=np.asarray(E,float);N=np.asarray(N,float);return E*UX+N*UY,E*VX+N*VY
+
+def W3(p):
+    "(u, v, z) → three.js/glTF (leste, cima, −norte). Atenção: é uma reflexão (determinante −1); inverte o sentido dos triângulos"
+    p=np.asarray(p,float);E,N=uv_para_en(p[...,0],p[...,1]);return np.stack([E,p[...,2],-N],-1)
+
+# ---------------- pixels da foto equirretangular ----------------
+def foto_px(azp,elp,W,H):
+    return (np.asarray(azp,float)+180)/360*W,(90-np.asarray(elp,float))/180*H
+
+def px_foto(x,y,W,H):
+    return np.asarray(x,float)/W*360-180,90-np.asarray(y,float)/H*180

@@ -1,8 +1,9 @@
 # Fotos aéreas do GDF sem distorção: a extensão devolvida pelo servidor é conferida e os pixels são quadrados em graus (armadilha registrada: senão o raster sai desregistrado).
 # Gera, em (u,v) de cadastro (sem deslocamento), rog/aerea2_{ano}.png a 20 px/m. Uso: aerea_certa.py O
 import json,math,io,sys,urllib.request,urllib.parse,numpy as np,cv2
+import geo  # geometria canônica (inclinação exata, rumo do eixo, poses)
 from PIL import Image
-O=sys.argv[1];R=O+'/rog';inv=json.load(open(R+'/inventario.json'));la0=np.mean([v['lat'] for v in inv.values()]);lo0=np.mean([v['lon'] for v in inv.values()]);kx=111320*math.cos(math.radians(la0));ky=110600;a=math.radians(83.1);ux,uy=math.sin(a),math.cos(a);vx,vy=math.cos(a),-math.sin(a);B='https://www.geoservicos.ide.df.gov.br/arcgis/rest/services'
+O=sys.argv[1];R=O+'/rog';inv=json.load(open(R+'/inventario.json'));la0=np.mean([v['lat'] for v in inv.values()]);lo0=np.mean([v['lon'] for v in inv.values()]);kx=111320*math.cos(math.radians(la0));ky=110600;ux,uy,vx,vy=geo.UX,geo.UY,geo.VX,geo.VY;B='https://www.geoservicos.ide.df.gov.br/arcgis/rest/services'
 print('kx/ky',kx/ky)
 U0,U1,V0,V1=-60.,60.,-85.,70.;S=20
 cor=[(U0,V0),(U1,V0),(U1,V1),(U0,V1)];E=[p[0]*ux+p[1]*vx for p in cor];N=[p[0]*uy+p[1]*vy for p in cor];lo_a,lo_b=lo0+(min(E)-3)/kx,lo0+(max(E)+3)/kx;la_a,la_b=la0+(min(N)-3)/ky,la0+(max(N)+3)/ky

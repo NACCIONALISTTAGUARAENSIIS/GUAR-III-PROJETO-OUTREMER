@@ -3,10 +3,10 @@
 # Para cada par de pontos (um em cada vista), a igualdade em v dá z; o par só é aceito se u também coincidir
 # (|Δu| < tolerância). Uso: luzes_topo.py imgA esfA imgB esfB fov [tol_u=0.12] [limiar=245]
 import sys,json,math,numpy as np,cv2
+import geo  # geometria canônica (inclinação exata, rumo do eixo, poses)
 iA,eA,iB,eB,fov=sys.argv[1],int(sys.argv[2]),sys.argv[3],int(sys.argv[4]),float(sys.argv[5])
 TOL=float(sys.argv[6]) if len(sys.argv)>6 else .12;LIM=int(sys.argv[7]) if len(sys.argv)>7 else 245
-PE=json.load(open('data/rogacionista/poses_entrada.json'))
-def pose(e):u,v,h,z=PE[str(e)];return u,v,z
+def pose(e):u,v,h,z=geo.pose(e);return u,v,z
 def blobs(f):
     im=cv2.imread(f);g=im.min(2);N=im.shape[0];F=N/2/math.tan(math.radians(fov/2))
     m=(g>=LIM).astype(np.uint8);n,lab,st,cen=cv2.connectedComponentsWithStats(m)

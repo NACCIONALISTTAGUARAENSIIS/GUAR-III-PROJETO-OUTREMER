@@ -1,12 +1,13 @@
 # Inclinação da rampa sobre o portão pelas faixas antiderrapantes (passo de 0,45 m, esfera 49) vistas de frente pela esfera 48: perfil vertical no eixo da rampa, inclinação da foto descontada.
 # Ajusta: distância horizontal da 1ª faixa d1, queda da câmera até ela h1 e declividade s, com z_k = z_1 − s·0,45·k e d_k = d1 + 0,45·k; tan|el_k| = (h1 + s·0,45·k)/d_k.
 import sys,json,math,numpy as np,cv2
+import geo  # geometria canônica (inclinação exata, rumo do eixo, poses)
 from scipy.optimize import least_squares
-O=sys.argv[1];K=json.load(open(f'{O}/rog/ordem_folha.json'));INC=json.load(open('data/rogacionista/inclinacao.json'));A=json.load(open('data/rogacionista/ajuste_patio.json'));AX=83.1
-e=48;su,sv,sh=A['esferas'][str(e)];Ai,Bi=INC[str(e)]['A'],INC[str(e)]['B'];im=cv2.imread(f'{O}/rog/eqr/{K[e]}.jpg',0).astype('f4');H,W=im.shape
+O=sys.argv[1];K=json.load(open(f'{O}/rog/ordem_folha.json'));AX=geo.AX
+e=48;su,sv,sh=geo.pose(e)[:3];Ai,Bi=geo.inclinacao(e);im=cv2.imread(f'{O}/rog/eqr/{K[e]}.jpg',0).astype('f4');H,W=im.shape
 az0=(180+AX-sh+180)%360-180;els=np.arange(-55,-15,.01);cols=[]
 for da in np.arange(-3,3.01,.5):
-    a=az0+da;r=math.radians(a);el2=els+Bi*math.cos(r)-Ai*math.sin(r);az2=a+np.tan(np.radians(els))*(Ai*math.cos(r)+Bi*math.sin(r))
+    a=az0+da;az2,el2=geo.nivel_para_foto(a,els,Ai,Bi)
     cols.append(cv2.remap(im,((az2+180)/360*W).astype('f4')[None],((90-el2)/180*H).astype('f4')[None],cv2.INTER_LINEAR)[0])
 p=np.median(np.array(cols),axis=0);p=cv2.GaussianBlur(p[None],(0,0),1.5)[0];hp=p-cv2.GaussianBlur(p[None],(0,0),15)[0]
 mins=[i for i in range(5,len(hp)-5) if hp[i]==hp[max(0,i-15):i+16].min() and hp[i]<-6]

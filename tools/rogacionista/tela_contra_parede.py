@@ -1,10 +1,11 @@
 # Procura tela entre a câmera e uma parede lisa: na parede retificada, a tela aparece como losango de período P = malha × (distância da parede / distância da tela).
 # Uso: tela_contra_parede.py O esfera eixo c a0 a1 z0 z1 [janela]. Para cada janela ao longo de a, imprime o período e a força do pico diagonal do espectro.
 import sys,json,numpy as np,cv2
+import geo  # geometria canônica (inclinação exata, rumo do eixo, poses)
 O,e,eixo=sys.argv[1],int(sys.argv[2]),sys.argv[3];c,a0,a1,z0,z1=map(float,sys.argv[4:9]);J=float(sys.argv[9]) if len(sys.argv)>9 else 1.5;S=160
-K=json.load(open(f'{O}/rog/ordem_folha.json'));INC=json.load(open('data/rogacionista/inclinacao.json'));PE=json.load(open('data/rogacionista/poses_entrada.json'));AX=83.1
-su,sv,sh,zc=PE[str(e)];Ai,Bi=INC[str(e)]['A'],INC[str(e)]['B'];im=cv2.imread(f'{O}/rog/eqr/{K[e]}.jpg',0).astype('f4');H,W=im.shape
-Nx,Ny=int((a1-a0)*S),int((z1-z0)*S);X,Z=np.meshgrid(a0+(np.arange(Nx)+.5)/S,z1-(np.arange(Ny)+.5)/S);U,V=(np.full_like(X,c),X) if eixo=='u' else (X,np.full_like(X,c));d0=U-su;d1=V-sv;az=(np.degrees(np.arctan2(d1,d0))+AX-sh+180)%360-180;el=np.degrees(np.arctan2(Z-zc,np.hypot(d0,d1)));r=np.radians(az);az2=az+np.tan(np.radians(np.clip(el,-80,80)))*(Ai*np.cos(r)+Bi*np.sin(r));el2=el+Bi*np.cos(r)-Ai*np.sin(r)
+K=json.load(open(f'{O}/rog/ordem_folha.json'));AX=geo.AX
+su,sv,sh,zc=geo.pose(e);Ai,Bi=geo.inclinacao(e);im=cv2.imread(f'{O}/rog/eqr/{K[e]}.jpg',0).astype('f4');H,W=im.shape
+Nx,Ny=int((a1-a0)*S),int((z1-z0)*S);X,Z=np.meshgrid(a0+(np.arange(Nx)+.5)/S,z1-(np.arange(Ny)+.5)/S);U,V=(np.full_like(X,c),X) if eixo=='u' else (X,np.full_like(X,c));d0=U-su;d1=V-sv;az=(np.degrees(np.arctan2(d1,d0))+AX-sh+180)%360-180;el=np.degrees(np.arctan2(Z-zc,np.hypot(d0,d1)));az2,el2=geo.nivel_para_foto(az,el,Ai,Bi)
 g=cv2.remap(im,((az2+180)/360*W).astype('f4'),((90-el2)/180*H).astype('f4'),cv2.INTER_LINEAR);g-=cv2.GaussianBlur(g,(0,0),12)
 n=int(J*S)
 for x0 in range(0,Nx-n+1,n//2):

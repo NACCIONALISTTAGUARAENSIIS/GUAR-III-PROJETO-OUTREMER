@@ -2,6 +2,8 @@
 
 Piloto experimental de virtualização de interiores. Lote `00152I6B0335` (QE 38 AE 8 Lote B, Guará II). Uso sem publicação direta nem monetização, por decisão do usuário em 02/11/2026. As fotos são de terceiro e não entram no repositório.
 
+**Estado atual (convenções, regras, ferramentas e valores em uso): [`ROGACIONISTA_ESTADO.md`](ROGACIONISTA_ESTADO.md).** Este arquivo é o diário cronológico, com a evidência de cada decisão; as seções "Fontes", "Medidas" e "Pipeline adotado" logo abaixo são da fase 1 (01 e 02/11/2026) e estão superadas onde o estado atual disser outra coisa.
+
 Tudo aqui foi medido ou testado em 01 e 02/11/2026. O que é estimativa está marcado como estimativa.
 
 ## Fontes
@@ -204,7 +206,7 @@ A posição das portas vem das fotos. Por dentro nenhum foi fotografado: têm s�
 
 `aereas.py` baixa as fotos do GDF (`FOTO_2016`, 10 cm; `2021_50CM`) e as camadas do cadastro para o referencial do prédio, e `aerea_grade.py` desenha a grade em metros. A sobreposição foto e cadastro já era o método do projeto (Parte VI de `QUALIDADE_GERACAO.md`). O serviço `CADASTRO_TERRITORIAL` estava fora do ar; as mesmas camadas vieram de `Publico/IDEDF`, e o resultado está em `data/rogacionista/cadastro_uv.json`. A edificação da Sede tem `ed_geom_apr=0` (geometria não aproximada), 4.308 m², mas ainda diz 1 pavimento.
 
-**Deslocamento.** O modelo e a foto diferem em cerca de (3,4; −0,9) m, porque a origem do modelo saiu da média das posições do Google. Foto = modelo + (3,4; −0,9).
+**Deslocamento.** O modelo e a foto diferem em cerca de (3,4; −0,9) m, porque a origem do modelo saiu da média das posições do Google. Foto = modelo + (3,4; −0,9). **(Superado: esse valor vinha do raster distorcido; hoje telhados (3,4; 0) e chão (3,4; −0,7), ver "Erro meu: foto aérea distorcida" e `docs/ROGACIONISTA_ESTADO.md`.)**
 
 | Conferência | Foto ou cadastro, menos o deslocamento | Modelo, medido por dentro |
 |---|---|---|
@@ -251,7 +253,7 @@ Isso resolve a ressalva antiga do telhado "3 m a leste e 6 m ao sul": era origem
 
 **Corredor rumo à entrada.** **Erro meu:** a parte que o usuário pedia era esta, e na rodada anterior modelei outra ala, que também existe. Vai de v = −29,6 a −36,6, em u de 12,5 a 15,4, com mureta e vidro a oeste, janela no fim, dois bancos e dois vasos (esfera 44). O fim em −36,6 sai da esfera 44 pelos ângulos e coincide com a foto aérea e com a ala leste na esfera 0, medidas sem ela. Só uma foto o vê por dentro.
 
-**Entorno.** Modelo = foto − (3,4; −0,9). Conferência independente do deslocamento: a guia do canteiro cai em −57,2 pela foto e em −57,1 pela esfera 0; a guia da calçada, em −46,7 pela foto e em −46,95 pela esfera 1.
+**Entorno.** Modelo = foto − (3,4; −0,9) **(superado; ver nota na seção anterior)**. Conferência independente do deslocamento: a guia do canteiro cai em −57,2 pela foto e em −57,1 pela esfera 0; a guia da calçada, em −46,7 pela foto e em −46,95 pela esfera 1.
 
 | Peça | Fonte | Situação |
 |---|---|---|
@@ -3012,3 +3014,15 @@ Varredura de planos horizontais entre pares de fotos para achar a altura da trel
 14. **Auditório:** os degraus e as fileiras da plateia e o forro em sancas são estimados. A câmera da esfera 19 fica 2,18 m acima do piso da frente: ou o tripé estava mais alto, ou a esfera está num degrau. A parede do fundo do palco pode ter cerca de 2° de desvio.
 15. **Ala sul de cima:** as venezianas vistas da 56 caem cerca de 0,5 m ao norte das janelas do ginásio, mesmo depois de corrigir 0,38 m, e isso conflita com o espaçamento dos hidrantes. A câmera da 52 está a 2,03 m do piso, num tripé mais alto (inferido pela mureta). O fundo do laboratório depende de um peitoril suposto de 1,1 m. A parede norte do laboratório (v 31,73, pela sala de música) fica mais perto do que a 56 vê pelo vidro.
 16. **Hall da esfera 52: resolvido na mesma rodada** (ver "Hall da 52 refeito com a esfera 54").
+
+
+## 07/12/2026: geometria única, limpeza e escada azul
+
+- Análise da crítica do Gemini; ferramentas abandonadas arquivadas em tools/rogacionista/arquivo (inclusive exp_esf.py), com LEIA.md.
+- geo.py: inclinação aplicada como rotação exata (Rodrigues). A forma linear antiga erra até 0,11° com |el| ≤ 60° e cerca de 2,2° perto dos polos, além de uma costura em az ±180. A regra de pose é única (z 5,12 no mezanino; antes a amostragem de textura usava 4,95). Cerca de 55 ferramentas foram migradas; testa_geo.py guarda contra cópias locais. A dependência escondida de comum (import *) e o sala_foto morto foram removidos.
+- Regressão antes/depois: todas as diferenças estão explicadas (2ª ordem, polos e costura, picos de baixa correlação, ajuste_global 50,93 → 50,90). O GLB do código de HEAD é idêntico ao publicado byte a byte. A geometria nova só muda na caixa da escada.
+- alturas_lg.py sobrescrevia data/rogacionista/alturas_lg.json a cada rodada. O arquivo foi restaurado e a ferramenta agora só grava com saída explícita.
+- ajuste_ala: pesos na função de perda, s0² e SVD; os parâmetros que só têm prior estão marcados.
+- sobrepoe_raios: a métrica agora também sai em metros (graus × profundidade) e com o erro de junções (Shi-Tomasi + KD-tree), contra uma linha de base do acaso em graus.
+- Escada azul: contados 20 espelhos. Em 18/11 eu tinha errado por um: eram 20 pisos, agora 19, e o 1º bocel passa de 10,51 para 10,77, o que a sobreposição da 22 confirma. Foram acrescentadas longarinas em chapa, com face única porque os materiais são doubleSided; com faces duplicadas o raycast dava ruído. Na 22: mediana de arestas 0,22° → 0,24°, junções 0,44° → 0,52°, com menos degraus visíveis atrás da chapa. A olho, a borda inferior parece até cerca de 1° baixa; a medida por perfil ficou pendente.
+- Declive: o pátio é plano (±0,07) e a entrada está no nível do pátio (±0,05). Na 34, a câmera está a cerca de 1,75 acima do piso. A 18 está 9 cm baixa: piso ou tripé, ilegível. O nível do foyer segue aberto (+0,35 pelo modelo × +0,12 por um par fraco).

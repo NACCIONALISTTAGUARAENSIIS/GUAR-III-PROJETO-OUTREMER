@@ -1,15 +1,15 @@
 # Auditoria do modelo contra as fotos: renderiza o GLB em equirretangular do ponto de cada esfera (pintor, faces subdivididas), compara arestas visíveis com as da foto e mede o desvio em graus.
 # Uso: auditoria.py O modelo.glb esferas(ou all) saida_dir
 import sys,json,struct,math,csv,numpy as np,cv2
-O,GLB,ES,SAI=sys.argv[1:5];AX=83.1;W_,H_=2000,1000;px=W_/360
-A=json.load(open('data/rogacionista/ajuste_patio.json'));PE=json.load(open('data/rogacionista/poses_entrada.json'));K=json.load(open(f'{O}/rog/ordem_folha.json'));INC=json.load(open('data/rogacionista/inclinacao.json'));EX={50:(3.62,1.57,5.12,151.3),51:(-6.9,1.38,5.45,216.1),17:(-16.3,-1.95,1.75,87.),49:(-15.9,-3.3,4.45,74.)}
-for k,v in PE.items():EX[int(k)]=(v[0],v[1],v[3],v[2])
+import geo  # geometria canônica (inclinação exata, rumo do eixo, poses)
+O,GLB,ES,SAI=sys.argv[1:5];AX=geo.AX;W_,H_=2000,1000;px=W_/360
+K=json.load(open(f'{O}/rog/ordem_folha.json'))
 import os;AJG=json.load(open(os.environ['AJG']))['esferas'] if os.environ.get('AJG') else {}  # AJG=ajuste_global.json: audita nas poses ajustadas (teste)
-for k,v in AJG.items():EX[int(k)]=tuple(v['ajustada'][:3])+(v['ajustada'][3],)
+EX={int(k):tuple(v['ajustada'][:3])+(v['ajustada'][3],) for k,v in AJG.items()}  # (u, v, z, h)
 b=open(GLB,'rb').read();n=struct.unpack('<I',b[12:16])[0];J=json.loads(b[20:20+n]);bn=b[20+n+8:]
 def ac(i,tp):
     x=J['accessors'][i];v=J['bufferViews'][x['bufferView']];c={'VEC3':3,'SCALAR':1,'VEC2':2,'VEC4':4}[x['type']];return np.frombuffer(bn,tp,x['count']*c,v['byteOffset']).reshape(-1,c)
-a=math.radians(AX);ux,uy=math.sin(a),math.cos(a);vx,vy=math.cos(a),-math.sin(a)
+ux,uy,vx,vy=geo.UX,geo.UY,geo.VX,geo.VY
 def uvz(V):
     E,Z,N=V[:,0],V[:,1],-V[:,2];return np.stack([E*ux+N*uy,E*vx+N*vy,Z],1)
 PV=[];PC=[]
@@ -30,7 +30,7 @@ for no,m in zip(J['nodes'],J['meshes']):
     Tu=uvz(T.reshape(-1,3)).reshape(-1,3,3);PV.append(Tu);PC.append(Cf)
 TT=np.concatenate(PV);CC=np.concatenate(PC);print('triângulos',len(TT))
 def proj(P,s):
-    d0=P[...,0]-s[0];d1=P[...,1]-s[1];d2=P[...,2]-s[2];D=np.hypot(d0,d1);az=(np.degrees(np.arctan2(d1,d0))+AX-s[4]+180)%360-180;el=np.degrees(np.arctan2(d2,D));r=np.radians(az);az2=az+np.tan(np.radians(np.clip(el,-80,80)))*(s[5]*np.cos(r)+s[6]*np.sin(r));el2=el+s[6]*np.cos(r)-s[5]*np.sin(r);return (az2+180)*px,(90-el2)*px,np.sqrt(D*D+d2*d2)
+    d0=P[...,0]-s[0];d1=P[...,1]-s[1];d2=P[...,2]-s[2];D=np.hypot(d0,d1);az=(np.degrees(np.arctan2(d1,d0))+AX-s[4]+180)%360-180;el=np.degrees(np.arctan2(d2,D));az2,el2=geo.nivel_para_foto(az,el,s[5],s[6]);return (az2+180)*px,(90-el2)*px,np.sqrt(D*D+d2*d2)
 def render(s):
     "z-buffer por amostragem: cada triângulo vira pontos com a distância real; o mais próximo vence em cada pixel"
     T,C=TT,CC
@@ -45,13 +45,12 @@ def render(s):
         Tb=T[i0:i0+bl];Cb=C[i0:i0+bl];nb=ns[i0:i0+bl];idx=np.repeat(np.arange(len(Tb)),nb);jj=(np.arange(len(idx))-np.repeat(np.cumsum(nb)-nb,nb)+.5).astype('f4');r1=np.sqrt((jj*.6180339887)%1.);r2=(jj*.7548776662)%1.;w0=1-r1;w1=r1*(1-r2);w2=r1*r2
         Pt=(Tb[idx,0]*w0[:,None]+Tb[idx,1]*w1[:,None]+Tb[idx,2]*w2[:,None]);xs,ys,ds=proj(Pt,s);xi=np.clip(xs.astype(int),0,W_-1);yi=np.clip(ys.astype(int),0,H_-1);np.minimum.at(Z,(yi,xi),ds.astype('f4'));m=ds.astype('f4')<=Z[yi,xi];im[yi[m],xi[m]]=(np.clip(Cb[idx[m]][:,::-1],0,1)*255).astype(np.uint8)
     return im,Z
-ids=[int(e) for e in ES.split(',')] if ES!='all' else sorted({int(k) for k in A['esferas']}|set(EX))  # todas as esferas com pose (antes, uma lista fixa de 30)
+ids=[int(e) for e in ES.split(',')] if ES!='all' else geo.esferas_com_pose()  # todas as esferas com pose (antes, uma lista fixa de 30)
 R=[]
 for e in ids:
     if e in EX:su,sv,zc,sh=EX[e]
-    else:
-        su,sv,sh=A['esferas'][str(e)];zc=1.75 if e<43 else 5.12
-    Ai,Bi=(-.75,.67) if e==46 else (INC[str(e)]['A'],INC[str(e)]['B'])
+    else:su,sv,sh,zc=geo.pose(e)
+    Ai,Bi=geo.inclinacao(e)
     if str(e) in AJG:Ai+=AJG[str(e)].get('dA',0);Bi+=AJG[str(e)].get('dB',0)
     s=(su,sv,zc,0,sh,Ai,Bi)
     im,Zb=render(s);ph=cv2.resize(cv2.imread(f'{O}/rog/eqr/{K[e]}.jpg'),(W_,H_),interpolation=cv2.INTER_AREA)
@@ -63,7 +62,7 @@ for e in ids:
         q=(xx>=s0)&(xx<s0+W_/12)
         az_sec.append(round(float(np.median(dt[yy[q],xx[q]])),2) if q.any() else None)
     # ajuste de pose contra o modelo: o que melhora movendo só a câmera é erro da pose; o que sobra é erro do modelo
-    yy0,xx0=np.nonzero(m);az0=xx0/px-180;el0=90-yy0/px;ri=np.radians(az0);el_=el0-(Bi*np.cos(ri)-Ai*np.sin(ri));az_=az0-np.tan(np.radians(np.clip(el_,-80,80)))*(Ai*np.cos(ri)+Bi*np.sin(ri));dd=Zb[yy0,xx0];cel=np.cos(np.radians(el_));th=np.radians(az_-AX+sh);Pw=np.stack([su+dd*cel*np.cos(th),sv+dd*cel*np.sin(th),zc+dd*np.sin(np.radians(el_))],1)
+    yy0,xx0=np.nonzero(m);az0=xx0/px-180;el0=90-yy0/px;az_,el_=geo.foto_para_nivel(az0,el0,Ai,Bi);dd=Zb[yy0,xx0];cel=np.cos(np.radians(el_));th=np.radians(az_-AX+sh);Pw=np.stack([su+dd*cel*np.cos(th),sv+dd*cel*np.sin(th),zc+dd*np.sin(np.radians(el_))],1)
     def nota(du,dv,dh):
         x_,y_,_d=proj(Pw,(su+du,sv+dv,zc,0,sh+dh,Ai,Bi));return float(np.median(dt[np.clip(y_.astype(int),0,H_-1),x_.astype(int)%W_]))
     bd=(0.,0.,0.);bn=nota(*bd)

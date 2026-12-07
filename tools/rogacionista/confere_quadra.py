@@ -1,24 +1,25 @@
 # Erro por peça na quadra: projeta arestas conhecidas do modelo em cada esfera e procura a aresta mais forte da foto a até ±BUSCA graus. Converte o desvio em metros à distância da peça.
 # Uso: confere_quadra.py O saida.csv. Linhas verticais: (nome,u,v,z0,z1). Horizontais: (nome,(u0,v0),(u1,v1),z). Uma aresta que a foto não mostra (escondida, sem contraste) sai como sem leitura.
 import sys,json,csv,numpy as np,cv2
-O,sai=sys.argv[1:3];K=json.load(open(f'{O}/rog/ordem_folha.json'));INC=json.load(open('data/rogacionista/inclinacao.json'));PE=json.load(open('data/rogacionista/poses_entrada.json'));AX=83.1;BUSCA=1.2;I={}
+import geo  # geometria canônica (inclinação exata, rumo do eixo, poses)
+O,sai=sys.argv[1:3];K=json.load(open(f'{O}/rog/ordem_folha.json'));AX=geo.AX;BUSCA=1.2;I={}
 def amostra(e,U,V,Z,daz=0.,del_=0.):
-    su,sv,sh,zc=PE[str(e)];Ai,Bi=INC[str(e)]['A'],INC[str(e)]['B']
+    su,sv,sh,zc=geo.pose(e);Ai,Bi=geo.inclinacao(e)
     if e not in I:I[e]=cv2.cvtColor(cv2.imread(f'{O}/rog/eqr/{K[e]}.jpg'),cv2.COLOR_BGR2GRAY).astype('f4')
-    im=I[e];H,W=im.shape;d0=U-su;d1=V-sv;az=(np.degrees(np.arctan2(d1,d0))+AX-sh+180)%360-180;el=np.degrees(np.arctan2(Z-zc,np.hypot(d0,d1)));r=np.radians(az);az2=az+np.tan(np.radians(np.clip(el,-80,80)))*(Ai*np.cos(r)+Bi*np.sin(r))+daz;el2=el+Bi*np.cos(r)-Ai*np.sin(r)+del_
+    im=I[e];H,W=im.shape;d0=U-su;d1=V-sv;az=(np.degrees(np.arctan2(d1,d0))+AX-sh+180)%360-180;el=np.degrees(np.arctan2(Z-zc,np.hypot(d0,d1)));az2,el2=geo.nivel_para_foto(az,el,Ai,Bi);az2=az2+daz;el2=el2+del_
     return cv2.remap(im,((az2+180)/360*W).astype('f4'),((90-el2)/180*H).astype('f4'),cv2.INTER_LINEAR)
 def pico(perf,passo):
     g=np.abs(np.gradient(perf));g=np.convolve(g,np.ones(3)/3,'same');i=int(np.argmax(g));ruido=np.median(g)+1e-3
     return (i-len(perf)//2)*passo,g[i]/ruido,g[i]
 def vert(e,u,v,z0,z1):
-    su,sv,_,_=PE[str(e)];d=np.hypot(u-su,v-sv);zs=np.linspace(z0,z1,24);ds=np.arange(-BUSCA,BUSCA+.001,.03);U=np.full((len(zs),len(ds)),u,'f4');V=np.full_like(U,v);Z=np.repeat(zs[:,None],len(ds),1).astype('f4');Ds=np.repeat(ds[None],len(zs),0).astype('f4')
+    su,sv,_,_=geo.pose(e);d=np.hypot(u-su,v-sv);zs=np.linspace(z0,z1,24);ds=np.arange(-BUSCA,BUSCA+.001,.03);U=np.full((len(zs),len(ds)),u,'f4');V=np.full_like(U,v);Z=np.repeat(zs[:,None],len(ds),1).astype('f4');Ds=np.repeat(ds[None],len(zs),0).astype('f4')
     o=amostra(e,U,V,Z,Ds,0);p=np.median(o,axis=0);x,q,g=pico(p,.03);return x*np.pi/180*d,q,g,d
 def hor(e,a,b,z):
-    su,sv,_,_=PE[str(e)];ts=np.linspace(0,1,40);us=a[0]+(b[0]-a[0])*ts;vs=a[1]+(b[1]-a[1])*ts;d=np.hypot(us-su,vs-sv).mean();ds=np.arange(-BUSCA,BUSCA+.001,.03);U=np.repeat(us[:,None],len(ds),1).astype('f4');V=np.repeat(vs[:,None],len(ds),1).astype('f4');Z=np.full_like(U,z);De=np.repeat(ds[None],len(ts),0).astype('f4')
+    su,sv,_,_=geo.pose(e);ts=np.linspace(0,1,40);us=a[0]+(b[0]-a[0])*ts;vs=a[1]+(b[1]-a[1])*ts;d=np.hypot(us-su,vs-sv).mean();ds=np.arange(-BUSCA,BUSCA+.001,.03);U=np.repeat(us[:,None],len(ds),1).astype('f4');V=np.repeat(vs[:,None],len(ds),1).astype('f4');Z=np.full_like(U,z);De=np.repeat(ds[None],len(ts),0).astype('f4')
     o=amostra(e,U,V,Z,0,De);p=np.median(o,axis=0);x,q,g=pico(p,.03);return x*np.pi/180*d,q,g,d
 def silh(e,u0,u1,v0,v1):
     "cantos da caixa que formam a silhueta vista da esfera: os de menor e maior ângulo"
-    su,sv,_,_=PE[str(e)];C=[(u0,v0),(u0,v1),(u1,v0),(u1,v1)];th=[np.arctan2(c[1]-sv,c[0]-su) for c in C]
+    su,sv,_,_=geo.pose(e);C=[(u0,v0),(u0,v1),(u1,v0),(u1,v1)];th=[np.arctan2(c[1]-sv,c[0]-su) for c in C]
     r=th[0];d=[(t-r+np.pi)%(2*np.pi)-np.pi for t in th];return C[int(np.argmin(d))],C[int(np.argmax(d))]
 GX=[-4.62,.27,5.21,10.15,15.09,20.03,24.97];L=[]
 for e in (29,30):

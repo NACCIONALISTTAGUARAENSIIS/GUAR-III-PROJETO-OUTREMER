@@ -1,13 +1,14 @@
 # Modelo do pátio e do mezanino, peça por peça, com evidência. Coordenadas (u,v,z) em metros: u = leste (rumo 83,1°), v = sul, z = piso do térreo.
-import csv,json,math,struct,sys,io,numpy as np,cv2
+import csv,json,math,struct,sys,io,types,numpy as np,cv2
+import geo  # geometria canônica (inclinação exata, rumo do eixo, poses)
 from PIL import Image
-sys.path.insert(0,sys.argv[1]+'/an');from comum import *
-O,WEB,DOC=sys.argv[1:4];B=Base(O);A=json.load(open('data/rogacionista/ajuste_patio.json'))
-a=math.radians(AX);ux,uy=math.sin(a),math.cos(a);vx,vy=math.cos(a),-math.sin(a)
-def W3(p):  # (u,v,z) -> three.js (leste, cima, -norte)
-    p=np.asarray(p,float);E=p[...,0]*ux+p[...,1]*vx;N=p[...,0]*uy+p[...,1]*vy;return np.stack([E,p[...,2],-N],-1)
-FF=3.37;ZCM=1.75+FF  # piso a piso medido pelos pedestais (câmera do mezanino a 5,16 m) e pelos espelhos da escada (18 × 0,187 m); antes 3,20, de B.M
-H0=B.M['h_camera'];FOR=3.0;GUARDA=1.15;PARAP=.76;TOPO_L1=7.28;TOPO_COL=8.87;BCOB=1.8;COR=dict(colunaR=(.72,.09,.07),ped=(.72,.72,.74),esc=(.25,.21,.11),branco=(.9,.9,.88),azul=(.04,.22,.58),azulm=(.03,.41,.72),tubo=(.92,.91,.86),treli=(.66,.24,.18),web=(.5,.22,.18),cob=(.9,.85,.84),vaso=(.5,.47,.4),folha=(.2,.4,.15),telha=(.42,.44,.46),capa=(.72,.66,.5))
+O,WEB,DOC=sys.argv[1:4];A=json.load(open('data/rogacionista/ajuste_patio.json'))
+# B: só a pasta das fotos e a ordem das esferas. Até 07/12/2026 vinha de comum.Base (cópia em $O/an, fase 1), que também dava
+# a altura das câmeras do mezanino como 1,75 + 3,20 = 4,95 (piso a piso antigo); hoje a pose vem de geo.pose (5,12).
+B=types.SimpleNamespace(R=O+'/rog',o=json.load(open(O+'/rog/ordem_folha.json')))
+AX=geo.AX;ux,uy,vx,vy=geo.UX,geo.UY,geo.VX,geo.VY;W3=geo.W3  # (u,v,z) -> three.js (leste, cima, -norte)
+FF=geo.FF;ZCM=geo.Z_TERREO+FF  # piso a piso medido pelos pedestais (câmera do mezanino a 5,16 m) e pelos espelhos da escada (18 × 0,187 m); antes 3,20, de medidas.json da fase 1
+H0=geo.Z_TERREO;FOR=3.0;GUARDA=1.15;PARAP=.76;TOPO_L1=7.28;TOPO_COL=8.87;BCOB=1.8;COR=dict(colunaR=(.72,.09,.07),ped=(.72,.72,.74),esc=(.25,.21,.11),branco=(.9,.9,.88),azul=(.04,.22,.58),azulm=(.03,.41,.72),tubo=(.92,.91,.86),treli=(.66,.24,.18),web=(.5,.22,.18),cob=(.9,.85,.84),vaso=(.5,.47,.4),folha=(.2,.4,.15),telha=(.42,.44,.46),capa=(.72,.66,.5))
 PECAS=[];TV=[];TI=[];TC=[];GL=[]
 def reg(id_,tipo,pos,ev,st):PECAS.append(dict(id=id_,tipo=tipo,pos=pos,evidencia=ev,status=st))
 def luz(n):
@@ -39,19 +40,18 @@ N0=[10,12,13,14,15,16];N1=[43,44,45,46,47,48];SF=[]
 def cor_foto(e,azm,el):
     s=FOTOS[e];H,W_=s['im'].shape[:2];x=int((azm+180)/360*W_);y=int((90-el)/180*H);q=s['im'][y-12:y+12,x-12:x+12][...,::-1].reshape(-1,3);return tuple((np.median(q,0)/255).tolist())
 FOTOS={}
-INC=json.load(open('data/rogacionista/inclinacao.json'))
 for e in N0+N1:
-    k=B.o[e];su,sv,sh=A['esferas'][str(e)];im=cv2.imread(f'{B.R}/eqr/{k}.jpg');a_,b_=(-.75,.67) if e==46 else (INC[str(e)]['A'],INC[str(e)]['B']);FOTOS[e]=dict(c=np.array([su,sv,B.zcam(k)]),h=sh,im=im,A=a_,B=b_)
+    k=B.o[e];su,sv,sh,zc_=geo.pose(e);im=cv2.imread(f'{B.R}/eqr/{k}.jpg');a_,b_=geo.inclinacao(e);FOTOS[e]=dict(c=np.array([su,sv,zc_]),h=sh,im=im,A=a_,B=b_)
 POSE_E=json.load(open('data/rogacionista/poses_entrada.json'))
 for e in (18,):  # esferas fora do ajuste do pátio usadas só em imagens planas (murais)
-    su,sv,sh,zc_=POSE_E[str(e)];FOTOS[e]=dict(c=np.array([su,sv,zc_]),h=sh,im=cv2.imread(f'{B.R}/eqr/{B.o[e]}.jpg'),A=INC[str(e)]['A'],B=INC[str(e)]['B'])
+    su,sv,sh,zc_=POSE_E[str(e)];FOTOS[e]=dict(c=np.array([su,sv,zc_]),h=sh,im=cv2.imread(f'{B.R}/eqr/{B.o[e]}.jpg'),A=geo.inclinacao(e)[0],B=geo.inclinacao(e)[1])
 SE=FOTOS
 for k_,(su_,sv_,h_,z_) in POSE_E.items():
     e=int(k_)
-    if e not in FOTOS:FOTOS[e]=dict(im=cv2.imread(f'{B.R}/eqr/{B.o[e]}.jpg'),A=INC[k_]['A'],B=INC[k_]['B'],c=np.array([su_,sv_,z_]),h=h_)
-PE_=json.load(open('data/rogacionista/poses_entrada.json'));EXTRA={17:(-16.3,-1.95,1.75,87.),49:(-15.9,-3.3,4.45,74.)};EXTRA.update({e_:(PE_[str(e_)][0],PE_[str(e_)][1],PE_[str(e_)][3],PE_[str(e_)][2]) for e_ in (11,50,51)})  # 50 e 51: porta e distância às paredes; 17: portão; 49: linhas do piso; leituras já sem a inclinação da foto
+    if e not in FOTOS:FOTOS[e]=dict(im=cv2.imread(f'{B.R}/eqr/{B.o[e]}.jpg'),A=geo.inclinacao(k_)[0],B=geo.inclinacao(k_)[1],c=np.array([su_,sv_,z_]),h=h_)
+EXTRA={e_:tuple(geo.pose(e_)[i] for i in (0,1,3,2)) for e_ in (11,50,51,17,49)}  # (u, v, z, h)  # 50 e 51: porta e distância às paredes; 17: portão; 49: linhas do piso; leituras já sem a inclinação da foto
 for e in (11,50,51,17,49):
-    d_=dict(im=cv2.imread(f'{B.R}/eqr/{B.o[e]}.jpg'),A=INC[str(e)]['A'],B=INC[str(e)]['B'])
+    d_=dict(im=cv2.imread(f'{B.R}/eqr/{B.o[e]}.jpg'),A=geo.inclinacao(e)[0],B=geo.inclinacao(e)[1])
     if e in EXTRA:d_.update(c=np.array(EXTRA[e][:3]),h=EXTRA[e][3])
     FOTOS[e]=d_
 def sup_crop(nome,p0,ea,eb,e,az0,az1,el0,el1,pxm=90):
@@ -518,7 +518,7 @@ for lado,a0,a1 in BANC:
 reg('bancos','bancos de pastilha',[x[0] for x in BANC],'elevações retificadas das paredes leste e oeste, esferas 13 e 12: trechos contínuos entre as portas, em nenhum lugar na frente de uma porta (o script testa); frentes pelo contorno do piso; a parede sul não tem banco','medida')
 VAS=[(13,-158.,-14.5),(13,-27.7,-12.),(13,34.,-9.7),(13,134.,-11.8)]
 for i,(e,azm,el) in enumerate(VAS):
-    su,sv,sh=A['esferas'][str(e)];D=H0/math.tan(math.radians(-el));t_=math.radians(sh+azm-AX);u=su+(D+.2)*math.cos(t_);v=sv+(D+.2)*math.sin(t_);PV=[(0,.16),(.18,.22),(.42,.29),(.62,.33),(.7,.34),(.72,.3)]
+    su,sv,sh=geo.pose(e)[:3];D=H0/math.tan(math.radians(-el));t_=math.radians(sh+azm-AX);u=su+(D+.2)*math.cos(t_);v=sv+(D+.2)*math.sin(t_);PV=[(0,.16),(.18,.22),(.42,.29),(.62,.33),(.7,.34),(.72,.3)]
     for (z0_,r0_),(z1_,r1_) in zip(PV,PV[1:]):
         for k_ in range(16):
             t0,t1=k_/16*2*np.pi,(k_+1)/16*2*np.pi;quad((u+r0_*math.cos(t0),v+r0_*math.sin(t0),z0_),(u+r0_*math.cos(t1),v+r0_*math.sin(t1),z0_),(u+r1_*math.cos(t1),v+r1_*math.sin(t1),z1_),(u+r1_*math.cos(t0),v+r1_*math.sin(t0),z1_),tuple(np.array(COR['vaso'])*(.9+.1*abs(math.cos(t0)))))
@@ -532,7 +532,7 @@ for i,(e,azm,el) in enumerate(VAS):
                 for sg_ in (-1,1):tri([a_-d2*.03,a_+d2*.05,a_+lt*sg_*lf+d2*.1-np.array([0,0,.09])],c_)
     reg(f'vaso{i+1}','vaso com planta',[round(u,2),round(v,2)],f'contato com o piso na esfera {e}, az {azm}°, el {el}°; vaso em perfil de revolução e palmeira desenhada, não medida','medida')
 for i,(e,azm,el,col) in enumerate(((13,-167.5,-16.5,(.05,.05,.06)),(13,-9.5,-13.5,(.05,.45,.3)))):
-    su,sv,sh=A['esferas'][str(e)];D=H0/math.tan(math.radians(-el));t_=math.radians(sh+azm-AX);u=su+D*math.cos(t_);v=sv+D*math.sin(t_);caixa(u-.25,u+.25,v-.25,v+.25,0,.8,col);reg(f'lixeira{i+1}','lixeira',[round(u,2),round(v,2)],f'esfera {e}, az {azm}°, el {el}°','estimada')
+    su,sv,sh=geo.pose(e)[:3];D=H0/math.tan(math.radians(-el));t_=math.radians(sh+azm-AX);u=su+D*math.cos(t_);v=sv+D*math.sin(t_);caixa(u-.25,u+.25,v-.25,v+.25,0,.8,col);reg(f'lixeira{i+1}','lixeira',[round(u,2),round(v,2)],f'esfera {e}, az {azm}°, el {el}°','estimada')
 # ===== carteira: uma peça só, repetida por instância (x direita, y frente, z cima) =====
 DV=[];DC=[];DI=[]
 def d3(p):
@@ -1097,7 +1097,7 @@ for u_ in (-10.6,-9.75,-8.9,-8.05):
     caixa(u_-.3,u_+.3,-35.05,-34.45,FF+.4,FF+.5,(.1,.2,.42));caixa(u_-.3,u_+.3,-34.48,-34.36,FF+.5,FF+1.,(.1,.2,.42));caixa(u_-.2,u_+.2,-34.95,-34.55,FF,FF+.4,(.08,.08,.09))
 reg('biblioteca','biblioteca',[LBU0,LBU1,LBV0,LBV1],'10,90 × 7,51 m, cerca de 82 m²: esferas 40 e 42 dão o norte em -41,67 e -41,77 e o sul nas duas em -34,21; três mesas bateram entre as duas fotos com menos de 10 cm, o que fixa as duas poses; oeste em -12,91, a mesma linha do portão (-13,0) e da Sala 17 (-12,84); leste pela porta, vista das esferas 39 e 40. Substitui 10,5 × 7,1 m, com poses erradas em cerca de 2 m','medida')
 reg('moveis_biblioteca','móveis da biblioteca',['4 mesas, balcão, 6 estantes, 4 poltronas'],'mesas pela planta das esferas 40 e 42; balcão pela esfera 40; estantes e poltronas contadas, posições aproximadas','estimada')
-# telhados e paredes externas pela foto aérea de 2016 (10 cm) e pelo cadastro: modelo = foto - (3,4; -0,9)
+# telhados e paredes externas pela foto aérea de 2016 (10 cm) e pelo cadastro (o deslocamento antigo (3,4; -0,9) vinha do raster distorcido e foi abandonado)
 # ===== telhados pela foto aérea corrigida: modelo = foto - (3,4; 0) nos telhados; no chão, foto = modelo + (3,4; -0,7) =====
 TEL=(.62,.63,.62);RIB=(.57,.58,.57)
 def tel_rib(u0_,u1_,v0_,v1_,z0_,z1_=None,cols=(TEL,RIB)):
@@ -1150,7 +1150,7 @@ for uu,vv,r0,r1,h_ in ((13.33,-32.35,.16,.2,.65),(14.37,-32.4,.22,.32,.9)):
 caixa(11.64,12.64,VS-.55,VS-.02,.3,1.3,(.68,.68,.7));caixa(11.7,11.76,VS-.5,VS-.44,0,.3,(.2,.2,.25));caixa(12.52,12.58,VS-.5,VS-.44,0,.3,(.2,.2,.25));caixa(11.7,11.76,VS-.1,VS-.04,0,.3,(.2,.2,.25));caixa(12.52,12.58,VS-.1,VS-.04,0,.3,(.2,.2,.25))
 reg('bebedouro','bebedouro de inox',[11.64,12.64],'elevação da parede sul nas esferas 13 e 16; altura de 1,3 m pela esfera 14','medida')
 reg('moveis_corredor_L','bancos e vasos do corredor',['2 bancos, 2 vasos'],'esfera 44, pelo contato com o piso; planta desenhada','medida')
-# ===== entorno: fonte é a foto de 2016 e o cadastro, modelo = foto - (3,4; -0,9); pintura no chão vem das esferas 0 e 1 =====
+# ===== entorno: fonte é a foto de 2016 e o cadastro; no chão, foto = modelo + (3,4; -0,7) (efeito de altura da foto); pintura no chão vem das esferas 0 e 1 =====
 CAD=json.load(open('data/rogacionista/cadastro_uv.json'))
 def chao(u0,u1,v0,v1,z,col):quad((u0,v0,z),(u1,v0,z),(u1,v1,z),(u0,v1,z),col)
 def tira(p0,p1,w,z,col):
@@ -1305,13 +1305,6 @@ caixa(-18.3,-15.05,CS1,CS1+.1,0,2.75,(.03,.42,.72));caixa(CSW,-18.3,CS1,CS1+.1,0
 reg('corredor_S','corredor do portão até a quadra',[[CSW,CS0],[CSE,CS1]],'**conferido a pedido do usuário:** o tour liga 15-17-22-26-28-32-31-30-29, e a esfera 31 mostra a abertura para a quadra. Largura de 4,30 m por rodapé em 3 fotos (na ponta sul, esfera 38, 4,77 m). Parede leste modelada, com vãos reais','medida')
 reg('fim_corredor','fim do corredor, portão azul',[CS1,-18.3,-15.05],'a largura de 3,3 m do portão na esfera 38 dá distâncias de 21, 19 e 22 m nas esferas 28, 32 e 26: v=49 a 52; adotado 53 porque a porta para o pátio coberto, vista da esfera 37, tem de cair dentro dele (norte em 50, foto aérea e rodapé); **corrige** 46,4 e 51,5; ±1,5 m','medida')
 reg('banco_S','banco contínuo a oeste do corredor',[CSW-.85,CSW],'esferas 22, 26 e 28: mosaico ao norte e azulejo ao sul; a troca entre eles não foi lida; altura de 0,45 m suposta','estimada')
-# salas com foto interna: 4 paredes medidas por rodapé; o que está nas paredes é a própria foto
-def sala_foto(nome,e,u1,v0,v1,cor_t,ev):
-    u0=CSE+.15;zt=3.1;pisoq('granilite',u0,u1,v0,v1,.005)
-    if forro:caixa(u0,u1,v0,v1,zt,zt+.08,cor_t)
-    caixa(u1,u1+.15,v0,v1,0,zt,BTR);caixa(u0,u1+.15,v0-.15,v0,0,zt,BTR);caixa(u0,u1+.15,v1,v1+.15,0,zt,BTR);ocl(u1,u1+.15,v0,v1,0,zt);ocl(u0,u1,v0-.15,v0,0,zt);ocl(u0,u1,v1,v1+.15,0,zt)
-    sup(nome+'_L',(u1-.01,v0,0),(0,v1-v0,0),(0,0,zt),85,[e],ev,rg=False);sup(nome+'_N',(u0,v0+.01,0),(u1-u0,0,0),(0,0,zt),85,[e],ev,rg=False);sup(nome+'_S',(u0,v1-.01,0),(u1-u0,0,0),(0,0,zt),85,[e],ev,rg=False)
-    reg(nome,'sala',[u0,u1,v0,v1],ev,'medida')
 def sala_mod(nome,u1,v0,v1,cor_t,ev,forro=True):
     "sala com paredes modeladas, sem foto: casca, piso, forro e rodapé preto; os elementos de cada parede vêm depois"
     u0=CSE+.15;zt=3.1;pisoq('granilite',u0,u1,v0,v1,.005);caixa(u0,u1,v0,v1,zt,zt+.08,cor_t)
@@ -1435,13 +1428,21 @@ reg('laboratorio','laboratório de ciências',[LU0,LU1,NV0,LV1],'**refeito: o ru
 # escada azul até a cantina
 # escada azul refeita em 18/11/2026 pela esfera 22 (térreo, câmera validada): pés das longarinas no piso em u −13,25 e −12,06; borda inferior
 # da longarina oeste a 32–33° (retificação em 3 planos, 58–63 pontos, desvio 0,03); topo em v 15,75; antes u −13,7 a −12,6, de v 10,2, a 31°
-EU0,EU1,EV1,EN=-13.25,-12.06,15.75,17;EP=3.34/math.tan(math.radians(32.5))/EN;EV0=EV1-EN*EP
-for i in range(EN):
+EU0,EU1,EV1,EN=-13.25,-12.06,15.75,20;  # 20 espelhos contados em 07/12/2026 (antes 17, suposto)
+# N espelhos → N−1 pisos: o 20º espelho sobe da última pisada (z 3,17) ao piso de cima em v = EV1 (até 07/12/2026 havia um 20º
+# piso a 3,34 na frente da laje, o que puxava a escada 0,26 m para o norte; o primeiro bocel passa de 10,51 para 10,77)
+EP=3.34/math.tan(math.radians(32.5))/EN;EV0=EV1-(EN-1)*EP
+for i in range(EN-1):
     v_=EV0+i*EP;z_=(i+1)*3.34/EN;caixa(EU0,EU1,v_,v_+EP,z_-.04,z_,(.07,.25,.6))
 for u_ in (EU0-.02,EU1+.02):cil((u_,EV0,1.),(u_,EV1,3.34+1.),.02,(.07,.25,.6),5);cil((u_,EV0,.1),(u_,EV1,3.34+.1),.05,(.07,.25,.6),5)
+# longarinas (chapas azuis, 07/12/2026): borda inferior a 32,5° cruzando z 0 em v 11,1 (medida pela 22: 10,9 a 11,35) e borda de cima 0,03 m acima dos bocéis
+_t=math.tan(math.radians(32.5))
+for u_ in (EU0-.03,EU1+.03):
+    _A,_B,_C,_D,_E=(u_,11.1,0.),(u_,EV1,(EV1-11.1)*_t),(u_,EV1,3.34+.03),(u_,EV0,3.34/EN+.03),(u_,EV0,0.)
+    quad(_A,_B,_C,_D,(.07,.25,.6));tri([_E,_A,_D],(.07,.25,.6))  # uma face só: os materiais do GLB são doubleSided (duas faces coplanares davam ruído no raycast)
 caixa(-11.6,-11.45,5.05,15.39,0,1.05,(.04,.25,.5));caixa(-11.6,-11.45,5.05,15.39,1.05,6.4,(.9,.88,.72));caixa(-14.,-11.45,7.85,8.,0,3.2,(.9,.88,.72));chao(-14.85,-11.6,8.,15.4,.004,(.16,.3,.5));ocl(-11.6,-11.45,8.,15.4,0,6.4);caixa(-14.55,-11.45,5.05,15.75,6.4,6.45,(.72,.72,.68));caixa(-11.62,-11.6,11.5,12.9,3.85,4.8,(.05,.3,.6))  # janela azul no alto: esfera 53, az -133 a -125, el -10 a -2, no plano u=-11,45: v 11,5-12,9, z 3,85-4,8 (corrige 8,8-10,6 e 4,2-5,3)
 reg('recuo_escada','recuo atrás da escada azul',[-14.85,-11.45,8.,15.54],'esferas 22 e 53: pé-direito duplo, paredes creme, barra azul e janela azul no alto; porta e carrinho não modelados; limites por leitura de uma só foto, salvo a sala laranja ao sul','estimada')
-reg('escada_cantina','escada metálica azul',[EU0,EU1,EV0,EV1],'**refeita em 18/11/2026 pela esfera 22** (térreo, câmera de 1,75 validada pelos pedestais; controle: pilar branco do recuo em −14,84 contra −14,85 do modelo): pés das longarinas cruzados com o piso em u −13,25 e −12,06 (largura 1,19); borda inferior da longarina oeste a 32–33° (retificação nos planos u −13,10/−13,25/−13,40, borda azul detectada e ajustada por reta, desvio 0,03 m); topo em v 15,75 (igual à leitura antiga); 17 degraus de 0,196 × 0,308 m; o fim do guarda-corpo na cabeça da escada visto pela 53 (−13,75, ou −13,34 no referencial do térreo) concorda. Antes: u −13,7 a −12,6, de v 10,2, a 31°','medida')
+reg('escada_cantina','escada metálica azul',[EU0,EU1,EV0,EV1],'**refeita em 18/11/2026 pela esfera 22** (térreo, câmera de 1,75 validada pelos pedestais; controle: pilar branco do recuo em −14,84 contra −14,85 do modelo): pés das longarinas cruzados com o piso em u −13,25 e −12,06 (largura 1,19); borda inferior da longarina oeste a 32–33° (retificação nos planos u −13,10/−13,25/−13,40, borda azul detectada e ajustada por reta, desvio 0,03 m); topo em v 15,75 (igual à leitura antiga); **20 espelhos de 0,167 m** (contados em 07/12/2026: bocéis detectados como bordas horizontais nos planos u −12,65 e −12,90 retificados da 22, em z 1,16 a 2,35; espaçamento 0,170, resíduo 4 mm; com o topo em 3,34, N = 20 casa com resíduo de 8 mm e N = 17, 18, 19 ou 21 com 36 a 72 mm; antes 17 de 0,196, suposto) e piso de 0,262, com 19 pisos (N − 1): primeiro bocel em v 10,77, que concorda com a borda inferior da longarina (cruza z 0 em v 10,9 a 11,35; bocéis 0,35 m acima dela → 10,81). O "primeiro bocel perto de 10,5" de 18/11 confundia a linha dos bocéis em z 0 com o primeiro bocel, e o modelo tinha ainda um 20º piso a 3,34 na frente da laje (corrigido em 07/12/2026, com a sobreposição da 22 mostrando o pé do modelo cerca de 0,3 m ao norte); longarinas como chapas a 32,5° com a borda inferior medida (até 07/12/2026 eram só dois tubos, e a escada parecia solta vista de lado); o fim do guarda-corpo na cabeça da escada visto pela 53 (−13,75, ou −13,34 no referencial do térreo) concorda. Antes: u −13,7 a −12,6, de v 10,2, a 31°','medida')
 # corredor superior e cantina
 CU0,CU1,CV0,CV1,ZC_=-18.387,-14.647,6.1,53.,ZDK+.14  # **18/11/2026: amarrado ao térreo** pelos pilares do recuo (22: pilares brancos; 53: pilar azul, quina e fim do guarda-corpo; 3 pares, rms 0,07) e pelo guarda-corpo de norma e a gaiola (53 por translação +0,413/−0,311, altura mantida); antes −18,80/−15,06 do ajuste da ala v5, que tinha a escala errada # **12/11/2026: faces pelo ajuste conjunto da ala (ajuste_ala.py v5: CW −18,80 ± 0,24, CE −15,06 ± 0,15), antes −18,1 e −14,5 pela 53 posta pela escada azul (±1 m); confirmado pelas janelas oeste do patamar (49: −18,77) e pelo empilhamento sobre o térreo** # **fim corrige 44 para 53**: a esfera 53 vê o corredor seguir além de v=44 sob a mesma cobertura, com mesas compridas (refeitório) e a parede leste com janelas; em 44 o modelo ficava aberto para o céu (buraco apontado pelo usuário); o fim em 53 acompanha o fim do corredor do térreo e não foi medido
 pisoq('mez',CU0,CU1,4.9,CV1,ZC_);caixa(CU0,CU1,4.9,CV1,ZC_-.14,ZC_-.002,COR['teto'])
@@ -1917,7 +1918,7 @@ for u_ in (KU0+.02,KU1-.58):GL.append(((u_,KV0+.02,.05),(u_,KV0+.58,.05),(u_,KV0
 reg('capela','capela',[KU0,KU1,KV0,KV1],'**ambiente novo.** Esfera 18 posicionada pelo vidro S_cap (u 6,17-8,01, já medido do pátio) e pela faixa tátil do pátio, que a esfera 18 vê pela porta a 0,15 m da posição modelada: (7,09; 1,25), rumo 173,1, inclinação medida (inclinacao.py); planta do piso de madeira pelo contato com a parede: 2,25 × 4,07 m, de u 5,95 a 8,2 e de v −0,45 a 3,62; mural no fundo como imagem plana; crucifixo, interruptor, 2 prateleiras com santos, mesa redonda com estante e bíblia, imagem de Maria e 4 bancos vermelhos de 0,5 m pelas elevações das 3 paredes; as 2 folhas de vidro estão abertas para dentro, encostadas nas paredes laterais; forro em arcos simplificado para plano a 3 m (estimado)','medida')
 # ---- atlas de fotos
 def amostra(s,P_):
-    d=P_-s['c'];th=np.arctan2(d[...,1],d[...,0]);az=(np.degrees(th)+AX-s['h']+180)%360-180;el=np.degrees(np.arctan2(d[...,2],np.hypot(d[...,0],d[...,1])));r_=np.radians(az);az=az+np.tan(np.radians(np.clip(el,-80,80)))*(s['A']*np.cos(r_)+s['B']*np.sin(r_));el=el+s['B']*np.cos(r_)-s['A']*np.sin(r_);H,W_=s['im'].shape[:2];u=((az+180)/360*W_).astype(int)%W_;v=np.clip(((90-el)/180*H).astype(int),0,H-1);return s['im'][v,u]
+    d=P_-s['c'];th=np.arctan2(d[...,1],d[...,0]);az=(np.degrees(th)+AX-s['h']+180)%360-180;el=np.degrees(np.arctan2(d[...,2],np.hypot(d[...,0],d[...,1])));az,el=geo.nivel_para_foto(az,el,s['A'],s['B']);H,W_=s['im'].shape[:2];u=((az+180)/360*W_).astype(int)%W_;v=np.clip(((90-el)/180*H).astype(int),0,H-1);return s['im'][v,u]
 def visivel(s,P_):
     "P_ (n,3): raio da esfera até o ponto não cruza oclusores"
     o=s['c'];d=P_-o;ok=np.ones(len(P_),bool)

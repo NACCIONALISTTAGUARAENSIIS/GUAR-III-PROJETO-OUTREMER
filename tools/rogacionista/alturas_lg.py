@@ -6,17 +6,15 @@
 #    um erro relativo em L entra multiplicado por Δz, que é pequeno.
 # 3) Resolve z de todas as esferas por mínimos quadrados ponderados (σ do par = L·σ_elev ⊕ L·0,15° de inclinação), com âncoras
 #    de z medido; imprime o resíduo de cada par e o fechamento de cada laço (teste de consistência independente).
-# Uso: alturas_lg.py dir_casamentos pares.txt ancoras   (ancoras: 45=5.16,47=5.17 ; pares.txt: um par a-b por linha)
+# Uso: alturas_lg.py dir_casamentos pares.txt ancoras [saida.json]   (ancoras: 45=5.16,47=5.17 ; pares.txt: um par a-b por linha)
+# Só grava o JSON se saida.json for dado (antes gravava sempre em data/rogacionista/alturas_lg.json, que é o resultado do mezanino).
 import sys,json,math,numpy as np
+import geo  # geometria canônica (inclinação exata, rumo do eixo, poses)
 from scipy.optimize import least_squares
-AX=83.1;D=sys.argv[1];PARES=[tuple(map(int,l.split('-'))) for l in open(sys.argv[2]) if l.strip() and not l.startswith('#')]
+AX=geo.AX;D=sys.argv[1];PARES=[tuple(map(int,l.split('-'))) for l in open(sys.argv[2]) if l.strip() and not l.startswith('#')]
 ANC={int(a.split('=')[0]):float(a.split('=')[1]) for a in sys.argv[3].split(',')}
-PE=json.load(open('data/rogacionista/poses_entrada.json'));AJ=json.load(open('data/rogacionista/ajuste_patio.json'))['esferas'];INC=json.load(open('data/rogacionista/inclinacao.json'))
-def pose(e):
-    if str(e) in PE:u,v,h,z=PE[str(e)];return np.array([u,v,z]),h
-    u,v,h=AJ[str(e)];return np.array([u,v,5.12 if 43<=e<=48 else 1.75]),h
-def vec(az,el,h):
-    th=np.radians(az-AX+h);e=np.radians(el);return np.stack([np.cos(e)*np.cos(th),np.cos(e)*np.sin(th),np.sin(e)],-1)
+def pose(e):u,v,h,z=geo.pose(e);return np.array([u,v,z]),h
+def vec(az,el,h):return geo.direcao(az,el,h)
 R=[]
 for a,b in PARES:
     M=np.load(f'{D}/m{a}-{b}.npz');FA,FB=M['FA'].astype('f8'),M['FB'].astype('f8')
@@ -51,4 +49,4 @@ for a in ES:
     for b in ES:
         for c in ES:
             if a<b<c and (a,b) in E and (b,c) in E and (c,a) in E:print(f'  {a}-{b}-{c}: {E[(a,b)]+E[(b,c)]+E[(c,a)]:+.3f} m')
-json.dump(dict(ancoras=ANC,z={str(e):round(float(z[ix[e]]),3) for e in ES},sigma={str(e):round(float(sd[ix[e]]),3) for e in ES},pares=[dict(par=f'{a}-{b}',dz=round(dz,3),sz=round(sz,3),L=round(L,2),elev=round(el,3)) for a,b,dz,sz,L,el,*_ in R]),open('data/rogacionista/alturas_lg.json','w'),indent=1)
+if len(sys.argv)>4:json.dump(dict(ancoras=ANC,z={str(e):round(float(z[ix[e]]),3) for e in ES},sigma={str(e):round(float(sd[ix[e]]),3) for e in ES},pares=[dict(par=f'{a}-{b}',dz=round(dz,3),sz=round(sz,3),L=round(L,2),elev=round(el,3)) for a,b,dz,sz,L,el,*_ in R]),open(sys.argv[4],'w'),indent=1)

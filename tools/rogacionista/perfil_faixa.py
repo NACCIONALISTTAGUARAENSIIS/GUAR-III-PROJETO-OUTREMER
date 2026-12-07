@@ -6,10 +6,10 @@
 # ao longo da borda (u) não é preciso casar nada.
 # Uso: perfil_faixa.py esfA:rumo:elev:fov:imagem:x0,y0,x1,y1 esfB:... u_ini u_fim passo
 import sys,json,math,numpy as np,cv2
+import geo  # geometria canônica (inclinação exata, rumo do eixo, poses)
 from scipy.spatial import cKDTree
-AX=83.1;N=1400
-PE=json.load(open('data/rogacionista/poses_entrada.json'))
-def pose(e):u,v,h,z=PE[str(e)];return np.array([u,v,z])
+AX=geo.AX;N=1400
+def pose(e):u,v,h,z=geo.pose(e);return np.array([u,v,z])
 def base(rumo,elev):
     th=math.radians(rumo-AX);p=math.radians(elev);fw=np.array([math.cos(p)*math.cos(th),math.cos(p)*math.sin(th),math.sin(p)])
     rt=np.array([-math.sin(th),math.cos(th),0.]);up=np.array([0,0,1.])-fw*fw[2];return fw,rt,up/np.linalg.norm(up)
