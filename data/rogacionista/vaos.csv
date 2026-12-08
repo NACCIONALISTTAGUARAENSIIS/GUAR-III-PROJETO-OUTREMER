@@ -1,33 +1,33 @@
-id,tipo,nivel,parede,a0,a1,z0,z1,fonte
-E_30,porta,0,E,-29.8,-28.8,0,2.8,"esfera 13 az -59,6/-58 e esfera 10 az -147,6/-143"
-E_21,porta,0,E,-21.82,-20.82,0,2.8,esfera 13 de frente
-E_13,porta,0,E,-13.55,-12.58,0,2.8,"Sala 07, esfera 13 de frente"
-E_12,porta,0,E,-12.31,-11.36,0,2.8,"Sala 06, esfera 13 de frente; de dentro (esfera 11) a largura dá 0,93 contra 0,95"
-W_29,porta,0,W,-29.49,-28.13,0,2.8,esfera 13 de frente
-W_20,porta,0,W,-20.85,-20.03,0,2.8,esfera 13 de frente
-W_13,porta,0,W,-13.42,-12.64,0,2.8,esfera 13 de frente
-W_12,porta,0,W,-12.36,-11.55,0,2.8,esfera 13 de frente
-S_c,vao,0,S,8.38,9.91,0,2.35,"corredor amarelo: esfera 13 az 62,9/68,6; mapa do chão; verga a 2,35 m pelas esferas 16 e 21; vão aberto para o corredor modelado"
-S_cap,vidro,0,S,6.17,8.01,0,2.75,"capela: esfera 13 az 70/77,5; esfera 16"
-S_5,porta,0,S,4.73,5.74,0,2.8,"esfera 16 az -33/-26; placa ilegível, uso não identificado"
-S_j,janela,0,S,2.72,3.95,.9,2.6,"esfera 13 az 87/92,3"
-S_v,veneziana,0,S,-.44,2.39,.75,2.2,"esfera 13 az 93,7/105,4; esfera 15"
-S_1,grade,0,S,-1.51,-.62,0,2.8,esfera 15 az -43/-36: portão de grade azul
-S_6,banheiro,0,S,-6.63,-5.65,0,2.8,esfera 15 az -13/-11; placa azul
-S_15,porta,0,S,14.13,15.04,0,2.8,"Sala 05, esferas 13 e 16; placa na esfera 14"
-M_E11,porta,1,E,-21.64,-20.73,0,2.8,"Sala 11, esfera 13 de frente"
-M_E29,porta,1,E,-29.78,-28.9,0,2.8,esfera 13 de frente
-M_E13,porta,1,E,-13.45,-12.58,0,2.8,esferas 13 e 15 de frente
-M_E12,porta,1,E,-12.31,-11.42,0,2.8,esferas 13 e 15 de frente
-M_W21,porta,1,W,-21.55,-20.6,0,2.8,esferas 12 e 16 de frente
-M_W13,porta,1,W,-13.45,-12.58,0,2.8,"Sala 19, esferas 12 e 16 de frente"
-M_W12,porta,1,W,-12.22,-11.36,0,2.8,"Sala 18, esferas 12 e 16 de frente"
-M_S17,porta,1,S,-6.6,-5.82,0,2.8,"Sala 17, esferas 13 e 10 de frente"
-M_S16,porta,1,S,0.36,1.18,0,2.8,"Sala 16, esferas 13 e 10 de frente, iguais"
-M_S15,porta,1,S,3.22,5.18,0,2.8,"Sala 15, esferas 13 e 10 de frente, iguais; de dentro (esfera 50) a largura dá 1,90 contra 1,96"
-M_S10,porta,1,S,9.17,10.0,0,2.8,esferas 13 e 10 de frente; substitui a minha correção por vista oblíqua
-M_S14,porta,1,S,14.33,15.27,0,2.8,"Sala 14, esfera 13 de frente"
-B_Mg,banheiro,0,S,-3.3,-2.1,0,2.8,esfera 15 az -28/-21; pictograma masculino e placa
-B_Fe,banheiro,0,S,9.96,10.74,0,2.15,esfera 16 az -136/-122; esfera 14 az 146/153; placa e pictograma feminino
-S_b,basculante,0,S,-5.65,-3.5,1.84,2.43,"esfera 15 az -20/-13, el 1/7,5"
-M_Bm,banheiro,1,S,13.15,14.0,0,2.8,esfera 13 de frente; placa na esfera 46
+id,tipo,nivel,parede,a0,a1,z0,z1,fonte,epoca
+E_30,porta,0,E,-29.8,-28.8,0,2.8,"esfera 13 az -59,6/-58 e esfera 10 az -147,6/-143",2024-02
+E_21,porta,0,E,-21.82,-20.82,0,2.8,esfera 13 de frente,2024-02
+E_13,porta,0,E,-13.55,-12.58,0,2.8,"Sala 07, esfera 13 de frente",2024-02
+E_12,porta,0,E,-12.31,-11.36,0,2.8,"Sala 06, esfera 13 de frente; de dentro (esfera 11) a largura dá 0,93 contra 0,95",2024-02
+W_29,porta,0,W,-29.49,-28.13,0,2.8,esfera 13 de frente,2024-02
+W_20,porta,0,W,-20.85,-20.03,0,2.8,esfera 13 de frente,2024-02
+W_13,porta,0,W,-13.42,-12.64,0,2.8,esfera 13 de frente,2024-02
+W_12,porta,0,W,-12.36,-11.55,0,2.8,esfera 13 de frente,2024-02
+S_c,vao,0,S,8.38,9.91,0,2.35,"corredor amarelo: esfera 13 az 62,9/68,6; mapa do chão; verga a 2,35 m pelas esferas 16 e 21; vão aberto para o corredor modelado",2024-02
+S_cap,vidro,0,S,6.17,8.01,0,2.75,"capela: esfera 13 az 70/77,5; esfera 16",2024-02
+S_5,porta,0,S,4.73,5.74,0,2.8,"esfera 16 az -33/-26; placa ilegível, uso não identificado",2024-02
+S_j,janela,0,S,2.72,3.95,.9,2.6,"esfera 13 az 87/92,3",2024-02
+S_v,veneziana,0,S,-.44,2.39,.75,2.2,"esfera 13 az 93,7/105,4; esfera 15",2024-02
+S_1,grade,0,S,-1.51,-.62,0,2.8,esfera 15 az -43/-36: portão de grade azul,2024-02
+S_6,banheiro,0,S,-6.63,-5.65,0,2.8,esfera 15 az -13/-11; placa azul,2024-02
+S_15,porta,0,S,14.13,15.04,0,2.8,"Sala 05, esferas 13 e 16; placa na esfera 14",2024-02
+M_E11,porta,1,E,-21.64,-20.73,0,2.8,"Sala 11, esfera 13 de frente",2024-02
+M_E29,porta,1,E,-29.78,-28.9,0,2.8,esfera 13 de frente,2024-02
+M_E13,porta,1,E,-13.45,-12.58,0,2.8,esferas 13 e 15 de frente,2024-02
+M_E12,porta,1,E,-12.31,-11.42,0,2.8,esferas 13 e 15 de frente,2024-02
+M_W21,porta,1,W,-21.55,-20.6,0,2.8,esferas 12 e 16 de frente,2024-02
+M_W13,porta,1,W,-13.45,-12.58,0,2.8,"Sala 19, esferas 12 e 16 de frente",2024-02
+M_W12,porta,1,W,-12.22,-11.36,0,2.8,"Sala 18, esferas 12 e 16 de frente",2024-02
+M_S17,porta,1,S,-6.6,-5.82,0,2.8,"Sala 17, esferas 13 e 10 de frente",2024-02
+M_S16,porta,1,S,0.36,1.18,0,2.8,"Sala 16, esferas 13 e 10 de frente, iguais",2024-02
+M_S15,porta,1,S,3.22,5.18,0,2.8,"Sala 15, esferas 13 e 10 de frente, iguais; de dentro (esfera 50) a largura dá 1,90 contra 1,96",2024-02
+M_S10,porta,1,S,9.17,10.0,0,2.8,esferas 13 e 10 de frente; substitui a minha correção por vista oblíqua,2024-02
+M_S14,porta,1,S,14.33,15.27,0,2.8,"Sala 14, esfera 13 de frente",2024-02
+B_Mg,banheiro,0,S,-3.3,-2.1,0,2.8,esfera 15 az -28/-21; pictograma masculino e placa,2024-02
+B_Fe,banheiro,0,S,9.96,10.74,0,2.15,esfera 16 az -136/-122; esfera 14 az 146/153; placa e pictograma feminino,2024-02
+S_b,basculante,0,S,-5.65,-3.5,1.84,2.43,"esfera 15 az -20/-13, el 1/7,5",2024-02
+M_Bm,banheiro,1,S,13.15,14.0,0,2.8,esfera 13 de frente; placa na esfera 46,2024-02

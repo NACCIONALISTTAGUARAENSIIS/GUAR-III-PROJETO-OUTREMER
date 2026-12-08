@@ -3065,3 +3065,148 @@ Varredura de planos horizontais entre pares de fotos para achar a altura da trel
 - Vista do leste: dá na parede, como na foto.
 
 **Cabeçalho do geo.py.** Dizia "cerca de 0,03°" e "até cerca de 1°", estimativas não medidas. Agora traz os valores medidos pelo teste: com |el| ≤ 60°, 0,07° com 2° num eixo, 0,14° com 2° nos dois e 0,108° na maior inclinação gravada; com |el| de 80° a 89°, até 2,21°.
+
+## 08/12/2026: crítica do Gemini sobre organização por objetos; divisórias e época
+
+**A crítica.** O texto do Gemini propõe trocar a organização por objetos (cada cômodo gera as próprias paredes) por um complexo de células. Também propõe:
+- estratos construtivos (osso e acabamento);
+- hospedagem paramétrica (porta e janela presas a uma parede);
+- separar o grafo de construção do de medição;
+- modulação;
+- juntas;
+- uma estratigrafia temporal (de que época é cada valor).
+
+Conferi cada ponto no código e nos dados, antes de mudar qualquer coisa.
+
+**O que estava certo, com a evidência.**
+- **Paredes duplicadas entre cômodos.** Cada sala gerava a própria parede lateral (0,12 m) para fora do seu limite, e cada banheiro gerava uma de 0,06 m. A espessura da parede entre dois cômodos não existia como dado: era a folga entre dois limites escritos à mão, um em cada cômodo.
+    - **11 pares sala–sala.** As duas lajes de 0,12 se sobrepunham (0,09 a 0,14 m). Em 9 pares isso ficava escondido na folga. Nos 2 com folga de 0,10 (W_13|W_12 e M_W21|M_W13), cada laje entrava 0,02 m na sala vizinha.
+    - **4 encontros com banheiro** (S_6|B_Mg, B_Fe|S_15, M_S10|M_Bm e M_Bm|M_S14). Em 3 a parede de um cômodo entrava no outro. Em 2 (M_S10|M_Bm e M_Bm|M_S14) o acabamento de um aparecia dentro do outro, trocado.
+- **Medida misturada com construção.**
+    - `medidas.csv` tem 44 valores por fórmula, e 103 das 123 linhas dependem da câmera (ex.: `QD_Z0 = .69*ALT_CAM_ALA/1.80`).
+    - As correções DV_/DV2 são correções de pose escritas como deslocamentos de arquitetura.
+    - As paredes das salas vistas da 55 andam junto com a pose dela.
+- **Época.** Nenhum valor dizia de que estado do prédio vinha. O modelo é o de 02/2024, mas há valores da foto aérea de 2016, do Street View de 2026 e do usuário.
+
+**O que já existia.** A hospedagem: as salas são presas às paredes do corredor por `plano(parede, nível)`, em coordenadas locais (a ao longo da parede, d para dentro). As portas vêm de `vaos.csv` na mesma coordenada, e os itens da sala vêm de `W_` na parede.
+
+**O que estava errado.**
+- Os 79 `ocl(...)` não tratam da visibilidade do jogador. Eles decidem onde a textura de foto pode ser amostrada.
+- A afirmação de falso positivo em `furos.py` não tem fundamento no código.
+- A ortofoto de 2021 do GDF é de 50 cm, não de 25.
+- `modelo_patio_pecas.csv` é um livro de saída do gerador, não uma entrada.
+
+**Plano adotado, em ordem.**
+1. Divisórias como dado único.
+2. Coluna de época.
+3. Trocar os `ocl` por raios na própria malha.
+4. Separar medida de construção, começando pela ala.
+5. Modulação por seleção de modelo.
+
+Fica de fora, por ora: a reescrita em complexo de células, as camadas de osso e acabamento, e um referencial por corpo. Custam muito e não resolvem nada que as fotos mostrem hoje. Nesta rodada foram feitos 1 e 2. Os itens 3 a 5 estão na seção 7 de ROGACIONISTA_ESTADO.md.
+
+**1. Divisórias (`data/rogacionista/divisorias.csv`, 15 linhas).**
+- **O dado.** Uma linha por parede entre cômodos vizinhos, com:
+    - as duas faces: `face_a`, do lado de `lado_a`, e `face_b`;
+    - a situação de cada face e a da espessura;
+    - a fonte e a época.
+
+  As faces são as que se viam até agora, de modo que a vista não muda onde nada estava errado. Faces medidas: E_12 (esfera 11), M_S17 (51) e M_S15 (50). As espessuras são todas supostas.
+- **No gerador.**
+    - O lado compartilhado fica `None` em `SALAS`/`BANH`, e a linha o preenche. Uma asserção garante que o lado estava vazio, outra que nenhum fica vazio.
+    - O cômodo gera meia espessura com o seu acabamento: `esp_a0`/`esp_a1` = espessura/2.
+    - Onde o vizinho não tem parede, porque a profundidade ou a faixa de altura é outra, o cômodo gera também a outra metade (`excesso`).
+    - Uma asserção proíbe janela em divisória.
+    - `MED` não tem mais `lim`, `ds`, `fl` nem `zf`: a geometria fica só em `SALAS`, e `MED` guarda só o arranjo interno das salas medidas.
+    - Cada divisória entra no CSV de peças como `div_<parede><nível>_<a>_<b>`, com situação `inferida`: 357 → 372 peças.
+- **Mudam 6 divisórias** (5 se veem; S_6|B_Mg não, ver a verificação). A nota de cada linha guarda o antes e o depois:
+    - S_6|B_Mg: os dois limites eram −4,50; ficam as faces visíveis, −4,56 e −4,44.
+    - M_S10|M_Bm: os dois eram 13,00; ficam 12,94 e 13,12.
+    - M_Bm|M_S14: eram 14,20 e 14,25; ficam 14,13 e 14,26.
+    - W_13|W_12: eram −12,55 e −12,45; ficam −12,57 e −12,43.
+    - M_W21|M_W13: eram −20,55 e −20,45; ficam −20,57 e −20,43.
+    - W_20|W_13: −20,05 → −20,03. `testa_dados.py` acusou que a porta da W_20, vista de frente pela 13, vai até −20,03. A face inferida não pode cortar a porta observada.
+- **Efeito nas carteiras.** As salas sem arranjo medido usam `padrao()`, que depende do limite. A M_S14 passou de 19 para 20 carteiras (total de 545 para 546), e algumas carteiras andaram de 1 a 7 cm nas salas tocadas.
+
+**2. Época (coluna `epoca`).**
+- **Onde.** Em `medidas.csv`, `observacoes.csv`, `vaos.csv`, `placas.csv` e `divisorias.csv`. O vocabulário está em `medidas.EPOCAS`.
+- **Valores em `medidas.csv`.**
+    - 114 linhas `2024-02`.
+    - 6 `nenhuma`: ALT_PORTA, PIL_P, VIGA_H, BC_Z, ALT_CAM_ANT e ARM_MUS_P.
+    - 3 `desconhecida`: SN_N, LJ3_N e LJ3_S. Nenhuma das três registra de onde veio o número.
+
+  Os outros quatro arquivos são todos `2024-02`.
+- **Regras novas em `medidas.py`.**
+    - Época no vocabulário, com `nenhuma` sempre sozinha.
+    - Uma derivada declara as épocas concretas de que depende.
+    - Um valor `nenhuma` não depende de valor observado.
+    - Número de campos conferido em cada linha.
+
+  `testa_medidas.py` ganhou casos para cada regra (época fora do vocabulário, vazia, `nenhuma` combinada, derivada sem a época da dependência, suposta dependendo de observada, campo a mais), e cada caso exige o motivo certo do erro.
+
+**Ferramentas novas.**
+- **`testa_dados.py`.** Em todo CSV de `data/rogacionista`, confere o número de campos por linha e as épocas. Em `divisorias.csv`, confere:
+    - ids e situações;
+    - espessura entre 0,05 e 0,30;
+    - cômodos que existem em `vaos.csv` na mesma parede e no mesmo nível;
+    - cada lado de cômodo usado uma vez;
+    - portas fora da divisória.
+- **`compara_visivel.py`.** Equivalência do que se vê: os mesmos raios equirretangulares nos dois GLB, a partir das esferas e de pontos extras. Um raio difere se |Δt| > 2 mm ou se a cor muda mais de 0,02.
+    - O empate coplanar (mesma distância, cor diferente, e cada modelo com uma face da cor do outro naquele ponto) conta à parte. A face é testada numa cena só com os triângulos daquela cor. `list_intersections` do Open3D 0.20 devolve só uma de duas faces exatamente coplanares, por isso não serviu.
+    - Validação: com dois builds iguais, 0 de 60. Controle positivo (a borda das longarinas de ontem): pega a 22 e a 26, e nada na 13.
+- **`empates.py`.** Z-fighting visível num GLB: a mesma cena em três ordens de triângulos. Detalhes em "z-fighting antigo", abaixo.
+- **`COMODOS=arquivo.json`.** No ambiente do gerador, grava a caixa de cada cômodo, para os pontos extras. O GLB sai igual com ou sem.
+
+**Verificação.**
+- **Equivalência visível.** Base (HEAD) × final, 60 esferas + 22 centros de cômodo, 0,25°: 21 de 82 pontos com diferença, todas explicadas e todas nos cômodos das 6 divisórias mudadas.
+    - **Centros de cômodo.**
+        - M_S10: 10,6% dos raios.
+        - M_Bm: 46,9%. O azulejo e a pintura passam para o lado certo.
+        - M_S14: 12,1%.
+        - W_20: 13,8%.
+        - W_13: 11,1%.
+        - W_12: 10,9%.
+        - M_W21: 10,0%.
+        - M_W13: 0,4%.
+    - **Causas.**
+        - (a) Acabamento corrigido.
+        - (b) Itens presos à parede acompanham o limite corrigido, de 1 a 7 cm.
+        - (c) Carteiras do `padrao()`.
+        - (d) A ponta da W_20|W_13 andou 2 cm, vista pela porta das esferas 22 e 26 (19 e 11 raios).
+    - **Esferas.** Nas outras, de 1 a 423 raios (43, 46, 44, 13 e 41 são as maiores), todos olhando para dentro dessas salas pelas portas.
+    - **Centros sem mudança: 14,** com 0 raios: E_21, E_13, E_12, M_E11, M_E13, M_E12, S_6, B_Mg, B_Fe, S_15, M_S17, M_S16, M_S15 e M_W12.
+        - S_6|B_Mg mudou nos dados (−4,50 → −4,56 e −4,44), mas os dois banheiros têm o mesmo acabamento e as faces visíveis já eram essas, então a vista é a mesma.
+        - S_15 e M_S17 ganharam enchimento de excesso, escondido.
+- **Diferença de triângulos.** Só nos cômodos envolvidos. Os pares que não mudaram têm a mesma contagem, e o enchimento de excesso soma triângulos em S_15, M_S17, M_S10 e M_S14.
+- **Testes.**
+    - testa_modelo: código anulado 0; 262 grupos apoiados; só o balanço que já existia, a marquise.
+    - Caminhada: 62/62, 0 falhas.
+    - testa_geo, testa_medidas e testa_dados: 0 falhas.
+- **Chrome (modo Modelo).**
+    - A parede leste da M_S10 mostra as faixas da sala: rodapé, barra e pintura.
+    - O banheiro M_Bm tem azulejo e pintura nos dois lados, sem o acabamento da sala dentro.
+
+**z-fighting antigo, medido.**
+- **O defeito.** Os materiais do GLB são de dupla face, e o visualizador força `T.DoubleSide`. Então duas faces no mesmo plano com cores diferentes piscam no navegador.
+- **O detector (`empates.py`).** Monta a mesma cena em ordem direta, invertida e embaralhada. Um raio com a mesma distância e cor diferente em alguma ordem é um empate visível.
+    - Pode deixar escapar um empate, mas não inventa nenhum.
+    - Faces coplanares escondidas não contam. Uma varredura geométrica de todas as faces coplanares sobrepostas deu 36 516 pares em 1 186 planos, quase todos escondidos (fundo de caixa apoiada noutra), por isso não serve.
+- **O resultado.** No build final, a 0,5°: 39 de 60 esferas, 186 621 raios. No build de HEAD saem os mesmos planos, com contagens quase iguais. Um plano a mais apareceu só no final (z 3,2 em u −19,8, v 4,9; 24 raios), mas as faces ali são idênticas nos dois builds: a amostragem por ordem é que não o pegou no de HEAD. **As divisórias não criaram nenhum empate.**
+- **O maior.** z = 3,2 no corredor oeste do térreo, com 167 mil raios: 16% da vista da 38, 14% da 32 e da 26, 13% da 28 e 11% da 22. É o fundo do deck (`caixa(UFT, CSE+.15, CS0, CS1, ZDK, ZDK+.1, …)`, cor (0,8; 0,8; 0,77)) e o fundo da laje do mezanino (`caixa(CU0, CU1, 4.9, CV1, ZC_−.14, …, COR['teto'])`), os dois começando em z 3,2 sobre u −18,39 a −14,7 e v 5,3 a 53.
+- **Os outros grandes.**
+    - u −14,85 e −14,7, em v 48 a 53 (8,8 mil e 2,7 mil).
+    - v 39,5 e 41,8, no laboratório (34).
+    - u 14,43, no corredor leste (11).
+    - v −0,07, na ala sul de cima (50): a pele de 5 mm da parede `f0` das salas vai de −0,005 a 0 dentro do pano do corredor, com a face no mesmo plano da face do pano.
+    - z 7,28 (10).
+    - Chapas com foto coplanares com painéis.
+- **Por que não corrigi.** Não corrigi nesta rodada, porque escolher a cor que fica pede leitura das fotos em cada caso (no maior, o forro do corredor nas esferas 22 a 38). Está registrado com a localização na seção 7 do estado.
+
+**Erros meus nesta rodada, todos corrigidos.**
+- **Vírgula sem aspas em `medidas.csv`.** Na linha ZU, a nota tinha "3,37" sem aspas, de 07/12: 12 campos, e o leitor lia a nota truncada. `medidas.py` não conferia o número de campos. A linha foi restaurada e posta entre aspas, e agora o número de campos é conferido.
+- **A mesma falha em `divisorias.csv`.** As linhas 4 e 5 tinham 14 campos: uma troca de texto minha pôs uma vírgula sem aspas. O arquivo foi reescrito por `csv.DictWriter`, e `testa_dados.py` confere todos os CSV (regra 7 do estado).
+- **Comentário que engoliu código.** Um comentário acrescentado no meio de uma linha do gerador engoliu `;nv=...;n_c=sala(...)`, e o resultado foi um NameError. Pegou na hora, mas é o tipo de erro que o lint de código anulado existe para achar.
+- **`git stash -- arquivo` sem necessidade.** Usei-o para ler a versão de HEAD; o certo é `git show HEAD:caminho`. Conferi que nada se perdeu: `stash list` vazio e o arquivo com as épocas.
+- **Teste que passava pelo motivo errado.** O caso "chamada" de `testa_medidas.py` passava por nome indefinido, e não pela guarda de chamada. Agora cada caso exige o motivo.
+- **Portas erradas na fonte.** Na primeira versão, as fontes das divisórias W0 e E1 citavam as portas erradas; foram conferidas contra `vaos.csv`.
+- **Primeira troca dos limites por `None`.** Falhava na segunda passada da E_13 (o lado já preenchido). Passei a calcular os lados de cada cômodo de uma vez.

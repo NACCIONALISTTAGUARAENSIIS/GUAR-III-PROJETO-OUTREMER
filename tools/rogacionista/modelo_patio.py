@@ -103,8 +103,37 @@ def pano(eixo,c,sg,a0,a1,z0,z1,cor):
     else:caixa(a0,a1,c,c+sg*ESP,z0,z1,cor)
 DADO=dict(par=1.05)
 # salas: (vão, início, fim ao longo da parede, lado da lousa, sala medida?) ; profundidade medida nas esferas 50 e 51
-SALAS={'E_13':dict(lim=(-20.62,-12.48),ds=5.7,ev='Sala 07: porta e divisa com a 06 por foto; divisa norte junto à porta da Sala 08; profundidade igual à da Sala 06, que a parede externa impõe; interior não fotografado'),'E_21':dict(lim=(-28.5,-20.77),ds=5.7,ev='Sala 08: comprimento igual ao da Sala 06 (7,74 m), o que cai junto à porta seguinte; interior não fotografado'),'W_12':dict(lim=(-12.45,-7.75),ds=7.87,ev='limite sul na sala junto ao portão; fundo até a linha do portão (-13), logo é o máximo possível; interior não fotografado'),'W_13':dict(lim=(-19.9,-12.55),ds=7.87,ev='divisas por portas; fundo máximo até a linha do portão; interior não fotografado'),'W_20':dict(lim=(-27.7,-20.05),ds=7.87,ev='divisas por portas; fundo máximo até a linha do portão; interior não fotografado'),'S_15':dict(lim=(13.6,20.13),ds=6.5,ev='Sala 05: lousa junto à porta, informada pelo usuário; limite oeste no banheiro e leste na parede externa da Sala 06; interior não fotografado; **fundo de 7,0 para 6,5 m**: a parede do fundo do palco do auditório, medida pelas esferas 19 e 20, fica em v=6,45, e com 7,0 m a sala e suas janelas entravam 0,4 m no palco'),'M_E12':dict(lim=(-12.37,-4.1),ds=6.2,ev='divisas por portas; fundo entre 4,4 e 6,2 m: entre a parede da Sala 06 e a segunda pele; adotado o maior; interior não fotografado'),'M_E13':dict(lim=(-20.55,-12.52),ds=6.2,ev='divisas por portas; fundo entre 4,4 e 6,2 m; interior não fotografado'),'M_E11':dict(lim=(-28.5,-20.7),ds=6.2,ev='Sala 11: divisas por portas; fundo entre 4,4 e 6,2 m; interior não fotografado'),'M_W12':dict(lim=(-12.37,-4.42),ds=5.67,ev='Sala 18: fundo até a linha do portão e da Sala 17; dá 5,67 m, igual aos 5,70 m da Sala 06; interior não fotografado'),'M_W13':dict(lim=(-20.45,-12.52),ds=5.67,ev='Sala 19: como a Sala 18'),'M_W21':dict(lim=(-28.3,-20.55),ds=5.67,ev='como a Sala 18'),'M_S16':dict(lim=(-5.56,2.33),ds=7.04,ev='Sala 16: entre as Salas 15 e 17, medidas; fundo igual ao da Sala 15; interior não fotografado'),'M_S10':dict(lim=(9.06,13.0),ds=7.04,ev='Sala 10: entre a Sala 15 e o banheiro; fundo igual ao da Sala 15; interior não fotografado'),'M_S14':dict(lim=(14.25,19.4),ds=7.04,fl=.33,zf=2.77,ev='Sala 14: degraus iguais aos da Sala 17, logo o mesmo piso alto; limite leste suposto; interior não fotografado'),'E_12':dict(lim=(-12.33,-4.59),ds=5.7),'M_S15':dict(lim=(2.48,8.91),ds=7.04),'M_S17':dict(lim=(-12.84,-5.71),ds=7.46,fl=.33,zf=2.77)}
-BANH={'M_Bm':dict(lim=(13.0,14.2),nome='banheiro_masc_superior',g='masculino',ev='placa e pictograma na esfera 46',st='medida'),'B_Fe':dict(lim=(9.91,13.45),nome='banheiro_fem_escada',g='feminino',ev='placa e pictograma feminino nas esferas 14 e 16',st='medida'),'B_Mg':dict(lim=(-4.5,-1.6),nome='banheiro_masc_portao',g='masculino',ev='pictograma masculino e placa na esfera 15',st='medida'),'S_6':dict(lim=(-7.5,-4.5),nome='banheiro_fem_portao',g='feminino',ev='placa azul na esfera 15, sem pictograma legível; feminino por exclusão, conforme o usuário',st='inferida')}
+SALAS={'E_13':dict(lim=(None,None),ds=5.7,ev='Sala 07: porta e divisa com a 06 por foto; divisa norte junto à porta da Sala 08; profundidade igual à da Sala 06, que a parede externa impõe; interior não fotografado'),'E_21':dict(lim=(-28.5,None),ds=5.7,ev='Sala 08: comprimento igual ao da Sala 06 (7,74 m), o que cai junto à porta seguinte; interior não fotografado'),'W_12':dict(lim=(None,-7.75),ds=7.87,ev='limite sul na sala junto ao portão; fundo até a linha do portão (-13), logo é o máximo possível; interior não fotografado'),'W_13':dict(lim=(None,None),ds=7.87,ev='divisas por portas; fundo máximo até a linha do portão; interior não fotografado'),'W_20':dict(lim=(-27.7,None),ds=7.87,ev='divisas por portas; fundo máximo até a linha do portão; interior não fotografado'),'S_15':dict(lim=(None,20.13),ds=6.5,ev='Sala 05: lousa junto à porta, informada pelo usuário; limite oeste no banheiro e leste na parede externa da Sala 06; interior não fotografado; **fundo de 7,0 para 6,5 m**: a parede do fundo do palco do auditório, medida pelas esferas 19 e 20, fica em v=6,45, e com 7,0 m a sala e suas janelas entravam 0,4 m no palco'),'M_E12':dict(lim=(None,-4.1),ds=6.2,ev='divisas por portas; fundo entre 4,4 e 6,2 m: entre a parede da Sala 06 e a segunda pele; adotado o maior; interior não fotografado'),'M_E13':dict(lim=(None,None),ds=6.2,ev='divisas por portas; fundo entre 4,4 e 6,2 m; interior não fotografado'),'M_E11':dict(lim=(-28.5,None),ds=6.2,ev='Sala 11: divisas por portas; fundo entre 4,4 e 6,2 m; interior não fotografado'),'M_W12':dict(lim=(None,-4.42),ds=5.67,ev='Sala 18: fundo até a linha do portão e da Sala 17; dá 5,67 m, igual aos 5,70 m da Sala 06; interior não fotografado'),'M_W13':dict(lim=(None,None),ds=5.67,ev='Sala 19: como a Sala 18'),'M_W21':dict(lim=(-28.3,None),ds=5.67,ev='como a Sala 18'),'M_S16':dict(lim=(None,None),ds=7.04,ev='Sala 16: entre as Salas 15 e 17, medidas; fundo igual ao da Sala 15; interior não fotografado'),'M_S10':dict(lim=(None,None),ds=7.04,ev='Sala 10: entre a Sala 15 e o banheiro; fundo igual ao da Sala 15; interior não fotografado'),'M_S14':dict(lim=(None,19.4),ds=7.04,fl=.33,zf=2.77,ev='Sala 14: degraus iguais aos da Sala 17, logo o mesmo piso alto; limite leste suposto; interior não fotografado'),'E_12':dict(lim=(None,-4.59),ds=5.7),'M_S15':dict(lim=(None,None),ds=7.04),'M_S17':dict(lim=(-12.84,None),ds=7.46,fl=.33,zf=2.77)}
+BANH={'M_Bm':dict(lim=(None,None),nome='banheiro_masc_superior',g='masculino',ev='placa e pictograma na esfera 46',st='medida'),'B_Fe':dict(lim=(9.91,None),nome='banheiro_fem_escada',g='feminino',ev='placa e pictograma feminino nas esferas 14 e 16',st='medida'),'B_Mg':dict(lim=(None,-1.6),nome='banheiro_masc_portao',g='masculino',ev='pictograma masculino e placa na esfera 15',st='medida'),'S_6':dict(lim=(-7.5,None),nome='banheiro_fem_portao',g='feminino',ev='placa azul na esfera 15, sem pictograma legível; feminino por exclusão, conforme o usuário',st='inferida')}
+# ===== divisórias entre cômodos vizinhos (08/12/2026): data/rogacionista/divisorias.csv, uma linha por parede =====
+# Antes cada cômodo gerava a sua parede lateral para fora do próprio limite (0,12 nas salas, 0,06 nos banheiros), e a espessura da
+# parede entre dois cômodos era só a folga entre dois limites independentes; em 5 encontros as duas paredes entravam no cômodo
+# vizinho (acabamento de um visível dentro do outro). Agora a divisória é um dado: face_a (limite do cômodo lado_a) e face_b
+# (limite do lado_b). Os lados compartilhados ficam None em SALAS e BANH e são preenchidos aqui. Cada cômodo gera meia espessura
+# com o seu acabamento; onde o vizinho não tem parede (profundidade ou altura diferentes), gera a espessura inteira (excesso()).
+D_BANH,Z_BANH=4.6,2.8  # banheiros: profundidade e altura das paredes
+COMODOS={}  # id → (u0, u1, v0, v1, z do piso) de cada sala e banheiro; gravado se COMODOS=arquivo.json no ambiente (verificações)
+DIVS=list(csv.DictReader(open('data/rogacionista/divisorias.csv',encoding='utf-8')))
+def _ext(k):
+    "profundidade e faixa de altura (acima do piso do andar) das paredes laterais do cômodo k"
+    if k in SALAS:q=SALAS[k];fl_=q.get('fl',0.);return (q.get('ds',5.7),fl_,fl_+q.get('zf',3.1))
+    return (D_BANH,0.,Z_BANH)
+def excesso(D1,z10,z11,D2,z20,z21):
+    "partes do retângulo (d 0..D1, z z10..z11) fora do retângulo (d 0..D2, z z20..z21): onde só um lado da divisória tem parede"
+    R=[(D2,D1,z10,z11)] if D1>D2 else [];dm=min(D1,D2)
+    if z20>z10:R.append((0.,dm,z10,min(z11,z20)))
+    if z21<z11:R.append((0.,dm,max(z10,z21),z11))
+    return [r for r in R if r[1]-r[0]>1e-9 and r[3]-r[2]>1e-9]
+for d_ in DIVS:
+    ka,kb=d_['lado_a'],d_['lado_b'];fa,fb=float(d_['face_a']),float(d_['face_b']);te=fb-fa;assert te>0,d_['id']
+    for k_ in (ka,kb):
+        vx=next(x for x in VAOS if x['id']==k_);assert (vx['parede'],vx['nivel'])==(d_['parede'],d_['nivel']),(d_['id'],k_)
+    for k_,i_,f_,kn in ((ka,1,fa,kb),(kb,0,fb,ka)):
+        T_=SALAS if k_ in SALAS else BANH;l_=list(T_[k_]['lim']);assert l_[i_] is None,(d_['id'],k_,'lado já tem valor');l_[i_]=f_;T_[k_]['lim']=tuple(l_)
+        T_[k_]['esp_a'+str(i_)]=te/2;T_[k_]['div_a'+str(i_)]=(te,_ext(kn))
+    reg(d_['id'],'divisória',[d_['parede'],int(d_['nivel']),fa,fb],f"entre {ka} e {kb}: face {fa:g} ({d_['situacao_a']}) e {fb:g} ({d_['situacao_b']}); espessura {te:.2f} ({d_['situacao_espessura']}); {d_['fonte']}"+(f"; {d_['nota']}" if d_['nota'] else ''),'inferida')
+for T_ in (SALAS,BANH):
+    for k_,q_ in T_.items():assert None not in q_['lim'] and q_['lim'][0]<q_['lim'][1],(k_,q_['lim'])
 ABERTAS={'M_S15','M_S17','E_12'}  # abertas nas fotos: esferas 47 e 50; esfera 51
 DPOR=.06
 def cxl(eixo,c,sg,a0,a1,d0,d1,z0,z1,col):
@@ -583,6 +612,7 @@ def sala(eixo,c,sg,a0,a1,z0,x,cfg):
     pt=lambda s_,d_,z_:(cc+sg*d_,s_,zf+z_) if eixo=='u' else (s_,cc+sg*d_,zf+z_)
     if eixo=='u':GP['sala'].append((min(cc,cc+sg*DS),max(cc,cc+sg*DS),a0,a1,zf+.012))
     else:GP['sala'].append((a0,a1,min(cc,cc+sg*DS),max(cc,cc+sg*DS),zf+.012))
+    COMODOS[x['id']]=GP['sala'][-1]
     X(a0,a1,0,DS,-.14-fl,.0,COR['teto']);X(a0,a1,0,DS,ZFs,ZFs+.08,(.83,.85,.83))
     BAND=((0,.08,RODA),(.08,DADO_S,TAz),(DADO_S,ZFs,TPar))
     def W_(p,i_,f_,o0,o1,z_0,z_1,col):
@@ -592,7 +622,7 @@ def sala(eixo,c,sg,a0,a1,z0,x,cfg):
         elif p=='a0':X(a0+o0,a0+o1,i_,f_,z_0,z_1,col)
         else:X(a1-o1,a1-o0,i_,f_,z_0,z_1,col)
     def muro(p,fur):
-        (t0,t1)=(a0,a1) if p in('f0','fD') else (0,DS);esp=.005 if p=='f0' else .12
+        (t0,t1)=(a0,a1) if p in('f0','fD') else (0,DS);esp=.005 if p=='f0' else cfg.get('esp_'+p,.12)  # lado compartilhado: meia divisória
         def faixa(q0,q1,zl,zh):
             if q1-q0<.005:return
             for z_0,z_1,col in BAND:
@@ -606,6 +636,14 @@ def sala(eixo,c,sg,a0,a1,z0,x,cfg):
     pjan,jl=cfg['jan'];jz0,jz1=cfg['jz']
     muro('f0',[(b0,b1,0,float(x['z1']))]);
     for p in ('fD','a0','a1'):muro(p,[(q0,q1,jz0,jz1) for q0,q1 in jl] if p==pjan else [])
+    for p in ('a0','a1'):  # divisória: onde o vizinho não tem parede, a outra metade da espessura também é desta sala
+        if not cfg.get('div_'+p):continue
+        assert p!=pjan,(x['id'],'janela numa divisória')
+        te_,(DSn,zn0,zn1)=cfg['div_'+p]
+        for q0,q1,zl,zh in excesso(DS,fl,fl+ZFs,DSn,zn0,zn1):
+            for z_0,z_1,col in BAND:
+                l,h=max(z_0,zl-fl),min(z_1,zh-fl)
+                if h>l:W_(p,q0,q1,-te_,-te_/2,l,h,col)
     foto=cfg.get('foto')
     for k_,(q0,q1) in enumerate(jl):
         W_(pjan,q0,q1,-.06,-.01,jz0,jz0+.045,BW);W_(pjan,q0,q1,-.06,-.01,jz1-.045,jz1,BW);W_(pjan,q0-.03,q1+.03,-.01,.05,jz0-.035,jz0,BW)
@@ -672,9 +710,9 @@ def sala(eixo,c,sg,a0,a1,z0,x,cfg):
     return len(ok_)
 H06=[(-8.46,2.69),(-8.09,2.47),(-7.71,2.25),(-7.36,2.47),(-6.96,2.25),(-6.59,2.04),(-8.84,2.04),(-8.46,1.81),(-8.09,2.04),(-7.71,1.84),(-6.96,1.84)]
 MED={
- 'E_12':dict(medida=11,foto=11,lim=(-12.33,-4.59),ds=5.7,jan=('fD',[(-11.7,-9.08),(-8.26,-5.63)]),jz=(1.1,2.12),lousa=dict(p='a0',i=.56,f=5.26,z0=.54,zm=.73,z1=2.01,cor=MAD),tv=('a0',2.27,3.43,2.07,2.72),ac=('a1',2.37,3.43,2.75,3.05),fan=('a0',.67,2.72),lixo=('a0',1.97,2.42),mesa=(-12.13,-10.93,4.32,4.92),cad=(-11.68,5.12),cruz=('f0',-10.73,2.35),quadro=('f0',-10.78,-10.58,1.75,2.08),hex=H06,viga=(-7.55,-7.25,2.8),cols=[-10.27+.73*k for k in range(7)],rows=[1.02,2.11,3.09,4.32,5.33],olha='a0',livre=.9),
- 'M_S15':dict(medida=50,foto=50,lim=(2.48,8.91),ds=7.04,jan=('fD',[(2.65,5.34),(6.05,8.72)]),jz=(1.05,2.1),lousa=dict(p='a0',i=1.18,f=6.,z0=.83,z1=1.98,cor=NAVY),tv=('a0',2.97,4.37,2.04,2.87),ac=('a1',3.07,4.12,2.6,2.97),fan=('a0',1.81,2.6),lixo=('a0',2.17,2.77),mesa=(2.62,3.85,5.5,6.06),cad=(3.24,6.4),cruz=('f0',5.81,2.32),quadro=('f0',5.69,5.94,1.72,2.),cols=[4.18+.8*k for k in range(6)],rows=[.52+.95*k for k in range(7)],olha='a0',passagem=(3.22,4.2)),
- 'M_S17':dict(medida=51,foto=51,lim=(-12.84,-5.71),ds=7.46,fl=.33,zf=2.77,jan=('a0',[(.56,3.27),(3.87,6.62)]),jz=(1.07,2.13),lousa=dict(p='f0',i=-12.18,f=-7.45,z0=.57,zm=.76,z1=2.01,cor=MAD),tv=('f0',-10.85,-9.05,2.07,2.7),ac=('fD',-10.01,-8.89,2.26,2.63),fan=('f0',-7.92,2.57),lixo=('f0',-8.39,-7.75),mesa=(-11.55,-10.2,.26,1.02),cad=(-11.8,.64),cad_enc='s',cruz=('a1',1.6,2.38),quadro=('a1',1.5,1.72,1.76,2.07),cols=[-6.02-.93*k for k in range(7)],rows=[2.05+.8*k for k in range(7)],olha='f0'),
+ 'E_12':dict(medida=11,foto=11,jan=('fD',[(-11.7,-9.08),(-8.26,-5.63)]),jz=(1.1,2.12),lousa=dict(p='a0',i=.56,f=5.26,z0=.54,zm=.73,z1=2.01,cor=MAD),tv=('a0',2.27,3.43,2.07,2.72),ac=('a1',2.37,3.43,2.75,3.05),fan=('a0',.67,2.72),lixo=('a0',1.97,2.42),mesa=(-12.13,-10.93,4.32,4.92),cad=(-11.68,5.12),cruz=('f0',-10.73,2.35),quadro=('f0',-10.78,-10.58,1.75,2.08),hex=H06,viga=(-7.55,-7.25,2.8),cols=[-10.27+.73*k for k in range(7)],rows=[1.02,2.11,3.09,4.32,5.33],olha='a0',livre=.9),
+ 'M_S15':dict(medida=50,foto=50,jan=('fD',[(2.65,5.34),(6.05,8.72)]),jz=(1.05,2.1),lousa=dict(p='a0',i=1.18,f=6.,z0=.83,z1=1.98,cor=NAVY),tv=('a0',2.97,4.37,2.04,2.87),ac=('a1',3.07,4.12,2.6,2.97),fan=('a0',1.81,2.6),lixo=('a0',2.17,2.77),mesa=(2.62,3.85,5.5,6.06),cad=(3.24,6.4),cruz=('f0',5.81,2.32),quadro=('f0',5.69,5.94,1.72,2.),cols=[4.18+.8*k for k in range(6)],rows=[.52+.95*k for k in range(7)],olha='a0',passagem=(3.22,4.2)),
+ 'M_S17':dict(medida=51,foto=51,jan=('a0',[(.56,3.27),(3.87,6.62)]),jz=(1.07,2.13),lousa=dict(p='f0',i=-12.18,f=-7.45,z0=.57,zm=.76,z1=2.01,cor=MAD),tv=('f0',-10.85,-9.05,2.07,2.7),ac=('fD',-10.01,-8.89,2.26,2.63),fan=('f0',-7.92,2.57),lixo=('f0',-8.39,-7.75),mesa=(-11.55,-10.2,.26,1.02),cad=(-11.8,.64),cad_enc='s',cruz=('a1',1.6,2.38),quadro=('a1',1.5,1.72,1.76,2.07),cols=[-6.02-.93*k for k in range(7)],rows=[2.05+.8*k for k in range(7)],olha='f0'),
 }
 def padrao(x,cf):
     "sala sem foto: repete o arranjo da Sala 06: lousa na parede lateral junto à porta, janelas no fundo"
@@ -688,7 +726,8 @@ def padrao(x,cf):
 ncart=0
 for x in VAOS:
     if x['id'] not in SALAS:continue
-    cf=MED.get(x['id']) or padrao(x,SALAS[x['id']]);a0_,a1_=cf['lim'];nv=int(x['nivel']);eixo,c,_,_,sg,z0=plano(x['parede'],nv);n_c=sala(eixo,c,sg,a0_,a1_,z0,x,cf);ncart+=n_c
+    # geometria (lim, ds, fl, zf) só em SALAS; MED só o arranjo interno das salas medidas
+    cf=({**SALAS[x['id']],**MED[x['id']]} if x['id'] in MED else padrao(x,SALAS[x['id']]));a0_,a1_=cf['lim'];nv=int(x['nivel']);eixo,c,_,_,sg,z0=plano(x['parede'],nv);n_c=sala(eixo,c,sg,a0_,a1_,z0,x,cf);ncart+=n_c
     med=cf.get('medida');dim=f"{a1_-a0_:.2f} × {cf.get('ds',5.7):.2f} m";reg('sala_'+x['id'],'sala de aula',[eixo,a0_,a1_,round(z0,2),n_c],(f'{dim}; medida na esfera {med}: 4 rodapés, faixa de madeira a 0,72 m (confirma a escala), janelas, lousa e mesa em elevações retificadas' if med else f'{dim}; {SALAS[x["id"]].get("ev","limites deduzidos das portas e paredes externas; interior não fotografado")}'),'medida' if med else 'inferida')
 print('carteiras',ncart,'colisões',len(NCOL),NCOL[:3]);assert not NCOL
 reg('padrao_sala','padrão das salas',[3.1],'forro 3,1 m acima do piso do andar (razão de ângulos, 3,05 a 3,19); na Sala 17, com piso 0,33 m mais alto, 2,77 m; azulejo até 1,37 m; faixa de madeira a 0,72 m; lousas de 4,7 a 4,9 m','medida')
@@ -697,10 +736,17 @@ reg('carteira','carteira',[ncart],'peça única repetida; nas 3 salas medidas a 
 AZU=(.86,.87,.86);BZ=(.34,.34,.33)
 for x in VAOS:
     if x['id'] not in BANH:continue
-    cf=BANH[x['id']];a0_,a1_=cf['lim'];eixo,c,_,_,sg,z0=plano(x['parede'],int(x['nivel']));cc=c+sg*ESP;D_=4.6;b0,b1=float(x['a0']),float(x['a1']);X=lambda s0,s1,d0,d1,z_0,z_1,col,zb=z0:cxl(eixo,cc,sg,s0,s1,d0,d1,zb+z_0,zb+z_1,col)
-    GP['sala'].append((a0_,a1_,cc,cc+D_,z0+.01));X(a0_,a1_,0,D_,2.8,2.86,(.85,.85,.83))
-    for s0,s1 in ((a0_-.06,a0_),(a1_,a1_+.06)):X(s0,s1,0,D_,0,2.1,AZU);X(s0,s1,0,D_,2.1,2.8,TPar)
-    X(a0_,a1_,D_,D_+.06,0,2.1,AZU);X(a0_,a1_,D_,D_+.06,2.1,2.8,TPar)
+    cf=BANH[x['id']];a0_,a1_=cf['lim'];eixo,c,_,_,sg,z0=plano(x['parede'],int(x['nivel']));cc=c+sg*ESP;D_=D_BANH;b0,b1=float(x['a0']),float(x['a1']);X=lambda s0,s1,d0,d1,z_0,z_1,col,zb=z0:cxl(eixo,cc,sg,s0,s1,d0,d1,zb+z_0,zb+z_1,col)
+    GP['sala'].append((a0_,a1_,cc,cc+D_,z0+.01));COMODOS[x['id']]=GP['sala'][-1];X(a0_,a1_,0,D_,Z_BANH,Z_BANH+.06,(.85,.85,.83))
+    for lado,s0,s1 in (('a0',a0_-cf.get('esp_a0',.06),a0_),('a1',a1_,a1_+cf.get('esp_a1',.06))):  # lado compartilhado: meia divisória
+        X(s0,s1,0,D_,0,2.1,AZU);X(s0,s1,0,D_,2.1,Z_BANH,TPar)
+        if cf.get('div_'+lado):  # onde o vizinho não tem parede, a espessura inteira
+            te_,(DSn,zn0,zn1)=cf['div_'+lado];e0_,e1_=(a0_-te_,a0_-te_/2) if lado=='a0' else (a1_+te_/2,a1_+te_)
+            for q0,q1,zl,zh in excesso(D_,0.,Z_BANH,DSn,zn0,zn1):
+                for zb0,zb1,col in ((0,2.1,AZU),(2.1,Z_BANH,TPar)):
+                    l,h=max(zb0,zl),min(zb1,zh)
+                    if h>l:X(e0_,e1_,q0,q1,l,h,col)
+    X(a0_,a1_,D_,D_+.06,0,2.1,AZU);X(a0_,a1_,D_,D_+.06,2.1,Z_BANH,TPar)
     X(a0_,b0,0,.005,0,2.1,AZU);X(b1,a1_,0,.005,0,2.1,AZU);X(a0_,b0,0,.005,2.1,2.8,TPar);X(b1,a1_,0,.005,2.1,2.8,TPar)
     reg(cf['nome'],'banheiro '+cf['g'],[eixo,b0,b1,a0_,a1_],cf['ev']+'; interior não fotografado: só paredes de azulejo, sem louças',cf['st'])
     if x['id']=='B_Fe':
@@ -2415,6 +2461,7 @@ jb=json.dumps(j,separators=(',',':')).encode();jb+=b' '*(-len(jb)%4)
 with open(f'{WEB}/modelo_patio.glb','wb') as fo:
     fo.write(struct.pack('<III',0x46546C67,2,12+8+len(jb)+8+len(blob)));fo.write(struct.pack('<I',len(jb))+b'JSON'+jb);fo.write(struct.pack('<I',len(blob))+b'BIN\0'+bytes(blob))
 print('GLB MB',round((28+len(jb)+len(blob))/1e6,1),'triângulos peças',len(It)//3,'quads foto',len(SF),'peças',len(PECAS))
+if _os.environ.get('COMODOS'):json.dump({k:[round(float(v),4) for v in b] for k,b in COMODOS.items()},open(_os.environ['COMODOS'],'w'),indent=0)  # caixas dos cômodos, para verificações
 with open(DOC,'w',newline='') as f:
     c=csv.writer(f);c.writerow(['id','tipo','posicao_u_v_ou_extensao','evidencia','status']);[c.writerow([x['id'],x['tipo'],x['pos'],x['evidencia'],x['status']]) for x in PECAS]
 import collections;print(collections.Counter(x['status'] for x in PECAS))
