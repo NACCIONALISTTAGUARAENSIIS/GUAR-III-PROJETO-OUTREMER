@@ -3024,5 +3024,44 @@ Varredura de planos horizontais entre pares de fotos para achar a altura da trel
 - alturas_lg.py sobrescrevia data/rogacionista/alturas_lg.json a cada rodada. O arquivo foi restaurado e a ferramenta agora só grava com saída explícita.
 - ajuste_ala: pesos na função de perda, s0² e SVD; os parâmetros que só têm prior estão marcados.
 - sobrepoe_raios: a métrica agora também sai em metros (graus × profundidade) e com o erro de junções (Shi-Tomasi + KD-tree), contra uma linha de base do acaso em graus.
-- Escada azul: contados 20 espelhos. Em 18/11 eu tinha errado por um: eram 20 pisos, agora 19, e o 1º bocel passa de 10,51 para 10,77, o que a sobreposição da 22 confirma. Foram acrescentadas longarinas em chapa, com face única porque os materiais são doubleSided; com faces duplicadas o raycast dava ruído. Na 22: mediana de arestas 0,22° → 0,24°, junções 0,44° → 0,52°, com menos degraus visíveis atrás da chapa. A olho, a borda inferior parece até cerca de 1° baixa; a medida por perfil ficou pendente.
+- Escada azul: contados 20 espelhos. Em 18/11 eu tinha errado por um: eram 20 pisos, agora 19, e o 1º bocel passa de 10,51 para 10,77, o que a sobreposição da 22 confirma. Foram acrescentadas longarinas em chapa, com face única porque os materiais são doubleSided; com faces duplicadas o raycast dava ruído. Na 22: mediana de arestas 0,22° → 0,24°, junções 0,44° → 0,52°, com menos degraus visíveis atrás da chapa. A olho, a borda inferior parece até cerca de 1° baixa; a medida por perfil ficou pendente. **Corrigido em 08/12/2026 (seção seguinte): medida, a borda do modelo estava alta, não baixa.**
 - Declive: o pátio é plano (±0,07) e a entrada está no nível do pátio (±0,05). Na 34, a câmera está a cerca de 1,75 acima do piso. A 18 está 9 cm baixa: piso ou tripé, ilegível. O nível do foyer segue aberto (+0,35 pelo modelo × +0,12 por um par fraco).
+
+## 08/12/2026: conferências pendentes de 07/12
+
+**Remoção das cópias de versão.** O commit dfdc85d tira 49 arquivos: modelo_patio_v1.py a v49.py, umas 86 mil linhas. A remoção é proposital e está documentada em tools/rogacionista/arquivo/LEIA.md. A tag rogacionista-antes-limpeza, que é o commit 76d6bcf, guarda as 49. Conferi por md5 a v1, a v25 e a v49 contra 76d6bcf: são idênticas. **A tag só existe localmente; ela não está no origin.** Num push futuro, é preciso empurrar a tag junto. Sem ela, a receita do LEIA.md só funciona pelo hash.
+
+**Borda inferior das longarinas, medida.**
+- **Perfil perpendicular na 22.** Fiz o perfil perpendicular à borda do modelo no canal B − R da foto, em v de 11,6 a 15,1. A borda azul da foto fica **abaixo** do modelo: +1,63° (0,113 m) em v 11,6, caindo até +0,18° (0,020 m) em v 15,1. O palpite a olho de 07/12 ("baixa") estava com o sinal trocado.
+- **Ajuste da reta.** A reta z = (v − c)·tan α foi ajustada pela mediana do gradiente normal à borda ao longo dela. A busca foi em c de 10,6 a 11,6 (passo 0,02) e α de 30° a 36° (passo 0,1°); o script, de uma vez só, ficou no scratchpad.
+- **Esfera 22 (forte).**
+  - Na faixa inteira: c 11,36, α 33,8°, nota 95,7. A reta de 07/12 (11,10 e 32,5°) tem nota 7,8.
+  - Por subfaixa de v, o resultado é estável: 11,5–13,5 → (11,36; 33,9°); 12,5–15,5 → (11,38; 34,0°); 13,5–15,6 → (11,42; 34,4°).
+  - Com α fixo em 32,5°, a melhor nota é 37,2, em c 11,32.
+- **Esfera 26 (fraca, escada atrás de um pilar).** Dá c 11,28 e α 33,4°, com nota 5,1 contra 2,6 do modelo. Nas subfaixas, α vai de 30,2° a 34,0°. Concorda na posição: z(v 12) 0,48 e z(v 15,75) 2,95, contra 0,43 e 2,94 da 22.
+- **Fontes descartadas, conferidas na imagem.**
+  - A 25 está dentro de uma sala de aula e não vê a escada. Primeiro eu a contei como concordante; era ruído, com nota 1,7.
+  - Na 53, a escada fica atrás das chapas azuis do guarda-corpo do andar de cima.
+  - A 52 mostra a escada cinza principal.
+  - Pela parede do lado leste, a escada só se vê de oeste e pelo pé.
+- **Adotado.** z = (v − 11,36)·tan 33,8° (LC, LA em modelo_patio.py).
+  - A chapa afina para cima: 0,52 m de altura vertical em v 12, 0,40 m na cabeça.
+  - **Isso vem de uma fonte forte só.** A retificação de 18/11 na mesma 22 dava 32–33°, e os pés medidos então ficam em v 11,22 (oeste) e 11,17 (leste) em z 0. Os pés podem ser o corte da ponta, e não o prolongamento da borda inclinada; isso fica em aberto por falta de outra esfera que veja a escada de lado.
+- **Sobreposição da 22.**
+  - Com a borda de 07/12: arestas 0,24°, junções 0,52°.
+  - Com a borda ajustada: arestas 0,22° (0,021 m; modelo/acaso 0,32), junções 0,52° (0,049 m).
+  - Na 26, no recorte da escada: arestas 0,37° → 0,36°, junções 0,66° → 0,61°.
+
+**Testes depois da mudança.**
+- testa_modelo: código anulado 0; 262 grupos, todos apoiados; o único balanço candidato é o que já existia, a marquise da entrada.
+- Caminhada: 62/62 ligações, incluindo 22–53 pela escada, e 0 falhas.
+- testa_geo: 0 falhas.
+- testa_medidas: ok.
+- Diferença de triângulos contra o build de 07/12: só os 6 triângulos das longarinas, dentro da caixa da escada.
+
+**Chrome (modo Modelo).**
+- Vista equivalente à da 22: a escada aparece fechada pelas duas chapas.
+- Vista do pé, no eixo da escada: 19 pisos, duas longarinas e a chegada na laje de cima, coerentes.
+- Vista do leste: dá na parede, como na foto.
+
+**Cabeçalho do geo.py.** Dizia "cerca de 0,03°" e "até cerca de 1°", estimativas não medidas. Agora traz os valores medidos pelo teste: com |el| ≤ 60°, 0,07° com 2° num eixo, 0,14° com 2° nos dois e 0,108° na maior inclinação gravada; com |el| de 80° a 89°, até 2,21°.

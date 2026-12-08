@@ -7,9 +7,11 @@
 # Inclinação da foto: cada esfera tem (A, B) em graus (data/rogacionista/inclinacao.json). Até 12/2026 as ferramentas usavam a
 # forma linear  az_foto = az + tan(el)(A cos az + B sin az),  el_foto = el + B cos az − A sin az,  que é a primeira ordem de uma
 # rotação pequena ω = (−A, −B, 0) no referencial da câmera (x para az = 0, y para az = 90°, z para cima). Aqui a rotação é
-# aplicada exatamente (fórmula de Rodrigues): concorda com a forma linear a menos de termos de 2ª ordem (cerca de 0,03° com
-# A, B de 2°, abaixo de 60° de elevação) e continua certa perto do zênite e do nadir, onde a forma linear explode com tan(el) e
-# as ferramentas cortavam a elevação em ±80° (erro de até cerca de 1° nas vistas de zênite). A inversa é a transposta.
+# aplicada exatamente (fórmula de Rodrigues): concorda com a forma linear a menos de termos de 2ª ordem (com |el| ≤ 60°: 0,07°
+# com 2° num eixo, 0,14° com 2° nos dois, 0,108° na maior inclinação gravada, A −2,27 e B 1,04; medidos em 08/12/2026 por
+# testa_geo.py) e continua certa perto do zênite e do nadir, onde a forma linear explode com tan(el) e as ferramentas cortavam a
+# elevação em ±80° (com |el| de 80° a 89°, a forma linear cortada erra até 2,2°). A inversa é a transposta.
+# (Até 08/12/2026 este cabeçalho dizia "cerca de 0,03°" e "até cerca de 1°", estimativas que não tinham sido medidas.)
 import json,math,os,numpy as np
 
 RAIZ=os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
