@@ -3210,3 +3210,156 @@ Fica de fora, por ora: a reescrita em complexo de células, as camadas de osso e
 - **Teste que passava pelo motivo errado.** O caso "chamada" de `testa_medidas.py` passava por nome indefinido, e não pela guarda de chamada. Agora cada caso exige o motivo.
 - **Portas erradas na fonte.** Na primeira versão, as fontes das divisórias W0 e E1 citavam as portas erradas; foram conferidas contra `vaos.csv`.
 - **Primeira troca dos limites por `None`.** Falhava na segunda passada da E_13 (o lado já preenchido). Passei a calcular os lados de cada cômodo de uma vez.
+
+## 08/12/2026: modelo celular, etapa 1 (paredes como entidades, salas e banheiros como células)
+
+**Pedido e escopo.** Depois da análise do Gemini, o usuário perguntou se não era melhor já fazer o modelo celular. Propus quatro etapas, e ele mandou começar rigorosamente pela 1:
+1. paredes de sala e banheiro como entidades de dois lados, com o acabamento como atributo do lado da parede (sem a pele de 5 mm);
+2. lajes e forros como entidades;
+3. os outros grupos de empate;
+4. objetos (escadas, móveis, treliça) ficam como estão.
+
+A regra que resultou está no estado (seção 2, regra 9). Aqui ficam a evidência, os números e os erros.
+
+**O que mudou no gerador (`modelo_patio.py`).**
+- **Lâminas.** Toda parede de sala, banheiro, corredor, escada E2, rampa, sala do portão e fachada leste é uma `lamina` com dono, desenhada num passe só (`desenha_laminas`). A parede do corredor é do corredor; a sala só registra o acabamento (`acab`) no lado dela.
+- **Principal e subordinada.** Fundo e laterais próprios da célula são subordinados: onde uma face principal (corredor, fachada, divisória) está no mesmo plano e sentido, a subordinada é recortada.
+- **Vãos.** Janela é `furo` da parede que estiver atrás; todo vão de `vaos.csv` atravessa a parede inteira (`vaos_parede`).
+- **Fecho.** Onde a face da célula na parede do corredor não tem parede atrás nem vão: lâmina de 5 mm da célula, peça `fecho_<id>` (inferida). Ficaram 8: as faixas de 3,0 a 3,1 das E_12, E_13, E_21, W_12, W_13 e W_20 (acima do pano do corredor), a ponta da S_15 (u 19,58 a 20,13) e a da M_S14 (u 15,55 a 19,40).
+- **Área de acabamento sem parede** (impressa pelo gerador): bate com a área das portas e janelas de cada célula (±0,004 m² nas portas).
+
+**Verificação, primeira parte (div2 = commit 3756b77 × cel1).** `compara_visivel.py` nas 60 esferas e nos 22 centros de cômodo, classificando cada raio diferente:
+- 148 516: acabamento da célula em `f0` onde o empate antigo mostrava o pano (z-fighting que deixou de existir);
+- 32 756: banheiro, face do lado do corredor 5 mm atrás (a pele saiu da frente do pano);
+- 204 + 123: empates antigos (a outra ordem dos triângulos, ou as duas faces conferidas nos dois modelos);
+- 170: bordas da pele dos banheiros e fecho na basculante (este, errado; ver abaixo).
+
+Nenhum raio sem causa.
+
+**Erros meus na primeira parte, corrigidos.**
+- **Indentação.** As linhas do fecho dos banheiros entraram no meio de um laço.
+- **Ordem.** A asserção "lâmina criada depois de desenhar as paredes" pegou a fachada, que vem depois das salas no código. O passe de desenho foi para logo antes de `ITP0`.
+- **Normais invertidas.** As faces p0 das lâminas saíam com o sentido trocado. A sobreposição de raios da esfera 11 foi de 0,47° para 1,85° de mediana. Corrigido com `qo` (face para fora), mais o recorte principal/subordinada e os furos hospedados: 0,44°.
+- **Defeito antigo achado por isso: as janelas das salas E estavam cobertas pela fachada.** A face da fachada em u 20,13 coincidia com o fundo das salas e passava por cima dos vãos. Agora o vão é furo da fachada.
+
+**Intrusões: peças de outras entidades dentro das células.** Um teste novo (`intrusao.py`) roda o gerador em memória e procura caixas e lâminas que entram no volume de uma célula. Achou 7 paredes, todas corrigidas:
+
+| Onde | O que entrava | Correção e evidência |
+|---|---|---|
+| M_E12 | Parede norte da escada E2, 0,18 m | A sala termina na face norte dela, v −4,35 (era −4,10). A parede virou lâmina principal. Interior não fotografado |
+| M_W12 | Parede da rampa, 0,18 m | A sala termina em v −4,60, face norte da parede da rampa (estimada pelas esferas 48 e 49) |
+| M_S17 | Parede creme da cantina, 0,15 × 2,3 m | Acima de 3,2 só a partir de v 7,51, a face de fora do fundo da sala. A esfera 51 mostra a sala sem divisória |
+| M_S17 | Guarda-corpo azul do recuo, 1,09 m em planta, 0,63 m acima do piso | Para em u −12,96, a face de fora da parede oeste da sala, onde estão as janelas medidas na 51 |
+| M_S14 | Fundo do palco do auditório (v 6,30 a 6,45, até 4,5) e trecho da parede diagonal | Param na face de baixo da laje da sala (3,23 = FF − 0,14). Fica aberta a sobreposição sala × auditório (seção 7 do estado) |
+| M_S15, M_S16 | Paredes do poço de luz até 3,8, 0,42 m acima do piso | Param em 3,23 sob as salas (até v 7,09), seguem a 3,8 além |
+| M_S14, M_S10 | Laje plana de fechamento do auditório a 4,5 (0,8 e 1,1 m acima do piso), à vista no Chrome | Começa em v 7,09 sob as duas salas |
+
+E 11 lajes ficaram como aviso para a etapa 2 (lista na seção 7 do estado). A regra de classificação é a entrada na altura da célula: mais de 0,30 m é parede (falha); até 0,30 m é laje (aviso).
+
+**O detector de empates estava cego; refeito.** Depois das correções de intrusão, `empates.py` deu 17 086 raios, contra 183 893 no build anterior: as esferas 22, 26, 28 e 32 tinham sumido da lista. Não aceitei sem entender.
+- **Teste.** Numa cena só com cada cor, as duas faces do empate de z = 3,2 do corredor oeste continuavam lá, em 3,2, nos dois GLB.
+- **Causa.** O método antigo comparava a face devolvida em três ordens de triângulos (direta, invertida, embaralhada). Quando as três escolhem a mesma face, o empate some. No cel3, as três escolheram a mesma face num plano de 166 846 raios.
+- **Método novo.** Para cada cor atingida, a cena sem os triângulos dessa cor (±0,02 por canal). Os raios que tinham batido nela são lançados de novo: se acertam uma face paralela (|cos| > 0,999) na mesma distância (±2 mm), é empate. Não depende da ordem. A exigência de face paralela tira os raios que passam rente à quina de duas faces. Leva cerca de 5,5 min por modelo.
+- **O que ele mostra.**
+    - Base (div2): 1 319 611 raios, 74 de 82 pontos de vista.
+    - Final: 975 575.
+    - Por tipo de plano: verticais de 437 593 para 93 624; horizontais de 882 018 para 881 951.
+    - Faces das células (planos cujo ponto de exemplo cai numa face de célula): de 343 825 para 0.
+    - Vistos dos 22 centros de cômodo: de 294 798 raios para 51, todos em planos fora da célula vistos pela porta, mais z 4,55 na M_S14 (laje, aviso).
+
+  O grosso que sobra é horizontal: z = 3,2 do corredor oeste (363 847) e pisos em z = 0. É a etapa 2.
+
+**Empates que a etapa 1 tinha criado ou deixado, achados pelo método novo e corrigidos.**
+- **Basculante S_b (u −5,65 a −3,50, z 1,84 a 2,43), sobre os banheiros S_6 e B_Mg.** Eu a tinha fechado com o fecho de 5 mm, porque o fecho só respeitava a porta da própria célula. O caixilho termina na face interna e empatava com o fecho (399 raios).
+    - Regra nova: o fecho respeita todos os vãos da parede.
+    - A esfera 15 confirma que o vão é passante: atrás das folhas abertas para o corredor aparece o interior do banheiro.
+    - As peças `fecho_S_6` e `fecho_B_Mg` saíram (382 → 380 peças).
+- **Peitoris.** O peitoril (`BW`, de jz0 − 0,035 a jz0) entrava 1 cm na parede, e o topo dele ficava no plano do fundo do vão.
+    - Já existia nas salas de cima (de 2 a 53 raios por janela) e ficou novo nas salas E (48 raios), porque a fachada agora tem o vão.
+    - Agora o peitoril fica só do lado da sala.
+- **Porta e lousa da Sala 06 (E_12).** A folha aberta (rente à parede a0, u 14,25 a 15,20) e a moldura da lousa (medida pela 11, começando em 14,955) ocupavam o mesmo lugar, com faces coplanares em v −12,29.
+    - Na esfera 11, a folha fica rente à parede e passa por trás da borda da lousa: as venezianas da folha aparecem sob a bandeja e à direita da borda.
+    - A lousa ganhou afastamento de 0,045 m (`af`, inferido).
+
+**Peças próprias acima do forro.** As folhas de porta aberta atravessam o vão, como devem. Na M_S14 (forro a 2,77), o `padrao` punha o ar-condicionado a 2,60–2,95 e a gaiola do ventilador até 3,07, furando o forro; os dois agora descem com o forro.
+- **Erro meu no caminho.** Desci também a TV, que caiu na frente da lousa (vi no Chrome). A TV cabia (topo 2,72) e voltou ao lugar.
+- **Ventilador, medido de passagem.** As gaiolas têm cerca de 0,77 m de diâmetro na esfera 11 e 0,70 m na 51; o modelo usa 0,84.
+    - Na E_12, o topo encosta no forro, como na foto.
+    - Na M_S17, o centro medido a 2,57 sob forro a 2,77 não comporta a gaiola: uma das medidas está errada. Fica aberto para a etapa 4.
+
+**Fresta e empate no corte do palco.** O primeiro corte do fundo do palco ia até u 19,52, a face de fora da parede leste suposta da M_S14.
+- **A fresta.** Ficava uma fresta de 0,12 m entre 3,23 e 3,70, que a esfera 19 via (16 raios).
+- **O empate.** Cortando em 19,40, as pontas do palco e da laje de fechamento ficaram no plano da face da sala (empate visto do centro dela).
+- **Solução.** Até 19,40, o palco vai a 3,23. Entre 19,40 e 19,52 vai a 3,70, o pé da parede. Depois de 19,52 vai a 4,5. As pontas agora ficam encostadas em sólidos. Regra no estado: uma peça que para junto de uma célula termina dentro de um sólido, nunca no plano da face.
+
+**Comentário que engoliu código (de novo).** Ao converter a parede norte da escada E2 em lâmina, pus um comentário depois do `ocl(...)`, no meio da linha. Ele engoliu o forro e o piso do patamar junto da escada (`caixa(15.55,16.,…)`, `pisoq('mez',…)` e `caixa(UE,16.,E2V0,E2V1,…)`).
+- O lint de `testa_modelo.py` pegou ("código anulado: linha 470").
+- Os builds intermediários cel3 a cel6 estavam sem essas peças. O cel7 as devolveu, e a diferença visível ficou só ali (z 3,37, u 15,55 a 16,0).
+- É a quinta vez. A regra 7 da rotina (comentário só em linha própria ou no fim) continua valendo, e o lint continua necessário.
+
+**Limpeza do pyflakes em `modelo_patio.py`.** Saíram o `import random` sem uso, a variável `N` sem uso em `desenha_laminas` e `sc` em `padrao`. O GLB e as peças saíram byte a byte iguais (dois builds, com e sem a limpeza).
+
+**Verificação final (cel12, instalado).**
+- **Testes.**
+    - testa_modelo: código anulado 0, grupos soltos 0, o balanço candidato que já existia.
+    - Caminhada: 62/62, 0 falhas.
+    - testa_geo, testa_medidas e testa_dados: 0 falhas.
+    - pyflakes limpo nos três arquivos tocados.
+- **`intrusao.py`.** 0 paredes, 11 lajes (aviso), 4 folhas de porta aberta (próprias).
+- **Sobreposição de raios.**
+    - Esfera 11: 0,47° → 0,46° (p75 1,28°).
+    - Esfera 50: 0,24° (p75 0,68°), igual.
+    - Esfera 51: 0,36° (p75 1,09° → 1,07°).
+    - Junções iguais (0,68°, 0,56 → 0,57°, 0,73°).
+- **Cadeia de `compara_visivel.py` entre builds.** Cada passo tem diferenças só onde quis mudar:
+    - cel3 → cel4: 2 233 raios, todos no vão da basculante;
+    - cel5 → cel6: só a lousa da E_12;
+    - cel6 → cel7: só o piso restaurado em z 3,37;
+    - cel7 → cel8: só o interior da M_S14;
+    - cel8 → cel9: M_S10, M_S14 e 7 raios da esfera 46, que olha a M_S14 pela porta;
+    - cel9 → cel10: só a TV da M_S14;
+    - cel10 → cel12: a fresta (16 raios na 19, 3 num ponto do auditório).
+- **Chrome (modo Modelo), câmera posicionada:**
+    - E_12: porta e lousa como na foto 11;
+    - S_6: basculante aberta para o corredor, vista de dentro e de fora;
+    - M_S17: parede oeste limpa;
+    - M_S14: sem a faixa da laje, ar-condicionado sob o forro, TV acima da lousa;
+    - auditório: fundo do palco;
+    - poço de luz;
+    - patamar da escada E2 com piso;
+    - fachada leste por fora.
+
+**Verificação, segunda parte (div2 × cel12): os raios sem causa e o que eles mostraram.** A primeira classificação (feita para o cel1) deixou 162 645 raios como "outro", porque só conhecia as causas daquele build. Refiz a classificação de todos os raios diferentes (342 670, nas 60 esferas e nos 22 centros de cômodo, 0,5°) em três grupos:
+- **(a) 203 186: empate do div2 resolvido.** À mesma distância (±2 mm), e o div2 tinha ali uma face paralela de outra cor (o método de `empates.py`, aplicado ao div2 no ponto que ele mostrava). É o z-fighting das faces das células que a etapa 1 tirou.
+- **(b) 18 659: a cor mudou na mesma face, sem empate antes.** Quase todo nas salas de cima (M_E12, M_W12, M_S14, M_S17): o lado da parede do corredor mostrava a cor do pano do corredor (0,67; 0,65; 0,64) e agora mostra o acabamento da sala (parede e dado), registrado por `acab`. Mais 727 raios no B_Fe, do mesmo tipo.
+- **(c) 120 825: a distância mudou.** Separei por ponto de vista e plano, com amostras:
+    - banheiros (S_6, B_Mg, B_Fe, M_Bm): a face do lado do corredor 5 a 7 mm atrás (a pele saiu), mesma cor;
+    - E_12: a lousa 0,045 m mais perto (Δt −0,045 a −0,050, plano v −12,28), e as janelas do fundo (u 20,13) agora vazadas;
+    - E_21, E_13, W_12 e E_12: as janelas do fundo vazadas (a foto da janela aparece 0,11 m atrás);
+    - M_S17: a parede creme da cantina saiu de dentro da sala; M_S15 e M_S16: as paredes do poço de luz saíram (aparece o piso); M_S14 e M_S10: palco, laje de fechamento e ar-condicionado;
+    - escada E2 e rampa, vistas do mezanino (esferas 46 a 49): a face que se vê passou de v −3,98 (lateral antiga da M_E12, que entrava 0,19 m na caixa da escada) para −4,17, a face medida da parede norte da escada (esfera 14); e de −4,30 para −4,42 na rampa (a lateral antiga da M_W12 entrava 0,12 m além da face sul medida da parede da rampa). As duas são correções.
+
+**Defeito meu achado por esta classificação: fresta na fachada leste e entalhe na rampa.** Entre os raios (c), cinco da esfera 49 e dois da 47 saíam para o céu no cel12 e batiam numa parede no div2. Seguindo esses raios:
+- **Fachada leste.** Ao mudar o fim da M_E12 de −4,10 para −4,35 (por causa da parede norte da escada), encurtei a sala inteira, e não só o trecho junto da escada. A leste da escada (u 19,58 a 22,05), onde a sala dava para fora, a face sul de fora recuou de −3,98 para −4,23, a laje e o forro de −4,10 para −4,35, e abriu uma fresta de 0,18 m entre a escada e a fachada, de z 4,0 a 6,5. É exterior, que está congelado.
+- **Rampa.** Do mesmo jeito, com a M_W12 terminando em −4,60, ficou um entalhe de 0,12 × 0,18 m entre o fundo da sala (u −13,12 a −13,0) e o começo da parede da rampa (u −13,0). A esfera 49 via por ele o interior da sala (3 267 raios a 0,25°).
+- **Bolso junto à escada.** O trecho de cima da parede leste da escada e a tampa da escada começavam em v −4,10, o fim antigo da sala; com a sala em −4,35, ficou um bolso de 7 cm entre elas e a parede norte da escada.
+
+**Correção (cel13, e cel14 para a tampa da escada).**
+- A leste da escada, peças da fachada (`fachada_L`, inferidas, `reg('fachada_sul_ME12')`) devolvem a face de fora a −3,98 de z 3,37 a 6,47, com as faixas de cor de antes (rodapé, dado e parede, que eram da sala), e a laje e o forro até −4,10. A face de −4,35 é da M_E12, que registra nela o acabamento. O canto u 19,40 a 19,58 entre a parede norte da escada e essas peças é uma lâmina própria, para não haver duas faces coplanares no mesmo sentido.
+- A parede da rampa começa em u −13,12, a face de fora do fundo da M_W12.
+- O trecho de cima da parede leste da escada (z 5,6 a 7,15) e a tampa da escada começam em −4,17.
+
+Conferência do cel13:
+- **Varredura da fresta** (raios para leste a partir de u 19,8, v −4,50 a −3,40, z 3,0 a 7,8): igual ao div2. Fica aberta, nos dois, a faixa z 6,55 a 7,15 acima do forro (já existia) e a janela da escada (v > −3,96, vidro fora da conta).
+- **Face sul a leste da escada** (raios de v −3 para o norte em u 19,7 a 21,9): −3,98 de z 3,40 a 6,45 e −4,10 na laje e no forro, igual ao div2.
+- **`compara_visivel.py` cel12 × cel13** (0,25°): 5 de 82 pontos de vista com diferença, todos nesses lugares: esferas 46, 47 e 48 (bolso e tampa da escada), 48, 49 e 53 (entalhe da rampa). Nenhuma outra.
+- **Testes:** testa_geo, testa_medidas e testa_dados com 0 falhas; testa_modelo com código anulado 0 e grupos soltos 0; pyflakes limpo; caminhada 0 falhas; `intrusao.py` com 0 paredes e as mesmas 11 lajes.
+- **`empates.py`** (mesmos 82 pontos de vista), plano a plano contra o cel12: caem os dois planos z = 7,6 vistos pela fresta da tampa da escada (49 e 32 raios para 4 e 4). No primeiro cel13 apareceu um plano novo, u = 15,55, com 2 raios na esfera 46: a tampa, estendida até −4,17, entrava 0,07 m no pano do corredor leste (lâmina u 15,55 a 15,73, até v −4,10 e z 7,28), e as duas pontas ficavam coplanares no mesmo sentido. Eu tinha escrito aqui que só se tocavam numa aresta; a lista das peças com face naquele ponto (gerador instrumentado) mostrou a sobreposição. A faixa −4,17 a −4,10 da tampa passou a começar em u 15,73.
+- **Build final (cel14, instalado).** `empates.py`: 975 502 raios, 218 planos, os mesmos do cel12; só mudam os dois planos z = 7,6 (49 e 32 → 4 e 4); verticais 93 624, horizontais 881 878. `compara_visivel.py` cel13 × cel14: 1 raio, na aresta em u 15,55. Testes, lint, `intrusao.py` (0 paredes, 11 lajes) e caminhada (0 falhas) repetidos no cel14.
+- **Chrome (modo Modelo, câmera posicionada):** a face sul vista de fora, de sudeste, contínua, com rodapé, dado e parede; o canto da rampa visto do ponto da esfera 49, sem fresta.
+
+**Regra que sai disto** (no estado, regra 9): mudar o limite de uma célula não pode mover uma face de fora. Onde a célula deixa de ocupar um trecho que dava para fora, uma peça da fachada fica com a face antiga.
+
+**Mudança visível por fora (para decidir com o usuário).** A fachada leste agora tem os vãos das janelas das salas E. De fora, no vão aparece o verso da foto "vista pela janela", espelhado. A fachada estava congelada, então isso fica registrado para decisão.
+
+**Espaço em disco.** No meio da rodada o disco do servidor encheu (175 GB). Apaguei primeiro só builds intermediários meus (cel1 a cel6 e buffers de sobreposição), o que deixou cerca de 500 MB livres. Depois, com autorização do usuário para apagar o que se regenera, saíram `target/debug` do Pincelism (19 GB, refeito pelo próximo `cargo build`) e `~/.cache/pip` (1,7 GB): 21 GB livres. O código e os dados do Pincelism, `target/release`, os dados de trabalho do Rogacionista e o diretório temporário de outra sessão (11 GB) ficaram intocados.

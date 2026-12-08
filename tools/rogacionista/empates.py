@@ -1,9 +1,12 @@
 # z-fighting visível no modelo (08/12/2026): faces coplanares de cores diferentes no ponto que a câmera vê. Os materiais do GLB
 # são de dupla face (doubleSided) e o visualizador também força T.DoubleSide, então duas faces no mesmo plano com cores diferentes
-# piscam no navegador. Método: a mesma cena montada três vezes (triângulos em ordem direta, invertida e embaralhada); o Embree
-# devolve, num empate exato, uma face que depende da ordem; um raio com a mesma distância (±2 mm) e cor diferente (> 0,02 num
-# canal) em alguma das ordens é um empate visível. Pode deixar de ver um empate (as três ordens podem escolher a mesma face), não
-# inventa nenhum. Faces coplanares escondidas (fundo de uma caixa apoiada no piso) não aparecem, porque o raio não chega nelas.
+# piscam no navegador. Método (refeito em 08/12/2026): para cada raio, a primeira face na cena inteira; depois, para cada cor
+# atingida, a mesma cena sem os triângulos dessa cor (±0,02 por canal), e os raios que tinham batido nela são lançados de novo: se
+# acertam outra face paralela (|cos| > 0,999) na mesma distância (±2 mm), há ali uma face coplanar de outra cor, um empate visível. Não depende da ordem dos
+# triângulos. Até 08/12/2026 o método era a cena em três ordens (direta, invertida, embaralhada), comparando a face devolvida; ele
+# podia deixar de ver empates, e deixou: no modelo do passo 1 do modelo celular as três ordens escolheram a mesma face na laje dupla
+# de z = 3,2 do corredor oeste (166 846 raios num modelo, nenhum no seguinte, com as duas faces ainda lá). Faces coplanares
+# escondidas (fundo de uma caixa apoiada no piso) não aparecem, porque o raio não chega nelas.
 # Agrupa por plano (eixo da normal e coordenada do ponto atingido, em cm) e par de cores (lineares, como no GLB), com um exemplo
 # (ponto de vista e ponto atingido em u, v, z) para achar as peças no código.
 # Carregamento do GLB copiado de compara_visivel.py (o mesmo de sobrepoe_raios.py e auditoria.py: instâncias e cores; sem vidro
@@ -40,30 +43,35 @@ def cena(glb):
     return sc,CC,TT
 _,CC,TT=cena(GLB)
 def monta(T):
-    sc=o3d.t.geometry.RaycastingScene();sc.add_triangles(o3d.core.Tensor(T.reshape(-1,3)),o3d.core.Tensor(np.arange(len(T)*3,dtype=np.uint32).reshape(-1,3)));return sc
-p=np.random.default_rng(1).permutation(len(TT));ii=np.arange(len(TT))
-ordens=[(monta(TT),ii),(monta(np.ascontiguousarray(TT[::-1])),ii[::-1]),(monta(np.ascontiguousarray(TT[p])),p)]
+    sc=o3d.t.geometry.RaycastingScene();sc.add_triangles(o3d.core.Tensor(np.ascontiguousarray(T).reshape(-1,3)),o3d.core.Tensor(np.arange(len(T)*3,dtype=np.uint32).reshape(-1,3)));return sc
 nrm=np.cross(TT[:,1]-TT[:,0],TT[:,2]-TT[:,0]);nrm/=np.maximum(np.linalg.norm(nrm,axis=1),1e-12)[:,None]
 nx,ny=int(round(360/RES)),int(round(180/RES));az=-180+(np.arange(nx)+.5)*RES;el=np.clip(90-(np.arange(ny)+.5)*RES,-89.9,89.9);AZ,EL=np.meshgrid(az,el)
 pts=[(f'esfera {e}',geo.pose(e)) for e in geo.esferas_com_pose()]
 for s in [s for s in EXTRA.split(';') if s.strip()]:
     u,v,z=map(float,s.split(','));pts.append((f'extra ({u:g}; {v:g}; {z:g})',(u,v,geo.AX,z)))
-G=collections.Counter();por_pt={};ex={}
-for nome,(u,v,h,z) in pts:
-    D=geo.direcao(AZ.ravel(),EL.ravel(),h).astype('f4');R=o3d.core.Tensor(np.concatenate([np.tile(np.array([u,v,z],'f4'),(len(D),1)),D],1))
-    hs=[]
-    for sc,ix in ordens:
-        r=sc.cast_rays(R);t=r['t_hit'].numpy();pi=r['primitive_ids'].numpy().astype(np.int64);ok=np.isfinite(t);g=np.full(len(t),-1);g[ok]=ix[pi[ok]];hs.append((t,g))
-    t0,g0=hs[0];emp=np.zeros(len(t0),bool);outro=np.full(len(t0),-1)
-    for t1,g1 in hs[1:]:
-        m=(g0>=0)&(g1>=0);m[m]=np.abs(t0[m]-t1[m])<=TOL_T;m[m]=np.abs(CC[g0[m]]-CC[g1[m]]).max(1)>TOL_C
-        novo=m&~emp;outro[novo]=g1[novo];emp|=m
-    if not emp.any():continue
-    por_pt[nome]=int(emp.sum())
-    P=np.array([u,v,z])+D[emp]*t0[emp][:,None];gi=g0[emp];gj=outro[emp];ax=np.abs(nrm[gi]).argmax(1)
-    for a_,P_,i,j in zip(ax,P,gi,gj):
-        k=('uvz'[a_],round(float(P_[a_]),2))+tuple(sorted([tuple(np.round(CC[i],3).tolist()),tuple(np.round(CC[j],3).tolist())]));G[k]+=1
-        if k not in ex:ex[k]=(nome,[round(float(x),2) for x in P_])
+# 1) primeira face de cada raio, na cena inteira
+sc0=monta(TT);Os=[];Ds=[];Ts=[];Gs=[];Ks=[]
+for k,(nome,(u,v,h,z)) in enumerate(pts):
+    D=geo.direcao(AZ.ravel(),EL.ravel(),h).astype('f4');r=sc0.cast_rays(o3d.core.Tensor(np.concatenate([np.tile(np.array([u,v,z],'f4'),(len(D),1)),D],1)))
+    t=r['t_hit'].numpy();ok=np.isfinite(t);Ds.append(D[ok]);Ts.append(t[ok]);Gs.append(r['primitive_ids'].numpy()[ok].astype(np.int64));Ks.append(np.full(ok.sum(),k,np.int32))
+del sc0
+D=np.concatenate(Ds);T0=np.concatenate(Ts);G0=np.concatenate(Gs);K=np.concatenate(Ks);del Ds,Ts,Gs,Ks
+O_=np.array([[u,v,z] for _,(u,v,h,z) in pts],'f4')
+# 2) para cada cor atingida: a mesma cena sem os triângulos dessa cor (±TOL_C); se o raio acerta outra face na mesma distância
+#    (±TOL_T), há ali uma face coplanar de outra cor: empate, qualquer que seja a ordem dos triângulos
+_,cid=np.unique(np.round(CC,3),axis=0,return_inverse=True);cid=cid.ravel();hc=cid[G0];ordem=np.argsort(hc,kind='stable');lim=np.searchsorted(hc[ordem],np.arange(cid.max()+2))
+emp=np.zeros(len(T0),bool);outro=np.full(len(T0),-1)
+for c in np.unique(hc):
+    j=ordem[lim[c]:lim[c+1]];cor=CC[np.where(cid==c)[0][0]];fora=np.where(np.abs(CC-cor).max(1)>TOL_C)[0]
+    r=monta(TT[fora]).cast_rays(o3d.core.Tensor(np.concatenate([O_[K[j]],D[j]],1)))
+    t1=r['t_hit'].numpy();m=np.abs(t1-T0[j])<=TOL_T;o_=np.full(len(j),-1);o_[m]=fora[r['primitive_ids'].numpy()[m].astype(np.int64)]
+    m[m]=np.abs((nrm[G0[j[m]]]*nrm[o_[m]]).sum(1))>.999  # paralela: exclui o raio que passa rente à quina de duas faces
+    emp[j[m]]=True;outro[j[m]]=o_[m]
+G=collections.Counter(K[emp].tolist());por_pt={pts[k][0]:n for k,n in G.items()};G=collections.Counter();ex={}
+e=np.where(emp)[0];P=O_[K[e]]+D[e]*T0[e][:,None];gi=G0[e];gj=outro[e];ax=np.abs(nrm[gi]).argmax(1)
+for a_,P_,i,j,k in zip(ax,P,gi,gj,K[e]):
+    q=('uvz'[a_],round(float(P_[a_]),2))+tuple(sorted([tuple(np.round(CC[i],3).tolist()),tuple(np.round(CC[j],3).tolist())]));G[q]+=1
+    if q not in ex:ex[q]=(pts[k][0],[round(float(x),2) for x in P_])
 tot=nx*ny
 print(f'{len(por_pt)} de {len(pts)} pontos de vista com empate visível; {sum(por_pt.values())} raios ({RES}° por raio, {tot} raios por ponto)')
 print(', '.join(f'{k} {n} ({100*n/tot:.2f}%)' for k,n in sorted(por_pt.items(),key=lambda x:-x[1])))
