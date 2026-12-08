@@ -482,6 +482,8 @@ caixa(15.55,E2F,-4.1,-.45,ZTEL_,ZTEL_+.05,(.42,.4,.35));caixa(15.73,E2F,-4.17,-4
 lamina('v',-4.35,-4.17,E2F,E2F+.18,FF,FF+3.1,COR['par'],'fachada_L');lamina('v',-4.35,-4.10,E2F+.18,22.05,FF,FF+3.1,COR['par'],'fachada_L')
 for z_0,z_1,col in ((0,.08,(.2,.18,.16)),(.08,1.37,(.82,.8,.72)),(1.37,3.1,(.88,.88,.85))):lamina('v',-4.10,-3.98,E2F+.18,21.93,FF+z_0,FF+z_1,col,'fachada_L')  # RODA, TAz, TPar
 for u0_,v1_ in ((E2F,-4.17),(E2F+.18,-4.10)):caixa(u0_,E2F+.18 if v1_==-4.17 else 21.93,-4.35,v1_,FF-.14,FF,COR['teto']);caixa(u0_,E2F+.18 if v1_==-4.17 else 21.93,-4.35,v1_,FF+3.1,FF+3.18,(.83,.85,.83))
+reg('verso_janelas_oeste','lado de fora das janelas das salas que dão para o corredor oeste',['tampa 1 cm por fora do painel "vista pela janela"',[.17,.23,.35]],'esferas 26 e 28: vidro escuro atrás de caixilho branco e grade; VJO é a mediana de 4 recortes (2 por esfera; medianas de 0,10 a 0,26 em R, 0,18 a 0,34 em G, 0,28 a 0,49 em B); a esfera 53, de raspão, vê os vidros de cima claros (reflexo, 0,37 a 0,68), o que uma cor fosca não reproduz; caixilho e grade de fora não modelados','estimada')
+reg('verso_janelas','lado de fora das outras janelas das salas (leste e laterais)',['vidro neutro escuro 1 cm por fora do painel "vista pela janela"',[.16,.19,.21]],'nenhuma foto mostra estas janelas por fora; a cor não é observada; existe para que, de fora, não se veja a foto espelhada','suposta')
 reg('fachada_sul_ME12','face sul da ala leste de cima a leste da escada',[[E2F,-4.35],[22.05,-3.98]],'face de fora mantida em v −3,98 (exterior congelado), como era a lateral da M_E12 até 08/12/2026; a sala termina em −4,35','inferida')
 sup('vidro_E2',(E2F+.01,E2V2,2.43),(0,E2V1-E2V2,0),(0,0,5.6-2.43),100,[46,14],'janela da escada: esferas 46 e 14; imagem real')
 caixilho('u',E2F,-1,E2V2,E2V1,2.43,5.6,4,.04,COR['branco'],d=.02);caixa(E2F,E2F+.18,-4.17,E2V2,3.1,5.6,COR['par'])
@@ -719,7 +721,7 @@ for x0_,x1_,y0_,y1_ in ((-.17,.17,.14,.14),(-.17,.17,-.13,-.13),(-.17,-.17,-.13,
 for x_,y_ in ((-.17,.14),(.17,.14),(-.17,-.13),(.17,-.13)):dcil((x_,y_,.14),(x_,y_,.42),.005,ACO,3)
 DINST=[]
 # ===== salas de aula: 3 medidas (Sala 06, 15 e 17) e as demais pelo padrão, com limites por portas e paredes externas =====
-TPar=(.88,.88,.85);TAz=(.82,.8,.72);MAD=(.62,.38,.16);RODA=(.2,.18,.16);BCO=(.9,.9,.88);VERM=(.55,.08,.08);NAVY=(.2,.25,.42);NCOL=[];DADO_S=1.37;BW=(.92,.92,.9)
+VJE=(.16,.19,.21);VJO=(.17,.23,.35);TPar=(.88,.88,.85);TAz=(.82,.8,.72);MAD=(.62,.38,.16);RODA=(.2,.18,.16);BCO=(.9,.9,.88);VERM=(.55,.08,.08);NAVY=(.2,.25,.42);NCOL=[];DADO_S=1.37;BW=(.92,.92,.9)
 JAN_F={0:dict(foto=(11,-96,-48,-12,7)),1:dict(foto=(51,35,58,-4.8,4.8))}
 def retang(a,b):return not(a[1]<=b[0] or b[1]<=a[0] or a[3]<=b[2] or b[3]<=a[2])
 def sala(eixo,c,sg,a0,a1,z0,x,cfg):
@@ -795,7 +797,15 @@ def sala(eixo,c,sg,a0,a1,z0,x,cfg):
         GL.append((P0(q0,.03,jz0),P0(q1,.03,jz0),P0(q1,.03,jz1),P0(q0,.03,jz1)))
         A_=np.array(P0(q0,.11,jz0));B_=np.array(P0(q1,.11,jz0))
         if foto:sup(f"vista_{x['id']}_{k_}",A_,B_-A_,(0,0,jz1-jz0),110,[foto],f'vista pela janela, esfera {foto}','medida',rg=False)
-        else:sup_crop('jan',A_,B_-A_,(0,0,jz1-jz0),*JAN_F[1 if z0>1 else 0]['foto'])
+        else:sup_crop('jan',A_,B_-A_,(0,0,jz1-jz0),*JAN_F[1 if z0>1 else 0]['foto']);SF[-1]['frente']=np.subtract(P0(q0,.09,jz0),P0(q0,.11,jz0))  # vale de dentro da sala
+        # verso do painel "vista pela janela": o visualizador desenha as duas faces, e de fora aparecia a foto espelhada (achado em
+        # 08/12/2026: pela abertura da chapa azul leste e pela ponta sul dela; e, do corredor oeste, nas esferas 22, 26, 28, 49 e 53).
+        # Tampa opaca 1 cm por fora do painel, voltada para fora; de dentro o painel fica na frente. Cor: janela que dá para o
+        # corredor oeste (normal para −u), VJO, mediana dos vidros com caixilho e grade nas esferas 26 e 28; a janela da M_W12 vista de
+        # frente pela esfera 49 (3,9 m) leva a própria foto; as outras (leste, laterais), que nenhuma foto mostra por fora, VJE (suposta)
+        fo_=np.subtract(P0(q0,.13,jz0),P0(q0,.11,jz0));A2_=np.array(P0(q0,.12,jz0));B2_=np.array(P0(q1,.12,jz0))
+        if x['id']=='M_W12' and min(q0,q1)<=-6.2<=max(q0,q1):sup(f"verso_{x['id']}_{k_}",A2_,B2_-A2_,(0,0,jz1-jz0),110,[49],'lado de fora da janela, esfera 49 a 3,9 m','medida')
+        else:qo(P0(q0,.12,jz0),P0(q1,.12,jz0),P0(q1,.12,jz1),P0(q0,.12,jz1),VJO if fo_[0]<0 and abs(fo_[1])<.001 else VJE,fo_)
     for fs in (.25,.5,.75):
         for fd in (.3,.7):
             s_=a0+L*fs;d_=DS*fd;X(s_-.6,s_+.6,d_-.09,d_+.09,ZFs-.05,ZFs,(.82,.82,.8));X(s_-.56,s_+.56,d_-.05,d_+.05,ZFs-.06,ZFs-.05,(1.,1.,.97))
@@ -2156,8 +2166,8 @@ def poe(I,s,x0,x1,y0,y1,cor,fonte=F_B):
 def foto_uv(e,v,u0,u1,z0,z1,pxm):
     "recorte retificado no plano v, com a esquerda em u0 (lado de quem olha do norte) e o topo em z1"
     Nx,Ny=int(abs(u1-u0)*pxm),int((z1-z0)*pxm);X,Z=np.meshgrid(u0+(u1-u0)*(np.arange(Nx)+.5)/Nx,z1-(np.arange(Ny)+.5)/pxm);Pp=np.stack([X,np.full_like(X,v),Z],-1).reshape(-1,3);return Image.fromarray(amostra(FOTOS[e],Pp).reshape(Ny,Nx,3)[...,::-1])
-def painel(nome,p0,ea,eb,I,ev,st,txt=None):  # I em RGB; amostra() devolve BGR (cv2), por isso os murais invertem os canais antes
-    a_=np.array(I)[::-1];La=np.linalg.norm(ea);SF.append(dict(nome=nome,p0=np.array(p0,float),ea=np.array(ea,float),eb=np.array(eb,float),px=a_.shape[1]/La,esf=[],img=a_));reg(nome,'letreiro',[list(np.round(p0,2))],ev,st)
+def painel(nome,p0,ea,eb,I,ev,st,txt=None,frente=None):  # I em RGB; amostra() devolve BGR (cv2), por isso os murais invertem os canais antes
+    a_=np.array(I)[::-1];La=np.linalg.norm(ea);SF.append(dict(nome=nome,p0=np.array(p0,float),ea=np.array(ea,float),eb=np.array(eb,float),px=a_.shape[1]/La,esf=[],img=a_,frente=frente));reg(nome,'letreiro',[list(np.round(p0,2))],ev,st)
     if txt:LETC.append((nome,txt,ev,st))
 # mural da capela: retificação direta da esfera 18 no plano do fundo (sem escolha de foto por visibilidade)
 _mw,_mh=int((KU1-.25-KU0)*150),int((2.8-.08)*150);_X,_Z=np.meshgrid(KU0+(np.arange(_mw)+.5)/150,2.8-(np.arange(_mh)+.5)/150);_Pm=np.stack([_X,np.full_like(_X,KV1-.014),_Z],-1).reshape(-1,3)
@@ -2516,29 +2526,29 @@ poe(I,'NOSSA VOCAÇÃO',X_(11.95),X_(6.85),Y_(3.45),Y_(3.05),PAL,F_S);poe(I,'É 
 ImageDraw.Draw(I).rounded_rectangle((X_(3.28),Y_(3.52),X_(1.9),Y_(3.08)),8,fill=c255((.86,.88,.92)))
 for s,z1,z0 in (('3301-5737 | 2025-0500',3.47,3.39),('AE8 · MÓDULO B · GUARÁ II',3.34,3.26),('www.rogacionista.com',3.21,3.14)):poe(I,s,X_(3.2),X_(2.05),Y_(z1),Y_(z0),(.1,.14,.32),F_S)
 caixa(U0_,U1_,-50.4,-50.25,Z0_,Z1_,AZ_B);caixa(U0_-.05,U1_+.05,-50.45,-50.2,Z1_,Z1_+.06,COL_B);caixa(U0_-.05,U1_+.05,-50.45,-50.2,Z0_-.06,Z0_,COL_B)
-painel('let_faixa',(U1_,-50.42,Z0_),(U0_-U1_,0,0),(0,0,Z1_-Z0_),I,'esfera 0, elevação em v=-50,42: faixa de u=1,75 a 13,35 e z=2,90 a 3,65; letras de 0,40 m; padrões coloridos são recortes da foto','medida','NOSSA VOCAÇÃO É EDUCAR / 3301-5737 | 2025-0500 / AE8 · MÓDULO B · GUARÁ II / www.rogacionista.com (telefones em leitura difícil)')
+painel('let_faixa',(U1_,-50.42,Z0_),(U0_-U1_,0,0),(0,0,Z1_-Z0_),I,'esfera 0, elevação em v=-50,42: faixa de u=1,75 a 13,35 e z=2,90 a 3,65; letras de 0,40 m; padrões coloridos são recortes da foto','medida','NOSSA VOCAÇÃO É EDUCAR / 3301-5737 | 2025-0500 / AE8 · MÓDULO B · GUARÁ II / www.rogacionista.com (telefones em leitura difícil)',frente=(0,-1,0))
 # faixa da passagem
 PX=150;U1_,U0_=-3.5,-14.1;Z1_,Z0_=3.9,3.25;I=Image.new('RGB',(int((U1_-U0_)*PX),int((Z1_-Z0_)*PX)),c255(AZ_B));X_=lambda u:(U1_-u)*PX;Y_=lambda z:(Z1_-z)*PX
 poe(I,'FUNDAMENTAL I E II',X_(-3.64),X_(-7.07),Y_(3.6),Y_(3.31),(.8,.87,.95),F_S);poe(I,'ENSINO MÉDIO',X_(-8.14),X_(-10.7),Y_(3.6),Y_(3.31),(.8,.87,.95),F_S);ImageDraw.Draw(I).line((X_(-7.45),Y_(3.25),X_(-7.8),Y_(3.9)),fill=c255((.8,.87,.95)),width=5)
 caixa(U0_,U1_,-45.25,-45.15,Z0_,Z1_,AZ_B)
-painel('let_ensino',(U1_,-45.27,Z0_),(U0_-U1_,0,0),(0,0,Z1_-Z0_),I,'esfera 0, elevação em v=-45,27: letras de u=-3,64 a -10,7, altura 0,29 m; a ponta oeste da faixa é larga na foto e não foi lida além de -10,7','medida','FUNDAMENTAL I E II / ENSINO MÉDIO')
+painel('let_ensino',(U1_,-45.27,Z0_),(U0_-U1_,0,0),(0,0,Z1_-Z0_),I,'esfera 0, elevação em v=-45,27: letras de u=-3,64 a -10,7, altura 0,29 m; a ponta oeste da faixa é larga na foto e não foi lida além de -10,7','medida','FUNDAMENTAL I E II / ENSINO MÉDIO',frente=(0,-1,0))
 # fachada: letras azuis; u direto da elevação
 UM=lambda ue:ue
 PX=160;U1_,U0_=UM(2.5),UM(-6.1);Z1_,Z0_=6.5,5.15;BG=(.92,.91,.87);I=Image.new('RGB',(int((U1_-U0_)*PX),int((Z1_-Z0_)*PX)),c255(BG));X_=lambda u:(U1_-u)*PX;Y_=lambda z:(Z1_-z)*PX
 for dx,cor in ((6,(.62,.68,.8)),(0,NAVY_L)):
     poe(I,'COLÉGIO',X_(UM(2.3))+dx,X_(UM(-.4))+dx,Y_(6.36)+dx,Y_(5.58)+dx,cor,F_C);poe(I,'ROGACIONISTA',X_(UM(-.9))+dx,X_(UM(-5.9))+dx,Y_(6.36)+dx,Y_(5.58)+dx,cor,F_C)
 poe(I,'Nossa vocação é educar',X_(UM(-2.1)),X_(UM(-5.84)),Y_(5.47),Y_(5.28),NAVY_L,F_C)
-painel('let_colegio',(U1_,VF2-.03,Z0_),(U0_-U1_,0,0),(0,0,Z1_-Z0_),I,'esfera 0, elevação em v=-41,85: letras entre z=5,58 e 6,36 no modelo, contra 6,48 na foto, para o acento do É caber abaixo da faixa vermelha; u direto da elevação','medida','COLÉGIO ROGACIONISTA / Nossa vocação é educar (fonte aproximada)')
+painel('let_colegio',(U1_,VF2-.03,Z0_),(U0_-U1_,0,0),(0,0,Z1_-Z0_),I,'esfera 0, elevação em v=-41,85: letras entre z=5,58 e 6,36 no modelo, contra 6,48 na foto, para o acento do É caber abaixo da faixa vermelha; u direto da elevação','medida','COLÉGIO ROGACIONISTA / Nossa vocação é educar (fonte aproximada)',frente=(0,-1,0))
 # marca: cruz, trigo e anel, desenhados
 PX=200;U1_,U0_=UM(3.65),UM(2.45);Z1_,Z0_=6.72,5.;I=Image.new('RGB',(int((U1_-U0_)*PX),int((Z1_-Z0_)*PX)),c255(BG));D=ImageDraw.Draw(I);X_=lambda u:(U1_-u)*PX;Y_=lambda z:(Z1_-z)*PX;xc=X_(UM(3.1))
 D.rectangle((xc-14,Y_(6.72),xc+14,Y_(5.)),fill=c255((.05,.36,.68)));D.rectangle((xc-95,Y_(6.42),xc+40,Y_(6.28)),fill=c255((.05,.36,.68)));xw=xc-55
 for i in range(6):
     y_=Y_(6.18-i*.19);D.ellipse((xw-30,y_-20,xw-3,y_+16),fill=c255((.85,.72,.2)),outline=c255((.45,.35,.1)));D.ellipse((xw+3,y_-20,xw+30,y_+16),fill=c255((.85,.72,.2)),outline=c255((.45,.35,.1)))
 D.line((xw,Y_(6.2),xw,Y_(5.05)),fill=c255((.5,.4,.1)),width=5);D.ellipse((xw-48,Y_(5.3),xw+48,Y_(5.)),outline=c255((.72,.14,.12)),width=12)
-painel('let_marca',(U1_,VF2-.03,Z0_),(U0_-U1_,0,0),(0,0,Z1_-Z0_),I,'esferas 0 e 1: cruz azul, trigo amarelo e anel vermelho; **desenhada** sobre medidas lidas, não é o desenho original','estimada','(marca, sem texto)')
+painel('let_marca',(U1_,VF2-.03,Z0_),(U0_-U1_,0,0),(0,0,Z1_-Z0_),I,'esferas 0 e 1: cruz azul, trigo amarelo e anel vermelho; **desenhada** sobre medidas lidas, não é o desenho original','estimada','(marca, sem texto)',frente=(0,-1,0))
 # oitão
 PX=70;U1_,U0_=16.8,-8.45;Z1_,Z0_=10.5,8.5;I=Image.new('RGB',(int((U1_-U0_)*PX),int((Z1_-Z0_)*PX)),c255((.03,.36,.68)));X_=lambda u:(U1_-u)*PX;Y_=lambda z:(Z1_-z)*PX;poe(I,'ROGACIONISTA',X_(15.),X_(-6.6),Y_(10.3),Y_(8.9),(.94,.95,.96),F_B)
-painel('let_oitao',(U1_,-29.6-.08,Z0_),(U0_-U1_,0,0),(0,0,Z1_-Z0_),I,'só o R inicial é visto em 02/2024 (esfera 0, branco sobre azul, junto à ponta leste); a palavra inteira vem do Street View de 06/2026, usado só para o texto, não para a cor; extensão total estimada','estimada','ROGACIONISTA')
+painel('let_oitao',(U1_,-29.6-.08,Z0_),(U0_-U1_,0,0),(0,0,Z1_-Z0_),I,'só o R inicial é visto em 02/2024 (esfera 0, branco sobre azul, junto à ponta leste); a palavra inteira vem do Street View de 06/2026, usado só para o texto, não para a cor; extensão total estimada','estimada','ROGACIONISTA',frente=(0,-1,0))
 # letras douradas sobre o painel do corredor norte
 PX=300;I=Image.new('RGB',(int(1.84*PX),int(.28*PX)),c255(COR['par']));poe(I,'ROGACIONISTA',8,1.84*PX-8,10,.28*PX-12,(.72,.56,.16),F_C)
 painel('let_painel',(5.668,-26.33,2.38),(0,-1.84,0),(0,0,.28),I,'esfera 9: letras douradas acima do painel azul, az -61 a -42','medida','ROGACIONISTA')
@@ -2558,12 +2568,47 @@ placa('22','u',.42-.07,1,-36.55,FF)
 with open('data/rogacionista/letreiros.csv','w',newline='') as fo:
     w_=csv.writer(fo);w_.writerow(['id','texto','evidencia','status']);w_.writerows(LETC)
 AW=8192;x0=y0=0;lin=0;LAY=[];
+# verso das superfícies com foto: o GLB é doubleSided, e quem olha por trás via a foto espelhada (verso_fotos.py, 08/12/2026: vidros
+# do pano norte, janela da escada, bandeiras das portas vistas de dentro dos cômodos, placas). Tampa opaca 3 mm atrás, voltada para
+# trás. Nenhuma foto mostra esses versos: cor suposta, vidro escuro (VJE) para vidro e vão de porta, cinza neutro para placa e
+# painel. Ficam de fora os painéis das janelas das salas (tampa própria em sala()) e os de lado desconhecido (letreiros encostados em
+# parede); os cinco letreiros da fachada norte, vistos por trás de dentro do terreno, declaram a frente (lado da rua, esfera 0)
+# Exceções observadas: o verso do vidro_N_oeste (imagem recuada no meio do poço aberto) é visto inteiro pelas esferas 39, 40 e 42,
+# que por ali veem o pátio: leva a foto delas, pelo mesmo método da frente; o do vidro_N_leste é cinza nas esferas 3 e 9 (VNL)
+VSUP=(.6,.6,.58);VNL=(.56,.53,.51);VAO_IDS={y['id'] for y in VAOS};NVERSO=0;VERSO_FOTO={'vidro_N_oeste':[39,40,42]};NOVAS=[]
+def _frente(f):
+    if f.get('frente') is not None:return np.asarray(f['frente'],float)
+    if not f['esf']:return None
+    n_=np.cross(f['ea'],f['eb']);n_/=np.linalg.norm(n_);c_=f['p0']+(f['ea']+f['eb'])/2;sg_=sum(np.sign(np.dot(SE[e]['c']-c_,n_)) for e in f['esf'])
+    return n_*(1 if sg_>=0 else -1)
+for f in SF:
+    f['frente']=_frente(f)
+    if f['frente'] is None or f['nome'].startswith(('vista_','verso_')) or 'crop' in f:continue
+    d_=-.003*f['frente'];a_=f['p0']+d_;vid_=f['nome'].startswith(('vidro_','jan_')) or f['nome'] in VAO_IDS
+    cv_=VNL if f['nome']=='vidro_N_leste' else (VJE if vid_ else VSUP)
+    if f['nome'] in VERSO_FOTO:NOVAS.append(dict(nome='verso_'+f['nome'],p0=a_,ea=f['ea'],eb=f['eb'],px=f['px'],esf=VERSO_FOTO[f['nome']],frente=-f['frente'],vis='raios'))
+    else:qo(a_,a_+f['ea'],a_+f['ea']+f['eb'],a_+f['eb'],cv_,-f['frente'])
+    NVERSO+=1
+    c4_=[f['p0'],f['p0']+f['ea'],f['p0']+f['ea']+f['eb'],f['p0']+f['eb']];m_=sum(c4_)/4
+    for i_ in range(4):  # tiras nas bordas: fecham a fresta de 3 mm, por onde raios de raspão chegavam à foto
+        p_,q_=c4_[i_],c4_[(i_+1)%4];qo(p_,q_,q_+d_,p_+d_,cv_,(p_+q_)/2-m_)
+SF+=NOVAS
+for f in NOVAS:reg(f['nome'],'imagem real recuada, lado norte',[list(np.round(f['p0'],2))],'esferas 39 (5,8 m), 40 (7,3 m) e 42 (7,4 e 8,8 m) veem o lado norte inteiro (u −7,14 a −0,70, z 3,5 a 7,0), e por ele o pátio','medida')
+reg('verso_vidro_N_leste','lado norte do vidro_N_leste',[VNL],'esferas 3 (14 m) e 9 (3,3 m), medianas nos raios que o atingem: (0,55; 0,53; 0,51) e (0,57; 0,53; 0,51); a esfera 1, a 16,5 m, dá (0,29; 0,29; 0,35) em 144 raios','estimada')
+reg('verso_fotos','verso das superfícies com foto',[NVERSO],'tampa 3 mm atrás de cada superfície com foto de lado conhecido, fechada nas bordas (exceto as janelas das salas, que têm a sua): vidro escuro para vidro e vão, cinza neutro para placa; nenhuma foto mostra esses versos; existe para não se ver a foto espelhada','suposta')
 for f in SF:
     La=np.linalg.norm(f['ea']);Lb=np.linalg.norm(f['eb']);w=int(La*f['px']);h=int(Lb*f['px']);f['w']=w;f['h']=h
     if w>AW:
         f['px']=AW/La;w=int(La*f['px']);h=int(Lb*f['px']);f['w']=w;f['h']=h
     if x0+w>AW:x0=0;y0+=lin+2;lin=0
     f['ax']=x0;f['ay']=y0;x0+=w+2;lin=max(lin,h)
+_CENA=[]
+def visivel_raios(s,P_):
+    "visibilidade pela malha já desenhada (sem vidro): para superfície vista por janela ou vão, que os oclusores de parede inteira tapam"
+    if not _CENA:
+        import open3d as o3d;sc_=o3d.t.geometry.RaycastingScene();sc_.add_triangles(o3d.core.Tensor(np.array(TV,'f4')),o3d.core.Tensor(np.array(TI,'u4').reshape(-1,3)));_CENA.append((o3d,sc_))
+    o3d,sc_=_CENA[0];o_=W3(np.asarray(s['c'],float)[None])[0];Q=W3(P_);d_=Q-o_;L_=np.linalg.norm(d_,axis=1);d_/=L_[:,None]
+    t_=sc_.cast_rays(o3d.core.Tensor(np.concatenate([np.tile(o_,(len(Q),1)),d_],1).astype('f4')))['t_hit'].numpy();return ~(t_<L_-.01)
 AH=y0+lin+2;print('atlas',AW,AH);atl=np.full((AH,AW,3),(215,213,210),np.uint8);tot=sem=0
 for f in SF:
     if 'img' in f:
@@ -2572,12 +2617,16 @@ for f in SF:
         e_,a0_,a1_,e0_,e1_=f['crop'];im_=FOTOS[e_]['im'];H_,W_=im_.shape[:2];q=im_[int((90-e1_)/180*H_):int((90-e0_)/180*H_),int((a0_+180)/360*W_):int((a1_+180)/360*W_)];q=cv2.flip(cv2.resize(q,(f['w'],f['h'])),0)[...,::-1];atl[f['ay']:f['ay']+f['h'],f['ax']:f['ax']+f['w']]=q;continue
     w,h=f['w'],f['h'];c=8;cw,ch=max(1,w//c),max(1,h//c);I,J=np.meshgrid((np.arange(cw)+.5)/cw,(np.arange(ch)+.5)/ch);Pc=f['p0']+I[...,None]*f['ea']+J[...,None]*f['eb'];Pp=Pc.reshape(-1,3);nr=np.cross(f['ea'],f['eb']);nr/=np.linalg.norm(nr);best=np.full(len(Pp),1e9);lab=np.full(len(Pp),-1)
     for e in f['esf']:
-        s=SE[e];d=Pp-s['c'];di=np.linalg.norm(d,axis=1);co=np.abs((d*nr).sum(1))/di;ok=visivel(s,Pp+nr*0)&(di<26)&(co>.1);sc=di/np.maximum(co,.15);up=ok&(sc<best);best[up]=sc[up];lab[up]=e
+        s=SE[e];d=Pp-s['c'];di=np.linalg.norm(d,axis=1);co=np.abs((d*nr).sum(1))/di;ok=(visivel_raios(s,Pp) if f.get('vis')=='raios' else visivel(s,Pp+nr*0))&(di<26)&(co>.1);sc=di/np.maximum(co,.15);up=ok&(sc<best);best[up]=sc[up];lab[up]=e
     lb=lab.reshape(ch,cw);tot+=lb.size;sem+=int((lb<0).sum())
     II,JJ=np.meshgrid((np.arange(w)+.5)/w,(np.arange(h)+.5)/h);Pf=f['p0']+II[...,None]*f['ea']+JJ[...,None]*f['eb'];lf=cv2.resize(lb.astype('f4'),(w,h),interpolation=cv2.INTER_NEAREST).astype(int)
     for e in np.unique(lf[lf>=0]):
         m=lf==e;atl[f['ay']:f['ay']+h,f['ax']:f['ax']+w][m]=amostra(SE[e],Pf[m])[:,::-1]
-print('células de superfície sem foto:',round(100*sem/tot,1),'%');bu=io.BytesIO();Image.fromarray(atl).save(bu,'JPEG',quality=84)
+print('células de superfície sem foto:',round(100*sem/tot,1),'%')
+# lado fotografado de cada superfície com foto, na ordem dos quads da malha 'fotos' (2 triângulos por superfície), para
+# verso_fotos.py: 'frente' (calculada acima) aponta para o lado de onde a foto vale; None nos letreiros e murais sem esfera
+json.dump([dict(nome=f['nome'],p0=[float(x) for x in f['p0']],ea=[float(x) for x in f['ea']],eb=[float(x) for x in f['eb']],frente=None if f['frente'] is None else [float(x) for x in f['frente']]) for f in SF],open(f'{WEB}/superficies_foto.json','w'),ensure_ascii=False)
+bu=io.BytesIO();Image.fromarray(atl).save(bu,'JPEG',quality=84)
 Pq=[];Tq=[];Iq=[]
 for f in SF:
     k=len(Pq);p=f['p0'];ax,ay,w,h=f['ax'],f['ay'],f['w'],f['h'];Pq+=W3(np.array([p,p+f['ea'],p+f['ea']+f['eb'],p+f['eb']])).tolist();Tq+=[[ax/AW,ay/AH],[(ax+w)/AW,ay/AH],[(ax+w)/AW,(ay+h)/AH],[ax/AW,(ay+h)/AH]];Iq+=[k,k+1,k+2,k,k+2,k+3]
