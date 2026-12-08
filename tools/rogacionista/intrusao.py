@@ -5,9 +5,11 @@
 # Não contam: lâminas da própria célula; peças desenhadas por sala() e pelas funções de vão (folha, folha_aberta, bascul, venez,
 # caixilho, grade), que são o equipamento da sala e as folhas de porta, que atravessam o vão de propósito; peças inteiras dentro
 # da célula (móveis); e encostos de até 2 cm (tolerância de face).
-# Classe: "parede" se a peça entra mais de 0,30 m na altura da célula (sai com código 1); "laje" se entra 0,30 m ou menos
-# (lajes, forros e bordas de piso: entrada da etapa 2 do modelo celular, só aviso).
-# Limites: só caixa() e lâminas; peças feitas de triângulos soltos (seg_muro, cil, tri, quads de foto) não são vistas.
+# Classe: "parede" se a peça entra mais de 0,30 m na altura da célula; "laje" se entra 0,30 m ou menos (lajes, forros e bordas
+# de piso). As duas saem com código 1. Até a etapa 2 do modelo celular (08/12/2026) a classe "laje" era só aviso (11 casos); a
+# etapa 2 fez das lajes entidades recortadas pelos vazios das células (laje() e desenha_lajes() em modelo_patio.py) e zerou os casos.
+# Limites: só caixa(), lâminas e lajes (LAJ_FEITA: pedaços das lajes-entidade depois do recorte, etapa 2); peças feitas de
+# triângulos soltos (seg_muro, cil, tri, quads de foto) não são vistas.
 # Achou, na rodada de 08/12/2026: parede norte da escada E2 na M_E12, parede creme da cantina e guarda-corpo azul na M_S17,
 # fundo do palco e parede diagonal do auditório na M_S14, paredes do poço de luz nas M_S15 e M_S16, ar-condicionado da M_S14
 # acima do forro (este pela lista de peças próprias, ver --proprias).
@@ -22,19 +24,20 @@ L0=src[:src.index(gancho)].count('\n')+1  # linha de def caixa: a instrumentaç�
 src=src.replace(gancho,'CX=[]\n'+gancho+'\n    CX.append((u0,u1,v0,v1,z0,z1,[(f.function,f.lineno-4 if f.lineno>'+str(L0)+' else f.lineno) for f in inspect.stack()[1:6]]))\n    return caixa_(u0,u1,v0,v1,z0,z1,col)\ndef caixa_(u0,u1,v0,v1,z0,z1,col):',1)
 sys.argv=['modelo_patio.py']+args[:3]
 g={'__name__':'__main__','inspect':inspect};exec(compile(src,'modelo_patio.py','exec'),g)
-C=g['COMODOS'];SAL=g['SALAS'];CX=g['CX'];LAM=g['LAM']
+C=g['COMODOS'];SAL=g['SALAS'];CX=g['CX'];LAM=g['LAM'];LJ=g['LAJ_FEITA']
 DA_SALA={'sala','folha','folha_aberta','bascul','venez','caixilho','grade'}
 cand=[]
 for a,b,c,d,e,f,pilha in CX:
     fn=[p[0] for p in pilha];ln=pilha[0][1] if pilha[0][0]=='<module>' else next((l for f_,l in pilha if f_=='<module>'),pilha[-1][1])
-    cand.append((min(a,b),max(a,b),min(c,d),max(c,d),min(e,f),max(e,f),f'caixa, linha {ln}',bool(DA_SALA&set(fn))))
+    cand.append((min(a,b),max(a,b),min(c,d),max(c,d),min(e,f),max(e,f),f'caixa, linha {ln}',bool(DA_SALA&set(fn)),None))
 for l in LAM:
-    uv=(l[1],l[2],l[3],l[4]) if l[0]=='u' else (l[3],l[4],l[1],l[2]);cand.append(uv+(l[5],l[6],'lâmina de '+l[8],False))
+    uv=(l[1],l[2],l[3],l[4]) if l[0]=='u' else (l[3],l[4],l[1],l[2]);cand.append(uv+(l[5],l[6],'lâmina de '+l[8],False,l[8]))
+for nome,dono,b in LJ:cand.append(tuple(b)+(f'laje {nome} ({dono})',False,dono))
 achados=collections.defaultdict(list);TOL=.02
 for k,(u0,u1,v0,v1,zp) in C.items():
     H=SAL[k].get('zf',3.1) if k in SAL else 2.8;z0=zp-(.012 if k in SAL else .01);z1=z0+H
-    for a,b,c,d,e,f,o,propria in cand:
-        if o=='lâmina de '+k:continue
+    for a,b,c,d,e,f,o,propria,dono in cand:
+        if dono==k:continue  # lâminas e lajes da própria célula
         du=min(b,u1)-max(a,u0);dv=min(d,v1)-max(c,v0);dz=min(f,z1)-max(e,z0)
         if du<=TOL or dv<=TOL or dz<=TOL:continue
         if a>=u0-.001 and b<=u1+.001 and c>=v0-.001 and d<=v1+.001 and e>=z0-TOL and f<=z1+TOL:continue  # inteira dentro: móvel
@@ -43,6 +46,6 @@ for k,(u0,u1,v0,v1,zp) in C.items():
         achados[cl].append(f'{k}: {o} entra {min(du,dv):.2f} m em planta e {dz:.2f} m na altura; caixa u {a:.2f}..{b:.2f} v {c:.2f}..{d:.2f} z {e:.2f}..{f:.2f}')
 for cl in ('parede','laje','própria'):
     L=sorted(set(achados[cl]))
-    print(f'\n{cl}: {len(L)}'+{'parede':' (falha)','laje':' (aviso: etapa 2)','própria':' (conferir à mão)'}[cl])
+    print(f'\n{cl}: {len(L)}'+{'parede':' (falha)','laje':' (falha)','própria':' (conferir à mão)'}[cl])
     for x in L:print('  '+x)
-sys.exit(1 if achados['parede'] else 0)
+sys.exit(1 if achados['parede'] or achados['laje'] else 0)

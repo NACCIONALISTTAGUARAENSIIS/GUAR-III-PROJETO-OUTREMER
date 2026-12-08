@@ -172,6 +172,65 @@ def desenha_laminas():
             qo(P(p0,a0,b0),P(p1,a0,b0),P(p1,a0,b1),P(p0,a0,b1),cor,S_(-1));qo(P(p0,a1,b0),P(p0,a1,b1),P(p1,a1,b1),P(p1,a1,b0),cor,S_(1))
             _face(n,p0,-1,a0,a1,b0,b1,cor);_face(n,p1,+1,a0,a1,b0,b1,cor)
     LAM_FEITO.append(1)
+# ===== lajes, forros e coberturas como entidades (modelo celular, etapa 2, 08/12/2026) =====
+# Uma laje é uma caixa horizontal com nome, dono e prioridade (laje()). Duas lajes não dividem volume: desenha_lajes() tira de
+# cada uma o volume (1) das lajes de prioridade maior, ou igual e registradas antes; (2) dos vazios das células de outros donos
+# (sala: do piso ao forro; banheiro: do piso à altura das paredes); (3) dos cortes de prioridade maior (corte(): peça desenhada à
+# parte que atravessa a laje, como viga, guarda-corpo ou parede feita com caixa) e das lâminas (paredes-entidade, prioridade 2).
+# Prioridades: 3 piso e forro das células; 2 cortes e lâminas; 1 lajes de piso e forros de corredor, patamar e ambientes;
+# 0 coberturas e a base dos parapeitos (que cede à laje onde ela existe e fica onde não há laje).
+# Face de cima que é piso: onde um piso texturizado (pisoq, GP) está no plano da face de cima de uma laje, a face da laje não é
+# desenhada (o piso é a face). Até 08/12/2026 a laje parava 2 mm abaixo do piso (FF−0,002), fresta dentro da tolerância do teste
+# de empates (7 200 raios em z 3,37). Asserção: depois do recorte, dois pedaços de lajes diferentes não dividem volume. O relatório
+# (LAJ_REL, impresso no build) diz o volume que cada laje cedeu a cada peça.
+LAJ=[];CORTES=[];VAZIOS={};LAJ_FEITA=[];LAJ_REL=[];LAJ_OK=[];PISO_X=[]
+def laje(nome,u0,u1,v0,v1,z0,z1,cor,dono,prio=1):
+    assert not LAJ_OK,'laje registrada depois de desenha_lajes()'
+    if abs(u1-u0)<1e-9 or abs(v1-v0)<1e-9 or abs(z1-z0)<1e-9:return
+    LAJ.append((nome,min(u0,u1),max(u0,u1),min(v0,v1),max(v0,v1),min(z0,z1),max(z0,z1),cor,dono,prio))
+def corte(u0,u1,v0,v1,z0,z1,nome,prio=2):
+    "peça desenhada à parte que atravessa as lajes de prioridade menor"
+    assert not LAJ_OK;CORTES.append((min(u0,u1),max(u0,u1),min(v0,v1),max(v0,v1),min(z0,z1),max(z0,z1),nome,prio))
+def cobre_piso(u0,u1,v0,v1,z):
+    "superfície de piso feita de quads (fim plano de rampa) que cobre a face de cima das lajes no plano z, como um pisoq"
+    assert not LAJ_OK;PISO_X.append((min(u0,u1),max(u0,u1),min(v0,v1),max(v0,v1),z))
+def _vol(b):return (b[1]-b[0])*(b[3]-b[2])*(b[5]-b[4])
+def _menos(A,B,e=1e-6):
+    "caixa A menos a caixa B, em até 6 caixas (fatias em u, depois em v, depois em z)"
+    if B[0]>=A[1]-e or B[1]<=A[0]+e or B[2]>=A[3]-e or B[3]<=A[2]+e or B[4]>=A[5]-e or B[5]<=A[4]+e:return [A]
+    R=[];a=list(A[:6])
+    for i in (0,2,4):
+        if B[i]>a[i]+e:p=a[:];p[i+1]=B[i];R.append(tuple(p));a[i]=B[i]
+        if B[i+1]<a[i+1]-e:p=a[:];p[i]=B[i+1];R.append(tuple(p));a[i+1]=B[i+1]
+    return R
+def _caixa_laje(b,cor,pisos):
+    "caixa b com a face de cima só onde nenhum piso (u0, u1, v0, v1) no mesmo plano a cobre"
+    u0,u1,v0,v1,z0,z1=b;P=lambda i,j,k:(u1 if i else u0,v1 if j else v0,z1 if k else z0)
+    for f in ((P(0,0,0),P(0,1,0),P(1,1,0),P(1,0,0)),(P(0,0,0),P(1,0,0),P(1,0,1),P(0,0,1)),(P(0,1,0),P(0,1,1),P(1,1,1),P(1,1,0)),(P(0,0,0),P(0,0,1),P(0,1,1),P(0,1,0)),(P(1,0,0),P(1,1,0),P(1,1,1),P(1,0,1))):quad(*f,cor)
+    cob=[(max(r[0],u0),min(r[1],u1),max(r[2],v0),min(r[3],v1)) for r in pisos if r[0]<u1-1e-9 and r[1]>u0+1e-9 and r[2]<v1-1e-9 and r[3]>v0+1e-9]
+    for a0,a1,c0,c1 in (_resto(u0,u1,v0,v1,cob) if cob else [(u0,u1,v0,v1)]):quad((a0,c0,z1),(a1,c0,z1),(a1,c1,z1),(a0,c1,z1),cor)
+def desenha_lajes():
+    PIS={}
+    for L_ in list(GP.values())+[PISO_X]:
+        for r in L_:PIS.setdefault(round(float(r[4]),4),[]).append((min(r[0],r[1]),max(r[0],r[1]),min(r[2],r[3]),max(r[2],r[3])))
+    LMN=[(((l[1],l[2],l[3],l[4]) if l[0]=='u' else (l[3],l[4],l[1],l[2]))+(l[5],l[6]),'lâmina de '+l[8],2) for l in LAM]
+    feitos=[]
+    for i in sorted(range(len(LAJ)),key=lambda i:(-LAJ[i][9],i)):
+        nome,u0,u1,v0,v1,z0,z1,cor,dono,prio=LAJ[i];P_=[(u0,u1,v0,v1,z0,z1)];ced={}
+        cut=[(b,n_) for b,n_ in feitos]+[(b,'célula '+k) for k,b in VAZIOS.items() if k!=dono]+[(c[:6],c[6]) for c in CORTES if c[7]>prio]+[(b,n_) for b,n_,p_ in LMN if p_>prio]
+        for B,n_ in cut:
+            antes=sum(map(_vol,P_));P_=[q for p in P_ for q in _menos(p,B)]
+            d_=antes-sum(map(_vol,P_))
+            if d_>1e-9:ced[n_]=ced.get(n_,0.)+d_
+        P_=[p for p in P_ if min(p[1]-p[0],p[3]-p[2],p[5]-p[4])>1e-4]
+        LAJ_REL.append((nome,dono,prio,len(P_),ced))
+        for p in P_:
+            _caixa_laje(p,cor,PIS.get(round(p[5],4),()));LAJ_FEITA.append((nome,dono,p))
+        feitos+=[(p,'laje '+nome) for p in P_]
+    for i,(n1,d1,A) in enumerate(LAJ_FEITA):
+        for n2,d2,B in LAJ_FEITA[i+1:]:
+            if n1!=n2:assert _menos(A,B,1e-5)==[A],('lajes sobrepostas',n1,n2,A,B)
+    LAJ_OK.append(1)
 def fecho(n,p,sen,s0,s1,z0,z1,furos,cor,dono):
     """onde a face da célula (plano n = p, olhando para sen) não tem parede modelada atrás nem é vão (furos: [(s0,s1,z0,z1)]),
     fecha com uma lâmina de 5 mm atrás da face, desta célula; devolve os retângulos fechados. Só com as lâminas já criadas: a
@@ -231,11 +290,11 @@ for T_ in (SALAS,BANH):
     for k_,q_ in T_.items():assert None not in q_['lim'] and q_['lim'][0]<q_['lim'][1],(k_,q_['lim'])
 ABERTAS={'M_S15','M_S17','E_12'}  # abertas nas fotos: esferas 47 e 50; esfera 51
 DPOR=.06
-def cxl(eixo,c,sg,a0,a1,d0,d1,z0,z1,col):
-    "caixa em coordenadas locais da parede: a ao longo, d para dentro da sala"
+def cxl_b(eixo,c,sg,a0,a1,d0,d1,z0,z1):
+    "caixa (u0, u1, v0, v1, z0, z1) em coordenadas locais da parede: a ao longo, d para dentro da sala"
     p,q=c+sg*d0,c+sg*d1
-    if eixo=='u':caixa(min(p,q),max(p,q),min(a0,a1),max(a0,a1),z0,z1,col)
-    else:caixa(min(a0,a1),max(a0,a1),min(p,q),max(p,q),z0,z1,col)
+    return (min(p,q),max(p,q),min(a0,a1),max(a0,a1),z0,z1) if eixo=='u' else (min(a0,a1),max(a0,a1),min(p,q),max(p,q),z0,z1)
+def cxl(eixo,c,sg,a0,a1,d0,d1,z0,z1,col):caixa(*cxl_b(eixo,c,sg,a0,a1,d0,d1,z0,z1),col)
 def folha(eixo,c,sg,a0,a1,z0,d=DPOR,inteira=False):
     "folha fechada: montantes, veneziana embaixo, vidro em grade em cima; lido nas esferas 47, 51 e 10"
     az_=COR['azul'];L=a1-a0;st=.07;cxl(eixo,c,sg,a0,a0+st,d,d+.04,z0,z0+2.04,az_);cxl(eixo,c,sg,a1-st,a1,d,d+.04,z0,z0+2.04,az_);cxl(eixo,c,sg,a0,a1,d,d+.04,z0,z0+.06,az_);cxl(eixo,c,sg,a0,a1,d,d+.04,z0+1.98,z0+2.04,az_)
@@ -362,15 +421,17 @@ def prisma(pol,o,e1,e2,e3,tt,col):
         a_,b_=Pp[i_],Pp[(i_+1)%len(Pp)];quad(a_-e3*tt/2,b_-e3*tt/2,b_+e3*tt/2,a_+e3*tt/2,col)
 ALETA=[(-.105,.76),(-.1,1.05),(-.06,1.2),(0,1.26),(.07,1.2),(.12,1.05),(.16,.8),(.16,.6),(.14,.47),(.105,.39),(.105,.76)]  # (para fora do parapeito, altura sobre o piso): chapa encostada na face externa, lida nas esferas 13, 45, 47 e 10
 # ===== laje, parapeito e guarda-corpo =====
-for u0,u1,v0,v1 in ((L1W,PW,VN,L1S),(PE,L1E,VN,L1S),(PW,PE,PS,L1S)):
-    caixa(u0,u1,v0,v1,FOR,FF-.002,COR['teto']);ocl(u0,u1,v0,v1,FOR,FF)
+for nm_,(u0,u1,v0,v1) in zip('WES',((L1W,PW,VN,L1S),(PE,L1E,VN,L1S),(PW,PE,PS,L1S))):
+    laje('laje_mez_'+nm_,u0,u1,v0,v1,FOR,FF,COR['teto'],'mezanino');ocl(u0,u1,v0,v1,FOR,FF)
 reg('laje','laje do mezanino',[FOR,FF],'forro 3,03 m (esfera 13); piso superior 3,20 m (escada, esfera 10)','medida')
 VG_=-29.6
 PATIO=dict(S=(0,-1),W=(1,0),E=(-1,0),L=(-1,0),N=(0,1),P=(0,-1))
 for nm,p0,ea in (('S',(PW,PS),(PE-PW,0)),('W',(PW,-25.7),(0,PS+25.7)),('E',(PE,VG_),(0,PS-VG_)),('L',(-1.6,-25.2),(0,3.1)),('N',(PW,-25.7),(3.1,0)),('P',(PW,-27.3),(1.45,0))):
     L=math.hypot(*ea);d_=np.array(ea)/L;nr=np.array([d_[1],-d_[0]]);e_=.105
-    if abs(ea[0])>0:caixa(p0[0],p0[0]+ea[0],p0[1]-e_,p0[1]+e_,FOR-.0,FF+PARAP,COR['par']);caixa(p0[0],p0[0]+ea[0],p0[1]-e_-.005,p0[1]+e_+.005,FF+PARAP,FF+PARAP+.03,COR['capa'])
-    else:caixa(p0[0]-e_,p0[0]+e_,p0[1],p0[1]+ea[1],FOR,FF+PARAP,COR['par']);caixa(p0[0]-e_-.005,p0[0]+e_+.005,p0[1],p0[1]+ea[1],FF+PARAP,FF+PARAP+.03,COR['capa'])
+    # base (FOR a FF) é laje de prioridade 0: cede à laje onde ela existe (até 08/12/2026 a metade de dentro ficava dentro da laje,
+    # com a face de baixo no plano da face de baixo dela: 6 066 raios de empate em z 3,0); corpo de FF para cima como antes
+    if abs(ea[0])>0:laje('parapeito_'+nm+'_base',p0[0],p0[0]+ea[0],p0[1]-e_,p0[1]+e_,FOR,FF,COR['par'],'parapeito_'+nm,0);caixa(p0[0],p0[0]+ea[0],p0[1]-e_,p0[1]+e_,FF,FF+PARAP,COR['par']);caixa(p0[0],p0[0]+ea[0],p0[1]-e_-.005,p0[1]+e_+.005,FF+PARAP,FF+PARAP+.03,COR['capa'])
+    else:laje('parapeito_'+nm+'_base',p0[0]-e_,p0[0]+e_,p0[1],p0[1]+ea[1],FOR,FF,COR['par'],'parapeito_'+nm,0);caixa(p0[0]-e_,p0[0]+e_,p0[1],p0[1]+ea[1],FF,FF+PARAP,COR['par']);caixa(p0[0]-e_-.005,p0[0]+e_+.005,p0[1],p0[1]+ea[1],FF+PARAP,FF+PARAP+.03,COR['capa'])
     for z_ in (.97,1.15):cil((p0[0],p0[1],FF+z_),(p0[0]+ea[0],p0[1]+ea[1],FF+z_),.04,COR['tubo'],8)
     n=int(L/1.5)
     ALQ={'S':[(u_,PS) for u_ in np.arange(3.29-1.49*5,PE+.01,1.49)],'E':[(PE,v_) for v_ in np.arange(-3.95,VG_,-1.525)],'W':[(PW,v_) for v_ in np.arange(-4.33,-25.7,-1.52)]}.get(nm)
@@ -391,6 +452,7 @@ for vv0,vv1 in ((EV-EW/2-.17,EV-EW/2),(EV+EW/2,EV+EW/2+.17)):
         for vv in (vv0,vv1):quad((a_,vv,SUB(a_)),(b_,vv,SUB(b_)),(b_,vv,TOPB(b_)),(a_,vv,TOPB(a_)),COR['par'])
         quad((a_,vv0,TOPB(a_)),(b_,vv0,TOPB(b_)),(b_,vv1,TOPB(b_)),(a_,vv1,TOPB(a_)),COR['capa']);quad((a_,vv0,SUB(a_)),(b_,vv0,SUB(b_)),(b_,vv1,SUB(b_)),(a_,vv1,SUB(a_)),COR['par'])
     quad((5.9,vv0,0),(5.9,vv0,.95),(5.9,vv1,.95),(5.9,vv1,0),COR['par'])
+    quad((ub,vv0,FF),(ub,vv1,FF),(ub,vv1,TOPB(ub)),(ub,vv0,TOPB(ub)),COR['par'])  # ponta de cima da banda, acima da laje do patamar: estava aberta (etapa 2, 08/12/2026: o topo da viga em FF tapava o fundo; com a viga até a laje, a esfera 43 via 1 m para dentro da banda)
     vm=(vv0+vv1)/2
     for z_ in (1.16,1.34):cil((EU0,vm,z_),(ub,vm,FF+z_),.03,COR['tubo'],7)
     fora=-1 if vm<EV else 1;dentro=vm-fora*(.085+.05)
@@ -405,14 +467,14 @@ for i,(u,v,ev) in enumerate(PIL):
     caixa(u-.21,u+.21,v-.19,v+.19,0,2.7,COR['par']);ocl(u-.21,u+.21,v-.19,v+.19,0,2.7);reg(f'pilar_esc{i+1}','pilar de sustentação da escada',[u,v],ev+'; as fileiras caem sob as bandas da escada; substitui v=-21,5 e -22,6, lidas sem descontar a inclinação','medida')
 caixa(3.12,3.37,EV-EW/2-.17,EV+EW/2+.17,0,1.72,COR['par']);ocl(3.12,3.37,EV-EW/2-.17,EV+EW/2+.17,0,1.72)
 reg('parede_esc','parede transversal sob a escada',[3.12,3.37,EV-EW/2-.17,EV+EW/2+.17],'de frente, estreita, nas esferas 13 (az -97,6/-95,9) e 15 (az 98,3/99,1); de lado, larga, na esfera 12 (az 50,1/54,3, com bases em -22,1 e -23,6); eu a tinha feito como um pilar de 30 cm','medida')
-caixa(-.76,.85,EV-EW/2-.17,EV+EW/2+.17,2.7,FF,COR['par']);ocl(-.76,.85,EV-EW/2-.17,EV+EW/2+.17,2.7,FF);caixa(-1.6,ub,VB,EV+EW/2+.17,FOR,FF-.002,COR['teto'])
+caixa(-.76,.85,EV-EW/2-.17,EV+EW/2+.17,2.7,FOR,COR['par']);ocl(-.76,.85,EV-EW/2-.17,EV+EW/2+.17,2.7,FF);laje('laje_patamar',-1.6,ub,VB,EV+EW/2+.17,FOR,FF,COR['teto'],'mezanino')  # viga até a face de baixo da laje: até 08/12/2026 subia até FF, com o topo no plano do piso do patamar (50 574 raios de empate em z 3,37) e dentro do último degrau (296)
 reg('viga_patamar','viga e patamar',[-.76,.85,2.7],'portal a 2,7 m nas esferas 13 e 15, descontada a inclinação; patamar termina em u=-1,6 (esferas 13, 41 e 43), onde antes eu o levava até o corredor oeste','medida')
 # parapeito sobre o patamar, do lado do pátio
 caixa(-1.6,ub,EV+EW/2,EV+EW/2+.17,FF,FF+PARAP,COR['par']);cil((-1.6,EV+EW/2+.085,FF+GUARDA),(ub,EV+EW/2+.085,FF+GUARDA),.035,COR['tubo'],7);cil((-1.6,EV+EW/2+.085,FF+GUARDA-.18),(ub,EV+EW/2+.085,FF+GUARDA-.18),.035,COR['tubo'],7)
 # ===== bloco norte: parede com portal, passagem, faixa azul e pano de vidro =====
 BU1=8.5;VG=-29.6;TB=5.85;PU0,PU1,PZ=6.34,8.2,2.68  # portal: esfera 10, az 119 e 153; lintel +14,2 a 3,7 m (2,68 m); esfera 13, az -79 e -69,8
-caixa(BU0,PU0,VB-.2,VB,0,1.05,COR['dado']);caixa(BU0,PU0,VB-.2,VB,1.05,FF,COR['par']);caixa(.42,PU0,VB-.2,VB,FF,TB,COR['par']);caixa(PU0,BU1,VB-.2,VB,PZ,TB,COR['par'])
-caixa(PU1,BU1,VB-.2,VB,0,PZ,COR['par']);caixa(BU1-.3,BU1,-27.7,VB,0,1.05,COR['par']);caixa(BU1-.3,BU1,-27.7,VB,1.05,TB,COR['par']);caixa(BU0-.2,BU0,VG,VB,0,FF,COR['par']);caixa(.42,BU1,VG,VB,TB,TB+.05,COR['teto'])
+caixa(BU0,PU0,VB-.2,VB,0,1.05,COR['dado']);caixa(BU0,.42,VB-.2,VB,1.05,FF-.2,COR['par']);caixa(.42,PU0,VB-.2,VB,1.05,FF,COR['par']);caixa(.42,PU0,VB-.2,VB,FF,TB,COR['par']);caixa(PU0,BU1,VB-.2,VB,PZ,TB,COR['par'])
+caixa(PU1,BU1,VB-.2,VB,0,PZ,COR['par']);caixa(BU1-.3,BU1,-27.7,VB,0,1.05,COR['par']);caixa(BU1-.3,BU1,-27.7,VB,1.05,TB,COR['par']);caixa(BU0-.2,BU0,VG,VB,0,FF-.2,COR['par']);caixa(.42,BU1,VG,VB,TB,TB+.05,COR['teto'])  # etapa 2: as paredes de u −0,9 a 0,42 param em FF−0,2, sob as lajes da passagem norte e do mezanino norte; até 08/12/2026 subiam até FF, com o topo no plano do piso (parte dos 50 574 raios de empate em z 3,37)
 ocl(BU0,PU0,VB-.2,VB,0,FF);ocl(.42,PU0,VB-.2,VB,FF,TB);ocl(PU0,BU1,VB-.2,VB,PZ,TB);ocl(PU1,BU1,VB-.2,VB,0,PZ);ocl(BU1-.3,BU1,-27.7,VB-.2,0,TB);ocl(BU0-.2,BU0,VG,VB,0,FF)
 reg('bloco_norte','bloco norte',[[BU0,VB],[BU1,VB]],'extremos pelos azimutes -114,7° e -70° na esfera 13; topo da parede a 5,85 m (el 20°)','medida')
 reg('portal_N','portal do bloco norte',[PU0,PU1,PZ],'esfera 10: jambas em az 119 e 153, lintel a 14,2° em 3,7 m; esfera 13: az -79 e -69,8','medida')
@@ -469,7 +531,7 @@ lamina('v',E2V1,E2V1+.18,UV,E2F,0,ZTEL_,COR['par'],'escada_E2');lamina('v',E2V2,
 # da M_E12, e deixava um bolso de 7 cm entre as duas paredes depois que a sala passou a terminar em −4,35)
 caixa(E2F,E2F+.18,-4.17,E2V2,2.95,3.1,COR['par']);caixa(E2F,E2F+.18,-4.17,E2V1+.18,5.6,ZTEL_,COR['par'])
 ocl(UV,18.,E2V0-.09,E2V0,0,FF+1.);ocl(UV,E2F,E2V1,E2V1+.18,0,ZTEL_)
-lamina('v',-4.35,-4.17,L1E,E2F,0,ZTEL_,COR['par'],'escada_E2');ocl(L1E,E2F,-4.35,-4.17,0,ZTEL_);caixa(15.55,16.,-4.1,-.45,FF-.2,FF-.002,COR['teto']);pisoq('mez',15.55,16.,-4.1,-1.87,FF);caixa(UE,16.,E2V0,E2V1,FF-.2,FF-.002,COR['teto'])  # lâmina: a face v = −4,35 é o lado da M_E12, que termina nela
+lamina('v',-4.35,-4.17,L1E,E2F,0,ZTEL_,COR['par'],'escada_E2');ocl(L1E,E2F,-4.35,-4.17,0,ZTEL_);laje('laje_E2_patamar',15.55,16.,-4.1,-.45,FF-.2,FF,COR['teto'],'escada_E2');pisoq('mez',15.55,16.,-4.1,-1.87,FF);laje('laje_E2_fundo',UE,16.,E2V0,E2V1,FF-.2,FF,COR['teto'],'escada_E2')  # lâmina: a face v = −4,35 é o lado da M_E12, que termina nela
 caixa(15.55,E2F,-4.1,-.45,ZTEL_,ZTEL_+.05,(.42,.4,.35));caixa(15.73,E2F,-4.17,-4.1,ZTEL_,ZTEL_+.05,(.42,.4,.35))  # tampa da escada até a parede
 # norte (v −4,17); a faixa −4,17 a −4,10 começa em u 15,73, depois do pano do corredor leste (lâmina u 15,55 a 15,73 até v −4,10 e z
 # 7,28), senão as duas pontas ficam coplanares em u 15,55 (2 raios de empate na esfera 46); até 08/12/2026 a tampa começava em −4,10
@@ -499,7 +561,7 @@ reg('janela_escada','janela da escada',[E2F,2.43,5.6],'esfera 46: base em el -25
 # vestíbulo da escada: parede leste recuada para 15,7 m, com veneziana
 caixa(15.5,15.68,-3.41,E2V0-.18,0,3.,COR['par']);caixa(UE,15.55,-4.35,-4.17,0,3.,COR['par']);caixa(15.5,15.68,-4.17,-3.41,2.95,3.,COR['par']);ocl(15.5,15.68,-3.41,E2V0-.18,0,3.);ocl(UE,15.55,-4.35,-4.17,0,3.)
 caixa(15.46,15.5,-2.82,-2.04,0,2.13,COR['azul']);sup('armario_E',(15.458,-2.82,0),(0,.78,0),(0,0,2.05),130,[14],'porta de veneziana, de armário segundo o usuário: esfera 14, az -23,4 a -4, base a 2,45 m; **corrige** v=-3,25 a -2,09; imagem real')
-caixa(UE,15.68,-4.17,-.45,FOR,FF-.002,COR['teto'])
+laje('laje_vestibulo_E',UE,15.68,-4.17,-.45,FOR,FF,COR['teto'],'vestibulo_E')
 reg('vestibulo_E','vestíbulo da escada leste',[UE,15.5,-4.17],'esfera 14: parede em u=15,5 pela base da veneziana e da saída; parede norte em v=-4,17 pela base de u=14,4 a 15,42; **corrige** u=15,7 e v=-3,6','medida')
 pisoq('granilite',UE,15.5,-4.17,VS+.4,0.);pisoq('granilite',15.5,E2U,E2V0,E2V1,0.)
 # fechos dos cantos, com foto
@@ -536,7 +598,7 @@ for i in range(n_):
 for v0_,v1_ in ((VC-.18,VP0),(VP0,VP1),(VP1,VP1+.18)):
     quad((UPI,v0_,FF-.14),(UPI,v1_,FF-.14),(UPF,v1_,ZPF-.14),(UPF,v0_,ZPF-.14),COR['teto'])
 for v_ in (VP0,VP1+.18):quad((UPI,v_,FF-.14),(UPF,v_,ZPF-.14),(UPF,v_,ZPF+.1),(UPI,v_,FF+.1),COR['teto'])
-caixa(UPI,L1W,VP0-.18,VP1+.18,FF-.2,FF-.002,COR['teto']);pisoq('mez',UPI,L1W,VP0,VP1,FF)
+laje('laje_rampa_sup',UPI,L1W,VP0-.18,VP1+.18,FF-.2,FF,COR['teto'],'rampa_sup');pisoq('mez',UPI,L1W,VP0,VP1,FF)
 for v_ in (VP0+.04,VP1-.04):
     cil((UPI,v_,FF+1.02),(UPF,v_,ZPF+1.02),.022,(.72,.72,.74),6);cil((UPI,v_,FF+.72),(UPF,v_,ZPF+.72),.016,(.72,.72,.74),6);quad((UPI,v_,FF+.15),(UPF,v_,ZPF+.15),(UPF,v_,ZPF+.72),(UPI,v_,FF+.72),(.03,.17,.45))
     for u_ in np.arange(UPF,UPI+.01,1.5):
@@ -731,7 +793,9 @@ def sala(eixo,c,sg,a0,a1,z0,x,cfg):
     if eixo=='u':GP['sala'].append((min(cc,cc+sg*DS),max(cc,cc+sg*DS),a0,a1,zf+.012))
     else:GP['sala'].append((a0,a1,min(cc,cc+sg*DS),max(cc,cc+sg*DS),zf+.012))
     COMODOS[x['id']]=GP['sala'][-1]
-    X(a0,a1,0,DS,-.14-fl,.0,COR['teto']);X(a0,a1,0,DS,ZFs,ZFs+.08,(.83,.85,.83))
+    # laje do piso e forro são lajes da célula (prioridade 3); o vazio da célula vai do piso ao forro e corta as outras lajes (etapa 2)
+    XL=lambda nm,z_0,z_1,col:laje(f"{nm}_{x['id']}",*cxl_b(eixo,cc,sg,a0,a1,0,DS,zf+z_0,zf+z_1),col,x['id'],3)
+    XL('laje_piso',-.14-fl,.0,COR['teto']);XL('forro',ZFs,ZFs+.08,(.83,.85,.83));VAZIOS[x['id']]=tuple(COMODOS[x['id']][:4])+(zf,zf+ZFs)
     BAND=((0,.08,RODA),(.08,DADO_S,TAz),(DADO_S,ZFs,TPar))
     def W_(p,i_,f_,o0,o1,z_0,z_1,col):
         "caixa encostada na parede p: i_,f_ ao longo dela; o0,o1 para dentro da sala"
@@ -896,7 +960,7 @@ AZU=(.86,.87,.86);BZ=(.34,.34,.33)
 for x in VAOS:
     if x['id'] not in BANH:continue
     cf=BANH[x['id']];a0_,a1_=cf['lim'];eixo,c,_,_,sg,z0=plano(x['parede'],int(x['nivel']));cc=c+sg*ESP;D_=D_BANH;b0,b1=float(x['a0']),float(x['a1']);X=lambda s0,s1,d0,d1,z_0,z_1,col,zb=z0:cxl(eixo,cc,sg,s0,s1,d0,d1,zb+z_0,zb+z_1,col)
-    GP['sala'].append((a0_,a1_,cc,cc+D_,z0+.01));COMODOS[x['id']]=GP['sala'][-1];X(a0_,a1_,0,D_,Z_BANH,Z_BANH+.06,(.85,.85,.83))
+    GP['sala'].append((a0_,a1_,cc,cc+D_,z0+.01));COMODOS[x['id']]=GP['sala'][-1];laje('forro_'+x['id'],*cxl_b(eixo,cc,sg,a0_,a1_,0,D_,z0+Z_BANH,z0+Z_BANH+.06),(.85,.85,.83),x['id'],3);VAZIOS[x['id']]=tuple(COMODOS[x['id']][:4])+(z0,z0+Z_BANH)
     # célula (modelo celular, etapa 1): a parede do corredor é do corredor, o banheiro só registra o acabamento no lado dele (antes,
     # pele de 5 mm na frente do pano só ao lado da porta); fundo e laterais sem vizinho são lâminas de 0,06 deste banheiro;
     # divisória: lâmina de espessura inteira, do dono do corpo (lado_a) na extensão dele, deste banheiro só no excesso.
@@ -1106,7 +1170,8 @@ reg('parede_azul_O','segunda pele a oeste',[UB_,-39.85,-4.3],'esferas 5 e 17: ch
 caixa(-26.,UB_,-45.1,14.,.001,.003,(.09,.32,.5));caixa(-17.4,-15.6,-42.,-4.3,.012,.016,(.72,.2,.13));caixa(-17.35,-16.3,-4.3,15.6,.012,.016,(.72,.2,.13));caixa(-15.5,UPT,-4.3,14.,.002,.005,(.42,.4,.36))  # na passagem 17-22 a faixa tem 1,05 m: plantas retificadas das esferas 22 e 17 concordam em u -17,35 a -16,3
 reg('chao_O','chão a oeste',[-26.,-13.],'esferas 5 e 17: azul nos lados, faixa vermelha e cimento junto ao portão; as duas fotos dão a faixa com 1 m de diferença (-18,25 a -16,75 e -17,25 a -15,55); adotado o meio','medida')
 # rampa oeste: sobe de norte para sul sob o arco vermelho e vira à esquerda no patamar, entrando no colégio
-LW_=-18.3;AW0,AW1,AVN,AVS=-20.5,-18.,-38.6,-4.34;AVT=-6.3;ZRP=lambda v:2.695*min(1.,(v-AVN)/(AVT-AVN));ZBW=lambda v:ZRP(v)+2.4  # **corrige**: a rampa sobe até o nível do patamar (2,695) em v=-6,3 (8,3%) e termina num patamar de virada plano até v=-4,34, sob o fim da marquise; antes subia até v=-4,34 a 2,52 m e não encontrava o patamar
+ZLP=ZPF+(-16.-UPF)*.08  # cota do patamar oeste (= ZR2(−16), conferida adiante); etapa 2: rampa, mureta e as seis lajes do patamar usam esta cota (antes 2,695 escrito à mão em parte delas, 0,24 mm acima)
+LW_=-18.3;AW0,AW1,AVN,AVS=-20.5,-18.,-38.6,-4.34;AVT=-6.3;ZRP=lambda v:ZLP*min(1.,(v-AVN)/(AVT-AVN));ZBW=lambda v:ZRP(v)+2.4  # **corrige**: a rampa sobe até o nível do patamar (2,695) em v=-6,3 (8,3%) e termina num patamar de virada plano até v=-4,34, sob o fim da marquise; antes subia até v=-4,34 a 2,52 m e não encontrava o patamar
 WH=(.9,.91,.92);RD=(.62,.2,.17);PISOR=(.86,.82,.74)
 for v0_ in np.arange(AVN,AVS-.01,.9):
     v0_=float(v0_);v1_=min(v0_+.9,AVS);m_=(v0_+v1_)/2
@@ -1137,15 +1202,15 @@ reg('rampa_O','rampa externa a oeste',[[AW0,AVN],[AW1,AVS]],'**função informad
 reg('sob_rampa','paredes sob a rampa',[AW1,AVN,AVS],'esfera 17: parede branca com 2 portas azuis e 4 janelas, lidas ao sul de v=-17; ao norte não são legíveis; o que há dentro não foi fotografado','estimada')
 reg('grade_rampa','guarda-corpo e grade da rampa',[AW0,AW1],'esferas 5 e 49: painel azul, travessas e montantes; grade até o arco no trecho norte; passo dos montantes estimado','estimada')
 # borda oeste do patamar: **corrige** a plataforma de u -20,5 a -18,3 (v -4,34 a -2,38, a 2,38-2,52 m) com guarda-corpos em u=-20,55 e v=-2,42, que a esfera 49 não vê: pela planta retificada no nível do patamar, o piso termina numa mureta em u≈-18,7 (de v -4,5 a -2,3) e além dela, na foto, é ar livre (árvores e rua)
-caixa(-18.7,LW_,-4.1,-2.38,2.495,2.695,(.82,.8,.74));caixa(-18.1,-17.17,-4.35,-3.95,2.495,2.695,(.82,.8,.74))
+laje('patamar_O_borda',-18.7,LW_,-4.1,-2.38,ZLP-.2,ZLP,(.82,.8,.74),'patamar_O');laje('patamar_O_quina',-18.1,-17.17,-4.35,-3.95,ZLP-.2,ZLP,(.82,.8,.74),'patamar_O')
 # borda oeste do patamar: mureta curva pela esfera 49 (az 175 el -33 → (-18,52; -2,64); az 190 → (-18,55; -3,34); az 200 el -35 → (-18,36; -3,77); az 207 el -37 → (-18,12; -4,02)), simplificada em trecho reto e trecho diagonal; guarda-corpo com painel de 0,3 a 0,8 m e travessas até o corrimão a 1,6 m
 for P_,Q_ in (((-18.78,-2.38),(-18.78,-3.55)),((-18.78,-3.55),(-18.12,-4.05))):
     P_=np.array(P_);Q_=np.array(Q_);d_=Q_-P_;L_=np.linalg.norm(d_);n_=np.array([-d_[1],d_[0]])/L_*.075
-    for a_,b_,c_ in (((P_-n_),(Q_-n_),(.94,.94,.93)),):quad((*a_,2.695),(*(Q_-n_),2.695),(*(Q_-n_),2.815),(*a_,2.815),c_);quad((*(P_+n_),2.695),(*(Q_+n_),2.695),(*(Q_+n_),2.815),(*(P_+n_),2.815),c_);quad((*(P_-n_),2.815),(*(Q_-n_),2.815),(*(Q_+n_),2.815),(*(P_+n_),2.815),c_)
-    quad((*P_,2.695+.32),(*Q_,2.695+.32),(*Q_,2.695+.93),(*P_,2.695+.93),(.03,.17,.45))  # alturas pela esfera 49 a 2,7 m: painel el -28 a -17, travessas el -15, -10 e -3, corrimão el +2
-    for dz_ in (1.04,1.27,1.62,1.85):cil((*P_,2.695+dz_),(*Q_,2.695+dz_),.022 if dz_<1.8 else .045,COL_B,5)
-    caixa(P_[0]-.04,P_[0]+.04,P_[1]-.04,P_[1]+.04,2.695,2.695+1.88,COL_B)
-caixa(-18.16,-18.08,-4.09,-4.01,2.695,2.695+1.88,COL_B)
+    for a_,b_,c_ in (((P_-n_),(Q_-n_),(.94,.94,.93)),):quad((*a_,ZLP),(*(Q_-n_),ZLP),(*(Q_-n_),2.815),(*a_,2.815),c_);quad((*(P_+n_),ZLP),(*(Q_+n_),ZLP),(*(Q_+n_),2.815),(*(P_+n_),2.815),c_);quad((*(P_-n_),2.815),(*(Q_-n_),2.815),(*(Q_+n_),2.815),(*(P_+n_),2.815),c_)
+    quad((*P_,ZLP+.32),(*Q_,ZLP+.32),(*Q_,ZLP+.93),(*P_,ZLP+.93),(.03,.17,.45))  # alturas pela esfera 49 a 2,7 m: painel el -28 a -17, travessas el -15, -10 e -3, corrimão el +2
+    for dz_ in (1.04,1.27,1.62,1.85):cil((*P_,ZLP+dz_),(*Q_,ZLP+dz_),.022 if dz_<1.8 else .045,COL_B,5)
+    caixa(P_[0]-.04,P_[0]+.04,P_[1]-.04,P_[1]+.04,ZLP,ZLP+1.88,COL_B)
+caixa(-18.16,-18.08,-4.09,-4.01,ZLP,ZLP+1.88,COL_B)
 reg('patamar_borda_O','borda oeste do patamar',[-18.7,-4.5,-2.38],'esfera 49, planta retificada no nível do patamar (câmera 1,755 m acima do piso): mureta branca em u -18,4 a -18,9 (curva nas pontas), adotado -18,7; guarda-corpo com painel azul de 0,3 a 0,8 m, travessas a 1,0, 1,2 e 1,38 m e corrimão a 1,6 m (el -28, -20, -16, -12, -8 e -3 a cerca de 2,7 m); a ligação da rampa oeste com o patamar **não foi resolvida**: a 49 vê faixas diagonais no canto noroeste (az 200-215), que podem ser a chegada da rampa cerca de 1 m a leste do modelado','estimada')
 # muro e portão opaco ao norte, com vasos
 caixa(-21.3,-21.1,-45.1,-41.7,0,2.6,(.04,.2,.55));caixa(-21.,-20.8,-41.7,AVN,0,2.7,(.93,.92,.88));ocl(-21.,-20.8,-41.7,AVN,0,2.7)
@@ -1162,8 +1227,8 @@ n_=int((UPF+16.)/.45)
 for i in range(n_):
     a_=UPF-.45*i;b_=a_-.45;quad((a_,VP0,ZR2(a_)),(a_,VP1,ZR2(a_)),(b_,VP1,ZR2(b_)),(b_,VP0,ZR2(b_)),(.86,.82,.74));m_=(a_+b_)/2;quad((m_+.02,VP0+.05,ZR2(m_)+.004),(m_+.02,VP1-.05,ZR2(m_)+.004),(m_-.02,VP1-.05,ZR2(m_)+.004),(m_-.02,VP0+.05,ZR2(m_)+.004),(.14,.13,.12))
 quad((UPF,VP0-.18,ZPF-.15),(-16.,VP0-.18,ZR2(-16.)-.15),(-16.,VP1+.18,ZR2(-16.)-.15),(UPF,VP1+.18,ZPF-.15),COR['teto'])
-ZLP=ZR2(-16.);LW=-18.3;LS=-1.9
-caixa(LW,-16.,VP0-.1,LS,ZLP-.2,ZLP,(.82,.8,.74))
+assert abs(ZLP-ZR2(-16.))<1e-9;LW=-18.3;LS=-1.9
+laje('patamar_O',LW,-16.,VP0-.1,LS,ZLP-.2,ZLP,(.82,.8,.74),'patamar_O')
 # subida do patamar até o piso da cantina: faixa estreita entre guarda-corpos
 RMU0,RMU1,RMV0,RMV1=-17.03,-15.77,-2.38,4.9;  # **corrige** u -16,56 a -15,3: a ponte vista de baixo pela esfera 22 (az 94-104 com as escoras, ≈ -17,1 a -16,0), pela 17 (bem acima dela, -17,3 a -16,3), pela 53 (entrada -16,63 a -15,83) e pela 49 (centro ≈ -15,9) tem centro entre -16,9 e -15,9; adotada a média (-16,4) com a largura medida de 1,26 m
 ZSUP=3.34;ZRM=lambda v:ZLP+(ZSUP-ZLP)*(v-RMV0)/(RMV1-RMV0)
@@ -1175,8 +1240,8 @@ for u_ in (RMU0,RMU1):cil((u_,RMV0,ZLP+1.),(u_,RMV1,ZSUP+1.),.03,COL_B,5)
 quad((RMU0-.1,RMV0,ZLP-.15),(RMU1+.1,RMV0,ZLP-.15),(RMU1+.1,RMV1,ZSUP-.15),(RMU0-.1,RMV1,ZSUP-.15),COR['teto'])
 reg('rampa_cantina','rampa do patamar até a cantina',[RMU0,RMU1,RMV0,RMV1],'esfera 49: largura de 1,26 m pela base dos guarda-corpos (az 81, el -42,5 e az 116, el -37,5), piso de granilite; esfera 53: piso plano até v=4,9 (el -8 em az -176); sobe 0,82 m em 7,3 m (11%), conta entre os dois pisos, sem leitura direta da inclinação','medida')
 # **corrige**: a laje plana sobre a passagem (u -17,1 a -14, v -0,55 a 4,9, a 2,15-2,3 m) e a faixa nervurada entre a escada e a rampa não existem (apareciam soltas no ar; o usuário apontou); a esfera 22 vê a abóbada nervurada da passagem terminar numa viga transversal em el ≈11° (v≈3,9) e, ao norte dela, só a ponte estreita da rampa sobre a faixa vermelha, com a escada aberta a oeste e o vão aberto a leste; o que a esfera 17 vê nervurado logo acima é a face de baixo da própria ponte
-caixa(-20.15,-14.7,3.9,4.15,2.85,3.34,(.86,.74,.7))  # (CSW-1 e UE3 definidos adiante)
-for a_,b_ in ((-20.15,RMU0),(RMU1,-14.7)):caixa(a_,b_,4.15,4.9,3.2,3.34,(.86,.74,.7))
+laje('viga_abobada_passagem',-20.15,-14.7,3.9,4.15,2.85,3.34,(.86,.74,.7),'passagem')  # (CSW-1 e UE3 definidos adiante)
+for nm_,a_,b_ in (('O',-20.15,RMU0),('L',RMU1,-14.7)):laje('laje_ponte_'+nm_,a_,b_,4.15,4.9,3.2,3.34,(.86,.74,.7),'passagem')
 for v_ in np.arange(RMV0+.1,3.9,.3):caixa(RMU0,RMU1,float(v_),float(v_)+.06,ZRM(float(v_))-.23,ZRM(float(v_))-.15,(.76,.7,.66))  # nervuras sob a ponte (esfera 17)
 # arco na borda leste da abóbada sob a rampa da cantina (esfera 17: viga curva de az -55/el 42 a az 0/el 60 e az 50/el 40); num plano vertical u=-15,8 isso dá nascenças a 2,47 m em v -2,57 e -1,26 e fecho a 2,62 m, logo abaixo do piso da rampa (2,74); em u=-15,6 o fecho furaria o piso
 for k_ in range(10):
@@ -1198,9 +1263,9 @@ def guarda(p0,p1,z_):
     cil((*p0,z_+1.15),(*p1,z_+1.15),.05,COL_B,6);L=np.linalg.norm(p1-p0)
     for k in range(int(L/1.2)+1):
         q=p0+(p1-p0)*k*1.2/L;caixa(q[0]-.04,q[0]+.04,q[1]-.04,q[1]+.04,z_,z_+1.15,COL_B)
-guarda((-17.17,-4.04),(-16.,VP0-.08),ZLP);caixa(-18.7,LW,VP0-.26,VP0-.1,ZLP-.2,ZLP,(.82,.8,.74));  # **corrige** o começo em u=-18: pela esfera 49 o guarda-corpo norte termina numa volta em (-17,2; -3,9) (az 215, el -50) e a oeste dele fica a abertura por onde a rampa oeste entra no patamar (faixas diagonais e mureta a az 195-215)
+guarda((-17.17,-4.04),(-16.,VP0-.08),ZLP);laje('patamar_O_entrada_rampa',-18.7,LW,VP0-.26,VP0-.1,ZLP-.2,ZLP,(.82,.8,.74),'patamar_O');cobre_piso(AW0,AW1,AVT,AVS,ZLP);  # **corrige** o começo em u=-18: pela esfera 49 o guarda-corpo norte termina numa volta em (-17,2; -3,9) (az 215, el -50) e a oeste dele fica a abertura por onde a rampa oeste entra no patamar (faixas diagonais e mureta a az 195-215)
 # patamar de virada no topo da rampa oeste e ligação com o patamar da passarela pela abertura noroeste (esfera 49: entre o fim da mureta curva em (-18,12; -4,02) e o poste do guarda-corpo norte em (-17,34; -3,94); faixas antiderrapantes curvas no piso)
-caixa(AW1,-17.3,AVT,-4.35,2.495,2.695,(.82,.8,.74))
+laje('patamar_O_rampa',AW1,-17.3,AVT,-4.35,ZLP-.2,ZLP,(.82,.8,.74),'patamar_O')
 for k_ in range(6):
     v_=AVT+.25+k_*.32;caixa(AW0+.15,-17.45,v_-.02,v_+.02,2.696,2.699,(.14,.13,.12))
 guarda((-17.3,AVT),(-17.3,-4.35),ZLP);guarda((AW1,AVT),(-17.3,AVT),ZLP)
@@ -1213,7 +1278,7 @@ for v_ in (-3.6,-.6,2.4,4.7):
     v_=float(v_);caixa(LW,UE2,v_-.1,v_+.1,ZPAS-.2,ZPAS,(.9,.89,.84))
 reg('patamar_O','patamar e corredor superior a oeste',[LW,-13.,VP0,6.1],'esfera 49: faixas continuam até o patamar, guarda-corpo azul, tela nas laterais, forro em arcos; esfera 17: forro ondulado por baixo; **forro a 6,3 m** (esfera 53 e estéreo 49×53; corrige 5,75 estimado), contínuo com o do corredor da cantina por uma testeira em v=4,9 (o usuário apontou a ligação errada); a largura ao sul é estimada, e os arcos estão simplificados em vigas','estimada')
 # escada externa: sobe de sul para norte até o patamar
-EU0_,EU1_=-19.42,-17.78;EFT,ETP=2.07,LS;caixa(-19.6,LW,-2.38,LS,ZLP-.2,ZLP,(.82,.8,.74));  # pé do 1º degrau pelo contato com o piso na esfera 22 (az 77,5 e 91, el −12 e −12,5): u −19,56 a −17,64 por fora, v=2,07
+EU0_,EU1_=-19.42,-17.78;EFT,ETP=2.07,LS;laje('patamar_O_escada',-19.6,LW,-2.38,LS,ZLP-.2,ZLP,(.82,.8,.74),'patamar_O');  # pé do 1º degrau pelo contato com o piso na esfera 22 (az 77,5 e 91, el −12 e −12,5): u −19,56 a −17,64 por fora, v=2,07
 NE=14;RE=ZLP/NE;PE_=(EFT-ETP)/NE
 for i in range(NE):
     v1_=EFT-i*PE_;v0_=v1_-PE_;caixa(EU0_,EU1_,v0_,v1_,(i+1)*RE-.05,(i+1)*RE,(.5,.5,.48));caixa(EU0_,EU1_,v1_-.02,v1_,i*RE,(i+1)*RE,(.5,.5,.48))
@@ -1246,14 +1311,14 @@ def muro_b(eixo,c,a0,a1,z0,bandas,esp=.15,furos=()):
 HC=TB-FF
 BC=((0,HC,COR['par']),)
 # pisos e lajes
-caixa(-1.6,.42,-28.5,-24.7,FF-.2,FF-.002,COR['teto']);pisoq('mez',-1.6,.42,-28.5,-24.7,FF);caixa(PW,-1.6,-27.3,-25.7,FF-.2,FF-.002,COR['teto']);pisoq('mez',PW,-1.6,-27.3,-25.7,FF)
+laje('laje_passagem_N_1',-1.6,.42,-28.5,-24.7,FF-.2,FF,COR['teto'],'passagem_N');pisoq('mez',-1.6,.42,-28.5,-24.7,FF);laje('laje_passagem_N_2',PW,-1.6,-27.3,-25.7,FF-.2,FF,COR['teto'],'passagem_N');pisoq('mez',PW,-1.6,-27.3,-25.7,FF)
 diag((-2.9,-27.3),(-.93,-28.8),FF-.2,FF+PARAP,COR['par'],.18);diag((-2.9,-27.3),(-.93,-28.8),FF+PARAP,FF+PARAP+.03,COR['capa'],.26)
 for z_ in (.97,1.15):cil((-2.9,-27.3,FF+z_),(-.93,-28.8,FF+z_),.04,COR['tubo'],7)
 for t_ in (.1,.6):prisma(ALETA,(-2.9+1.97*t_,-27.3-1.5*t_,FF),(-.6,-.8,0),(0,0,1),(.8,-.6,0),.07,COR['azulm'])
 reg('passagem_N','passagem entre o patamar e o corredor oeste',[PW,-.78,-27.3,-25.7],'esfera 41: piso entre dois parapeitos, em az 64 a 87, com o tapete do corredor oeste ao fundo; parapeito sul em v=-25,7 (bases em (-1,3;-25,6) e (-4,1;-25,8)); parapeito norte em v=-27,3 e depois em diagonal até (-0,9;-28,9); a coluna C2 fica para o lado do poço. O trecho em diagonal é leitura de uma só foto','medida')
-caixa(-.99,.42,-38.4,-28.5,FF-.2,FF-.002,COR['teto']);pisoq('mez',-.84,.42,-38.4,-28.5,FF)
-caixa(-12.91,-2.01,-41.72,-34.21,FF-.2,FF-.002,COR['teto']);pisoq('mez',-12.91,-2.01,-41.72,-34.21,FF);caixa(-2.01,-.84,-35.82,-34.28,FF-.2,FF-.002,COR['teto']);pisoq('mez',-2.01,-.84,-35.82,-34.28,FF)
-caixa(-12.9,-.99,-34.06,-27.3,.001,.01,(.5,.5,.48));caixa(-12.9,-.99,-34.21,-34.06,0,FF,COR['par']);caixa(-1.14,-.99,-38.4,-28.8,0,FF,COR['par'])
+laje('laje_mez_N_1',-.99,.42,-38.4,-28.5,FF-.2,FF,COR['teto'],'mezanino_N');pisoq('mez',-.84,.42,-38.4,-28.5,FF)
+laje('laje_mez_N_2',-12.91,-2.01,-41.72,-34.21,FF-.2,FF,COR['teto'],'mezanino_N');pisoq('mez',-12.91,-2.01,-41.72,-34.21,FF);laje('laje_mez_N_3',-2.01,-.84,-35.82,-34.28,FF-.2,FF,COR['teto'],'mezanino_N');pisoq('mez',-2.01,-.84,-35.82,-34.28,FF)
+caixa(-12.9,-.99,-34.06,-27.3,.001,.01,(.5,.5,.48));caixa(-12.9,-.99,-34.21,-34.06,0,FF,COR['par']);caixa(-1.14,-.99,-38.4,-35.82,0,FF,COR['par']);caixa(-1.14,-.99,-35.82,-34.28,0,FF-.2,COR['par']);caixa(-1.14,-.99,-34.28,-28.8,0,FF,COR['par'])  # etapa 2: sob a laje_mez_N_3 (v −35,82 a −34,28) a parede para na face de baixo dela
 # corredor: parede leste, com portas e janelas
 FLE=[(-37.,-36.1,0,2.88),(-35.7,-33.1,1.7,2.4),(-32.7,-31.6,1.7,2.4),(-31.5,-30.6,0,2.88),(-29.3,-28.4,0,2.88)]
 muro_b('u',.42,-38.4,-24.9,FF,BC,furos=FLE)
@@ -1341,8 +1406,8 @@ caixa(-15.,22.6,9.55,9.75,5.4,7.6,(.92,.91,.87))  # começa a 5,4 m: abaixo diss
 reg('fecho_S','fecho sul da cobertura',[9.55],'borda pela foto aérea; a parede em si nunca foi vista','inferida')
 # ===== ala do mezanino rumo à entrada: corredor leste até v=-36,6 (esfera 44) =====
 VAL=-36.6
-caixa(12.5,L1E,VAL,VG,FF-.2,FF-.002,COR['teto']);pisoq('mez',12.5,L1E,VAL,VG,FF)
-caixa(12.5,12.65,VAL,VG,FF-.2,FF+.85,COR['par']);caixa(12.47,12.68,VAL,VG,FF+.85,FF+.88,COR['capa']);ocl(12.5,12.65,VAL,VG,FF-.2,FF+.85)
+laje('laje_L_sul',12.5,L1E,VAL,VG,FF-.2,FF,COR['teto'],'mezanino_L');pisoq('mez',12.5,L1E,VAL,VG,FF)
+caixa(12.5,12.65,VAL,VG,FF-.2,FF+.85,COR['par']);corte(12.5,12.65,VAL,VG,FF-.2,FF+.85,'parapeito_L_sul');caixa(12.47,12.68,VAL,VG,FF+.85,FF+.88,COR['capa']);ocl(12.5,12.65,VAL,VG,FF-.2,FF+.85)
 caixilho('u',12.55,1,VAL,VG,FF+.88,6.9,6,.05,COR['azul'],d=0)
 for z_ in (4.85,5.7,6.3):caixa(12.55,12.6,VAL,VG,z_-.025,z_+.025,COR['azul'])
 for u0_,u1_ in ((12.1,12.65),(15.4,15.7)):caixa(u0_,u1_,VAL,VAL+.2,3.,7.2,BR)
@@ -1499,17 +1564,24 @@ caixa(WO+.04,WO+.07,3.36,6.57,2.6,2.68,(.05,.15,.42))
 caixa(UJ,-18.3,WP0-.15,WP0,0,2.38,CRC);caixa(UJ,-18.3,WP0,WP0+.006,0,.95,(.05,.3,.55));ocl(UJ,-18.3,WP0-.15,WP0,0,2.38)
 caixa(-19.,-18.66,-3.32,-2.98,0,.95,(.05,.3,.55));caixa(-19.,-18.66,-3.32,-2.98,.95,2.38,(.95,.95,.94));ocl(-19.,-18.66,-3.32,-2.98,0,2.38)
 cil((UJ-.05,WJ+.05,0),(UJ-.05,WJ+.05,2.38),.05,(.95,.95,.94),8);caixa(UJ-.17,UJ+.07,WJ-.07,WJ+.17,0,.02,(.75,.75,.73))
-caixa(CSW-1.,-18.3,3.9,CS0,ZDK,ZDK+.1,(.8,.8,.77))  # **corrige** o começo em v=-2,38: sobre a escada externa não há laje (esferas 22 e 49 a veem aberta para cima); a laje flutuava acima da escada
+laje('deck_passagem',CSW-1.,-18.3,3.9,CS0,ZDK,ZDK+.1,(.8,.8,.77),'corredor_O',0)  # **corrige** o começo em v=-2,38: sobre a escada externa não há laje (esferas 22 e 49 a veem aberta para cima); a laje flutuava acima da escada
 chao(CSW-1.,CSW,WJ,6.6,.004,AZP);chao(UJ,CSW,WP0,WJ,.004,AZP)
 for u_,v_ in ((-19.15,-3.95),(-19.6,-2.3),(-19.7,-0.3)):cil((u_,v_,0),(u_,v_,.45),.2,(.93,.92,.88),12)
 reg('passagem_O_parede','parede oeste da passagem entre as esferas 17 e 22',[WO,WP0,CS0],'**estava aberta no modelo (furo visto pelo usuário):** a esfera 17 vê, a oeste, parede com barra azul até 0,95 m, no plano u=−20,0, o mesmo da parede do corredor (a base aparece em z≈0 na elevação retificada nesse plano); a esfera 22 vê no mesmo plano o portão azul de correr de v 3,36 a 6,57, até 2,6 m, e um pilar amarelo de v 2,2 a 2,8; o "painel azul em 5,3-6,6" que eu tinha posto era só a parte do portão dentro do corredor; o banco de pastilha começa em 6,6, ao lado do portão, e não atravessa o portão','medida')
 reg('nicho_17','nicho a noroeste da esfera 17',[UJ,-18.3,WP0,WJ],'esfera 17, topo da barra azul (0,95 m) lido em 4 rumos: parede oeste em u=−20,0 até v=−2,7 (rumo −175) e recuada para −19,45 ao norte disso (rumos −150 e −147, canto em (−19,44; −4,31)); parede norte em v=−4,3 (rumo −120); poste metálico fino com chapa de base no recuo, a el −28°; pilar branco de base azul em (−18,83; −3,15), com 0,34 m, sob a borda do patamar, pela largura aparente de 7° e o topo a el 14°, o que dá cerca de 2,8 m de distância (±0,3); forro = laje do patamar a 2,38 m, já modelada; a luz forte na parede norte entra pelo lado, sem fresta modelada; 3 vasos por contato com o piso (±0,3 m)','medida')
 reg('parede_O_corredor','parede oeste do corredor',[WO,CS0,CS1],'**deixa de ser foto.** Elevações das 5 esferas do corredor no plano u=−19,99: painel azul em v 5,3-6,6; de 6,8 a 14,8, faixa de pastilhas azuis e brancas de 0,55 a 0,95 m e pintura amarela acima; de 14,8 ao fim, azulejo branco de cerca de 0,19 × 0,19 m (autocorrelação nas esferas 26, 28, 32 e 38; as juntas não foram desenhadas, porque a fase não foi medida e juntas fora de lugar pioram a conferência); 8 pilaretes; mural azul com moldura de madeira em v 28,5 a 31,8 e de 1,1 a 2,5 m (as esferas 28 e 32 discordam 0,5 m na ponta sul, média usada); 4 placas de saída, ilegíveis; o trecho escuro de 21 a 25,6 é sombra, não material diferente (esfera 28 de perto)','medida')
 # forro do corredor: chapa (sem nervuras desenhadas), vigas transversais medidas e faixa translúcida junto à parede oeste
+# **cor medida em 08/12/2026 (etapa 2):** a chapa e a laje do corredor de cima, que até então dividiam o plano z 3,2 (363 847 raios
+# de empate), são uma laje física só nas fotos (chapa ondulada com vigas transversais e faixa translúcida). Medianas da foto nos raios
+# que atingem z 3,2 sobre o corredor (cor_plano): 26 (0,62; 0,62; 0,56), 28 (0,56; 0,55; 0,48), 32 (0,67; 0,64; 0,55), 38 (0,72; 0,68;
+# 0,57); a 22 dá (0,70; 0,53; 0,40), puxada para o quente pela luz da passagem, e fica fora. DECK = mediana das quatro. A chapa
+# (prioridade 0) cede à laje do corredor de cima (prioridade 1), que leva a mesma cor na face de baixo
+DECK=(.65,.63,.56)
 UFT=-18.9;TRL=[(14.6,20.4),(26.5,33.4),(41.3,44.)]
-caixa(UFT,CSE+.15,CS0,CS1,ZDK,ZDK+.1,(.8,.8,.77))
+laje('deck_corredor_O',UFT,CSE+.15,CS0,CS1,ZDK,ZDK+.1,DECK,'corredor_O',0)
 vv_=[CS0]+[x for ab in TRL for x in ab]+[CS1]
-for a_,b_ in zip(vv_[::2],vv_[1::2]):caixa(CSW-1.,UFT,a_,b_,ZDK,ZDK+.1,(.8,.8,.77))
+for a_,b_ in zip(vv_[::2],vv_[1::2]):laje(f'deck_corredor_O_faixa_{a_:g}',CSW-1.,UFT,a_,b_,ZDK,ZDK+.1,DECK,'corredor_O',0)
+reg('forro_corredor_cor','cor da chapa e da laje do corredor oeste, vistas de baixo',list(DECK),'medianas da foto nos raios que atingem z 3,2 sobre o corredor (cor_plano, 08/12/2026): esferas 26 (0,62; 0,62; 0,56), 28 (0,56; 0,55; 0,48), 32 (0,67; 0,64; 0,55) e 38 (0,72; 0,68; 0,57); mediana das quatro; a 22 (0,70; 0,53; 0,40), quente pela luz da passagem, fica fora; substitui (0,8; 0,8; 0,77) suposta e o cinza do teto, que dividiam o plano (z-fighting)','medida')
 for a_,b_ in TRL:GL.append(((CSW-1.,a_,ZDK+.05),(UFT,a_,ZDK+.05),(UFT,b_,ZDK+.05),(CSW-1.,b_,ZDK+.05)))
 VIG_C=[7.1,8.95,10.75,12.9,17.3,19.,20.8,25.95,27.7,29.3,30.6,32.2,33.85,35.6,47.,48.8,50.3];VIG_E=[15.1,22.4,24.2,37.23,38.86,40.49,42.11,43.74,45.37]
 for v_ in VIG_C+VIG_E:caixa(CSW-1.,CSE+.15,v_-.075,v_+.075,2.95,ZDK,(.93,.91,.84))
@@ -1582,7 +1654,7 @@ reg('sala_rosa_pecas','paredes e móveis da sala rosa',['N','L','S','O'],'esfera
 caixa(CSE+.15,-8.29,28.9+DSR,30.6,0,ZDK,BTR)
 reg('bloco_alcova','trecho entre a Sala rosa e a alcova',[28.9,30.6],'sem foto: 1,7 m entre o fundo medido da sala e a parede da alcova; pode ser sala ou shaft','inferida')
 # alcova com mesas, diante da quadra
-pisoq('granilite',-15.6,-7.4,31.,35.7,.005);caixa(-14.7,-8.28,30.85,31.,0,ZDK,BTR);caixa(-14.7,-9.25,35.7,35.85,0,ZDK,BTR);caixa(-14.85,-7.4,31.,35.7,ZDK,ZDK+.1,(.8,.8,.76))
+pisoq('granilite',-15.6,-7.4,31.,35.7,.005);caixa(-14.7,-8.28,30.85,31.,0,ZDK,BTR);caixa(-14.7,-9.25,35.7,35.85,0,ZDK,BTR);laje('forro_alcova',-14.85,-7.4,31.,35.7,ZDK,ZDK+.1,(.52,.5,.49),'alcova_quadra',0);reg('forro_alcova_cor','cor do forro da alcova',[.52,.5,.49],'medianas da foto nos raios a z 3,2 (cor_plano, 08/12/2026): esfera 31, logo abaixo, (0,53; 0,51; 0,47) em 72 mil raios, e 33 (0,50; 0,50; 0,51); a 32, a 5,5 m, (0,47; 0,44; 0,38); substitui (0,8; 0,8; 0,76) suposta','medida')  # cor medida em 08/12/2026: medianas da foto nos raios a z 3,2 da 31 (0,53; 0,51; 0,47; 72 mil raios, logo abaixo) e da 33 (0,50; 0,50; 0,51); a 32, a 5,5 m, (0,47; 0,44; 0,38); era (0,8; 0,8; 0,76), suposta
 for u_ in (-10.1,-12.1,-13.75):
     caixa(u_-.58,u_+.58,34.6,35.45,.42,.72,(.14,.14,.17))
     for du,dv in ((-.5,-.33),(.5,-.33),(-.5,.33),(.5,.33)):caixa(u_+du-.05,u_+du+.05,35.025+dv-.05,35.025+dv+.05,0,.42,(.8,.48,.2))
@@ -1604,7 +1676,7 @@ reg('passagem_patio','porta do corredor para o pátio coberto',[48.6,49.38],'**c
 # laboratório
 # laboratório: pose da esfera 34 pelas 3 janelas da sala casadas com as 3 janelas do corredor (rumo 351,75, resíduo de até 0,18 m); paredes peça por peça
 LU0,LU1,LV0,LV1=-14.55,-7.9,41.8,46.9;zt=2.95;NU0,NU1,NV0=-13.76,-9.4,39.5;LAB_P=(.93,.88,.7);LAB_A=(.95,.93,.86)
-pisoq('ceramica',LU0,LU1,LV0,LV1,.005);pisoq('ceramica',NU0,NU1,NV0,LV0,.005);caixa(LU0,LU1,LV0,LV1,zt,zt+.08,LAB_A);caixa(NU0,NU1,NV0,LV0,2.6,2.68,LAB_A);caixa(NU0,NU1,LV0-.25,LV0,2.6,zt,LAB_P)
+pisoq('ceramica',LU0,LU1,LV0,LV1,.005);pisoq('ceramica',NU0,NU1,NV0,LV0,.005);laje('forro_lab',LU0,LU1,LV0,LV1,zt,zt+.08,LAB_A,'laboratorio');laje('forro_recanto_lab',NU0,NU1,NV0,LV0,2.6,2.68,LAB_A,'laboratorio');caixa(NU0,NU1,LV0-.25,LV0,2.6,zt,LAB_P);corte(NU0,NU1,LV0-.25,LV0,2.6,zt,'sanca_lab')
 for b_ in ((LU1,LU1+.15,LV0-.15,LV1+.15),(LU0,LU1,LV1,LV1+.15),(NU0-.15,NU0,NV0,LV0),(NU0-.15,NU1+.15,NV0-.15,NV0),(LU0,NU0,LV0-.15,LV0)):caixa(b_[0],b_[1],b_[2],b_[3],0,zt,LAB_P);ocl(b_[0],b_[1],b_[2],b_[3],0,zt)
 caixa(NU1-.012,NU1,NV0,LV0,0,zt,LAB_P)  # a parede leste do recanto é a parede oeste do corredor do laboratório
 DL0,DL1=-8.77,-8.06
@@ -1659,19 +1731,19 @@ for u_ in (EU0-.03,EU1+.03):
     quad(_A,_B,_C,_D,(.07,.25,.6));tri([_E,_A,_D],(.07,.25,.6))  # uma face só: os materiais do GLB são doubleSided (duas faces coplanares davam ruído no raycast)
 # parede creme da cantina e do recuo: acima de 3,2 m só a partir de v 7,51 (face de fora do fundo da M_S17). Até 08/12/2026 subia até 6,4 m
 # desde v 5,05 e atravessava a M_S17 (0,15 × 2,3 m dentro da sala), que a esfera 51 mostra sem divisória nenhuma (teste de intrusão).
-caixa(-11.6,-11.45,5.05,15.39,0,1.05,(.04,.25,.5));caixa(-11.6,-11.45,5.05,15.39,1.05,3.2,(.9,.88,.72));caixa(-11.6,-11.45,7.51,15.39,3.2,6.4,(.9,.88,.72));caixa(-14.,-11.45,7.85,8.,0,3.2,(.9,.88,.72));chao(-14.85,-11.6,8.,15.4,.004,(.16,.3,.5));ocl(-11.6,-11.45,8.,15.4,0,6.4);caixa(-14.55,-11.45,5.05,15.75,6.4,6.45,(.72,.72,.68));caixa(-11.62,-11.6,11.5,12.9,3.85,4.8,(.05,.3,.6))  # janela azul no alto: esfera 53, az -133 a -125, el -10 a -2, no plano u=-11,45: v 11,5-12,9, z 3,85-4,8 (corrige 8,8-10,6 e 4,2-5,3)
+caixa(-11.6,-11.45,5.05,15.39,0,1.05,(.04,.25,.5));caixa(-11.6,-11.45,5.05,15.39,1.05,3.2,(.9,.88,.72));caixa(-11.6,-11.45,7.51,15.39,3.2,6.4,(.9,.88,.72));caixa(-14.,-11.45,7.85,8.,0,3.2,(.9,.88,.72));chao(-14.85,-11.6,8.,15.4,.004,(.16,.3,.5));ocl(-11.6,-11.45,8.,15.4,0,6.4);laje('cobertura_cantina',-14.55,-11.45,5.05,15.75,6.4,6.45,(.72,.72,.68),'cantina',0);caixa(-11.62,-11.6,11.5,12.9,3.85,4.8,(.05,.3,.6))  # janela azul no alto: esfera 53, az -133 a -125, el -10 a -2, no plano u=-11,45: v 11,5-12,9, z 3,85-4,8 (corrige 8,8-10,6 e 4,2-5,3)
 reg('recuo_escada','recuo atrás da escada azul',[-14.85,-11.45,8.,15.54],'esferas 22 e 53: pé-direito duplo, paredes creme, barra azul e janela azul no alto; porta e carrinho não modelados; limites por leitura de uma só foto, salvo a sala laranja ao sul','estimada')
 reg('escada_cantina','escada metálica azul',[EU0,EU1,EV0,EV1],'**refeita em 18/11/2026 pela esfera 22** (térreo, câmera de 1,75 validada pelos pedestais; controle: pilar branco do recuo em −14,84 contra −14,85 do modelo): pés das longarinas cruzados com o piso em u −13,25 e −12,06 (largura 1,19); borda inferior da longarina oeste a 32–33° (retificação nos planos u −13,10/−13,25/−13,40, borda azul detectada e ajustada por reta, desvio 0,03 m); topo em v 15,75 (igual à leitura antiga); **20 espelhos de 0,167 m** (contados em 07/12/2026: bocéis detectados como bordas horizontais nos planos u −12,65 e −12,90 retificados da 22, em z 1,16 a 2,35; espaçamento 0,170, resíduo 4 mm; com o topo em 3,34, N = 20 casa com resíduo de 8 mm e N = 17, 18, 19 ou 21 com 36 a 72 mm; antes 17 de 0,196, suposto) e piso de 0,262, com 19 pisos (N − 1): primeiro bocel em v 10,77, que concorda com a borda inferior da longarina (cruza z 0 em v 10,9 a 11,35; bocéis 0,35 m acima dela → 10,81). O "primeiro bocel perto de 10,5" de 18/11 confundia a linha dos bocéis em z 0 com o primeiro bocel, e o modelo tinha ainda um 20º piso a 3,34 na frente da laje (corrigido em 07/12/2026, com a sobreposição da 22 mostrando o pé do modelo cerca de 0,3 m ao norte); longarinas como chapas (até 07/12/2026 eram só dois tubos, e a escada parecia solta vista de lado), com a borda inferior ajustada em 08/12/2026 pelo gradiente azul da 22 ao longo da reta, z = (v − 11,36)·tan 33,8° (nota 96 contra 8 da reta antiga de 11,10 e 32,5°, que ficava 0,14 m alta em v 12; com α fixo em 32,5° a melhor nota é 37); segunda fonte só a 26, fraca (escada atrás de um pilar), que concorda na posição (z 0,48 em v 12 e 2,95 em v 15,75, contra 0,43 e 2,94); a 25 está numa sala e não vê a escada, e 52 e 53 a têm atrás das chapas do guarda-corpo; pela reta a chapa afina para cima, de 0,52 m de altura vertical em v 12 para 0,40 m na cabeça, o que vem de uma fonte só (a retificação de 18/11 na mesma 22 dava 32–33°); o fim do guarda-corpo na cabeça da escada visto pela 53 (−13,75, ou −13,34 no referencial do térreo) concorda. Antes: u −13,7 a −12,6, de v 10,2, a 31°','medida')
 # corredor superior e cantina
 CU0,CU1,CV0,CV1,ZC_=-18.387,-14.647,6.1,53.,ZDK+.14  # **18/11/2026: amarrado ao térreo** pelos pilares do recuo (22: pilares brancos; 53: pilar azul, quina e fim do guarda-corpo; 3 pares, rms 0,07) e pelo guarda-corpo de norma e a gaiola (53 por translação +0,413/−0,311, altura mantida); antes −18,80/−15,06 do ajuste da ala v5, que tinha a escala errada # **12/11/2026: faces pelo ajuste conjunto da ala (ajuste_ala.py v5: CW −18,80 ± 0,24, CE −15,06 ± 0,15), antes −18,1 e −14,5 pela 53 posta pela escada azul (±1 m); confirmado pelas janelas oeste do patamar (49: −18,77) e pelo empilhamento sobre o térreo** # **fim corrige 44 para 53**: a esfera 53 vê o corredor seguir além de v=44 sob a mesma cobertura, com mesas compridas (refeitório) e a parede leste com janelas; em 44 o modelo ficava aberto para o céu (buraco apontado pelo usuário); o fim em 53 acompanha o fim do corredor do térreo e não foi medido
-pisoq('mez',CU0,CU1,4.9,CV1,ZC_);caixa(CU0,CU1,4.9,CV1,ZC_-.14,ZC_-.002,COR['teto'])
+pisoq('mez',CU0,CU1,4.9,CV1,ZC_);laje('laje_corredor_O',CU0,CU1,4.9,CV1,ZC_-.14,ZC_,DECK,'corredor_O')  # face de baixo é a chapa do corredor de baixo (DECK)
 caixa(CU0-.12,CU0,4.9,CV1,ZC_,ZC_+.95,(.9,.9,.88));caixa(CU0-.16,CU0+.04,4.9,CV1,ZC_+.95,ZC_+1.,(.92,.92,.9));caixa(CU0,RMU0,4.8,4.9,ZC_,ZC_+1.,(.05,.33,.68))
 for v_ in np.arange(4.9,CV1,2.6):
     v_=float(v_);caixa(CU0-.07,CU0-.02,v_-.03,v_+.03,ZC_+1.,ZC_+2.75,(.82,.83,.84))
 GL.append(((CU0-.05,4.9,ZC_+1.),(CU0-.05,CV1,ZC_+1.),(CU0-.05,CV1,ZC_+2.75),(CU0-.05,4.9,ZC_+2.75)))
 caixa(CU1,CU1+.15,18.75,46.48,ZC_,ZC_+3.4,(.92,.92,.9));caixa(CU1-.01,CU1,18.75,46.48,ZC_,ZC_+.95,(.88,.89,.9));[caixa(CU1-.1,CU1+.1,v_-.1,v_+.1,ZC_,ZC_+3.4,(.92,.92,.9)) for v_ in (48.6,50.8,52.9)];  # parede leste fechada só até o fim do laboratório (46,48): a esfera 53 vê a aresta em az 3,5 (base a el -3,45 → v≈45,7); depois, lado aberto com pilares (posição dos pilares estimada)
 caixa(CU1,-11.6,15.75,18.75,ZC_-.12,ZC_,(.42,.42,.42));caixa(CU0-.2,CU1+.2,4.9,CV1,ZC_+3.4,ZC_+3.47,(.92,.91,.87));caixa(CU0-.2,CU0,4.9,CV1,ZC_+2.75,ZC_+3.4,(.92,.91,.87))
-caixa(CU1-.04,CU1,4.9,15.24,ZC_-.14,ZC_+1.,(.05,.33,.68));  # fim em 15,24: quina do guarda-corpo pela 53 (15,53) levada ao térreo (−0,311); pilar branco da quina pela 22 em 15,28
+caixa(CU1-.04,CU1,4.9,15.24,ZC_-.14,ZC_+1.,(.05,.33,.68));corte(CU1-.04,CU1,4.9,15.24,ZC_-.14,ZC_+1.,'guarda_corpo_cantina');  # fim em 15,24: quina do guarda-corpo pela 53 (15,53) levada ao térreo (−0,311); pilar branco da quina pela 22 em 15,28
   # a parede que fechava a passagem em u=-11,7 saiu: a esfera 53 vê a passagem seguir para leste até a gaiola da escada (esfera 52)
 # (faixa de piso entre CU1 e −14,85, de 13/11, retirada em 18/11: com o corredor amarrado ao térreo a face fica a leste da borda do recuo)
 cil((CU1-.05,13.9,ZC_),(CU1-.05,13.9,ZC_+2.6),.07,(.05,.3,.65),8);caixa(CU1,-12.96,RMV1,5.05,ZC_-.14,ZC_+1.,(.05,.33,.68))  # até a face de fora da parede oeste da M_S17 (u −12,96; janelas pela 51); até 08/12/2026 ia até −11,75 e entrava 1,09 m na sala, 0,63 m acima do piso dela (teste de intrusão)
@@ -1684,7 +1756,7 @@ for i in range(3):
 # lado oeste do corredor de cima, do patamar até o fim: mureta de azulejo, caixilhos brancos e tela metálica (no modelo era só vidro transparente, que parecia aberto)
 UJW=CU0-.06
 # **corrige** a mureta e as janelas em u=-18,1 de v=-1,9 a 4,9: passavam por cima da escada externa (u -19,4 a -17,8); a esfera 49 vê a escada por dentro da vidraça, com o exterior ao fundo, e a esfera 53 vê a fachada dar um ressalto para fora na entrada da passarela; sobre a escada a face oeste fica na linha da parede oeste da passagem do térreo (u=-20,0)
-caixa(-20.12,-20.,LS,4.9,3.2,ZC_+.95,(.9,.9,.88));caixa(-20.16,-19.96,LS,4.9,ZC_+.95,ZC_+1.,(.92,.92,.9));caixa(-20.12,CU0,4.9,5.05,3.2,ZPAS,(.93,.92,.88))
+caixa(-20.12,-20.,LS,4.9,3.2,ZC_+.95,(.9,.9,.88));corte(-20.12,-20.,LS,4.9,3.2,ZC_+.95,'mureta_O_escada');caixa(-20.16,-19.96,LS,4.9,ZC_+.95,ZC_+1.,(.92,.92,.9));caixa(-20.12,CU0,4.9,5.05,3.2,ZPAS,(.93,.92,.88));corte(-20.12,CU0,4.9,5.05,3.2,ZPAS,'parede_v4,9')
 for v0_,v1_,zb_,UJW in ((VP0,LS,ZLP+1.6,-18.77),(LS,4.9,ZC_+1.,-20.06),(4.9,CV1,ZC_+1.,CU0-.06)):
     zt_={-18.77:5.2,-20.06:5.55}.get(UJW,ZPAS)  # verga sobre a escada a ≈5,55 m: esfera 49, el ≈11° a 5,4 m (az 140-160)  # sobre o guarda-corpo oeste do patamar a verga fica a ≈5,2 m (esfera 49: el 13-20 a 2,7 m) e acima dela há faixa branca até o forro; ali não há tela (árvores nítidas atrás do vidro)
     for v_ in np.arange(v0_,v1_+.01,2.):
@@ -2130,7 +2202,7 @@ reg('moveis_patio_L','colchão azul e almofada no fim do pátio',['2'],'esfera 3
 # ===== capela (esfera 18), atrás do vidro S_cap na parede sul do pátio =====
 KU0,KU1,KV0,KV1=5.95,8.2,VS,3.62;ZK=3.0
 chao(KU0,KU1,KV0,KV1,.006,(.6,.38,.2))
-caixa(KU0-.15,KU0,KV0,KV1+.15,0,ZK,(.95,.93,.92));caixa(KU1,KU1+.15,KV0,KV1+.15,0,ZK,(.95,.93,.92));caixa(KU0,KU1,KV1,KV1+.15,0,ZK,(.95,.93,.92));caixa(KU0-.15,KU1+.15,KV0,KV1+.15,ZK,ZK+.1,(.95,.94,.93))
+caixa(KU0-.15,KU0,KV0,KV1+.15,0,ZK,(.95,.93,.92));caixa(KU1,KU1+.15,KV0,KV1+.15,0,ZK,(.95,.93,.92));caixa(KU0,KU1,KV1,KV1+.15,0,ZK,(.95,.93,.92));laje('laje_capela',KU0-.15,KU1+.15,KV0,KV1+.15,ZK,ZK+.1,(.95,.94,.93),'capela')
 for b_ in ((KU0-.15,KU0,KV0,KV1+.15),(KU1,KU1+.15,KV0,KV1+.15),(KU0,KU1,KV1,KV1+.15)):ocl(*b_,0,ZK)
 for a_ in ((KU0,KU1,KV1-.012,KV1),(KU0,KU0+.012,KV0,KV1),(KU1-.012,KU1,KV0,KV1)):caixa(*a_,0,.08,(.7,.5,.3))
 caixa(8.19-.012,8.19,1.77,1.83,1.55,1.95,(.35,.2,.1));caixa(8.19-.012,8.19,1.67,1.93,1.76,1.8,(.35,.2,.1))
@@ -2195,7 +2267,7 @@ def seg_muro(P,Q,z0,z1,col,furos=(),esp=.15,sinal=1):
 # corredor amarelo: do corredor do térreo (v=VS) até a boca em v=6,35; teto a 2,35 (verga vista da 16 a 2,33 e da 21 a 0,35+2,03)
 YU0,YU1,YV0,YV1,ZYT=KU1+.15,9.85,VS,6.35,2.35  # paredes comuns: a da capela (esfera 18) a oeste e a do banheiro feminino (lim 9,91, espessura 6 cm) a leste
 quad((YU0+.012,YV0,0),(YU0+.012,YV1,0),(YU0+.012,YV1,ZYT),(YU0+.012,YV0,ZYT),AMA);quad((YU1-.012,YV0,0),(YU1-.012,YV1,0),(YU1-.012,YV1,ZYT),(YU1-.012,YV0,ZYT),AMA);caixa(YU1,YU1+.15,4.39,YV1,0,ZYT,AMA);ocl(YU1,YU1+.15,4.39,YV1,0,ZYT)
-caixa(YU0-.15,YU1+.15,YV0,YV1,ZYT,ZYT+.12,(.93,.9,.8))
+laje('forro_corredor_amarelo',YU0-.15,YU1+.15,YV0,YV1,ZYT,ZYT+.12,(.93,.9,.8),'corredor_amarelo')
 RV0,RV1=5.75,8.1;ZRY=lambda v:0. if v<=RV0 else (ZF if v>=RV1 else ZF*(v-RV0)/(RV1-RV0))
 chao(YU0,YU1,YV0,RV0,.004,(.86,.8,.62))
 nR=11
@@ -2212,8 +2284,8 @@ for u_,sg in ((VU0,-1),(VU1,1)):
     for v_ in np.arange(VV0+.05,VV1,.12):
         v_=float(v_);caixa(u_-.015,u_+.015,v_-.012,v_+.012,ZRY(v_),ZF+2.2,(.93,.93,.9))
     for z_ in (.55,1.1,1.65,2.2):caixa(u_-.02,u_+.02,VV0,VV1,ZF+z_-.02,ZF+z_+.02,(.93,.93,.9))
-caixa(VU0-.6,VU1+.6,VV0-.15,VV0,ZYT,ZF+3.0,GRAF)
-caixa(VU0-.6,VU1+.6,VV0,VV1,ZF+3.0,ZF+3.08,(.9,.88,.82))
+caixa(VU0-.6,VU1+.6,VV0-.15,VV0,ZYT,ZF+3.0,GRAF);corte(VU0-.6,VU1+.6,VV0-.15,VV0,ZYT,ZF+3.0,'parede_vestibulo')
+laje('cobertura_vestibulo',VU0-.6,VU1+.6,VV0,VV1,ZF+3.0,ZF+3.08,(.9,.88,.82),'vestibulo_foyer',0)
 reg('vestibulo_foyer','vestíbulo com grades',[VU0,VU1,VV0,VV1],'esfera 21: grades brancas dos dois lados (portões), largura de 1,52 m pela base das grades junto ao tapete (az 150 e 210, el -53); boca do corredor amarelo em v≈6,35 pelas arestas das paredes amarelas (az 167 e 194); parede de grafiato acima da boca; o que fica atrás das grades não foi visto e está fechado a 0,45 m','estimada')
 caixa(8.55+_d,9.35+_d,8.1,8.55,ZF+.004,ZF+.012,(.4,.25,.18))
 # foyer: planta pela esfera 21 (piso retificado, câmera a 1,75 m; as bases das portas caem em z≈0 nas duas portas, o que confere escala)
@@ -2575,7 +2647,11 @@ AW=8192;x0=y0=0;lin=0;LAY=[];
 # parede); os cinco letreiros da fachada norte, vistos por trás de dentro do terreno, declaram a frente (lado da rua, esfera 0)
 # Exceções observadas: o verso do vidro_N_oeste (imagem recuada no meio do poço aberto) é visto inteiro pelas esferas 39, 40 e 42,
 # que por ali veem o pátio: leva a foto delas, pelo mesmo método da frente; o do vidro_N_leste é cinza nas esferas 3 e 9 (VNL)
-VSUP=(.6,.6,.58);VNL=(.56,.53,.51);VAO_IDS={y['id'] for y in VAOS};NVERSO=0;VERSO_FOTO={'vidro_N_oeste':[39,40,42]};NOVAS=[]
+desenha_lajes()  # lajes, forros e coberturas como entidades (etapa 2): depois de todos os pisos (GP) e lâminas registrados
+print('lajes:',len(LAJ),'registradas,',len(LAJ_FEITA),'pedaços desenhados;',sum(1 for r in LAJ_REL if r[4]),'cederam volume')
+for nome_,dono_,prio_,np_,ced_ in LAJ_REL:
+    if ced_:print(f'  laje {nome_} ({dono_}, prioridade {prio_}, {np_} pedaços) cedeu:',', '.join(f'{k_} {v_:.3f} m³' for k_,v_ in sorted(ced_.items(),key=lambda t:-t[1])))
+VSUP=(.6,.6,.58);VNL=(.56,.53,.51);VAO_IDS={y['id'] for y in VAOS};PLAC_IDS={y['id'] for y in PLAC};NVERSO=0;VERSO_FOTO={'vidro_N_oeste':[39,40,42]};NOVAS=[]
 def _frente(f):
     if f.get('frente') is not None:return np.asarray(f['frente'],float)
     if not f['esf']:return None
@@ -2584,18 +2660,22 @@ def _frente(f):
 for f in SF:
     f['frente']=_frente(f)
     if f['frente'] is None or f['nome'].startswith(('vista_','verso_')) or 'crop' in f:continue
+    if f['nome'] in PLAC_IDS:continue  # placas: o verso é a moldura preta (caixa de 3 cm) 2 mm atrás da foto; a tampa caía 1 mm dentro dela (etapa 2: 1 raio de empate em u 14,22 com a tira recuada)
     d_=-.003*f['frente'];a_=f['p0']+d_;vid_=f['nome'].startswith(('vidro_','jan_')) or f['nome'] in VAO_IDS
     cv_=VNL if f['nome']=='vidro_N_leste' else (VJE if vid_ else VSUP)
     if f['nome'] in VERSO_FOTO:NOVAS.append(dict(nome='verso_'+f['nome'],p0=a_,ea=f['ea'],eb=f['eb'],px=f['px'],esf=VERSO_FOTO[f['nome']],frente=-f['frente'],vis='raios'))
     else:qo(a_,a_+f['ea'],a_+f['ea']+f['eb'],a_+f['eb'],cv_,-f['frente'])
     NVERSO+=1
-    c4_=[f['p0'],f['p0']+f['ea'],f['p0']+f['ea']+f['eb'],f['p0']+f['eb']];m_=sum(c4_)/4
-    for i_ in range(4):  # tiras nas bordas: fecham a fresta de 3 mm, por onde raios de raspão chegavam à foto
+    ua_=f['ea']/np.linalg.norm(f['ea'])*.001;ub_=f['eb']/np.linalg.norm(f['eb'])*.001
+    c4_=[f['p0']+ua_+ub_,f['p0']+f['ea']-ua_+ub_,f['p0']+f['ea']+f['eb']-ua_-ub_,f['p0']+f['eb']+ua_-ub_];m_=sum(c4_)/4
+    # tiras nas bordas: fecham a fresta de 3 mm, por onde raios de raspão chegavam à foto; 1 mm para dentro da borda (até 08/12/2026
+    # ficavam na borda, e a de cima do fundo_NO caía no plano do topo da parede em z 3,0: 1 raio de empate, da esfera 39)
+    for i_ in range(4):
         p_,q_=c4_[i_],c4_[(i_+1)%4];qo(p_,q_,q_+d_,p_+d_,cv_,(p_+q_)/2-m_)
 SF+=NOVAS
 for f in NOVAS:reg(f['nome'],'imagem real recuada, lado norte',[list(np.round(f['p0'],2))],'esferas 39 (5,8 m), 40 (7,3 m) e 42 (7,4 e 8,8 m) veem o lado norte inteiro (u −7,14 a −0,70, z 3,5 a 7,0), e por ele o pátio','medida')
 reg('verso_vidro_N_leste','lado norte do vidro_N_leste',[VNL],'esferas 3 (14 m) e 9 (3,3 m), medianas nos raios que o atingem: (0,55; 0,53; 0,51) e (0,57; 0,53; 0,51); a esfera 1, a 16,5 m, dá (0,29; 0,29; 0,35) em 144 raios','estimada')
-reg('verso_fotos','verso das superfícies com foto',[NVERSO],'tampa 3 mm atrás de cada superfície com foto de lado conhecido, fechada nas bordas (exceto as janelas das salas, que têm a sua): vidro escuro para vidro e vão, cinza neutro para placa; nenhuma foto mostra esses versos; existe para não se ver a foto espelhada','suposta')
+reg('verso_fotos','verso das superfícies com foto',[NVERSO],'tampa 3 mm atrás de cada superfície com foto de lado conhecido, fechada nas bordas, com as tiras 1 mm para dentro da borda da foto (exceto as janelas das salas, que têm a sua, e as placas de PLAC, cujo verso é a moldura preta): vidro escuro para vidro e vão, cinza neutro para painel; nenhuma foto mostra esses versos; existe para não se ver a foto espelhada','suposta')
 for f in SF:
     La=np.linalg.norm(f['ea']);Lb=np.linalg.norm(f['eb']);w=int(La*f['px']);h=int(Lb*f['px']);f['w']=w;f['h']=h
     if w>AW:
