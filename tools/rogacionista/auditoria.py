@@ -33,13 +33,16 @@ def proj(P,s):
     d0=P[...,0]-s[0];d1=P[...,1]-s[1];d2=P[...,2]-s[2];D=np.hypot(d0,d1);az=(np.degrees(np.arctan2(d1,d0))+AX-s[4]+180)%360-180;el=np.degrees(np.arctan2(d2,D));az2,el2=geo.nivel_para_foto(az,el,s[5],s[6]);return (az2+180)*px,(90-el2)*px,np.sqrt(D*D+d2*d2)
 def render(s):
     "z-buffer por amostragem: cada triângulo vira pontos com a distância real; o mais próximo vence em cada pixel"
+    # densidade: 9 amostras por px² (era 3, até 09/12/2026). Com 3, cerca de 2% dos pixels do chão ficavam sem amostra (fundo), e o
+    # Canny via ruído; enquanto o chão tinha camadas empilhadas a 1-4 mm uma tapava os buracos da outra. Medido na esfera 17: buracos
+    # (el 0 a −50) 1,4% → 0,01%; as medianas mudam até 0,1° (ver o diário de 09/12/2026); comparar só rodadas com a mesma densidade.
     T,C=TT,CC
     for _ in range(8):
         x,y,_d=proj(T,s);dx=np.abs(x-np.roll(x,1,1));dx=np.minimum(dx,W_-dx);dy=np.abs(y-np.roll(y,1,1));g=(dx.max(1)+dy.max(1))>40
         if not g.any():break
         G=T[g];Cg=C[g];a_,b_,c_=G[:,0],G[:,1],G[:,2];ab,bc,ca=(a_+b_)/2,(b_+c_)/2,(c_+a_)/2;N=np.concatenate([np.stack(q,1) for q in ((a_,ab,ca),(ab,b_,bc),(ca,bc,c_),(ab,bc,ca))]);T=np.concatenate([T[~g],N]);C=np.concatenate([C[~g],np.tile(Cg,(4,1))])
     x,y,_d=proj(T,s);dx=np.abs(x-np.roll(x,1,1));ok=np.minimum(dx,W_-dx).max(1)<W_/4;T=T[ok];C=C[ok];x=x[ok];y=y[ok]
-    ar=.5*np.abs((x[:,1]-x[:,0])*(y[:,2]-y[:,0])-(x[:,2]-x[:,0])*(y[:,1]-y[:,0]));ns=np.clip((ar*3).astype(int)+3,3,4000)
+    ar=.5*np.abs((x[:,1]-x[:,0])*(y[:,2]-y[:,0])-(x[:,2]-x[:,0])*(y[:,1]-y[:,0]));ns=np.clip((ar*9).astype(int)+3,3,12000)
     Z=np.full((H_,W_),1e9,'f4');im=np.full((H_,W_,3),(235,205,170),np.uint8);rng=np.random.default_rng(0);bl=300000
     for i0 in range(0,len(T),bl):
         Tb=T[i0:i0+bl];Cb=C[i0:i0+bl];nb=ns[i0:i0+bl];idx=np.repeat(np.arange(len(Tb)),nb);jj=(np.arange(len(idx))-np.repeat(np.cumsum(nb)-nb,nb)+.5).astype('f4');r1=np.sqrt((jj*.6180339887)%1.);r2=(jj*.7548776662)%1.;w0=1-r1;w1=r1*(1-r2);w2=r1*r2

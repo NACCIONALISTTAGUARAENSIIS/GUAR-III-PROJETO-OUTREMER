@@ -3461,3 +3461,136 @@ Em `modelo_patio.py`, logo depois de `desenha_laminas`:
 ### Fica para a etapa 3
 
 Pisos do térreo em z ≈ 0 (444 983 raios): a foto aérea a z 0,003 sob os pisos internos (314 061, corredor oeste, a 1 mm), as faixas azuis empilhadas na passagem oeste (66 232, 33 671, 4 519, 354), cerâmica sobre granilite na entrada (6 809), tira × asfalto (1 978) e outros menores; telhado (z 7,28, 3 813) e faixa norte (z 3,55, 1 142); muro do fim do corredor (z 2,75 e 2,05); verticais (v 48,45, 45 567; u −14,85, 10 302; u −14,7, 3 557; v 39,5, 2 942; v −41,72; v 8,51). A cor da chapa sobre a passagem (só a esfera 22 vê) fica sem leitura de segunda fonte.
+
+## 09/12/2026 — Modelo celular, etapa 3 (parte 1): o chão como mosaico (cel24 a cel33)
+
+**Pedido.** "Continue rigorosamente com a terceira etapa, de maneira extremamente documental como sempre." A etapa 3 (regra 9 do ESTADO) são os outros grupos de empate. Esta parte resolve o maior deles, os pisos do térreo em z ≈ 0 (444 983 raios no cel23, 82% do total), e os casos que apareceram por causa dele. Os outros grupos (telhado em z 7,28, faixa norte em 3,55, muro, peitoris e os planos verticais) ficam para a parte 2, que começa do cel33.
+
+### Diagnóstico de partida (cel23)
+
+`pilha_h.py` (scratch: inventário das faces horizontais numa faixa de z, agrupadas pela linha de origem, com os pares que se sobrepõem em planta) mostrou o térreo como uma pilha de camadas finas, cada uma 1 a 4 mm acima da outra para "ganhar" da de baixo: asfalto e chão a 0,0006, foto aérea a 0,003, faixas azuis de 0,001 a 0,003 e de 0,001 a 0,004, granilite a 0,005, cerâmica a 0,006, piso do bloco norte a 0,01, juntas do piso bege a 0,004 sobre o bege a 0, soleiras de 0 a 0,003. Onde duas camadas ficavam na mesma cota, ou a 1 mm, o desenho dependia da ordem dos triângulos e da precisão de profundidade.
+
+**Precisão de profundidade do visualizador** (para saber o que "1 mm acima" garante): câmera `PerspectiveCamera(75, 1, 0,05, 400)`, profundidade de 24 bits. A resolução em z cresce com o quadrado da distância, ≈ d² × 1,2·10⁻⁶ m: 0,5 mm a 20 m, 2 mm a 40 m, 12 mm a 100 m. Uma camada 1 mm acima da outra tremula a partir de uns 30 m, que é a distância das vistas do pátio. Empilhar não resolve: o certo é não haver duas faces no mesmo lugar.
+
+### A regra nova: o chão é um mosaico
+
+Em `modelo_patio.py`, logo depois de `desenha_lajes` (definição):
+- `solo(nome, geom, z, acab, prio=0)` registra um revestimento horizontal: retângulo `(u0, u1, v0, v1)` ou polígono, z, acabamento (cor, ou o tipo de piso texturizado: `aereo`, `granilite`, `ceramica`, `asfalto`…) e prioridade. `solo_cx` converte uma caixa fina de pintura (no máximo 1 cm, com asserção) num revestimento no z de cima. Passam por `solo` todo `chao()`, toda `tira()` abaixo de `SOLO_DZ` = 0,011 m, todo `pisoq()` abaixo de `SOLO_DZ` (a foto aérea com prioridade −1) e as caixas finas de pintura, soleira e tapete do térreo.
+- `desenha_solo()` (uma vez, antes de `desenha_lajes()`; registrar depois é erro, asserção) **reparte o chão em planta** com o shapely: ordena os revestimentos por z (maior primeiro), depois prioridade, depois o registrado por último. Cada um perde a área dos anteriores a menos de `SOLO_DZ` dele e a do vazio das células cujo piso está no nível dele. O resultado é triangulado (`constrained_delaunay_triangles`), voltado para cima, e desenhado: com cor por `tri()`, e com textura nos pisos texturizados (mesma fórmula de UV dos `pisoq`).
+- **Um z por nível.** Os revestimentos encadeados a menos de `SOLO_DZ` formam um nível, e o nível inteiro é desenhado num z só: **0 no térreo** (o datum do modelo, a cota das paredes e objetos), o menor z do grupo nos outros. O z registrado só decide a ordem. No cel33 são 8 níveis: −0,001..0,010 → 0; 0,300..0,303 → 0,300; 0,353; 0,380; 2,845; 3,373..3,379 → 3,373; 6,000; 6,840.
+- **Asserção:** dois pedaços do mosaico no mesmo nível não dividem área (STRtree; tolerância 10⁻⁶ m²).
+- **Relatório:** o build imprime quantos revestimentos e níveis, e o que cada um cedeu a quem. No cel33: 265 registrados, 263 com área, 92 cederam área. Exemplos: a foto aérea cedeu 893,9 m² ao ginásio, 187,5 à cerâmica, 168,7 ao chão, 147,9 ao granilite, 269,1 à faixa azul oeste; o asfalto (0,0006) cedeu 8 250 m² à foto aérea (era a foto aérea sobre o asfalto, nos mesmos lugares).
+- O `desenha_lajes` continua omitindo a face de cima das lajes sob os pisos texturizados; os `pisoq` que viraram revestimento entram nessa conta por `SOLO_PQ`.
+
+**Dependência nova:** shapely 2.1.1 (GEOS 3.13.1), instalado no ambiente `$O/gv` pela roda aarch64 do PyPI (ferramenta pronta, sem compilar). Só o gerador e `confere_solo.py` a usam.
+
+### Decisões pelas fotos (só onde dois revestimentos ficavam na mesma cota)
+
+A regra geral mantém a ordem que já se via de perto (o mais alto ganha). As medianas de cor do piso nas fotos são ruidosas (nadir, carros, sombra), então só os empates de mesma cota foram decididos por foto:
+- **Passagem oeste, faixa azul × foto aérea (ambas a 0,003).** A sobreposição da esfera 5 mostra o piso azul da faixa vermelha até a parede oeste. A foto aérea ficou com prioridade −1 (perde sempre). São os 210 m² em u −25 a −21 que, vistos de cima, passam do cinza da foto aérea ao azul.
+- **Entrada, cerâmica × granilite (ambas a 0).** No recorte limpo da esfera 7, o granilite começa na boca do corredor (el −52°, az ≈ 5°, cerca de 1,4 m da câmera, u ≈ 5,5) e a cerâmica fica no saguão. O granilite de u 0,6 a 5,7, v −40,9 a −38,8 tem prioridade 1 (1,03 m² mudam de cor vistos de cima).
+- **Faixa vermelha da rampa oeste:** fica toda sob a faixa azul de 0,003, como já se via; as esferas 17 e 49 mostram azul ali (comentário no código).
+
+### Erros meus nesta rodada, na ordem em que apareceram
+
+1. **cel24, ordem errada.** Ordenei primeiro pela prioridade e depois por z: a foto aérea (prioridade −1) perdia até para o asfalto a 0,0006, que ela devia cobrir. Corrigido: z primeiro, prioridade depois (está no comentário do código).
+2. **cel25, degraus sem face.** Na primeira versão cada pedaço ficava no z dele. Entre vizinhos de alturas diferentes abria-se um degrau de 1 a 4 mm sem face, e os raios rasantes passavam por baixo da borda do mais alto e não achavam chão. Achado por `furo_dif.py` (scratch: raios que acertam em A e não em B): **2 829 raios perdidos na esfera 13**, todos em u e v inteiros, nas juntas de 12 mm do piso bege (a 0,004 sobre o bege a 0). A el −6°, um degrau de 4 mm deixa passar 38 mm por baixo, mais que a junta. Correção: um z por nível (acima). No cel26, dos 2 829 sobraram 43.
+3. **cel26 a cel30, os 43 restantes eram vãos antigos.** Nenhum era do mosaico: eram lugares **sem chão nenhum** já no cel23, onde o raio rasante batia antes na face lateral de 2 a 4 mm de uma caixa fina (que saiu com a conversão). Um a um, por raios verticais e horizontais (`raio_pts.py`):
+   - **Sob a chapa azul pendurada a oeste** (`parede_azul_O`, borda de baixo a 1,1 m, em UB_ = −15,45): entre a chapa e a parede do prédio (u −15,0) havia 0,45 m sem chão, de v −45,1 a −9. A faixa azul agora vai até a parede; de −9 em diante o trecho já tinha o azul da rampa. Na esfera 5 o piso azul segue sob a chapa até a base da parede. (Na primeira tentativa a extensão foi até v 14 e cobriu 2,1 m² do azul da rampa, de tom quase igual; a planta vista de cima mostrou e eu restringi.)
+   - **Sob a parede baixa das janelas da frente** (u −15,6 a 0,6, face em v −39,825): a faixa azul da frente parava em −39,85, e a fresta de 2,5 cm não tinha chão. Agora entra 5 cm sob a parede.
+   - **Rampa do corredor amarelo ao foyer.** Ia de 0,004 a ZF+0,004, a cota registrada dos pisos vizinhos. Com o térreo desenhado em 0 e o foyer em ZF+0,003, ficavam degraus de 4 mm no pé e 1 mm no topo (4 raios da esfera 21). Agora vai de 0 a ZF+0,003 (`ZRP`), e as faixas antiderrapantes ficam 4 mm acima dela, como antes. O piso do vestíbulo, o tapete e o piso de madeira ao lado do palco foram para ZF+0,003, e a soleira do vão da parede oeste do foyer subiu de ZF para ZF+0,003 (era um sulco de 3 mm na porta).
+   - **Atrás das grades do vestíbulo** (0,45 m de cada lado, até as caixas que fecham o que não foi visto): não havia chão. Os raios da 21 rentes à borda da rampa caíam ali quando a rampa baixou 3 mm (5 raios). Raio vertical em u 8,34 não achava nada já no cel23. Chão suposto, continuando a rampa e o vestíbulo, onde a base das grades já se apoiava.
+   - **Banheiros sem laje de piso.** As salas têm laje de piso (topo em zf) e piso a zf+0,012. Os banheiros só tinham o piso a z0+0,01 e, por baixo, o chão do corredor. Com o chão cortado pelo vazio da célula, o raio que entrava pela borda da porta seguia (3 raios da esfera 16 e 1 da 14, B_Fe). Agora o banheiro tem laje de piso como as salas (`laje_piso_<id>`, prioridade 3).
+   - **Marquise sul:** o asfalto parava em VAL = −36,6 e a parede do bloco sul tem a face em −36,55. Faixa de 5 cm sem chão sob a marquise (1 raio da esfera 0). Agora entra 1 cm sob a parede.
+4. **cel31, objetos que flutuavam.** Objetos apoiados na cota registrada de um revestimento ficaram acima do chão desenhado. Achados pelo detector de objetos flutuando (item 2 do `confere_solo.py`):
+   - tatames da sala de lutas (0,006 → 0);
+   - barra de baixo da grade baixa (centro de 0,02 → 0,014);
+   - travessa de baixo do portão (0,03 → 0,025);
+   - cabo do bloco norte (0,03 → 0,019);
+   - duas caixas-guia (0,0006 → base enterrada a −0,01);
+   - as duas faixas da frente da plateia, que eram quads soltos 3 mm acima do piso a 0,30 e viraram revestimentos do nível 0,30.
+   
+   As guias do estacionamento também passaram a ter a base enterrada (estavam a 0,0006 e abriam fresta de 0,6 mm na ponta, em u ±90).
+5. **cel32, um empate antigo achado pela planta de cima.** `planta_chao.py` (raio vertical a cada 5 cm, cel23 × cel32 lado a lado e diferença) e o detector de faces coplanares acharam, a 6,2 m, as três paredes de fechamento entre o forro do auditório e o telhado com o topo no plano do telhado (5,0 m², visível de cima no visualizador; as esferas não o veem, por isso o `empates.py` não o pegava). O telhado era `chao()` de espessura zero. Agora é laje de 1 cm (6,19 a 6,20, `telhado_auditorio`), e as paredes param em 6,19.
+6. **Um falso alarme meu.** Na primeira planta de cima, 416 m² "mudaram de cor". A maior parte era a sonda: começando a 0,2 m, dentro de paredes e da arquibancada, ela batia primeiro na face de baixo do objeto, que agora fica no mesmo plano do chão a 0. Essas faces não se veem de lugar nenhum. A planta passou a marcar à parte o raio que começa dentro de um sólido (primeira face voltada para baixo).
+
+### Ferramentas
+
+- **`confere_solo.py`** (novo, no repositório). Roda o gerador instrumentado e, por nível do mosaico, lista três coisas: (1) degraus sem face na borda da área coberta; (2) objetos com a base acima do chão desenhado; (3) faces de fora do mosaico no plano dele e sobre ele, com um raio vertical que diz se estão cobertas (base de sólido) ou à vista. Sai com código 1 se alguma estiver à vista.
+- **`planta_chao.py`** (novo, no repositório). Planta do chão vista de cima, dois GLB lado a lado e a diferença, com a lista das transições de cor por área.
+- **`classifica_cor.py`** (novo, no repositório; era `cor_classe.py` no scratch). Separa as mudanças de cor entre dois GLB, raio a raio:
+  - E: empate em A resolvido;
+  - E?: empate em A, terceira cor em B;
+  - P: de cima, a planta é a mesma; a diferença oblíqua vem da altura;
+  - T: de cima, era empate;
+  - L: em A batia na face lateral de uma caixa fina;
+  - W: em B bate na base de uma parede, agora à vista;
+  - D: o ponto atingido mudou de lugar;
+  - R: mudou de fato, a justificar.
+- **`cena_glb.py`** (novo, no repositório): o carregamento do GLB para raios (`cena`, `monta`) saiu de `empates.py` para um módulo. As duas ferramentas novas liam esse trecho com `exec` de um pedaço do arquivo, frágil e invisível ao pyflakes. `empates.py` passou a importá-lo; a saída dele no cel33 ficou idêntica byte a byte à de antes da mudança. A de `classifica_cor.py` também foi conferida contra a versão do scratch (abaixo).
+- No scratch, não versionados: `pilha_h.py`, `pilha_v.py` (todas as faces sob um ponto), `sob.py` (faces quase coplanares num ponto, com o sentido da normal), `furo_dif.py`, `cor_furo.py`, `raio_pts.py`.
+
+### Peças novas na lista (`modelo_patio_pecas.csv`)
+
+O cel34 regrava a lista com 5 peças a mais (389 → 394); o GLB é idêntico ao do cel33, byte a byte.
+
+| Peça | O que é | Status |
+|---|---|---|
+| `granilite_boca_entrada` | granilite acima da cerâmica na boca do corredor da entrada (esfera 7) | medida |
+| `chao_sob_chapa_O` | faixa azul até a parede sob a chapa pendurada (esfera 5; extensão em v inferida) | inferida |
+| `laje_piso_banheiros` | laje de piso dos banheiros, como a das salas (espessura não medida) | inferida |
+| `telhado_auditorio` | telhado do auditório como laje de 1 cm (espessura suposta) | suposta |
+| `piso_atras_grades_vestibulo` | piso atrás das grades do vestíbulo (nenhuma foto mostra) | suposta |
+
+### Conferência do cel33 (instalado no visualizador)
+
+- **`empates.py`:** **97 457 raios** (eram 542 418 no cel23).
+  - **z ≈ 0: 0** (eram 444 983, mais 9 911 em z 0,01).
+  - Horizontais restantes, 5 693: z 7,28 3 813; 3,55 1 142; 0,95 434; 2,75 121; 1,05 55; 0,9 53; 2,05 52; 7,6 8; 0,76 8; 1,0 6; 3,37 1. Todos já existiam; são da parte 2.
+  - Verticais: 91 764. Nenhum plano novo (comparação plano a plano com o cel22/23). Sete planos que já existiam subiram de 1 a 13 raios, 22 no total, porque o chão baixou 1 a 10 mm e a base das paredes ficou mais à vista: u −14,85 +13; u −9,25, u −5,9 e u 0,68 +2 cada; u −14,7, u 0,52 e v 50,3 +1 cada.
+  - Conta fechada: 542 418 − 444 983 + 22 = 97 457.
+- **`cor_furo.py` (scratch), cel23 × cel33, por raio, 82 pontos de vista:**
+  - **Perdidos: 3.** Dois na borda do mundo (u 90 e v −110, onde o chão termina): o raio rasante raspava a borda, que baixou 0,6 mm. Um na esfera 32: um raio que raspava o topo do cabo do bloco norte, que baixou 1,1 cm.
+  - **Mudança de cor: 11 150 raios**, classificados por `classifica_cor.py`:
+    - E 3 570 e T 286: empates resolvidos;
+    - E? 190 e L 9: o raio batia na face lateral, de 2 a 4 mm, das caixas finas azuis, que saiu;
+    - P 5 816: paralaxe. As juntas do piso bege, as tiras do estacionamento e as linhas de vaga estavam 1 a 4 mm acima e agora estão no plano. De cima a planta é a mesma, e o deslocamento é para os dois lados (por exemplo, 707 raios bege → junta e 677 junta → bege na esfera 13);
+    - W 956: base de parede à vista;
+    - D 286: o ponto atingido mudou de lugar (as alcovas da rampa, as bordas em v −45,1 e a faixa vermelha em v −38,6);
+    - **R 37**, todos onde mexi de propósito: a faixa da plateia (3 mm), o piso de madeira ao lado do palco (1 mm) e as bordas da rampa.
+- **`planta_chao.py`, cel23 × cel33, u −25 a 30, v −50 a 55, células de 5 cm:**
+  - Nenhum furo novo; 5 962 células de vão antigo tapadas.
+  - Fora da comparação, 104 852 células em que o raio começa dentro de um sólido.
+  - Transições de cor vistas de cima, todas explicadas:
+    - azul a oeste, 210 m² (esfera 5);
+    - vão sob a chapa, 13,7 m²;
+    - azul da rampa × faixa azul, 2,1 m², antes da correção; zerou no cel33;
+    - granilite da entrada, 1,03 m² (esfera 7);
+    - alcovas, 0,78 m²;
+    - marquise sul, 0,41 m²;
+    - pé de rampa em v −38,58, 0,12 m²: antes ficava sob a faixa azul e agora aparece desde o chão;
+    - bordas de 5 cm, por amostragem.
+- **`confere_solo.py`:**
+  - (1) Três grupos, todos explicados: as tiras da tampa das fotos, 1 mm para dentro de propósito (`verso_fotos.py` dá 0), e o tapete de 8 mm do vestíbulo, caixa fechada apoiada no piso.
+  - (2) Oito grupos, nenhum flutuando de fato: a ponta da diagonal da trave fica dentro da barra de trás; as tiras da tampa; cilindros inclinados com metade da base abaixo do chão; a barra de 2 mm da grade se apoia nos montantes; o cabo pentagonal apoia num vértice ou numa aresta, conforme a orientação.
+  - (3) Três grupos, todos **cobertos**: a base da escora da pele leste, a da caixa azul da porta e a de um degrau da arquibancada, voltadas para cima pela ordem dos vértices.
+- `intrusao.py`: 0 paredes, 0 lajes. `verso_fotos.py`: 0 (90 superfícies, 4 078 pontos de vista). Caminhada: 0 falhas. Testes:
+  - `testa_geo`, `testa_medidas` e `testa_dados`: sem falhas;
+  - `testa_modelo`: código anulado 0, grupos soltos 0, 1 laje em balanço candidata, a mesma de antes;
+  - pyflakes nos arquivos tocados: limpo.
+- **Auditoria, e um defeito do renderizador dela.** A auditoria do cel33 nas 60 esferas, com o renderizador como estava, dá mediana das medianas de 0,688°. Comparada com o cel23 nas 14 esferas que têm as duas versões, parecia melhorar a 22 (0,665 → 0,59), a 26 (0,86 → 0,688), a 28 (1,03 → 0,86) e a 32 (0,76 → 0,69), e piorar a 17 (1,083 → 1,106). Duas coisas não batiam: o render do cel33 mostrava pontos claros no piso, e as melhoras eram em esferas onde o chão não mudou de cor.
+  - O renderizador da auditoria é um z-buffer por pontos: cada triângulo vira cerca de 3 amostras por px². Cerca de 2% dos pixels do chão ficavam sem amostra e mostravam o fundo, e o Canny via ruído ali.
+  - No cel23 o chão da passagem oeste tinha 2 ou 3 camadas empilhadas, e cada camada tapava os buracos da outra (esfera 17: 0,22% de buracos de el 0 a −50°). Com uma camada só, 1,37%, o nível normal (a esfera 13, que sempre teve uma camada, dá 1,9%).
+  - Aumentar a subdivisão (16 níveis) e o teto de amostras (40 000) não mudou nada. Triplicar a densidade (9 por px²) zerou os buracos (0,01%). **Com a densidade 3×, cel23 e cel33 ficam iguais na 5, 22, 26, 32, 38 e 49**; a 28 e a 31 melhoram só no p90 (3,32 → 3,20; 4,62 → 4,57). As "melhoras" da primeira leitura eram ruído de amostragem.
+  - Mudança real: **esfera 7, 0,762 → 0,59 (p90 7,42 → 4,47)**, o granilite na boca do corredor.
+  - Piora real e pequena: **esfera 17, 1,158 → 1,181 (p90 5,04 → 5,09)**; setores de az −90° a −60° e de 0° a 30°, 120° a 180°, de 0,02 a 0,05° cada. É a faixa AZP (azul-claro, 0,004) junto à parede oeste da passagem, de u −19,45 a −19,15, que no cel23 empatava a 1 mm com a faixa azul (0,003) e agora aparece limpa, com a borda entre os dois tons. Na foto da 17 essa faixa é cinza-escura neutra, (0,12; 0,11; 0,10) a 3,2 m (619 raios), e a faixa azul ao lado é (0,04; 0,11; 0,15). A borda existe na foto, mas a cor AZP, que já estava no código antes desta etapa, não é a da foto. Só a 17 vê a faixa, e uma fonte só não muda cor (regra da etapa 2): fica como questão aberta no ESTADO.
+  - `auditoria.py` passou a usar 9 amostras por px² (teto 12 000; comentário no código). As notas antigas não se comparam com as novas. Uma auditoria completa do cel33 com a densidade nova serve de referência para a parte 2.
+- **Furos** (`furos.py`, o renderizador como estava), cel23 × cel33, nas esferas 5, 7, 13, 14, 16, 17, 21 e 22: nenhum furo novo. Na 5 sumiu o de el −21°, az 52° (1 125 px), o vão sob a chapa; na 14, o de az −2,4°, el −28° encolheu de 837 para 808 px. Os outros não mudaram.
+- **Sobreposição verde** (recortes de `aud5`, `aud13` e `aud17`): na 5 a borda da faixa vermelha e a base da chapa azul seguem a foto. Na 13 os arcos verdes perto do nadir são as juntas do modelo, iguais nas duas versões.
+- **Chrome (modo Modelo):**
+  - passagem oeste: piso azul contínuo da faixa vermelha à base da chapa, sem listras;
+  - corredor amarelo e vestíbulo (da esfera 21): rampa com as faixas, alcovas com piso atrás das grades;
+  - telhados vistos de cima, sobre o auditório;
+  - piso bege da esfera 13, em vista rasante: juntas no plano, sem frestas.
+  - entrada (esfera 7): granilite na boca do corredor, com a faixa tátil e o tapete apoiados;
+  - da esfera 16, olhando o B_Fe: chão contínuo junto ao banheiro.
