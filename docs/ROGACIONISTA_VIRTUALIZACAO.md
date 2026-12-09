@@ -3594,3 +3594,267 @@ O cel34 regrava a lista com 5 peças a mais (389 → 394); o GLB é idêntico ao
   - piso bege da esfera 13, em vista rasante: juntas no plano, sem frestas.
   - entrada (esfera 7): granilite na boca do corredor, com a faixa tátil e o tapete apoiados;
   - da esfera 16, olhando o B_Fe: chão contínuo junto ao banheiro.
+
+## 09/12/2026 — Modelo celular, etapa 3 (parte 2): paredes compartilhadas, quinas, telhado e o resto da casca (cel34 a cel39)
+
+**Pedido.** O mesmo da parte 1: "Continue rigorosamente com a terceira etapa, de maneira extremamente documental como sempre". Esta parte cuida dos grupos de empate que sobraram depois do chão: telhado, faixa norte, muro do fim do corredor, peitoris e os planos verticais. A sessão foi interrompida uma vez porque o disco encheu; depois de "Tente novamente", conferi o disco (16 GB livres, 91% usados) e continuei do cel39.
+
+### Ponto de partida (cel33)
+
+`empates.py` deu **97 457 raios em 124 planos**: 5 693 em planos horizontais e 91 764 em verticais. Os grandes eram:
+- v 48,45 (45 567);
+- u −14,85 (10 315);
+- v −41,72 (6 719);
+- z 7,28 (3 813);
+- u −14,7 (3 712);
+- v 39,5 (2 942);
+- v 8,51 (2 782);
+- u −9,25 (2 571);
+- v −0,45 (2 162);
+- u 8,2 (2 008);
+- z 3,55 (1 142).
+
+Os quatro maiores não eram defeitos de uma peça. Eram a mesma parede física desenhada duas vezes, uma por cada entidade dos dois lados, e por isso pediram regra nova, não remendo.
+
+### Regras novas no gerador (`modelo_patio.py`)
+
+1. **Parede compartilhada: `parede_x(u0, u1, v0, v1, z0, z1, cor, dono, eixo, lado)` e `desenha_px()`.**
+   - Onde, por exemplo, o ginásio e o pátio desenhavam cada um a sua caixa de parede em v 48,45, as duas caixas se sobrepunham e as faces do mesmo lado ficavam no mesmo plano, com cores diferentes.
+   - A parede passa a ser registrada uma vez por entidade e desenhada uma vez só, depois de todas registradas. Registrar depois de `desenha_px()` é erro (asserção).
+   - Duas paredes de **donos diferentes, no mesmo eixo e com lados opostos** dividem o trecho comum ao meio da espessura comum. `lado` = +1 quer dizer que o espaço do dono fica do lado de coordenada maior. Cada uma fica com a metade do seu lado, e a face de cada lado é a do dono.
+   - Nos outros casos, a registrada depois cede o trecho comum à anterior.
+   - Asserção: dois pedaços não dividem volume.
+   - `caixa_px(...)` é uma caixa adiada que perde o volume das paredes compartilhadas. Exemplo: as vigas do corredor, que iam até a face de fora (CSE + 0,15).
+   - Os nomes são `PCX`, `PCX_OK`, `PCX_FEITA`, `PCX_REL` e `PCX_DEP`, e não `PX`. O nome `PX` já era a escala de pixel, e a colisão deu `TypeError` no primeiro build.
+   - Relatório no build: **65 paredes registradas, 100 pedaços, 28 cederam volume**. Cada cessão aparece com o volume. Exemplo: a parede do laboratório em v 39,35 a 39,50 cede 0,066 m³ ao `corredor_lab` e divide 0,998 m³ ao meio com o `corredor_N`.
+   - Planos zerados por esta regra, com os raios do cel33:
+     - v 48,45 (45 567), ginásio × pátio;
+     - u −14,85 (10 315) e u −14,70 (3 712), cantina × pátio;
+     - v −41,72 (6 719), biblioteca × fachada. Os blocos da faixa norte, em z 3,55, passaram a `parede_x(…, 'fachada', 'v', −1)`, e z 3,55 (1 142) também zerou;
+     - v 39,5 (2 942), corredor × laboratório.
+   - Soma: 69 255 raios.
+2. **Quinas de lâminas em L (`desenha_laminas`).**
+   - Duas lâminas principais em L dividiam o quadrado da quina, com a ponta de uma no plano da face da outra. Os casos eram a rampa × corredor em u −7,15 / v −4,42 e a escada_E2 × corredor em u 15,55.
+   - Raios no cel33: 478 + 335 + 84 = 897.
+   - Regra: uma lâmina cede a quina (a seção s × z) à outra. Cede a registrada depois, salvo se o dicionário `QUINA_DONO` disser outra coisa (dono da quina decidido pela foto).
+   - O dicionário de quinas `CQ` é calculado antes do desenho.
+   - Duas lâminas paralelas sobrepostas são erro (asserção).
+   - O build imprime cada quina cedida. No cel39 são 4: a escada_E2 cede ao corredor em z 3,37 a 4,42 e 4,42 a 7,15; o corredor cede à rampa nos mesmos dois trechos.
+   - **Decisão pela foto (rampa × corredor):** a regra geral daria a quina ao corredor, que tem rodapé escuro. Na esfera 48, a 1,7 m, a quina em v −4,42 (u −7,33 a −7,15) é clara como a face da rampa: (0,84; 0,75; 0,67) abaixo de 4,4 m e (0,85; 0,78; 0,71) acima. Por isso `QUINA_DONO = {('rampa', 'corredor'): 'rampa'}`.
+   - Na escada_E2 a quina em u 15,55 tem a cor da face do corredor: (0,77; 0,76; 0,72) na quina e (0,78; 0,75; 0,73) ao lado, na esfera 46. Ali vale a regra geral.
+3. **`caixa_menos(u0, u1, v0, v1, z0, z1, cor, *caixas)` e `caixa_sem_laminas(...)`.**
+   - São caixas menos outras caixas: as dadas, ou todas as lâminas registradas.
+   - `caixa_sem_laminas` serve às paredes que atravessavam a lâmina do corredor: em u 15,48 / v −4,35 a −4,17 e na parede de VC − 0,18 a VC. Também serve aos pilares do pórtico.
+   - `caixa_menos` serve ao forro e às paredes da sala superior do ginásio, que entravam na parede leste do corredor (`PAR_CU1` = CU1 a CU1 + 0,15, v 18,75 a 46,48) com as pontas no plano u = RW (194 raios).
+4. **Telhado em L (`faixa_tel`, parâmetro `canto`).**
+   - `tel_S` e `tel_E` cobriam o mesmo quadrado do canto no mesmo plano: z 7,28, 3 813 raios.
+   - Agora `tel_S` corta o canto em meia-esquadria (`canto='mitra'`) e `tel_E` cede o quadrado (`canto='cede'`).
+   - A divisão em painéis continua a de antes, `n = int(L/0,25)`, e só os painéis que passam do novo comprimento são cortados. Assim a fase das listras não muda (ver erro 3).
+5. **`caixa_vazada(..., face, None)`** tira a face inteira. As tiras brancas do telhado a 7,6 m eram caixas apoiadas na chapa de espessura zero, com a face de baixo no plano dela, e a esfera 40 as via de baixo. Ficaram sem a face de baixo (`'bot'`).
+6. **Muro do foyer: de `seg_muro` para caixa + corte.**
+   - `seg_muro` desenha só duas faces, sem topo nem pontas, e deixava vazia a quina de FW − 0,15 a FW. A cobertura do vestíbulo e as grades entravam nele com as pontas no plano das faces (330 raios).
+   - Agora são duas caixas, de FW − 0,15 a VU0 e de VU1 a FE + 0,15, em v FN − 0,15 a FN.
+   - Cada uma tem um `corte` (`muro_foyer_N_O` e `muro_foyer_N_L`), e as lajes cedem a ele: a `cobertura_vestibulo` cede 0,007 m³ a cada um.
+   - As grades e o fechamento grafite junto ao vestíbulo vão até VV1 − 0,15, a face de trás do muro, e não até VV1. Asserção: VV1 = FN.
+7. **Fotos a 5 mm ou mais das paredes.** A foto do fundo NO (`fundo_NO`) e a do armário leste (`armario_E`) estavam no plano da parede e foram para 5 mm à frente. Abaixo disso, o empate a ±2 mm ainda pega.
+8. **Cortes novos de laje** (uma peça que atravessa a laje faz a laje ceder):
+   - `viga_<nome>` da viga do vidro norte. A `laje_mez_W` cede 0,268 m³ à viga oeste e a `laje_mez_N_1`, 0,015 m³;
+   - `portico_L_sul`, entre v VAL e VAL + 0,2. A `laje_L_sul` cede 0,122 m³ a ele e 0,204 m³ ao `parapeito_L_sul`.
+
+### Correções pontuais (plano: raios no cel33 → cel39)
+
+Cada uma está comentada no código com "etapa 3, parte 2".
+- **v 8,51 (2 782 → 0), muro do foyer:** regra 6. No cel35 sobravam 278 raios: eram as grades, que ainda iam até VV1.
+- **Porta escura do laboratório (636 dos raios de u −9,25):** a porta em CNW ficava no plano da parede. Agora é `caixa(CNW, CNW+0,02, 36,1, 36,95, 0, 2,1, …)`, à frente da face.
+- **v −0,45 (2 162 → 87) e u 8,2 (2 008 → 0), capela e corredor amarelo:**
+  - as paredes da capela entravam na lâmina do corredor;
+  - a laje do corredor amarelo entrava nas paredes da capela.
+  - Os dois casos passaram a cortes (`parede_capela`). Sobram 87 raios em v −0,45: são as folhas de porta abertas (etapa 4).
+- **u 0,42 (999 → 0), caixa vermelha do mezanino:** a caixa ficava dentro da parede (u 0,42 a 0,57), com a face no plano da face dela. A esfera 41 a vê do lado u < 0,42, então a caixa foi para u 0,37 a 0,42.
+- **v 18,7 (875 → 0), cobogós do ginásio:**
+  - as telas iam por cima dos requadros, no plano da face (126 raios). Agora ficam entre os requadros, com `q` escalado por (a1 − a0 − 0,04)/(a1 − a0) e começo deslocado 2 cm;
+  - a parede sul da gaiola (GAI_S − 0,15 a GAI_S) ficava dentro da parede norte do ginásio (GN − 0,2 a GN). Saiu (241 raios);
+  - o forro da gaiola vai até GN − 0,01. Asserção: GAI_S = GN;
+  - a parede leste da gaiola vai até GN − 0,2.
+- **v −40,95 (819), v −40,5 (58), u 0,52, 0,53 e 0,68 (236, 140, 313; entrada):**
+  - a parede dupla em u 0,6 passou a duas `parede_x`. Uma é do `recuo_espera` (lado +1, v −40,9 a −38,8); a outra é do `hall_entrada` (lado −1, v −40,98 a −39,7), com o rodapé COL_B até 0,95 e a parede acima;
+  - a parede da cantina em v −40,95 começa em 1,05 (abaixo é o pedestal);
+  - a divisória em u 0,72 a 0,76 ia até VB e atravessava a parede de VB − 0,2 a VB (283 raios em v −24,9). Agora vai até VB − 0,2.
+- **u −7,15 e v −4,42 (478 e 335), u 15,55 (84):** regra 2.
+- **u −19,45 (391 → 0), quina da passagem oeste:** a parede branca ia até UJ, e a quina (UJ − 0,15 a UJ) era das duas paredes, com as pontas no plano u = UJ. A branca agora para em UJ − 0,15.
+- **u −19,99 (283 → 0), tiras azuis da passagem oeste:** as tiras de 7 mm ficavam a 1 mm da faixa de 6 mm. Passaram a 11 mm (WO + 0,011).
+- **v −29,6 (320 → 1), aleta da fachada:**
+  - a aleta parava no plano do vidro norte (v = VG). Agora para 2 cm atrás (VG − 0,02);
+  - as capas vermelhas ficavam no plano da faixa vermelha (v = VF2). Agora avançam 1 cm (de VF2 − 0,01), as duas.
+  - O raio que sobra é de aresta: parapeito × verso do vidro, na esfera 44.
+- **v −36,6 (37) e v −36,55 (13), pórtico e laje L:** o parapeito, o caixilho e as travessas começavam dentro do pilar; agora partem da face sul dele (VAL2 = VAL + 0,2). A `laje_L_sul` ia até VAL por dentro dos pilares e da mureta. Agora os pilares são `caixa_sem_laminas` com o corte `portico_L_sul`. O vidro do corredor L (`caixilho` de VAL a VG) também começa em VAL2, mas pelo `corte=(VAL2, VG)`: os montantes ficam na divisão medida de VAL a VG (no cel39, com a divisão de VAL2 a VG, os 5 montantes andaram cerca de 13 cm; achado no cel40 pelo `aprofunda.py`).
+- **v 6,45 (142 → 0), porta vermelha do palco:** a face ficava no plano da parede. Agora a porta avança 2 cm (AUN − 0,02 a AUN + 0,02).
+- **v −37,6 (104 → 0), janela de u 13,2:**
+  - a janela (`jan_faixa` de −40,6 a −37,6) entrava na parede de retorno (v −37,75 a −37,6), com as pontas do caixilho, do peitoril e da soleira no plano v −37,6;
+  - versão final (cel42): a janela termina na face da parede pelo `corte=(−40,6, −37,75)`, com os montantes na divisão medida de −40,6 a −37,6 e o marco na ponta cortada. A parede vai de 13,15 (face de fora da janela) a 13,75, inteira;
+  - duas tentativas rejeitadas, ambas achadas pelo `aprofunda.py`: a parede começando em 13,28, com a janela inteira, abria uma fresta de 13,22 a 13,28 acima do peitoril (cel39: 204 raios, 25 até o céu); a parede em 13,2 deixava um entalhe de 5 cm no canto (cel41: 290 raios, quase todos com 5 a 7 cm a mais).
+- **u 8,5 (63 → 0), forro da entrada:** o forro passava por cima da parede BU1 − 0,3..BU1 de v −27,7 a −25. Foi dividido em dois.
+- **Janelas diagonais do foyer (esferas 21 e 16, v 11,4 a 12,6, z ≈ 2,4):** as molduras ficavam no plano da face (comentário no código: 720 raios). Agora ficam 1 cm à frente. O `empates.py` lista esses planos oblíquos pela coordenada u do ponto: u 10,48 a 10,5, 7,41 a 7,44, 9,79 a 9,81 e 8,18, 592 raios no cel33, zerados no cel39.
+- **v −24,4 (57 → 0), faixa ondulada da fachada (FV = −24,4):** as pontas das faixas ficavam sobre os requadros azuis das bordas. Agora são recortadas a 4 cm das pontas (`a_ = max(…, FU0 + 0,04)`, `b_ = min(…, FU1 − 0,04)`).
+- **Placas, 1 992 raios:** u −7,08 562; v −0,32 565; u 14,18 471; u 15,48 205; v −0,52 189. A foto da placa (cor de vértice 0,55; 0,5; 0,5) ficava no plano da frente da moldura azul. A moldura agora não tem a face da frente na área da foto (`caixa_vazada(…, 'v0', r_)`): ali a frente é a foto.
+- **v −30 (232 → 0), foto do fundo NO:** a foto estava no plano da parede (regra 7). Foi para 5 mm à frente (VN + 0,005).
+- **u −5,1 (866 → 0):** ponta da parede ginásio × pátio (v 48,25 a 48,45) no plano de outra face, e zerada pela regra 1.
+- **u −9,25 (2 571 → 0):** 1 935 raios eram a ponta da parede corredor × laboratório (v 39,35 a 39,5, regra 1); 636 eram a porta escura (abaixo).
+- **Paredes que atravessavam as lâminas do corredor** (`caixa_sem_laminas`): u 15,48 / v −4,35 a −4,17 e a parede de VC − 0,18 a VC.
+- **Outros:**
+  - z 0,95 (434), z 0,9 (53) e z 1,05 (45 dos 55): em `jan_faixa`, o peitoril (PED) ia até `zs` e a soleira de `zs − 0,03` a `zs` ficava dentro dele, com o topo no mesmo plano (pares 0,279 × 0,485, esferas 0, 1 e 3). O peitoril agora vai até `zs − 0,03`. Os outros 10 de z 1,05 (esfera 3) e os 6 de z 1,0 (esfera 7) eram a janela de u 5,62. O dado ia até z0, e a bancada ficava fixa em 0,95 a 1,0, dentro dele. Agora o dado vai até z0 − 0,05 e a bancada fica de z0 − 0,05 a z0;
+  - z 2,75 (121) e z 2,05 (52): muro do fim do corredor, pelos cortes do pátio (`parede_x` do pátio em PU0);
+  - v 49,38, 48,6 e 51,85: pátio;
+  - a parede norte da ala leste, dividida em u 21,95 abaixo de 1,1 m (recuo escuro da pele);
+  - a mureta da escada, que começa em 5,05;
+  - o prisma da mísula, até BCOB − 0,01;
+  - a veneziana, a partir de max(VH_U0, −11,45);
+  - o muro bege, de SRC − 0,15 a SRC;
+  - as janelas da portaria. Versão final (cel42): as duas janelas terminam na face de dentro da parede sul (`corte=(…, PS − 0,1)`), e a parede vai de PW0 − 0,05 a PW1 + 0,05, até a face de fora delas. Rejeitadas: a parede entre os peitoris (PW0 + 0,08 a PW1 − 0,08) abria frestas acima do peitoril (cel39: 433 + 371 raios nas esferas 1, 2, 3 e 6, até 2,4 m a mais); de PW0 a PW1, entalhes de 5 cm nos cantos (cel41: 108 + 26 raios).
+
+### Erros meus nesta rodada, na ordem em que apareceram
+
+1. **`FN` não definido** na linha dos fechamentos grafite, que vem antes de FN. Usei VV1 − 0,15, com a asserção VV1 = FN depois da linha que define FW, FE, FN e FD.
+2. **`PX` já existia** (escala de pixel). `desenha_px` deu `TypeError`, e o prefixo virou `PCX`.
+3. **`faixa_tel` com `n = int(Lp/0,25)` mudou a fase das listras.** `cor_furo.py` mostrou mais de 100 mil raios com mudança de cor em z 7,28, em todo o telhado sul. Voltei a `n = int(L/0,25)` e corto só os painéis que passam de Lp.
+4. **"A lâmina registrada depois cede" deu a cor errada na quina da rampa.** Pela foto da esfera 48 a quina é clara como a rampa. Criei `QUINA_DONO` (regra 2).
+5. **Encurtar as janelas** (`jan_faixa` até −37,75, as da portaria até PS − 0,1) mudava os montantes de lugar, porque a divisão em n painéis é do comprimento. No cel39 desfiz e fiz a parede ceder, o que abriu frestas (erro 7). A solução certa veio no cel40: o `corte` (regra 9, abaixo).
+6. **`RW + 0,15` global na sala superior** abriu uma fresta em v 18,525 a 18,675, onde não há parede em 1 882. Troquei por `caixa_menos` com `PAR_CU1`, só onde a parede existe.
+7. **Frestas abertas por mim ao fazer a parede ceder à janela** (cel39): na portaria, com a parede sul entre PW0 + 0,08 e PW1 − 0,08, e na janela de 13,2, com a parede de retorno a partir de 13,28. Acima do peitoril ficou um vão de 6 a 8 cm entre a ponta do caixilho e a parede, por onde se via o lado de fora. Nem o `empates.py` nem o `classifica_cor.py` acusaram: a cor de trás era quase a mesma da parede. Achei com o `aprofunda.py` (abaixo), e o diário tinha registrado um deles como "não um rasgo".
+8. **Montantes do vidro do corredor L deslocados** (cel39): ao fazer o caixilho começar em VAL2, a divisão em 6 passou a ser de VAL2 a VG, e os 5 montantes andaram cerca de 13 cm. É o mesmo erro 5, repetido noutra peça.
+9. **Vigas azuis do canto do telhado cortadas sem olhar a foto** (cel39): com a meia-esquadria, a viga azul (BCOB − 0,28) parava antes do canto e aparecia o forro cinza no lugar. As fotos mostram azul ali: a esfera 47 vê (0,13; 0,31; 0,47) em 26 raios na viga da tel_E, e a esfera 44 vê (0,01; 0,43; 0,79) em 7 raios na da tel_S. A faixa junto à parede (E_F_) e os tubos, parados no canto, abriram um furo de 6 × 6 cm para o céu (cel41, esfera 46: 8 raios, 5 sem acerto).
+10. **Entalhes de 5 cm no cel41**: com o `corte`, as janelas passaram a terminar na face da parede, mas a parede ainda começava na linha de centro da janela (13,2; PW0 e PW1). Faltavam os 5 cm da espessura da janela no canto (290 raios em 13,2; 108 + 26 na portaria). A parede agora vai até a face de fora da janela.
+11. **A faixa de 13,2 trocada pela cor da parede sem olhar a foto** (cel44): conclusão tirada só da amostragem de cor (`cor_face.py`, `foto_por_cor.py`), que numa faixa de 14 cm cai fora dela por erro de registro. A auditoria (setor 1 da esfera 3) e o recorte mostraram a faixa azul. Desfeito no cel45 (acima).
+
+### Empates depois
+
+`empates.py` nos 60 pontos de vista com pose e nos 22 centros de cômodo:
+
+| build | raios | planos |
+|---|---|---|
+| cel33 | 97 457 | 124 |
+| cel35 | 8 635 | 95 |
+| cel37/38 | 2 958 | 65 |
+| **cel39** | **2 231** | **51** |
+
+- Pontos de vista com empate: 28 de 82.
+- **Nenhum plano novo** do cel33 ao cel39 (comparação plano a plano). Horizontais: 8 (z 0,76, o palco). Verticais: 2 223.
+- **Os 2 231 que sobram, por categoria** (todos estavam no cel33 com o mesmo número):
+  - **banco do pátio:** 858 (u −5,9 502; v 50,3 224; u −6,26 110; u −6,27 20; u −6,25 2). Esferas 35 e 36; a foto do banner encostada no banco.
+  - **arquibancada:** 470 (v 18,93 a 22,82, cinco degraus, e u 20,3). Esfera 29.
+  - **narizes de degrau:** 293 na escada da esfera 14 (u 15,75 a 17,77) e 177 na escada de v −22,3 (u 1,08 a 5,7; esferas 10 e 44).
+  - **folhas de porta abertas (`folha_aberta`):** 269 (v −0,25 147; v −0,45 87; u 14,25 35).
+  - **TV:** 69 (v 38,15 48; v 37,65 21). A TV foi medida na face sul do pilar, mas está desenhada na face leste. Fica para a etapa 4, com a posição revista.
+  - **venezianas:** 38 (v −36,3 29; v −31,2 9).
+  - **corrimão:** 27 (u −18,41).
+  - **palco:** 8 (z 0,76).
+  - **escada oeste:** 7 (u −17,78).
+  - **balcão:** 2 (u 9,54).
+  - **contatos de aresta da casca, com normais opostas:** 13. São u 24,85 4; v 21,54 3; v 4,9 2; u −7,8 2; v −29,6 1 (parapeito × verso do vidro); u −15,8 1. Cada um tem de 1 a 4 raios na quina de duas caixas encostadas.
+  - Total: 2 218 de objetos (etapa 4) e 13 de aresta.
+
+### Conferência do cel39
+
+- **Testes:**
+  - `testa_geo`, `testa_medidas` e `testa_dados`: sem falhas;
+  - `testa_modelo`: código anulado 0, 317 de 317 grupos apoiados, 1 laje em balanço candidata (a mesma de antes);
+  - pyflakes em `modelo_patio.py`: limpo;
+  - `verso_fotos.py`: 0;
+  - `intrusao.py`: parede 0, laje 0, própria 0;
+  - caminhada: 62 ligações, 0 falhas;
+  - `confere_solo.py`: os três grupos "coberto" de antes.
+- **Lista de peças:** `modelo_patio_pecas.csv` sai idêntica (`cmp`).
+- **`classifica_cor.py` cel33 × cel39:** 74 821 raios mudam de cor; E 69 898 (empate resolvido), N 4 820, E? 103.
+  - Os N, reclassificados de cima: T 268, P 515, D 3 950, R 75, W 12.
+  - **D e R, muro do foyer:** quase todos são da esfera 21, mais as 20 e 23, em v 8,36 a 8,51 (`sonda_reg.py`, scratch: raios cujo ponto em B cai numa caixa, por ponto de vista e par de cores).
+    - Nas ombreiras do vão do vestíbulo (u 8,32 e 9,84), os raios rasantes entravam pela ponta aberta do `seg_muro` e batiam na face de trás. Agora batem na ombreira: (0,8; 0,65; 0,4) → (0,68; 0,55; 0,34), a mesma tinta com sombreamento de face lateral.
+    - Em u 10,31 a 10,42, v 8,51 (cerca de 900 raios), a face passou de grafite a bege. Era a ponta da parede grafite do vestíbulo aparecendo pela face oca do muro. A foto da esfera 21 (579 raios, a 1,6 m) dá bege (0,8; 0,67; 0,49), igual aos lados (0,81; 0,69; 0,49 e 0,78; 0,65; 0,47). A correção está certa.
+  - **R na esfera 6** (u 13,28, v −37,75, z 1,0 a 2,6, 3 raios por altura): é a ponta da parede de retorno, vista no vão de 8 cm entre o caixilho e a parede. **Na primeira versão deste diário eu escrevi que era "a mesma parede, não um rasgo". Estava errado:** a cor igual escondia que o vão é um rasgo de verdade, aberto por mim (erro 7). Os raios vizinhos passavam por ele até o lado de fora (25 até o céu). O `classifica_cor.py` não vê isso porque só compara cores. Foi o que motivou o `aprofunda.py` (abaixo).
+  - **E? (103 raios), um por um, com `raio_pts.py` das poses certas:**
+    - caixa vermelha, esferas 41 e 43: em vez do empate vermelho × cinza, o raio vê o topo da caixa (sRGB 0,75; 0,08; 0,06) ou a face lateral (0,73), que antes estavam dentro da parede;
+    - tiras de u −19,99, esfera 22: a mesma tinta azul, ora na frente (0,22; 0,36; 0,63), ora na lateral de 11 mm (0,24; 0,39; 0,68);
+    - porta vermelha, esfera 20: o raio rasante pega o canto de 2 cm da folha (0,68 contra 0,73 na frente);
+    - telhado em v −2,05 (esfera 46): a meia-esquadria do canto;
+    - capa da aleta em v −29,6 (esfera 16): a capa avançou 1 cm;
+    - cobogó em v 18,70 (esfera 29): o requadro creme, que a tela não cobre mais.
+- **Chrome (modo Modelo, cel39 instalado):**
+  - foyer de dentro, olhando o vestíbulo: ombreiras fechadas, grades param na face do muro, sem tremulação;
+  - janela diagonal do foyer: moldura limpa;
+  - quina rampa × corredor de perto: a face clara da rampa vai até a aresta, como na foto da 48;
+  - aleta da fachada contra o vidro norte: o vidro cobre a aleta inteira;
+  - fachada norte de fora: igual ao cel33;
+  - canto do telhado do corredor de cima (corte a 8 m): as listras de cada faixa param na meia-esquadria;
+  - parede norte do ginásio de dentro: cobogós entre os requadros e parede azul-clara abaixo, sem a parede da gaiola atravessando;
+  - porta escura do corredor do laboratório: sólida;
+  - parede de u 0,6 do lado do hall: rodapé azul e parede branca.
+
+### Rodada do `aprofunda.py` (cel40 a cel42)
+
+**Por que uma ferramenta nova.** O `classifica_cor.py` compara a cor de cada raio antes e depois. Uma fresta não aparece se o que se vê através dela tem a cor da parede (caso da esfera 6, acima). O `aprofunda.py` (novo, em `tools/rogacionista`) compara a **distância**: lista os raios que em B vão mais de 5 cm além de onde paravam em A, ou que perdem o acerto (céu). Ele agrupa as células de 0,1 m atingidas em A em componentes e mostra, para cada grupo, onde o raio batia em A, quanto foi além (mediana e máximo), onde bate em B e de quais pontos de vista. Uso: `aprofunda.py A.glb B.glb ["extras"] [LIM=0,05] [n_grupos]`. Todo aprofundamento tem de ser explicado: uma peça que saiu de propósito ou uma fresta.
+
+**Rodada a rodada (cel33 como A):**
+
+| B | raios | células | o que achou |
+|---|---|---|---|
+| cel39 | 1 676 | 394 | frestas da portaria (804 raios) e de 13,2 (204 + 86); fresta do cobogó (95); montantes do corredor L (19); vigas azuis do canto |
+| cel41 | 695 | 216 | entalhes de 5 cm em 13,2 (290) e na portaria (134); nicho entre os painéis de cobogó (34); furo de 6 × 6 cm no canto do telhado (8, 5 sem acerto) |
+| cel42 | 240 | 120 | nenhuma abertura (todos explicados abaixo) |
+| **cel46** | **240** | **120** | os mesmos do cel42 (peitoril e faixa não abrem nada: 0 raios do cel42 ao cel46) |
+
+**Correções desta rodada (cel40 a cel42):**
+1. **`corte=(b0, b1)` em `caixilho` e `jan_faixa`.** A janela termina em b0..b1, mas os montantes ficam na divisão de a0..a1 (a medida das fotos), e o marco vai para a ponta cortada. Montantes que caem a menos de 1,5 marco das pontas não são desenhados. Usado na janela de 13,2 (até −37,75), nas duas da portaria (até PS − 0,1) e no vidro do corredor L (a partir de VAL2). As paredes ficam inteiras, até a face de fora da janela: 13,15 a 13,75 e PW0 − 0,05 a PW1 + 0,05.
+2. **Fresta do cobogó na parede norte do ginásio.** A peça azul-clara (GN − 0,2 a GN − 0,01) e a faixa creme (GN − 0,01 a GN) iam até 5,6, mas o cobogó começa em 5,65 (medido). Havia uma fresta de 5 cm ao longo da parede, escondida pela parede sul da gaiola, que saiu na parte 2 (a saída está certa: na esfera 52 a foto dá escuro 0,24 em 38 raios, não o branco 0,91 da parede). Agora vão até 5,65. A foto mostra creme até ≈ 5,57 nas esferas 29 e 30; a parede leste já ia a 5,67.
+3. **Pilares entre os painéis de cobogó.** O cobogó é "entre pilares", mas só a parte do pilar que avança para o ginásio (GN a PFN) existia. Da gaiola (esfera 52) via-se um nicho de 0,34 × 0,2 m acima de 5,65 entre cada par de painéis. Agora há um núcleo azul-claro (AZ_C) de GN − 0,2 a GN, de 5,65 a 7,58, entre os painéis.
+4. **Canto do telhado.** Só a testeira (a BCOB da parede, que passa 6 cm acima do telhado) para na meia-esquadria. A viga azul, a faixa junto à parede e os dois tubos vão até p1 nas duas faixas e se cruzam no canto: estão abaixo do telhado e são verticais ou cilíndricos, então o cruzamento não dá empate (`empates.py` do cel42 igual ao do cel39).
+
+**Os 240 raios que sobram no cel33 → cel42, grupo a grupo** (`sonda_fundo.py`, scratch: raios que aprofundam com o ponto em A numa caixa, por ponto de vista e par de cores; `tri_caixa.py`, scratch: triângulos que cortam uma caixa; `grade_z.py`, scratch: raios verticais numa linha, nos dois builds):
+- **Ponta das mísulas, 1 cm (cerca de 150 raios; esferas 44, 45, 46, 47 e 48):** em A o raio batia na ponta azul inclinada (0,0; 0,14; 0,48 linear, z 7,15 a 7,07). Em B a ponta acaba 1 cm antes (BCOB − 0,01, para não ficar no plano da testeira), e o raio vê o forro do telhado logo acima (z 7,28) ou, rente à borda, a cobertura alta do pátio (z 10,3). Os pontos caem exatamente no espaçamento das mísulas: v −20,9, −24,75, −5,5 e −13,2; u 14,51, 2,66, −1,29, −5,24 e 10,56. A grade vertical dá o mesmo resultado nos dois builds a partir de 5 cm da ponta: a borda do telhado não mudou.
+- **Testeira no canto (25 raios; esferas 13, 45, 46 e 47):** cor em A (0,08; 0,07; 0,06), a testeira. No cel33 a de tel_E seguia em u 13,75 de v −2,05 até −0,25, e a de tel_S em v −2,05 de u 13,75 até 15,55, as duas por baixo do telhado da outra faixa. Agora param em (13,75; −2,05). É a meia-esquadria da parte 2.
+- **Grade do vestíbulo (31 raios; esferas 10, 16 e 21):** o caixilho branco de u 8,30 a 8,34 ia até v 8,51, por dentro do muro do foyer, e a metade a leste da ombreira (u 8,32) forrava o vão. Agora para na face do muro (v 8,36). O raio rasante segue pelo vão até a parede do fundo do vestíbulo (v 12,5).
+- **Soleiras (15 raios; esferas 2, 3, 6, 7 e 8):** em z 0,9, a soleira escura da janela de 13,2 e as da portaria entravam na parede. Agora param na face (`corte`), e o raio bate na parede 5 a 14 cm adiante.
+- **Ponta do parapeito L (9 raios, esfera 13):** a face de ponta agora está toda no plano v −22,10146 (EV + EW/2 + 0,17), contínua: parapeito, laje do patamar, viga e parede de u 0,85 a 2,42. No cel33 metade dela estava em −22,100. Os 9 raios passam rentes à aresta de u −1,705, e o deslocamento de 1,5 mm move a silhueta cerca de 1 mm. O `raio_pts.py` dá o mesmo acerto nos dois builds a 1 cm da aresta. Não há fresta.
+- **Correções do cel43 e do cel44, achadas ao explicar as mudanças de cor do cel42** (`classifica_cor.py` cel33 × cel42: R subiu de 75 para 188, mais 7 L, todos nas quinas das janelas com `corte`):
+  - **Peitoril na quina (cel43).** Com a parede até a face de fora da janela, a faixa de 10 cm da quina abaixo do peitoril ficou da cor da parede (0,57 linear), onde antes era a do peitoril (0,39). A foto (`cor_face.py`) dá na quina a cor do peitoril vizinho, e não a da parede da mesma faixa acima dele. Em u 13,15, nas esferas 6, 7 e 8: quina 0,45 / 0,60–0,69 / 0,63; peitoril 0,46 / 0,59–0,67 / 0,61; parede acima 0,56 / 0,96 / 0,84. Em u 5,75, nas esferas 1, 3 e 6: quina (0,49; 0,56; 0,60), (0,71; 0,74; 0,75), (0,64; 0,67; 0,64); peitoril (0,53; 0,59; 0,65), (0,73; 0,76; 0,78), (0,66; 0,70; 0,68); parede acima (0,67; 0,66; 0,60), (0,81; 0,80; 0,72), (0,62; 0,62; 0,46). O peitoril é alvenaria: agora vai sempre até a ponta medida (a0..a1), e abaixo do topo dele (zs − 0,03) a parede começa na face de dentro do peitoril (13,25; PW0 + 0,05 a PW1 − 0,05). O R caiu para 64 e o L para 0. `aprofunda.py` cel42 → cel43: 0 raios.
+  - **Faixa azul das `jan_faixa` (cel44 a cel46): uma conclusão errada, desfeita em parte.** O que sobrou dos R era a faixa `BAND` (0,04; 0,38; 0,68) acima da bandeira, que no cel33 ia até a ponta e agora parava no `corte`.
+    - **cel44 (errado):** para decidir a quina, medi a faixa vizinha com o `cor_face.py` e com o `foto_por_cor.py` (novo: cor da foto em todos os raios que batem numa cor do modelo, por região). Em nenhuma face deu azul: 0,74 a 0,87 na portaria e em 13,2, cinza em 9,2, e a única leitura azul (4 raios da esfera 3) contradizia a esfera 2 no mesmo ponto (0,83; 0,78; 0,72 em 100 raios). O recorte da esfera 3 na portaria mostrava faixa branca. Troquei a faixa pela cor da parede em toda face vista e deixei azul só as metades que nenhuma esfera vê.
+    - **Como apareceu o erro:** a auditoria do cel44 piorou a esfera 3 no setor 1 (az −150° a −120°). A imagem desse setor mostra uma **faixa azul acima das janelas de 13,2**. Os recortes das esferas 3, 6 e 8 confirmam. Pela relação elevação × altura de cada esfera, a faixa da foto fica em z ≈ 2,46–2,58 (3), 2,36–2,47 (6) e 2,29–2,40 (8), contra 2,62–2,76 no modelo. A amostragem na altura do modelo caía na parede branca acima da faixa. As três alturas discordam entre si e com o forro da própria foto (erro de registro vertical de 1 a 2° nessas esferas), e uma faixa de 14 cm é menor que isso. **Medir cor de peça fina por amostragem só vale com o recorte da foto à vista.**
+    - **Decisão final (cel45 e cel46), por imagem:**
+      - **portaria:** sem faixa azul. Nas esferas 2, 3 e 7 (as duas faces, a 1 a 3 m), caixilho branco e parede branca até o forro; o azul que se vê é a coluna `COL_B`. A faixa é da cor da parede nas faces vistas (`azul=None`), e só a metade oeste da janela PW0 (u 4,15), que nenhuma esfera vê, fica azul (`azul='-'`). São 1 589 raios R no `classifica_cor.py` cel33 × cel46, todos nessa faixa;
+      - **13,2:** faixa azul nas duas faces, como era (`azul='ambos'`, o padrão). Na quina a imagem é ilegível (na esfera 8 o registro desloca a faixa cerca de 6°), então a faixa volta a ir até a ponta medida (a0..a1), como o peitoril e como no cel33. A parede de retorno cede de z 2,62 a 2,76 na espessura da janela (começa em 13,25 nessa faixa) para nenhuma face ficar no plano de outra;
+      - **9,2:** fica como era (azul). O recorte da esfera 7 mostra, acima do caixilho, uma tira cinza-clara e depois uma faixa **escura, cinza-marrom**, mais alta que a do modelo: nem azul nem parede. Cor e altura pedem medição própria (pendência no ESTADO);
+      - as janelas em chanfro da fachada (`chanf`) não são vistas por nenhuma esfera e ficam como estavam (exterior congelado).
+    - A altura da faixa de 13,2 (as três esferas a dão 4 a 33 cm abaixo do modelo, discordando entre si) fica como pendência no ESTADO. O `foto_por_cor.py` do cel46 só acha faixa azul vista em 9,2 e em 13,2. Empates: 2 231, iguais. `aprofunda.py` cel43 → cel44, cel43 → cel45 e cel45 → cel46: 0 raios.
+- **cel39 → cel42 (127 raios em 95 células):** só os montantes do corredor L voltando à divisão medida (u 12,6, v −30,7 a −35,2, esfera 44; os 7 raios sem acerto passam pelo vidro onde estava o montante errado) e as soleiras. Nada novo.
+
+### Conferência do cel42 e do cel46
+
+Os testes abaixo são do cel42. O cel46 (versão final, com o peitoril e a faixa) passou de novo por todos; os resultados estão no fim desta seção.
+
+
+- **Testes:**
+  - `testa_geo`, `testa_medidas` e `testa_dados`: sem falhas;
+  - `testa_modelo`: código anulado 0, 317 de 317 grupos apoiados, a mesma laje em balanço candidata;
+  - pyflakes em `modelo_patio.py`, `aprofunda.py` e `cor_face.py`: limpo;
+  - `verso_fotos.py`: 0 de 4 078 pontos de vista;
+  - `intrusao.py`: parede 0 e laje 0. Com `--proprias`, 4 folhas de porta abertas (B_Fe, E_12, M_S15 e M_S17), que avançam 4 cm para fora da célula, em linhas que esta rodada não tocou. No cel39 rodei sem `--proprias`, e por isso o diário dizia 0;
+  - caminhada: 62 ligações, 0 falhas;
+  - `confere_solo.py`: os três grupos "coberto" de antes.
+- **Lista de peças:** idêntica (`cmp`).
+- **Empates:** 2 231 raios em 51 planos, os mesmos do cel39, plano a plano.
+- **`aprofunda.py`:** acima.
+- **Chrome (modo Modelo, cel42 instalado):**
+  - canto sudeste da portaria por dentro: o marco da janela termina na parede, sem fresta nem entalhe;
+  - ponta da janela de 13,2: o caixilho termina na parede de retorno;
+  - parede norte do ginásio vista da gaiola (como a esfera 52): pilares azuis inteiros entre os painéis de cobogó, sem nicho;
+  - canto do telhado de baixo (como a esfera 47): as duas vigas azuis se cruzam no canto, sem furo, e a testeira faz a meia-esquadria;
+  - vidro do corredor L: montantes nas posições do cel33.
+- **cel46 (versão final instalada):**
+  - `testa_geo`, `testa_medidas` e `testa_dados`: sem falhas; `testa_modelo`: código anulado 0, 317 de 317 grupos apoiados, a mesma laje candidata; pyflakes limpo (`modelo_patio.py`, `aprofunda.py`, `cor_face.py`, `foto_por_cor.py`);
+  - `verso_fotos.py` 0; `intrusao.py` parede 0, laje 0, própria 4 (as folhas de porta); caminhada 62 ligações, 0 falhas; `confere_solo.py` os três grupos "coberto"; lista de peças idêntica;
+  - empates 2 231 raios em 51 planos, os mesmos do cel39; `aprofunda.py` cel33 → cel46: os 240 raios explicados acima, e 0 entre cel42, cel43, cel45 e cel46;
+  - `classifica_cor.py` cel33 × cel46: E 69 825, E? 106, N 7 775 (T 1 587, R 1 625, D 4 135, P 416, W 12). Os R são a faixa da portaria (1 589, a correção), a ombreira do foyer na esfera 21 (22) e 14 raios isolados de sombreamento.
+- **Auditoria densa** (cel42 nas 60 esferas; cel45 nas 1 e 2 e cel46 nas 3, 6, 7 e 8, que veem o que mudou depois; contra o cel33): mediana das medianas 0,688 → **0,665**, p90 médio 4,49 → 4,48, fração abaixo de 1 0,612 → 0,613. Melhoram 20 (0,762 → 0,688; p90 4,10 → 3,44), 21 (p90 3,95 → 3,44), 23 (0,688 → 0,665), 35, 39 e 48. Pioram um degrau da mediana (os valores são discretos):
+  - 3 (0,590 → 0,665, setor 1) e 6 (0,516 → 0,590, setor 9): as quinas de 13,2 e da portaria, onde a parede agora vai até a face de fora da janela (5 cm);
+  - 41 (setores 2 e 3: 0,69 → 1,72 e 1,2 → 3,56): no cel33 a "caixa vermelha" do extintor estava em empate com a parede, e a auditoria via um contorno serrilhado que caía por acaso sobre as etiquetas da foto. Agora o contorno é um retângulo limpo, mais largo que o extintor. A largura da caixa é da etapa 4 (objetos);
+  - 33, 40 e 56: um setor cada, de 0,08 a 0,25, sem peça desta rodada no setor.
+- **Chrome (cel46):** da posição da esfera 3, a portaria tem o topo branco, sem faixa, com a coluna azul na quina, como nas fotos 2, 3 e 7; as janelas de 13,2 têm a faixa azul, que vai até a quina; o peitoril cinza dá a volta embaixo; sem fresta nem entalhe.
