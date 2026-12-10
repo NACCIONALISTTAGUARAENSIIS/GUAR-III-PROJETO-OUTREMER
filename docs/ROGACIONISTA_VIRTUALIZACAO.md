@@ -3858,3 +3858,196 @@ Os testes abaixo são do cel42. O cel46 (versão final, com o peitoril e a faixa
   - 41 (setores 2 e 3: 0,69 → 1,72 e 1,2 → 3,56): no cel33 a "caixa vermelha" do extintor estava em empate com a parede, e a auditoria via um contorno serrilhado que caía por acaso sobre as etiquetas da foto. Agora o contorno é um retângulo limpo, mais largo que o extintor. A largura da caixa é da etapa 4 (objetos);
   - 33, 40 e 56: um setor cada, de 0,08 a 0,25, sem peça desta rodada no setor.
 - **Chrome (cel46):** da posição da esfera 3, a portaria tem o topo branco, sem faixa, com a coluna azul na quina, como nas fotos 2, 3 e 7; as janelas de 13,2 têm a faixa azul, que vai até a quina; o peitoril cinza dá a volta embaixo; sem fresta nem entalhe.
+
+## Inconsistências que sobraram depois da etapa 3 (10/12/2026)
+
+O usuário viu no visualizador inconsistências que a etapa 3 não tinha corrigido. Duas coisas explicam por que elas passaram pelos testes. Primeiro, o `empates.py` só olhava de 82 pontos: as 60 esferas e os 22 centros de cômodos. Segundo, uma parte do que se via piscar não era geometria, era precisão do visualizador.
+
+### Pontos de vista novos para o `empates.py`
+
+Fiz duas malhas de pontos de vista, ambas no rascunho:
+
+- **Interior** (`malha_dentro.py`): grade de 2,5 m, nos três níveis, com o piso achado por raios para baixo. Cada ponto fica a 1,6 m acima do piso e a pelo menos 0,35 m de qualquer face. Tirei os pontos que caíam dentro de sólidos fechados (bloco do palco, caixa do pátio) com 26 raios por ponto (`filtra_dentro.py`): fica de fora o ponto que vê mais da metade das faces de costas. Sobraram 1 294 pontos.
+- **Exterior:** 120 pontos em volta do prédio: 16 a 1,7 m, 16 a 12 m e 88 a 30 m de altura.
+
+As opções novas do `empates.py` são `--sem-esferas` (só os `--extra`) e `--visor-linear`. A segunda soma à tolerância de 2 mm o passo do buffer de profundidade linear de 24 bits do three.js, 3·d²/(0,05·2²⁴). Isso é cerca de 3 mm a 30 m e 36 mm a 100 m.
+
+Os números do cel46 (raios em empate):
+
+| Pontos de vista | Geométrico (2 mm) | Com o buffer linear |
+|---|---|---|
+| 82 de sempre (0,5°) | 2 231 | — |
+| Interior, 1 294 (1°) | 193 164 | 194 207 |
+| Exterior, 120 (0,5°) | 864 | 5 676 |
+
+### Precisão do visualizador: o buffer de profundidade
+
+O visualizador usa `PerspectiveCamera(75, 1, 0,05, 400)` e um buffer de 24 bits (conferido no Chrome com `gl.getParameter(DEPTH_BITS)`). No buffer linear em 1/z, o degrau de profundidade cresce com o quadrado da distância: cerca de 1 mm a 30 m e 12 mm a 100 m.
+
+Por isso, de longe, piscavam peças que não estão no mesmo plano:
+
+- o verso que tampa a foto, 3 mm atrás dela;
+- a placa preta, com a foto a 2 mm.
+
+Afastar as faces não resolve, porque o degrau a 100 m já é maior que a peça.
+
+A solução pronta é o buffer logarítmico do three.js: `WebGLRenderer({logarithmicDepthBuffer: true})`. O degrau fica em (1+d)·ln(401)/2²⁴, cerca de 36 µm a 100 m. Conferi no Chrome: a placa fica nítida a 100 m, das duas posições em que piscava, e o quadro continua a 59 FPS.
+
+Com isso, o critério do `empates.py` ficou em 2 mm geométricos. O `--visor-linear` fica para reproduzir o visor antigo.
+
+### Correções na geometria
+
+Todas seguem o princípio celular: um lugar, uma superfície. Os números são raios em empate antes de cada correção, somando as três malhas.
+
+- **Arquibancada do ginásio (176 mil raios, quase tudo do interior).**
+  - Antes, cada degrau eram três caixas sobrepostas, com faces nos mesmos planos. As escadas ficavam por dentro dos degraus, e por isso os meios-degraus de cota ímpar sumiam.
+  - Agora cada degrau são células sem sobreposição (corpo, piso, borda), e os degraus cedem o volume às três escadas (`ESC_U`). O banco faz o mesmo.
+  - Com isso as escadas aparecem. As fotos 29 e 30 confirmam as três com os meios-degraus amarelos e o corrimão, nas direções que o modelo prevê: a do meio a 7–18° na esfera 30 e a 123–135° na 29; a oeste a −33 a −40° na 30 e a 97–104° na 29; a leste a 40–47° na 30.
+  - O meio-degrau 11 da escada do meio (v 18,13 a 18,53) fica além da parede norte (GN = 18,7). Cortado em GN, ele saía como caixa invertida dentro da parede, com a face no plano dela (1 403 raios quando a arquibancada deixou de cobri-lo). Agora é pulado.
+- **`caixa_sem_face` (regra nova).** É uma caixa sem as faces que são de outra entidade no mesmo plano: placa, telha ou plano de foto. Foi usada:
+  - nas lâminas da testeira do ginásio;
+  - nas terças;
+  - na peça do arco;
+  - na viga sob a telha do mezanino leste sul.
+- **`caixa_sob_telha` (regra nova).** A primeira versão tirava a face de cima da viga inteira. Isso abriu um rasgo de 5 cm na viga, fora da telha, de v −36,6 a −36,55 (449 raios). Agora a caixa é cortada nas bordas da telha: os pedaços sob a telha ficam sem o topo, e os de fora, com ele. Os pilares do mesmo pórtico (`caixa_sem_laminas` ganhou o parâmetro `desenha`) passam pelo mesmo corte (272 raios em z 7,2).
+- **Peças que entravam no sólido de outras com a face no plano delas** (`caixa_menos` e `caixa_sem_laminas`):
+  - faixa azul da parede do salão e faixa azul de GE;
+  - focinhos das escadas;
+  - corpo da estante do pátio, que agora cede às faixas e aos montantes (590 + 475 raios);
+  - viga e lajes junto à parede da CRC;
+  - viga e faixas do mezanino leste sul, que entravam 3 cm na lâmina do corredor (133);
+  - a caixa de v −0,45 a −0,07 sobre a lâmina do corredor (67);
+  - a viga do pilar com TV, que agora cede o volume da TV (69, nas esferas 57 e 58);
+  - os montantes antigos da janela oeste do corredor de cima, cruzados pelas travessas novas (69, 27 na esfera 53);
+  - as travessas da mesma janela, que cedem ao capeamento da mureta e à parede de v 4,9.
+- **Pontas encurtadas:**
+  - parede de u −14 a −11,6 (era −11,45);
+  - calha até `VB2 − 0,01`;
+  - tampas das lixeiras divididas no meio;
+  - guarda-corpo da rampa em RMU1 dividido onde passa a parede.
+- **Divisória do laboratório.** O trecho oeste ia de RW (face oeste da parede do corredor) a DIV_P_U0 = −14,55. Ficava todo dentro da parede de 15 cm, com a face no plano dela (114 raios). Agora começa na face leste da parede (−14,497), e como a porta medida começa em −14,55 (±0,1), não sobra trecho.
+- **Placas pretas com foto.** A foto ficava a 2 mm da frente da placa. Agora está no plano dela, e a frente é vazada no retângulo da foto (`caixa_vazada`; 70 raios).
+- **Venezianas.** O fundo escuro ia de ponta a ponta, com as faces das pontas nos planos das do caixilho. Agora fica por dentro do caixilho (135 raios, 38 nas esferas 7 e 18).
+- **Folhas de porta abertas.** Começam 1 cm para dentro da sala, a folga da dobradiça. A borda estava no plano da parede e da foto do vão (269 raios nas esferas 13, 16 e 47).
+- **Montantes da divisória do pátio.** A face leste fica no plano do banner (foto), que os cobre inteiros, e passa a ser do banner (130 raios).
+- **Soleira da porta do palco.** A borda do piso do palco passa dentro da espessura da parede. A soleira agora fica só fora do piso (`_meio_plano`; 41 raios em z 0,76).
+
+### Grades laranja tracejadas flutuando: linhas de lote
+
+Vistas de cima, apareciam grades laranja tracejadas sobre o vazio, fora do terreno. Eram os traços das linhas de lote do cadastro do GDF desenhados onde não há chão no modelo.
+
+Agora só ficam os traços com as duas pontas sobre o chão desenhado (`sobre_chao`): 594 traços omitidos e 454 triângulos mantidos.
+
+A primeira tentativa usava o recorte do solo (`SOLO_PQ`) e tirava a linha de lote oeste por engano, porque o chão ali é registrado depois. Conferi no Chrome: as grades sumiram.
+
+### Cache do visualizador
+
+O servidor não manda `Cache-Control`, e o Chrome mostrou o GLB antigo depois da instalação. O endereço do GLB no visualizador agora tem versão (`modelo_patio.glb?v=…`), trocada a cada instalação (regra no ESTADO).
+
+### Erros meus nesta rodada, na ordem em que apareceram
+
+1. **Filtro de pontos dentro de sólidos rígido demais.** A primeira versão exigia 80 % de faces de frente. Isso descartava pontos bons junto a lâminas abertas, então passei a descartar quem vê mais da metade de costas.
+2. **Linhas de lote pelo recorte do solo.** O `SOLO_PQ` tirou a linha de lote oeste, que é válida, porque o chão ali é registrado depois. Troquei pela extensão explícita do chão desenhado.
+3. **Topo tirado da viga inteira.** `caixa_sem_face(…, ('z1',))` na viga sob a telha abriu um rasgo de 5 cm fora da telha (449 raios no cel47). Daí veio o `caixa_sob_telha`.
+4. **Correção que não entrou.** Um comando foi recusado inteiro, junto com a correção da estante que estava nele. O cel49 ainda tinha 475 raios ali, e eu só vi pelo `empates.py`. Agora confiro no arquivo que a edição entrou.
+5. **Comentário que engoliu código.** O comentário da soleira do palco, posto no meio da linha, engoliu a chamada seguinte, `;seg_muro(MW0,MWX,ZL14,ZAT,…)`, a parte alta da parede da porta do palco. O `aprofunda.py` achou 309 raios atravessando a parede (esferas 19 e 20, z 3,2 a 3,9). É o mesmo erro de 08/12/2026. Agora o lint também roda nas linhas mudadas do `git diff`.
+6. **Painel cortado inteiro.** Interrompi o painel azul da rampa no trecho da parede de v −0,55 a −0,4. A parede só vai até 3,6 e o painel até ≈3,81, então abri uma fresta de 21 cm (7 raios das esferas 15 e 48, achados pelo `aprofunda.py` cel46 → cel52). O painel voltou acima da parede.
+
+### Resultado
+
+Raios em empate (2 mm geométricos) por build. O cel48 é o cel47 com as linhas de lote; o cel52 é o cel51 com a parede do palco devolvida; o cel53 é intermediário.
+
+| Pontos de vista | cel46 | cel47 | cel49 | cel50 | cel51 | **cel54** |
+|---|---|---|---|---|---|---|
+| 60 esferas + 22 centros (0,5°) | 2 231 | 979 | 929 | 165 | 21 | **21** |
+| Interior, 1 294 (1°) | 193 164 | 3 395 | 1 391 | 910 | 362 | **299** |
+| Exterior, 120 (0,5°) | 864 | 145 | 25 | 25 | 10 | **10** |
+
+**O que sobra nas esferas (21 raios):**
+- escada oeste, 7 (u −17,78, esfera 17);
+- balcão, 2 (u 9,54);
+- porta da divisória do pátio, 2 (u −6,25);
+- arestas de caixas encostadas, de 1 a 4 raios cada: u 24,85, v 21,54, u −15,8, u −7,8 e v −29,6.
+
+O interior tem 299 raios em 38 planos. Os maiores são:
+- os painéis azuis da rampa de cima (u −15,77 e −17,03) e a lateral branca da rampa oeste (u −18) contra as laterais das lajes do patamar (107 raios);
+- o parapeito diagonal da passagem norte, que não tem face de baixo e é visto de baixo (z 4,13; 45);
+- a grade baixa do ginásio contra a parede de v 41,63 (21);
+- o forro em abóbada da entrada sul contra o topo dos pilares e da parede (z 3,1; 21).
+
+Todos têm a origem localizada pelo `origem_empate.py` (novo, abaixo). São pontos de vista que nenhuma esfera ocupa, e ficam para a etapa 4 (objetos).
+
+**Bateria do cel54** (contra o cel46, base desta rodada, e contra o cel52):
+- `testa_geo`, `testa_medidas` e `testa_dados`: sem falhas;
+- `testa_modelo`: código anulado 0, 122 de 122 grupos apoiados, a mesma laje candidata em balanço;
+- pyflakes limpo em `modelo_patio.py`, `empates.py`, `classifica_cor.py`, `pontos_vista.py` e `origem_empate.py`;
+- `verso_fotos.py`: 0 de 4 078;
+- caminhada: 62 ligações, 0 falhas;
+- `intrusao.py`: parede 0, laje 0, própria 4 (as folhas de porta de sempre);
+- `confere_solo.py`: os mesmos grupos, só com outros números de linha. A laje do mezanino oeste e a da rampa de cima cedem 0,013 e 0,006 m³ ao parapeito de u −7,2 (corte novo);
+- lista de peças idêntica (394).
+- **`aprofunda.py` cel46 → cel54:** 461 raios, todos na arquitetura da arquibancada (as escadas que apareceram, conferidas nas fotos 29 e 30). O grupo da rampa (7 raios) foi achado e fechado (erro 6). Entre cel52 e cel54: 0.
+- **`classifica_cor.py` cel46 → cel52:**
+  - 1 280 raios mudaram: E 773 (empates desfeitos), E? 45 (bordas dos meios-degraus da arquibancada) e N 462. Os N são D 191 (escadas), T 188, P 81 e R 2;
+  - os 2 R são um raio cada na borda exata de uma placa (z 1,000 e 2,300, esferas 9 e 43), onde a foto agora está no plano da face vazada;
+  - entre cel52 e cel54: 0 mudanças de cor. O `classifica_cor.py` quebrava com a lista vazia e foi corrigido.
+- **Auditoria densa** (cel52 nas 60 esferas, contra a base do cel46: cel42 nas 60 esferas, cel45 nas 1 e 2, cel46 nas 3, 6, 7 e 8). O cel52 e o cel54 dão os mesmos raios nas esferas (`aprofunda.py` 0 e `classifica_cor.py` 0 entre eles).
+  - Os agregados não mudam: mediana das medianas 0,665, p90 médio 4,48, fração abaixo de 1 0,613.
+  - Melhora a 14 (0,739 → 0,688).
+  - Pioram um degrau a 6 (0,516 → 0,59), a 22 (0,59 → 0,665) e a 28 (0,86 → 0,911; p90 3,09 → 3,47). Comparei as renderizações pixel a pixel:
+    - na 6 mudam só 161 pixels, nos quadros do corredor (setores 5 e 6), onde o ruído de empate entre a foto e a placa sumiu. A fração abaixo de 1 e os setores ficam iguais, e a mediana só passou de um degrau de quantização para o seguinte;
+    - na 22 (381 pixels) e na 28 (1 211) são pontos soltos ao longo das nervuras e do forro da abóbada, o ruído de empate que sumiu. Não atribuí cada ponto a uma peça; nenhuma diferença forma contorno.
+  - É o mesmo caso do extintor da esfera 41 (diário de 09/12/2026): o ruído caía às vezes perto das arestas da foto. Nenhuma peça mudou de lugar nessas esferas.
+- **Chrome (cel52 e cel54 instalados, `?v=20261210c` e `d`):**
+  - escadas da arquibancada com os meios-degraus amarelos, como nas fotos;
+  - a placa nítida a 100 m;
+  - sem as grades de lote flutuando;
+  - a porta do palco com o piso do palco entrando no vão, e a parede acima dela inteira (depois do erro 5);
+  - a veneziana sem pisca-pisca;
+  - da posição da esfera 48, os painéis da rampa contínuos.
+
+**Ferramentas novas no repositório:**
+- `pontos_vista.py`: as malhas interior e exterior de pontos de vista para o `--extra` do `empates.py`. Reproduz exatamente as que usei, 1 294 e 120 pontos;
+- `origem_empate.py`: a linha do gerador e a cadeia de funções de cada grupo de empate, somadas por conjunto de linhas.
+
+
+### Análise de um texto do Gemini sobre técnicas de 2026 (10/12/2026)
+
+O usuário pediu uma análise rigorosa, com nuance, de um texto do Gemini que propõe técnicas de 2026 para o piloto. Conferi cada artigo na fonte primária (arXiv, CVF, ECVA, ISTA) e cada afirmação sobre o projeto no repositório. Testei a instalação do que tem código e roda no servidor (aarch64, 4 núcleos, sem GPU).
+
+**Os artigos existem e, no geral, estão bem descritos:**
+
+| Artigo | Confere? | Ressalvas |
+|---|---|---|
+| Argus (ECCV 2026, arXiv 2606.30047) | Sim: rede de passagem única que dá pose, profundidade e nuvem em escala métrica a partir de panoramas esparsos; Realsee3D com 10 mil cenas (1 mil reais, 9 mil sintéticas) e 299 mil pontos de vista | Treinada só em **interiores**; 1,31 bilhão de parâmetros; pesos com acesso controlado e licença CC BY-NC 4.0 (uso não comercial), como o texto diz |
+| PanoVGGT (CVPR 2026, arXiv 2603.17571) | Sim: pose e reconstrução conjuntas em equirretangular, com pesos públicos | Os autores dizem que a pose é sensível a mudança de domínio |
+| FastPano3D (arXiv 2606.30352) | Em parte | É de **uma única** panorâmica, com a profundidade de outra rede (EGFormer) e preenchimento do que não se vê: gera cena para ver, não mede |
+| TopoGS (ECCV 2026, arXiv 2607.16838) | Sim quanto ao método (planos, adjacência e arestas otimizados juntos) | **Erro do texto:** o artigo é da Universidade de Shenzhen; não achei participação da Autodesk Research. Testado no ScanNet++ (interiores com câmera comum) e exige GPU (base PGSR, CUDA) |
+| BrepGaussian (CVPR 2026, arXiv 2602.21105) | Sim: B-Rep (CAD) por splatting em dois estágios | É para **peças de CAD**, não prédios; não achei código oficial |
+| BuildAnyPoint (CVPR 2026) | Sim: transformador de difusão que faz malha de prédio a partir de nuvem (LiDAR aéreo ou SfM) | Gera malha plausível (generativo), não mede |
+| Edges Compete for Trust (CVPR 2026) | Sim: aramado de telhados a partir de nuvem (Building3D) | Telhados vistos do alto |
+| Visual-to-Executable Procedural Reconstruction of Buildings (arXiv 2611.03143, 02/11/2026) | Em parte | De **uma foto**: recupera a fachada dominante como código CGA e a põe numa massa simples. Não é "a estrutura global do edifício" |
+| Fast and Exact Winding Numbers for Triangle Meshes (SIGGRAPH 2026, TOG 45(4)) | Sim: número de enrolamento exato com um raio e uma soma nas arestas de borda | O registro do ISTA diz que não há código nem dados publicados |
+
+**O que o texto erra sobre o projeto:**
+
+1. **"Você abandonou a profundidade por IA porque os métodos eram para câmera perspectiva e deformavam os polos."** Não foi isso. O método testado foi o DAP (*Depth Any Panoramas*), já feito para panorâmicas. O problema registrado na tabela de fontes deste diário é outro: a escala, com a câmera do ginásio a 1,6 m contra 3,2 m. A conclusão (escala não confiável) está certa; o motivo dado, não.
+2. **"Alas ainda não migradas (ala norte, ginásio, capela)" e "o arranque manual de poses".** As 60 esferas já têm pose (a auditoria roda nas 60), a capela tem pose e paredes desde a rodada da esfera 18, e o ginásio está modelado. Não há "começar o `ajuste_global.py` do zero": ele parte das poses de `geo.pose` e já é por gradiente (`least_squares` com perda de Cauchy). Só o `ajusta_render.py` é Nelder-Mead, como o texto diz.
+3. **"Fusão do LiDAR aéreo do GDF com nuvens internas, caso exato."** Não há LiDAR aéreo no projeto. O geoportal dá MDT de 1 m (terreno, não superfície), curvas de nível, ortofoto e cadastro. As nuvens internas são os casamentos esparsos do LightGlue (`nuvem_lg.py`), não nuvens densas.
+4. **"As 357 peças."** O modelo tem 394 peças (265 medidas, 64 estimadas, 61 inferidas, 4 supostas).
+5. **"O winding number entrega um critério rigoroso onde `furos.py` falha."** O `furos.py` não classifica dentro e fora. Ele compara a renderização com a foto para achar onde o modelo mostra céu e a foto não, e o número de enrolamento não faz isso.
+
+**Teste do número de enrolamento.** O artigo de 2026 não tem código, mas o libigl (2.6.3) tem a versão exata (Jacobson 2013) e a rápida (Barill 2018), com pacote para aarch64. Instalei numa pasta de rascunho e apliquei a um problema real desta rodada: tirar, da malha de pontos de vista no ginásio, os que caíram dentro de sólidos fechados. Resultados no cel46:
+
+- 348 403 triângulos, 1 329 pontos: exato em 12,4 s, rápido em 0,2 s, diferença máxima 0,004;
+- os 4 pontos de fato dentro de sólidos (bloco do palco e caixa do pátio) dão w de 0,79 a 0,91; a minha heurística (26 raios, maioria de faces de costas) acha os mesmos 4;
+- **mas o w não é inteiro, e não há limiar limpo.** O modelo é em boa parte de lâminas abertas: pisos, forros e telhas de uma face só. Só 5 859 de 23 388 componentes, com 41% dos triângulos, são fechados. Numa sala comum o w dá cerca de −1 (piso e forro de frente para o ponto), e pontos bons vão de −1,69 a 0,51. Restrito às componentes fechadas, o w não acha nem os 4 pontos, porque o corte celular da etapa 3 deixa as caixas com junções em T.
+
+A exatidão do algoritmo de 2026 não muda isso: o limite está na representação, não no cálculo. O número de enrolamento vira um critério de dentro e fora quando as células do modelo forem sólidos fechados, que é o rumo do modelo celular. Até lá ele confirma a heurística, mas não a substitui.
+
+**O que vale aproveitar, com nuance:**
+
+- **Argus e PanoVGGT como chute inicial** são a ideia certa (o otimizador determinístico com a palavra final), mas chegam tarde: não há esfera sem pose. Serviriam para um conjunto novo de fotos. Mesmo assim pesam: 1,3 bilhão de parâmetros em CPU aarch64, Argus treinado só em interiores (o pátio é meio aberto) e pesos não comerciais.
+- **Renderização diferenciável com topologia (TopoGS) ou B-Rep** pede GPU (CUDA) e muitas vistas densas. Aqui são 60 panorâmicas de terceiros, com 1 a 2° de erro de registro. O que falta hoje não é gradiente: são dados (faixa de 9,2 ilegível, uma foto só para várias cores). Gradiente contínuo num custo que depende de qual peça existe e de que cor ela é não resolve a ambiguidade, só a esconde.
+- **Código procedural executável** é o que `modelo_patio.py` já é desde o começo. O artigo de novembro confirma a direção, mas parte de uma foto e de gramáticas CGA de fachada.
+- **O que de fato serviu nesta rodada** foi uma ferramenta pronta e antiga: o buffer de profundidade logarítmico do three.js, que tirou o pisca-pisca de longe (seção anterior).

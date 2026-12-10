@@ -11,18 +11,23 @@
 # (ponto de vista e ponto atingido em u, v, z) para achar as peças no código.
 # Carregamento do GLB em cena_glb.py (copiado de compara_visivel.py; o mesmo de sobrepoe_raios.py e auditoria.py: instâncias e cores; sem vidro
 # nem telas).
-# Uso: empates.py modelo.glb [--res 0.5] [--extra "u,v,z;u,v,z"]   (sai com código 1 se houver empate visível)
+# --visor-linear (10/12/2026): a tolerância de distância passa a ser a do buffer de profundidade LINEAR (o do visualizador até
+# 10/12/2026: near 0,05, far 400 e 24 bits; um degrau vale d²/(0,05·2^24), cerca de 1 mm a 30 m e 12 mm a 100 m), com 3 degraus e no
+# mínimo 2 mm. Foi assim que apareceram as tampas de verso 3 mm atrás das fotos, que piscavam de longe (a placa "COLÉGIO ROGACIONISTA"
+# sumia a 100 m no Chrome). Desde 10/12/2026 o visualizador usa logarithmicDepthBuffer (degrau ≈ (1+d)·ln(401)/2^24, 36 µm a 100 m),
+# e a tolerância padrão de 2 mm já cobre o que pisca nele.
+# Uso: empates.py modelo.glb [--res 0.5] [--extra "u,v,z;u,v,z"] [--visor-linear] [--sem-esferas]   (sai com código 1 se houver empate visível)
 import sys,collections,numpy as np
 import geo
 import open3d as o3d
 from cena_glb import cena,monta
 GLB=sys.argv[1];arg=sys.argv[2:]
 def opc(n,pad):return arg[arg.index(n)+1] if n in arg else pad
-RES=float(opc('--res','0.5'));EXTRA=opc('--extra','');TOL_T,TOL_C=.002,.02
+RES=float(opc('--res','0.5'));EXTRA=opc('--extra','');TOL_T,TOL_C=.002,.02;VISOR='--visor-linear' in arg
 _,CC,TT=cena(GLB)
 nrm=np.cross(TT[:,1]-TT[:,0],TT[:,2]-TT[:,0]);nrm/=np.maximum(np.linalg.norm(nrm,axis=1),1e-12)[:,None]
 nx,ny=int(round(360/RES)),int(round(180/RES));az=-180+(np.arange(nx)+.5)*RES;el=np.clip(90-(np.arange(ny)+.5)*RES,-89.9,89.9);AZ,EL=np.meshgrid(az,el)
-pts=[(f'esfera {e}',geo.pose(e)) for e in geo.esferas_com_pose()]
+pts=[] if '--sem-esferas' in arg else [(f'esfera {e}',geo.pose(e)) for e in geo.esferas_com_pose()]
 for s in [s for s in EXTRA.split(';') if s.strip()]:
     u,v,z=map(float,s.split(','));pts.append((f'extra ({u:g}; {v:g}; {z:g})',(u,v,geo.AX,z)))
 # 1) primeira face de cada raio, na cena inteira
@@ -40,7 +45,7 @@ emp=np.zeros(len(T0),bool);outro=np.full(len(T0),-1)
 for c in np.unique(hc):
     j=ordem[lim[c]:lim[c+1]];cor=CC[np.where(cid==c)[0][0]];fora=np.where(np.abs(CC-cor).max(1)>TOL_C)[0]
     r=monta(TT[fora]).cast_rays(o3d.core.Tensor(np.concatenate([O_[K[j]],D[j]],1)))
-    t1=r['t_hit'].numpy();m=np.abs(t1-T0[j])<=TOL_T;o_=np.full(len(j),-1);o_[m]=fora[r['primitive_ids'].numpy()[m].astype(np.int64)]
+    t1=r['t_hit'].numpy();tol=np.maximum(TOL_T,3*T0[j]**2/(.05*2**24)) if VISOR else TOL_T;m=np.abs(t1-T0[j])<=tol;o_=np.full(len(j),-1);o_[m]=fora[r['primitive_ids'].numpy()[m].astype(np.int64)]
     m[m]=np.abs((nrm[G0[j[m]]]*nrm[o_[m]]).sum(1))>.999  # paralela: exclui o raio que passa rente à quina de duas faces
     emp[j[m]]=True;outro[j[m]]=o_[m]
 G=collections.Counter(K[emp].tolist());por_pt={pts[k][0]:n for k,n in G.items()};G=collections.Counter();ex={}

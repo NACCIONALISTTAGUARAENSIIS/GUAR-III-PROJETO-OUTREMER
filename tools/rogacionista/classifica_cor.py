@@ -32,6 +32,7 @@ for c in np.unique(hc):
     o_=np.full(len(j),-1);o_[m]=fora[r['primitive_ids'].numpy()[m].astype(np.int64)];m[m]=np.abs((nA[G0[j[m]]]*nA[o_[m]]).sum(1))>.999;outro[j[m]]=o_[m]
 P=O+D*T0[:,None];cl=np.where(outro<0,'N',np.where(np.abs(CA[np.maximum(outro,0)]-CBh).max(1)<=.02,'E','E?'))
 print('total',len(T0),dict(collections.Counter(cl.tolist())))
+if len(T0)==0:sys.exit()  # 10/12/2026: nenhuma mudança de cor; antes quebrava no concatenate abaixo
 f=lambda c:tuple(round(float(x),2) for x in c)
 # ponto atingido em B (mesma direção)
 tb_=[];
