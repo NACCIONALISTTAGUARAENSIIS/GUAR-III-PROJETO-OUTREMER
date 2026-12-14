@@ -4165,3 +4165,169 @@ Conferências feitas no cel62:
   - o p90 sobe até 0,08 nas esferas 0, 3, 5, 9 e 46.
 - **Chrome:** o cel62 instalado (o GLB servido tem o tamanho do build). Vistas da quina das esferas 14 (térreo: parede e rodapé originais) e 46 (andar de cima: parede contínua atrás dos tubos, sem fundo).
 - **O cel61** (só comentários a mais que o cel60) é equivalente ao cel60 (`equivalencia.py`, diferença 0), e as peças são iguais.
+
+## Fotoconsistência entre esferas e o que ela achou (14/12/2026)
+
+O usuário pediu para continuar com outros métodos ou os mesmos, achar o que está gerado errado e corrigir, com documentação rigorosa. As conferências que havia medem onde as linhas caem (auditoria, sobreposição) ou a malha por dentro (empates, frestas, chão). **Nenhuma perguntava se a superfície que o modelo põe num ponto é a que as fotos veem ali.** Uma faixa de piso 0,6 m fora do lugar, um tapete 2 m ao sul ou uma veneziana meio metro alta não criam aresta nova nem empate, e passavam.
+
+### Métodos novos
+
+1. **`fotoconsistencia.py`.** Para cada uma das 60 esferas, um raio a cada 0,3° que bate no modelo leva a cor da foto naquela direção, já com a inclinação da esfera. Os pontos atingidos se juntam em células de 0,3 m.
+   - **Amostra segura.** O registro erra 1 a 2°, e perto de uma aresta a foto mostra a cor do vizinho. Por isso só entram raios em que, numa janela de ±2°:
+     - o modelo é uniforme: o mesmo plano e a mesma cor;
+     - a foto é uniforme: desvio de L* abaixo de 6 e de a*, b* abaixo de 4.
+   - **O que fica de fora:**
+     - raios rasantes (|cos| < 0,3);
+     - distância acima de 20 m;
+     - el abaixo de −60° (o tripé);
+     - vidro e telas, que o visualizador desenha transparentes.
+   - **Duas medidas:**
+     - **A, esferas que discordam:** numa célula vista por duas esferas, a diferença de croma (a*, b*) entre as medianas passa de 15;
+     - **B, modelo que discorda:** as esferas concordam entre si (a menos de 8) e o croma do modelo fica a mais de 15 delas.
+   - Os pisos com textura e as superfícies com foto ficam fora de B, porque a cor de vértice deles não é a que se vê.
+   - **A chave da célula** é a célula 3D, o eixo e o lado da face, e a peça atingida (plano e cor). A peça entrou na chave nesta rodada, depois de um falso positivo (veja os erros).
+2. **`triagem_fc.py`.** Gera uma prancha por grupo: duas esferas que o veem, cada uma com a foto e o modelo na mesma janela de nível e uma cruz no centro do grupo. **Todo grupo é olhado.** A ferramenta não tem código de falha, porque a maior parte do que ela acha é luz.
+3. **`orto_piso.py`.** Faz a ortofoto de um plano horizontal pelas fotos: em cada ponto, a esfera mais próxima que o vê sem obstáculo no modelo. Desenha em verde as bordas de cor do modelo visto de cima e põe o modelo ao lado, na mesma moldura, com grade de 1 m. Mede bordas de faixas e pisos em metros, por esfera.
+4. **`ret_modelo.py`.** Desenha o modelo na moldura exata do `retifica_plano.py`: plano vertical v constante, em u e z. A elevação retificada da foto e a do modelo ficam lado a lado, com a mesma escala e a mesma paralaxe.
+
+### Triagem
+
+Na base (cel62, versão final da ferramenta): 55 027 células com amostra segura, das quais 6 324 são vistas por duas esferas ou mais.
+
+- **A:** 837 células em 122 grupos.
+- **B:** 9 075 células em 608 grupos.
+
+Olhei em prancha os 40 maiores grupos de A (0 a 39) e 18 grupos de B entre os 48 maiores (3, 4, 5, 7, 9, 12, 14, 16, 19, 20, 21, 24, 28, 34, 36, 44, 46 e 47), e nos recortes onde havia dúvida. Quase tudo é falso positivo, nas classes abaixo.
+
+- **Luz.**
+  - Lâmpada quente no salão (esferas 23 e 24): a tela branca de projeção lê (1; 0,8; 0,53), o mesmo croma do forro. Também no auditório e no laboratório.
+  - Luz do dia azulada na parede da esfera 39.
+  - Reflexo das paredes amarelas no corredor amarelo (esfera 16).
+  - Sol e reflexo em piso encerado.
+  - A esfera 57, pela porta de vidro do laboratório, é luz.
+- **LED lilás na esfera 27.** Uma fonte só; a cor não mudou.
+- **Tinta gasta:** piso do corredor oeste de v 43 a 52 (esfera 38).
+- **Objetos não modelados (etapa 4):** o quadro na parede da esfera 42, vasos e carrinhos.
+- **Madeira do palco** (esferas 44 e 19): o modelo está certo.
+
+**O que era erro de verdade está na seção seguinte.** Uma regra valeu para todos os casos: **a cor de uma foto só não muda nada**. Só mudei o que tinha a borda medida em duas esferas, ou a peça conferida uma a uma.
+
+### O que apareceu e foi corrigido
+
+| Caso | No modelo | Nas fotos | Correção |
+|---|---|---|---|
+| **Faixa vermelha da passagem oeste**, de v −4,3 a 15,6 (grupos B 9 e 21) | u −17,35 a −16,3. O texto do registro dizia que se adotara o meio entre as esferas 5 e 17, mas o código seguia a 17 | Perfis transversais do chão e ortofoto do plano z = 0. Borda leste em −15,66 a −15,69 na esfera 22 (v 6,5 a 12,5) e em −15,72 a −15,77 na 17 (v 1,5 a 2,5); borda oeste em −17,16 a −17,21 e −17,1. Uma faixa vermelho-escura de 0,2 m a oeste (−17,35 a −17,17) aparece no mesmo lugar visto de 1,5 m e de 3,6 m: está no plano do chão. Canaleta ou pintura em sombra é ilegível. O −17,35 antigo era a borda de fora dessa faixa | Faixa de −17,17 a −15,70 e faixa escura de −17,35 a −17,17. Poses das esferas 17 e 22 inalteradas desde 03/11 |
+| **Piso cinza da passagem** | Cinza de v −4,3 a 14 e de u −15,5 a −13 | Cinza só no vão do portão (v −4,3 a −0,4). Ao norte, piso azul gasto de −15,7 até a parede (u −14,7) e até a escada azul | Cinza só no portão. A leste da parede de −14,7 (recinto não visto) o cinza fica |
+| **Veneziana azul do hall** (esfera 52; grupo B 47) | De 1,02 a 2,03 m acima do piso; o topo era a altura da câmera (el 0). Na sobreposição da auditoria a base da parede coincidia e a veneziana saía uns 7° acima | Base em el −23,3/−26,9/−28,6 nos rumos −43,1/−30/−15,7, a 3,74/3,08/2,65 m da parede: 0,42/0,47/0,59 m. Topo em el −6,8/−6,7/−7,3: 1,58/1,67/1,69 m | `VH_Z0` 0,5 (incerteza 0,07) e `VH_Z1` 1,65, em `medidas.csv` |
+| **Tatames** (grupo B 16) | Cores do xadrez trocadas | Pelo centro de cada peça: a esfera 36 (colunas 0 a 7) e a 35 (colunas 8 a 11) dão azul onde i + j é par, nas 48 peças que veem. A coluna junto ao bloco amarelo (i = 12) é toda preta (esfera 35, as 4 fileiras) | Azul onde i + j é par, e a última coluna preta |
+| **Quadrado sob o extintor do corredor norte** (piso de cima) | 0,45 × 0,5 m (vermelho 0,29 × 0,34), sem medida registrada | Esfera 41, a 1 m: 0,93 × 0,88 m, vermelho 0,62 × 0,58. Esfera 43, a 4 m: 1,13 m em v | 0,93 × 0,88 m pela 41 |
+| **Tapete do térreo e ponta do banco leste** | Tapete em u 13,35 a 14,2 e v −6,4 a −5,7, pelo registro "el −18 a −26" na esfera 14: 2 m ao sul, em parte sob a parede leste do pátio, onde nenhuma esfera o via. Ponta sul do banco de pastilha (u 13,65 a 14,25) em v −3,75 | **Ponta do banco:** a base da face da ponta, de frente na esfera 14 a 2,9 m, fica em el −31,2 e az −73,9: v −4,58. A esfera 13 vê a ponta em az 40,4 (v −4,6) e a 16 em az 160,6 (v −4,43). A 12 olha ao longo do banco (0,8° de az por 0,55 m) e não decide. **Tapete:** logo ao sul da ponta. No chão retificado da 14, amarelo em u 13,03–13,98 e v −4,60 a −3,68, vermelho em u 13,20–13,78 e v −4,45 a −3,83. A 16 dá o amarelo de −4,45 a −3,53 em v (a menos de 0,15 m) | Banco até −4,55. Tapete pela 14, de u 13,03 a 13,98 e de v −4,55 a −3,68 (vermelho de 13,2 a 13,78 e de −4,45 a −3,83). A primeira correção estava errada (veja os erros) |
+| **Fachada do bloco norte, mezanino** (plano v −24,9) | A parede branca parava em TB = 5,85, que é o forro das salas. A faixa azul ia de 5,8 a 7,1 (lido "el 20,7 a 26,5" na esfera 13, mas os 20,7° são a borda de cima da parede). As janelas `jan_N1`/`jan_N2` iam de 4,14 a 5,32, com a travessa a 62% | Elevação retificada pelas esferas 13 e 12 (11,2 e 16 m) contra o `ret_modelo.py` na mesma moldura. Parede até 6,18/6,22. Base da faixa em 6,58/6,60 no plano da parede, o que dá 6,36/6,42 na faixa, 0,5 m à frente; topo em 7,44/7,40 no plano, 7,19 na faixa. Caixilho de 4,48/4,49 a 5,63/5,66, travessas em 4,87–4,91 e 5,27–5,40 (5,31–5,43 na 12). O modelo tomava as duas travessas pelo meio e pelo topo. Em u, a 13 confere; a 12 fica 0,5 m deslocada, como no rumo dela | Parede até 6,2 com oclusor. Forro do beiral em 6,2 e aba escura até a faixa. Faixa de 6,39 a 7,1 (topo mantido). Janelas de 4,53 a 5,59, travessa em 5,33 e segunda travessa em 4,875–4,905. A laje das salas e o forro do corredor norte cedem a faixa da parede nova (VB − 0,2), para não empatar |
+
+**Conferido depois nas outras esferas** (elevações das esferas 43, 10 e 47 contra o cel64):
+
+- a esfera 43 (mezanino, 4,5 m) e a 47 mostram o forro escuro do beiral sob a faixa e as janelas com duas travessas, coerentes com o modelo na mesma moldura. É uma comparação visual, sem medida nova;
+- a 10 mostra a faixa e o forro do beiral, cortados pela treliça.
+
+### O que ficou como estava, e por quê
+
+- **Faixa ao sul do portão vista pela esfera 5.** A 5 lê −18,1 a −16,7 de v −42 a −34; a 17 lê −17,4 a −15,6 (−17,3 a −15,6 de v −10 a −4). São 0,7 m de diferença e não há terceira esfera ali. **Em aberto.**
+- **Porta de vidro no pé dos degraus do hall (esfera 52).** Tem bandeira de vidro: o topo do marco fica em el +3,2 e o da folha em el −2,5, de az −56,8 a −47. A inclinação da linha de base não fecha nem com o plano u = −11,45 (de frente para leste, como está no modelo) nem com o da parede norte. A esfera 53 não vê a porta: a janela de veneziana dela fica na parede de u −11,6, de v 10,2 a 11,8, e é outro objeto. `ALT_PORTA` continua 2,1, suposta. **Em aberto.** O texto do registro `degraus_hall_52` dizia que a porta "não foi modelada", e ela está no código desde que se mediram `PV_V0` e `PV_V1`; o texto foi corrigido.
+- **Forro da passagem oeste visto pela esfera 22** (u −17,8 a −14,8, v 7,6 a 10,7, z 3, 101 células). Na foto é ondulado, com nervuras e uma viga, bege (0,86; 0,66; 0,46). No modelo é liso e cinza (0,65; 0,63; 0,56). Só a 22 o vê. **Em aberto:** falta uma segunda esfera para a cor e para a forma.
+- **Os outros grupos da passagem oeste:**
+  - sombra funda com vasos ao pé da parede oeste, na esfera 17 (u −18,8 a −17,6, v −2,5 a 1,6). Na sombra a foto dá (0,01; 0,14; 0,18), azul-escuro; os vasos são objetos da etapa 4;
+  - mancha de sol no piso, na esfera 22 (u −19,1 a −17,6, v 9,8 a 13,3). Na foto: (0,88; 0,81; 0,64) ao sol e (0,20; 0,38; 0,47) na sombra ao lado.
+- **Os 18 raios da esfera 10 que passam a escapar** (el 21,25°, az 95,5 a 100). Eles batiam na faixa velha, baixa. Agora passam por baixo do forro novo do beiral e saem pela abertura de luz registrada (`abertura_luz`, medida): uma fresta clara entre o telhado do corredor (z 7,28) e a cortina ondulada (8,1), que o modelo pinta de branco (`BRILHO`) até 8,3. Acima disso vê-se o céu, que é o que a abertura deixa ver. Na foto da 10 há uma linha clara no mesmo lugar, que continua à direita até a faixa: a faixa velha tapava esse trecho. Não é furo novo.
+- **Nuvem de pontos (`nuvem_lg.py $O/lg/m`) no cel62:**
+  - 9 786 pontos, distância mediana 0,14 m, p75 0,40, p90 0,70, 28,0% acima de 0,35 m;
+  - 9 blocos de 15 pontos ou mais (o último registro no diário: 9 672 pontos, mediana 0,17 e 12 blocos);
+  - os blocos são reflexos sob o piso perto de u −6, catracas e plantas da entrada, e a parede leste;
+  - o bloco de u 3,1 a 4,1, v −26, z 4,6 a 5,2 (pares 12-13) é o interior visto pelas janelas do mezanino. Foi ele que levou à elevação da fachada.
+- **Auditoria das 60 esferas no cel62.** Quatro esferas têm um setor acima de 5°:
+  - esfera 8, az 120 a 150: 5,37;
+  - esfera 12, az −150 a −120: 5,5;
+  - esferas 33 e 56: paredes de azulejo ou lisas junto à câmera, iguais em todas as auditorias anteriores.
+
+  Nenhuma é nova.
+
+### Erros meus nesta rodada
+
+1. **Código engolido por comentário, de novo.** Na troca da linha da faixa azul do mezanino, o comentário novo ficou no meio da linha e engoliu a tampa de cima da faixa e o oclusor (`;caixa(FU0,FU1,VB-.2,FV,FZ1,FZ1+.03,…);ocl(…)`). Achei relendo o `git diff` antes de a bateria do cel64 chegar ao lint. O lint do `testa_modelo.py` teria marcado (conferi a expressão na linha errada). O cel64 foi descartado, e o cel65 é o build corrigido. Já tinha acontecido em 11/11, 08/12 e 10/12. A lição: ao substituir o meio de uma linha longa o comentário vai no fim da linha, nunca no fim do trecho substituído.
+2. **Célula de duas cores na fotoconsistência.** Na primeira versão, a cor do modelo de uma célula era a da primeira amostra. Na borda de duas cores, a célula misturava amostras das duas: a faixa vermelha, já no lugar certo no cel63, ainda dava 88 células de "foto vermelha × modelo azul" (esfera 17). A ortofoto da 17 mostrou a borda da faixa da foto em −15,7, igual à do modelo. Agora a peça atingida faz parte da chave da célula.
+3. **Números de duas versões da ferramenta.** Nas minhas notas, a base tinha 837 grupos A e 9 022 células B, mas o arquivo da base dizia 1 100 e 8 899: eram duas versões da ferramenta (antes e depois de separar o lado da face). Rodei de novo a base e o build final com a versão final, e só esses números entram aqui.
+4. **Caminho da nuvem.** Rodei o `nuvem_lg.py` com `$O/lg`, que não tem os `m*-*.npz`. O certo é `$O/lg/m`.
+5. **Tapete pela média de três esferas, encaixado num banco errado.** A primeira correção (cel63 a cel65) pegou a média das leituras das esferas 14, 16 e 12 (u 12,84 a 13,62) e pôs a borda leste no banco do modelo. Duas falhas:
+   - a média misturou direções boas e ruins: u é radial para a 16, e a 12, a 7,6 m, já tinha 0,5 m de deslocamento em u na fachada do mezanino;
+   - o banco do modelo terminava 0,8 m ao sul do real, e por isso encaixei o tapete ao lado dele em vez de na frente da ponta.
+
+   A sobreposição verde da auditoria do cel65 mostrou o contorno do tapete 7° fora na esfera 14, e a mediana dela piorou um degrau (0,688 → 0,739). Lição: cada medida vem da esfera em que aquela direção é tangencial e próxima, e uma peça vizinha do modelo não serve de referência sem ser medida também.
+6. **Leitura da faixa numa ortofoto reduzida.** A primeira leitura das bordas veio de uma imagem reduzida e errava a borda leste. Os perfis linha a linha, em resolução cheia, corrigiram.
+
+### Ferramentas que entraram no repositório
+
+`fotoconsistencia.py`, `triagem_fc.py`, `orto_piso.py` e `ret_modelo.py`. As três últimas eram rascunho e passaram a receber `$O` como argumento. A saída do `ret_modelo.py` do repositório é idêntica, byte a byte, à do rascunho que deu as medidas.
+
+### Resultado (cel62 → cel68, o modelo instalado; `modelo_patio.glb?v=20261214e`)
+
+| Medida | cel62 | cel68 |
+|---|---|---|
+| Empates nas esferas e centros (0,5°) | 21 | 21 (mesma lista; conferido também no cel63, antes da fachada) |
+| Empates de dentro, 1 294 pontos (1°) | 295 | 295 (lista idêntica) |
+| Empates de fora, 120 pontos (0,5°) | 6 | 6 (lista idêntica) |
+| Componentes sem chão no lote (5 cm) | 0 | 0 |
+| Raios que atravessam o chão do lote (1 496 pontos) | 6 (aresta em v −21) | os mesmos 6 |
+| Verso das fotos visível (4 056 pontos) | 0 | 0 |
+| Intrusão: parede, laje | 0, 0 | 0, 0 |
+| `testa_modelo.py` (com o lint de código anulado) | base | igual; código anulado 0 |
+| Caminhada | 0 falhas | 62 ok, 0 falhas |
+| Fotoconsistência A (células, grupos) | 837, 122 | 840, 123 |
+| Fotoconsistência B (células, grupos) | 9 075, 608 | 8 966, 600 |
+| Nuvem: pontos, mediana, fora | 9 786; 0,14 m; 28,0% | 9 786; 0,14 m; 27,9% (os mesmos 9 blocos) |
+
+Na fotoconsistência saíram da lista de B quatro grupos:
+
+- a faixa vermelha vista pela 22 (165 células) e pela 17 (94);
+- os tatames (100);
+- o trecho de v −7,3 a −2,5 visto pela 17 (66: o azul da foto onde o modelo tinha a faixa).
+
+Os grupos novos da lista são as mesmas células, reagrupadas sem a faixa, e foram olhados em prancha:
+
+- piso gasto e escuro sob a escada azul (esfera 22);
+- faixa na sombra e faixa ao sol (esfera 17), com as bordas coincidindo;
+- luz quente da esfera 34, que já existia abaixo do corte dos 40 maiores.
+
+O único grupo A que mudou é o da base da fachada do mezanino (6 → 7 células: a parede sob a janela desceu): luz e sombra entre as esferas 13 e 44.
+
+**Auditoria das 12 esferas que veem o que mudou** (cel62 → cel68):
+
+- a mediana não piora em nenhuma;
+- melhoram a esfera 17 (1,181 → 1,083; p90 5,1 → 4,92) e a 22 (0,665 → 0,59);
+- o setor do tapete na 14 cai 0,35 (a fração abaixo de 1° vai de 0,573 a 0,582), e os setores do quadrado na 41 caem 0,86 e 2,8;
+- o maior aumento é de 0,2 num setor da 17 (az −60 a −30).
+
+**`compara_visivel.py`:**
+
+- cel62 → cel63: 26 esferas com diferença, todas nas cinco zonas editadas (conferido por script);
+- cel63 → cel68: 102 563 raios em 20 esferas, 93 906 na fachada do mezanino e 8 657 no banco e no tapete, nenhum fora dessas zonas.
+
+**`aprofunda.py`:**
+
+- cel62 → cel63: 0 raios;
+- cel63 → cel68: 16 370 raios em 1 620 células. Os grupos são:
+  - a faixa e o forro do beiral (13 761, incluindo os 18 da abertura de luz acima);
+  - a ponta do banco (1 273);
+  - a base e o topo das janelas e a travessa fina (o resto, de 0,05 a 0,15 m, até o vidro ou a parede);
+- cel54 → cel68: os mesmos grupos mais os da rodada anterior.
+
+As pontas da faixa e o forro foram conferidos nas esferas 43 e 13, foto ao lado do cel63 e do cel68: o cel68 coincide, o cel63 não.
+
+**Chrome** (visualizador com `?v=20261214d` e depois `?v=20261214e`, conferido pelo tamanho do GLB servido):
+
+- fachada do mezanino de frente (esfera 13), de baixo (mezanino) e de cima;
+- passagem oeste pelas esferas 17 e 22;
+- veneziana do hall;
+- tatames pelas esferas 36 e 35;
+- quadrado sob o extintor;
+- tapete e banco pelas esferas 14 e 16 e de cima.
+
+**Não refeito nesta rodada:** a varredura de frestas no visualizador (`frestas_visor.js`). As mudanças são locais, e o que ela acharia nelas aparece no `aprofunda.py` e no rastreio dos raios que passam a escapar (acima). A última varredura completa é a do cel60.

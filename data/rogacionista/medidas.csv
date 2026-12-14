@@ -84,8 +84,8 @@ PV_V0,14.3,m,medida,porta de vidro no patamar ao pé dos degraus: borda norte,es
 PV_V1,15.15,m,medida,porta de vidro no patamar: borda sul,esfera 52,0.1,52,,,2024-02
 VH_U0,-11.6,m,medida,veneziana azul na parede norte do hall: ponta oeste,esfera 52,0.1,52,,"az -43 a -16 na parede v=14,1",2024-02
 VH_U1,-9.62,m,medida,veneziana azul do hall: ponta leste,esfera 52,0.1,52,,,2024-02
-VH_Z0,1.02,m,medida,veneziana azul do hall: base acima do piso,esfera 52,0.05,52,,,2024-02
-VH_Z1,2.03,m,medida,veneziana azul do hall: topo acima do piso,esfera 52,0.05,52,,,2024-02
+VH_Z0,.5,m,medida,veneziana azul do hall: base acima do piso,esfera 52,0.07,52,,"14/12/2026: base em el -23,3/-26,9/-28,6 nos rumos -43,1/-30/-15,7 (máscara azul no referencial de nível), a 3,74/3,08/2,65 m da parede v=14,1: 0,42/0,47/0,59 m; a ponta oeste fica atrás dos degraus. Antes 1,02 (a veneziana do modelo saía uns 7° acima da foto, com a base da parede coincidindo na sobreposição da auditoria; fotoconsistência, grupo B 47)",2024-02
+VH_Z1,1.65,m,medida,veneziana azul do hall: topo acima do piso,esfera 52,0.05,52,,"14/12/2026: topo em el -6,8/-6,7/-7,3 nos mesmos rumos: 1,58/1,67/1,69 m. Antes 2,03, que é a altura da câmera (el 0)",2024-02
 GXC,-7.8,m,medida,gaiola azul da escada: plano da grade (face oeste),esfera 52 (planta retificada do piso),0.1,52,tipo=dist_piso esf=52 alt=2.03 dist=0.7 dir=+u,"corrige -6,2; alinhada com a face externa da parede do ginásio; a 54 vê o poste sul em cerca de -8,3",2024-02
 GAI_N,11.7,m,medida,gaiola: ponta norte da grade,esfera 52,0.2,52,,pelos azimutes das pontas (az 22 e 153),2024-02
 GAI_S,18.7,m,medida,gaiola: ponta sul da grade,esfera 52,0.2,52,,,2024-02
