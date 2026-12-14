@@ -4051,3 +4051,117 @@ A exatidão do algoritmo de 2026 não muda isso: o limite está na representaç�
 - **Renderização diferenciável com topologia (TopoGS) ou B-Rep** pede GPU (CUDA) e muitas vistas densas. Aqui são 60 panorâmicas de terceiros, com 1 a 2° de erro de registro. O que falta hoje não é gradiente: são dados (faixa de 9,2 ilegível, uma foto só para várias cores). Gradiente contínuo num custo que depende de qual peça existe e de que cor ela é não resolve a ambiguidade, só a esconde.
 - **Código procedural executável** é o que `modelo_patio.py` já é desde o começo. O artigo de novembro confirma a direção, mas parte de uma foto e de gramáticas CGA de fachada.
 - **O que de fato serviu nesta rodada** foi uma ferramenta pronta e antiga: o buffer de profundidade logarítmico do three.js, que tirou o pisca-pisca de longe (seção anterior).
+
+## Frestas, chão que faltava e furos vistos de dentro (13 e 14/12/2026)
+
+O usuário pediu outra revisão rigorosa, porque a etapa 3 tinha deixado passar coisas. A pergunta desta rodada foi outra: **o que nenhum teste mede?** O `empates.py` só acha faces coplanares de cores diferentes. Uma fresta entre duas peças que não se tocam, um chão que nunca foi registrado ou um rasgo de parede não empatam com nada e passavam por todos os testes. O `aprofunda.py` só vê o que muda entre dois builds; o que já estava errado na base, ele não vê.
+
+### Métodos novos
+
+1. **Varredura de frestas no próprio visualizador** (`frestas_visor.js` e `frestas.py`). De cada um dos 1 496 pontos de vista (as 60 esferas, os 22 centros de cômodos e as malhas interior e exterior de `pontos_vista.py`), o visualizador desenha as 6 faces de um cubo (90°, 512 px) com o fundo magenta. Cada componente de fundo que não toca a borda da imagem está cercado de peças: é uma fresta, um rasgo ou um vão (ou céu entre barras, que é legítimo). O `frestas.py` lança os raios dos pixels logo depois do fim do fundo e mede a largura (pixels × ângulo × distância) e a diferença de profundidade entre as duas bordas. Agrupa por lugar, malhas e cores; a origem no gerador veio de um dump instrumentado de `tri()` (rascunho, o mesmo método do `origem_empate.py`).
+   - O `fit()` do visualizador repõe `cam.aspect` na proporção da janela. A primeira varredura saiu achatada (2,31 : 1) e a reprojeção em Python não batia. Achei pelo Raycaster do three.js: os raios de `setFromCamera` não acertavam nada, e os explícitos acertavam. O `PREP` força fov 90 e aspect 1 antes de cada quadro.
+   - Testei e descartei: com `frustumCulled = false` em todas as malhas, a contagem de pixels de fundo em cinco vistas foi idêntica (590, 4 328, 213, 9 156 e 73 870).
+2. **Chão** (`furos_chao.py`). Raios verticais a cada 5 cm contra as faces horizontais abaixo de 2 m, e os componentes sem chão. Mais os raios abaixo do horizonte de todos os pontos de vista que atravessam o chão do lote sem bater em nada.
+3. **Ponto cego da varredura.** Ela ignora o fundo que toca a borda da imagem, justamente os furos grandes, como um cômodo inteiro sem piso. Por isso o item 2 é parte da rotina e não um extra.
+4. **Cada caso conferido na foto antes de mudar.** O `foto_ponto` (rascunho) diz quais esferas veem o ponto e recorta cada uma com uma cruz; o `sobrepoe.py` sobrepõe as arestas do modelo. Onde não havia esfera ou a foto não resolvia, a decisão está registrada abaixo.
+
+### O que apareceu e foi corrigido
+
+Os números são dos pontos de vista que viam cada caso no cel54.
+
+| Caso | No modelo | Na foto | Correção |
+|---|---|---|---|
+| Borda sul do telhado do pavilhão oeste | Em 7,38 em toda a largura; o topo da fachada (ZF_T) desce de 7,38 a 7,08 para leste. Fresta para o céu de 0 a 30 cm (31 pontos) | Esfera 0: céu acima do friso, sem telha | `tel_rib` aceita z em função de u; a borda segue ZF_T |
+| Degrau entre as telhas de 7,0 e 6,9 (v −31,95) | Aberto em toda a largura, inclusive junto à claraboia de vidro (11 pontos, 415 componentes) | Nenhuma esfera vê | Rufo vertical de 6,9 a 7,0 |
+| Faixa azul 900 × telha de 6,9 | A faixa começava em 7,0: fresta de 10 cm (12 pontos) | Esfera 44: painel encostado | A faixa desce a 6,9 até u 10,55 |
+| Telha oeste (7,15) × parede da claraboia (7,28) em u −7,15 | Fresta de 13 cm (26 pontos) | Esferas 45, 47, 48 e 49: fechado | Pano de 7,15 a 7,28 |
+| Cobogó leste × pilares | Os painéis medidos param de 7 a 12 cm antes dos pilares (35 pontos) | Esferas 29 e 30: o cobogó encosta | Requadro creme no vão, como já havia na parede norte |
+| Forro × viga sob o vidro norte (v −29,6) | O forro chega a 2,78–3,0 e a viga começa em 3,0 | Esferas 8, 9 e 10: fechado | Pano de u 10,1 a 12,55 (veja os erros) |
+| Forro inclinado da escada externa em v = LS | Cunha aberta entre a borda do forro e a faixa da verga | Esferas 47 a 49: fechado | Pano até ZPAS |
+| Testeira sob a faixa sul do telhado do corredor | Parava em 7,15 sob a faixa de 7,28 | Esfera 48 | Sobe a 7,28 de v −2,05 a −0,25 |
+| Parede de 1419 (u −21,1 a −21,0, v −41,7) | Rasgo de 10 cm de lado a lado | Esferas 2, 3 e 4: parede contínua | Tampa de 10 cm |
+| Tubos de u −14,4 (z 3,5) | Topo do tubo 1 cm abaixo das peças de 3,55 | — | Tubo a 3,51 |
+| **Quina leste do corredor de cima** (u 15,55 a 15,7, v −0,45 a −0,25) | A parede sul do corredor termina em 15,55 e a da escada E2 começa em 15,7. Poço de 15 × 20 cm da laje do patamar (3,37) à faixa do telhado, aberto para o céu (esferas 46 e 13, mais 6 pontos) | Esfera 46, com sobreposição: parede contínua atrás dos tubos | Parede de 3,37 para cima; a face que coincidiria com a ponta da tampa da escada fica de fora |
+| **Ponta oeste da faixa sul** (u −14,0 a −13,1) | Sem parede acima da caixa de 6,6, entre a testeira e o começo da parede sul do corredor: a esfera 48 via o céu entre o tubo e a faixa (2 401 raios) | Esfera 48: parede branca em z 6,75 e 7,1 | Parede de 6,6 a 7,28 |
+
+**Chão.** A foto aérea exclui o lote do colégio (u −21,1 a 30,2, v −45,1 a 14), e o chão dele vem só de revestimentos registrados. Onde nada foi registrado não havia chão nenhum:
+
+- 204 m² no térreo do pavilhão oeste (as salas atrás do corredor, que não são células);
+- 159 m² no bloco norte, 42,5 m² a leste (u 13,75 a 19,4), 15,7 m² e 9,3 m² em cômodos não vistos;
+- 2,5 m² sob a escada E2;
+- faixas entre pisos: de u 13,2 a 13,75 junto ao hall (a esfera 6 via o fundo pela porta: 2 082 raios a el −36°; na foto o chão segue além da soleira), de 22,5 a 22,6 (piso da ala leste × asfalto) e de 5,62 a 5,7 (cerâmica × parede: esferas 9 e 14).
+
+No total, **495 624 raios** de pontos de vista atravessavam o chão do lote (esferas 41 sob a porta de enrolar, 39, 14 sob a escada, 10 por uma porta…).
+
+Correções:
+- as três faixas foram fechadas no revestimento vizinho;
+- entrou um **chão de fundo** no lote (`chao_nao_visto`, cor de cimento suposta, peça registrada como `suposta`). É o último na ordem do `solo()` (z −0,002) e cede a área a todos os revestimentos do nível e às células, então só fica onde não havia nada;
+- a cessão e a asserção de `desenha_solo()` passaram a valer para o **mesmo nível desenhado** (NIV), e não só para pares a menos de `SOLO_DZ`. O fundo a −0,002 e o piso do bloco norte a 0,01 estão encadeados no mesmo nível e seriam desenhados no mesmo z, mas ficam a mais de 0,011 um do outro, e um não cederia ao outro. A troca sozinha não mudou a malha (`equivalencia.py` cel56 × cel57a: equivalente).
+
+Depois disso, dos 1 496 pontos de vista, **6 raios** atravessam o chão do lote. Todos cruzam z = 0 exatamente em v −21, logo abaixo do ponto de vista. Testei: 505 mil raios verticais a cada 0,1 mm nessa linha acham chão, então é arredondamento numa aresta compartilhada. No cel57, o mapa de 5 cm (rascunho) dava 2 componentes de uma célula, ambos sobre arestas exatas (u −11,60 e a borda de 1,85 a 4,54); o `furos_chao.py` no cel60 e no cel62 dá 0.
+
+### O que ficou como estava, e por quê
+
+- **Cerca da frente, corrimãos e balaústres da rampa, guarda-corpos, tubos e diagonais da marquise, treliças do ginásio, telas das janelas:** céu entre barras. São a maior parte dos grupos médios (no cel60, a cerca, linha 688, está em 1 552 componentes médios de 107 pontos de vista). Mais 190 sementes que batem em peça: serrilhado de barras de menos de 1 pixel entre 24 e 87 m.
+- **Painel azul da rampa** (5 cm acima da superfície, `fa+.05`): na esfera 17 a direção da fresta cai no prédio ao fundo; na esfera 49 o encontro do painel com a mureta tem cerca de 0,4°, abaixo do erro de registro (1 a 2°). Ilegível; não mudei.
+- **Pilar de u −19 a −18,66** (para em 2,38 sob a laje de 2,49): só 2 pontos da grade interior veem o vão de 9 cm. Na esfera 17 o pilar chega a uma viga, mas não se lê a altura nem a extensão dela, e a laje só cobre 4 cm do pilar. Aberto, sem fonte.
+- **Parede leste do hall** (u 13,2): na esfera 6 os pontos de z = 0 em 13,75 caem na soleira e os de 13,2 dois ladrilhos para dentro, enquanto o topo da porta bate com 13,2. É inconsistência vertical de escala numa foto só, e a regra é não deduzir escala de uma foto. Não mexi na parede; só fechei o chão.
+- **Fim do terreno do modelo** (v ≈ 75 ao norte e as bordas da grade): 6,6 milhões de raios dos pontos altos (z 9 a 30) saem por ali. É o limite do modelo, não um furo.
+
+### Erros meus nesta rodada
+
+1. **Varredura achatada** pelo `fit()` do visualizador (acima). A primeira contagem de componentes não mudou com a correção, mas a reprojeção sim.
+2. **Ponto cego da borda.** Por um dia a varredura só olhou componentes cercados, e os 204 m² sem piso não apareciam nela. Foi o raio para baixo que os achou.
+3. **Pano do forro com empate novo.** O pano entre o forro e a viga (v −29,6) ia de u 9,2 a 12,55. A oeste de 10,1 o forro passa acima de 3,0 e encosta na face da viga, e o pano empatava com ela (22 raios nas esferas 6, 8 e 9, cel55). Agora ele começa onde ZFU = 3,0.
+4. **Dois empates criados por correções desta rodada**, achados pela malha interior no cel57:
+   - com a borda da telha em ZF_T, a telha chega a 7,0 em v −31,95, no plano do fundo do chapéu vermelho da aleta. O chapéu desce a 6,98;
+   - a ponta clara da testeira que subi a 7,28 ficava no plano da testeira escura da faixa (de 7,23 para cima). A ponta para em ZTEL − 0,05.
+5. **Filtro de borda no navegador.** Para achar fundo abaixo do horizonte que toca a borda, filtrei "metade de baixo da imagem". Isso pegou o céu nas faces de cima e o horizonte rebaixado dos pontos altos. O critério certo é o do `furos_chao.py`: onde o raio cruzaria z = 0, e se isso é dentro do lote.
+6. **Primeira janela da ponta oeste curta demais.** Fechei só de 7,15 a 7,28, e 471 raios da esfera 48 ainda passavam por baixo do pano. A parede desceu a 6,6, o topo da caixa de baixo, que é onde a foto da 48 mostra parede.
+7. **Preenchimento da quina leste descido até o chão.** A primeira versão (cel59 e cel60) ia de z = 0 a 7,28 e foi conferida só pelos escapes para o céu, sem o `empates.py`. Abaixo de 3,37, o plano v −0,45 já era a parede do térreo (`qo`, com rodapé e faixa) e a lateral da laje do patamar. A face nova empatava com as duas: 212 raios nas esferas 14, 16, 43 e 45. E a face de −0,25 cobria a parede do corredor de −0,27. Achado pela bateria do cel60; no cel62 a parede começa em 3,37 (FF). As esferas voltaram aos 21 raios do cel54, e os escapes para o céu de todas as esferas (0,25°) são idênticos aos do cel60. Lição: **toda peça nova passa pelo `empates.py` antes do próximo passo**, mesmo a que só fecha um buraco.
+
+### Ferramentas que entraram no repositório
+
+- `furos_chao.py`: o mapa do chão e os raios que atravessam o chão do lote (as duas medidas acima). Sai com código 1 se houver furo; raio isolado de um ponto só numa aresta não conta.
+- `frestas_visor.js` e `frestas.py`. O `frestas.py pontos` gera os pontos de vista (em u, v, z e no sistema do three.js). O JS roda no console de uma cópia do visualizador com três ganchos (`window.R`, `CENA`, `TT`). O `frestas.py classifica` mede e agrupa. Validado contra o classificador de rascunho na varredura do cel57: mesmas contagens (30 finas, 1 965 médias; 6 427 com peça dos dois lados contra 6 428, um caso de borda).
+- `cena_glb.cena(glb, tudo=True)` inclui vidro e telas, como o visualizador as desenha, e guarda o nome da malha de cada triângulo em `cena_glb.NOME`. O padrão não muda.
+
+### Resultado (cel54 → cel62, o modelo instalado; `modelo_patio.glb?v=20261214c`)
+
+| Medida | cel54 | cel62 |
+|---|---|---|
+| Empates nas esferas e centros (0,5°) | 21 | 21 (mesma lista) |
+| Empates de dentro, 1 294 pontos (1°) | 299 | 295 |
+| Empates de fora, 120 pontos (0,5°) | 10 | 6 |
+| Componentes sem chão no lote (5 cm) | 204 m², 159 m², 42,5 m² e outros (medido no cel56, antes do chão de fundo) | 0 |
+| Raios que atravessam o chão do lote (1 496 pontos, 0,5°) | 495 624 | 6 (aresta em v −21) |
+| Componentes de fundo cercados no visualizador (cel60) | 27 618 | 26 399 |
+| Frestas finas (< 3 cm) | 164 | 24 |
+| Frestas médias (3 a 30 cm) | 2 151 | 1 957 |
+| Células de 0,5 m com fresta | 478 | 393 (cel57 → cel60: só saíram células, nenhuma nova) |
+| Verso das fotos visível (4 056 pontos) | 0 | 0 |
+| Intrusão: parede, laje | 0, 0 | 0, 0 |
+| `testa_modelo.py` | base | igual |
+| Caminhada | 0 falhas | 0 falhas |
+
+Conferências feitas no cel62:
+- **`aprofunda.py` do cel60 para o cel62:** 0 raios.
+- **`aprofunda.py` do cel54 para o cel62:** 399 raios em dois grupos, os dois planejados:
+  - os tubos da pérgola, 1 cm mais altos, vistos de baixo pelas esferas 2 a 5. Os 5 raios que passam a escapar no tubo de u −14,4 estão na borda de cima dele, e os vizinhos já escapavam no cel54;
+  - a borda do telhado sul vista da esfera 0, que agora deixa ver o céu acima do friso, como na foto.
+- **`compara_visivel.py`:** 63 585 raios mudaram. 30 998 são do telhado sul, 14 276 dos tubos, 2 455 da faixa de 13,2 e 1 220 da tampa de 1419. Os outros 14 636 são, um a um:
+  - chão novo onde o raio escapava;
+  - raios que antes batiam abaixo de z = 0 pelo furo;
+  - os panos fechados (v −29,6, faixa 900, claraboia, testeira, cunha do forro e cobogó leste);
+  - a quina leste e a ponta oeste.
+- **As duas mudanças que pediam foto:**
+  - esfera 47, 238 raios na quina leste: a foto mostra parede contínua à esquerda da porta azul, onde o cel54 tinha uma fenda escura;
+  - esfera 49, 249 raios na peça da ponta oeste vista de baixo: a cruz cai numa área clara abaixo da borda do arco; as esferas 46, 12 e 48 mostram parede no ponto.
+- **`confere_solo.py`:** a tira de borda do verso de uma foto em (14,35; −29,8; 0,001) passou de "degrau na borda do mosaico" para "objeto 1 mm acima do chão", porque agora há chão além dela. É o mesmo caso da tira de (15,455; −2,819), que já estava na lista, e as duas ficam atrás da foto.
+- **Auditoria (21 esferas, contra o cel52):**
+  - mediana igual em 19;
+  - a esfera 6 melhora um degrau (0,59 → 0,516);
+  - a esfera 8 piora um degrau (0,837 → 0,86). O único trecho que ela vê mudar é o caimento do telhado sul, acima da parede da sala, e a foto mostra ali o forro de PVC, sem detalhe que decida;
+  - o p90 sobe até 0,08 nas esferas 0, 3, 5, 9 e 46.
+- **Chrome:** o cel62 instalado (o GLB servido tem o tamanho do build). Vistas da quina das esferas 14 (térreo: parede e rodapé originais) e 46 (andar de cima: parede contínua atrás dos tubos, sem fundo).
+- **O cel61** (só comentários a mais que o cel60) é equivalente ao cel60 (`equivalencia.py`, diferença 0), e as peças são iguais.
