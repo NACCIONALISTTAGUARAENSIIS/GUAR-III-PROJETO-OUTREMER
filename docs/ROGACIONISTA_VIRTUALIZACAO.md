@@ -4331,3 +4331,173 @@ As pontas da faixa e o forro foram conferidos nas esferas 43 e 13, foto ao lado 
 - tapete e banco pelas esferas 14 e 16 e de cima.
 
 **Não refeito nesta rodada:** a varredura de frestas no visualizador (`frestas_visor.js`). As mudanças são locais, e o que ela acharia nelas aparece no `aprofunda.py` e no rastreio dos raios que passam a escapar (acima). A última varredura completa é a do cel60.
+
+## As faixas de cor das paredes dos corredores e a triagem do cel68 (14 a 20/12/2026)
+
+O usuário pediu para continuar com rigor e documentação rigorosa. Esta rodada fez três coisas:
+
+1. Terminou a triagem da fotoconsistência do cel68.
+2. Achou, por ela, um erro de cor que valia para quase todos os corredores: o dado e a faixa alta.
+3. Mediu essas faixas por um método novo, a cor **relativa**.
+
+### Triagem do cel68
+
+**Grupos B (modelo × fotos):** olhei os 40 maiores em prancha. Quase todos são luz, piso gasto ou vidro.
+
+| Grupo | O que é | Decisão |
+|---|---|---|
+| 37 | Dado do corredor de cima escuro demais | **Corrigido** (seção seguinte) |
+| 36 | Vidro | A ferramenta exclui o vidro do rastreio de raios, por isso a face de trás vira grupo |
+| 30 | Cadeiras na frente da parede | Mobiliário, etapa 4 |
+| 35 | Face de dentro do parapeito: azulejo branco, o bege é luz refletida | Sem mudança. Medi as faces de dentro com um rascunho (`parap_cor.py`): saem mais escuras e com croma incoerente entre as esferas |
+| 13, 25, 27 e 21 | Forro rosa (mediana 0,66; 0,45; 0,62) e forro laranja | Só a esfera 27 vê. Uma fonte só, sem mudança |
+| 29 | Amarelo na parede da passagem W | Luz: a esfera 26 vê a mesma parede cinza. As janelas não têm as grades decoradas da foto, e a posição delas fica entre as leituras das esferas 22 e 17 |
+| 17 | Porta corta-fogo | Aberta na 20 e fechada na 21, já registrado |
+| 26 | Vista oblíqua | Sem mudança |
+
+**Grupos A (esfera × esfera):** olhei os 20 maiores. São luz, vidro, a porta fechada na 21 e o vidro escuro diagonal do foyer, que o modelo desenha transparente.
+
+O grupo A 13 ficou para olhar em ortofoto (`orto_piso.py` pelas esferas 27, 28 e 32). É uma mancha bege no chão perto de (−15,2; 30,1), e as duas esferas a põem em lugares diferentes:
+
+- **Esfera 28:** vê um avental de granilite bege diante da soleira da sala das mesas, de v 29,55 a 31 e até u −15,73.
+- **Esfera 32:** no mesmo ponto vê chão azul. Junto à parede há só uma tira clara, estreita e rasante.
+- **Pilar com a placa de saída:** a 28 põe a quina dele em (−15,73; 31,0), e a 32 cerca de 0,8 m a leste.
+
+As duas fontes discordam, então o modelo fica como está (azul, com o bege a partir de v 31, como a 32 vê). Registrado em aberto.
+
+### Método novo: `faixas_cor.py`, a cor relativa das faixas
+
+Ao conferir o grupo B 37, vi de onde vinham as cores das faixas. O dado (0,62; 0,59; 0,55) e a faixa alta (0,66; 0,64; 0,58) vinham da **esfera 10 em valor absoluto**: mediana de 0,53 a 0,66 numa parede à sombra, a mais de 20 m. Valiam para todas as paredes de corredor.
+
+O valor absoluto não serve. O mesmo branco sai 0,5 numa parede à sombra e 0,85 noutra ao sol. O que a foto mede bem é a **razão** foto(faixa)/foto(parede) na mesma esfera e no mesmo trecho de 1 m, sob a mesma luz e a mesma exposição.
+
+`faixas_cor.py GLB $O esferas [dmax]` faz isso:
+
+1. Raios a cada 0,3° que batem em faces verticais (|nz| < 0,1) a até dmax (8 m).
+2. Classe pela altura acima do piso do andar: dado de 0,10 a 0,95; parede de 1,15 a 2,25; faixa alta de 2,48 a 2,90 (só no térreo).
+3. Filtro de família: só entram faces cuja cor é um múltiplo (fator 0,8 a 1,05, o sombreamento do gerador) de uma cor de parede, com resíduo abaixo de 0,015.
+4. Grupos por esfera, plano (eixo e coordenada a 0,1 m), trecho de 1 m e andar. Para cada grupo, a razão da foto e a do modelo.
+
+**Regra de leitura:** uma faixa só é real se o perfil vertical retificado mostrar uma borda nítida na altura dela. Mudança gradual de tom é luz.
+
+Um rascunho (`agrega_faixas.py`) junta a saída por plano:
+
+- entram as esferas com 3 trechos ou mais;
+- é marcado o plano em que |razão da foto − razão do modelo| passa de 0,06.
+
+### O que a razão mostrou, parede por parede
+
+| Parede | Esferas | Medido | Modelo até o cel68 | Modelo no cel70 |
+|---|---|---|---|---|
+| **Térreo S** (v −0,45) | 14, 15, 16 e 18 | Dado: borda de 5 a 6% em 1,0 a 1,1 m, razão 0,92 a 0,96. Faixa alta: **nenhuma borda** em 2,38; o tom só esquenta aos poucos rumo ao forro | Dado 0,72, faixa alta 0,77 | Dado = parede × 0,94; sem faixa alta |
+| **Pilares do térreo** (v −3,5) | 14, 15 e 16 | Razão do dado (0,98; 0,97; 0,90) | Dado 0,72 | Parede × 0,94, como a S |
+| **Térreo E** (u 14,0 e 14,5) | 9, 10, 12, 14 e 16 | Dado: borda em 0,95 a 1,05, razão (0,84 a 0,90; 0,85 a 0,87; 0,80 a 0,83). Faixa alta: borda em 2,35 a 2,55 nas esferas 10 e 12, razão (0,84 a 0,86; 0,82 a 0,85; 0,79 a 0,82) | Dado 0,72, faixa alta 0,77 | Dado = parede × (0,87; 0,86; 0,815); faixa alta = parede × (0,85; 0,835; 0,80) |
+| **Térreo W** | nenhuma de perto | — | Dado 0,72, faixa alta 0,77 | Igual à E, por simetria (**inferida**) |
+| **Andar de cima S** (v 0,0 e −0,5) | 46, 47, 48 e 49 | Dado com borda nítida entre 4,32 e 4,42 (0,95 a 1,05 acima do piso), razão (0,90 a 0,92; 0,86 a 0,90; 0,80 a 0,82): mais quente que a parede | Dado 0,72 | Dado = parede × (0,915; 0,86; 0,815) |
+| **Andar de cima E e W** (u 15,5 e −7,0) | 44 e 46; 41, 43, 45 e 48 | Razão do dado (0,90 a 0,92; 0,91 a 0,92; 0,90 a 0,94), **neutra**. A 46 e a 48 veem a S mais quente que a E/W na mesma foto | Dado 0,72 | Dado = parede × 0,915 |
+| **Recuo de espera** (v −39) | 6 e 7 | Razão 0,62 a 0,72 | Dado escuro 0,72 | Sem mudança: a razão o confirma |
+| **u 5,5 (térreo)** | 9 | Borda nítida em 0,85 a 0,95, razão 0,70, num perfil quase perpendicular | Dado escuro | Sem mudança (veja abaixo) |
+
+A tabela de cores fica em `FAIXA` (`modelo_patio.py`, por andar e lado), com cada razão aplicada sobre a cor da parede (0,86; 0,85; 0,84). Os pilares P1 a P3 usam `dado_t`, a razão da parede S. As outras paredes com dado continuam com o dado escuro (0,62; 0,59; 0,55): portaria, blocos da entrada e fachada leste. Nenhuma esfera as vê de perto com parede lisa acima, e a razão só as confirma no recuo de espera e em u 5,5.
+
+**cel69 → cel70.**
+
+- **cel69** aplicou a primeira leitura: sem faixa alta e com o dado quente do andar de cima em todas as paredes.
+- **A rodada da `faixas_cor` no prédio inteiro mostrou o exagero** (veja os erros): a parede E do térreo tem faixa alta, e o dado de cima nas alas E e W é neutro.
+- **cel70** é a versão por parede.
+
+Nos dois casos a geometria é idêntica à do cel68 (349 721 triângulos, os mesmos nomes de malha). Mudam de cor 1 032 triângulos, 343,8 m²: 219,7 no térreo e 124,1 no andar de cima.
+
+### O que ficou como estava, e por quê
+
+- **Dado de u 5,5 (térreo).** A primeira passada dizia que não havia dado escuro ali. As esferas 6 e 7 davam razão perto de 1, mas a 7 vê a parede de lado e a 6 a vê através do vidro. O perfil quase perpendicular da 9 mostra a borda nítida em 0,85 a 0,95 e razão 0,70. Ficou o dado escuro.
+- **Altura do dado em u 5,62, no andar de cima.** A esfera 9 dá cerca de 0,9 m; o modelo usa 1,05. Uma esfera só: em aberto.
+- **Hidrantes, cano vermelho e quadrados vermelhos** na parede u −8,0 do corredor de cima da ala W. As esferas 54 e 56 põem a caixa em v 31,5 a 32,1 e em v 30,1 a 30,8. As duas visadas são rasantes, com linhas de visada quase paralelas, e não fecham: não modelado, em aberto.
+- **Deslocamento local da esfera 47.** Na 47, as portas M_S15 e M_S16 aparecem 0,15 a 0,3 m a leste do modelo. Três fontes confirmam o modelo:
+  - a esfera 50, que vê as portas de dentro: 3,30, 4,20 e 5,14, contra 3,32, 4,16 e 5,18 no modelo;
+  - as esferas 13 e 10 (`vaos.csv`);
+  - a média das esferas 46 e 48.
+
+  O erro é local da 47; a auditoria dela dá du 0. Sem mudança.
+- **Sinais restantes da `faixas_cor` no cel70** (28 planos marcados, todos em paredes que o cel70 não tocou):
+  - **v 35,7, térreo (esferas 31 e 32):** razão do dado 0,74 na 31 e 0,29 na 32. São três mesas com capa preta encostadas na parede, que é de azulejo branco do chão ao forro. Objetos, etapa 4;
+  - **u −15, térreo (22, 25, 26, 27, 28, 32 e 38):** faixa de baixo cerca de 10% mais clara. As esferas 22, 25 e 27 dão de 0,94 a 1,03; só a 26 varia de 1,03 a 1,2, com trechos em que a "parede" é um objeto escuro. Sem borda, sem faixa;
+  - **u −14,5, andar de cima:** móveis da sala de música;
+  - **u −8,0, andar de cima:** visadas rasantes num corredor estreito; não se vê linha de faixa;
+  - **os demais** são janelas, vidro, portas e luz dentro do trecho de 1 m (razões de 0,3 a 1,9, que nenhuma tinta dá).
+  - **esfera 53**, que ficou fora da bateria por omissão minha, sem motivo registrado. Rodada à parte no cel70: 4 planos. O único com mais de 2 trechos é u −18,4,
+    andar de cima (14 trechos): razão da foto 0,88 contra 0,95 no modelo, Δ −0,07. É uma esfera só, numa parede que o cel70 não tocou: sem mudança.
+- **Junção parede–forro do térreo S, revelada pela cor nova.** Com a faixa alta (0,66) encostada no forro (0,62), o Canny da auditoria não via a junção. Com a parede clara até o forro, ela passa a contar, e nas esferas 14 e 15 a linha verde cai alguns graus abaixo da borda que o Canny acha na foto. Medi o perfil vertical da foto na perpendicular de cada esfera, no plano v −0,45 (rascunho `perfil_z.py`):
+
+  | Esfera | Distância | Perfil |
+  |---|---|---|
+  | 14 | 1,38 m | Transição de 2,84 a 3,16 |
+  | 15 | 2,09 m | Transição de 2,72 a 3,24 |
+  | 16 | 1,93 m | Parede até 2,96, forro a partir de 3,04 |
+
+  Nas três a transição é gradual e centrada em cerca de 3,0 m, que é o forro do modelo (`FOR=3.0`). A auditoria piora porque o Canny acha a borda de uma transição suave em pontos diferentes, não por erro de forma. Sem mudança.
+
+### Erros meus nesta rodada
+
+1. **`ret_modelo.py` lia todo plano como v.** Com `u=VAL`, ele desenhava o modelo no plano v = VAL. Por alguns minutos isso sugeriu que faltavam as portas e janelas do corredor N. Corrigido: ele aceita `u=` e `v=`, e a saída para `v=` é idêntica, byte a byte, à de antes (`cmp`).
+2. **Chave de ponto flutuante na `faixas_cor`.** As chaves de cor misturavam float32 e float e nunca casavam. Passaram a ser inteiros em centésimos.
+3. **Limite do andar na `faixas_cor`.** O andar de cima era z > 2,9; o certo é o piso de cima menos 0,05 (FF − 0,05).
+4. **Classe pela cor exata.** Com o cel69, o dado do térreo (parede × 0,94) ficou indistinguível de parede sombreada, e a faixa alta tinha virado parede. A classe passou a ser pela altura, com o filtro de família.
+5. **Correção generalizada antes da medida completa.** O cel69 tirou a faixa alta de todo o térreo e pôs o dado quente do andar de cima em todas as alas, com base nas paredes S. A rodada no prédio inteiro mostrou a borda da faixa alta na parede E (esferas 10 e 12) e o dado neutro nas alas E e W. Corrigido por parede no cel70. **Lição:** uma razão medida numa parede não vale para outra sem medir a outra.
+6. **Família incompleta na `faixas_cor`.** Rodei a bateria do cel70 com a lista de cores do cel69. A faixa alta nova da parede E, (0,73; 0,71; 0,67), ficou fora, e o plano u 14 saiu com 3 trechos de janela da esfera 12, com razão do modelo 0,98 contra 0,86 na foto: um falso "erro". A lista foi completada, com o aviso no código ("nova cor de faixa = nova linha aqui"), e rodei de novo o cel68 e o cel70 com ela. Só esses números entram aqui.
+7. **Texto do registro `cores`.** O texto do cel69 dizia que o dado escuro ficava "na linha v −24,9 e no recuo de espera". A linha v −24,9 vinha só da esfera 10, com ruído, e não está confirmada. O texto foi reescrito por parede.
+
+### Ferramentas que entraram no repositório
+
+`faixas_cor.py` (novo). `ret_modelo.py` passou a aceitar planos `u=VAL`.
+
+### Resultado (cel68 → cel70, o modelo instalado; `modelo_patio.glb?v=20261220a`)
+
+O GLB instalado é o do cel70. O cel71 só reescreveu o texto da peça `cores` no CSV de peças, e o GLB dele é idêntico, byte a byte, ao do cel70.
+
+| Medida | cel68 | cel70 |
+|---|---|---|
+| Geometria | 349 721 triângulos | Idêntica (mesmas malhas); 1 032 triângulos mudam de cor |
+| `faixas_cor.py` (59 esferas, todas menos a 53; 98 planos) | 39 planos marcados; os 11 planos recoloridos com Δ de +0,08 a +0,26 | 28 marcados; os 11 recoloridos com \|Δ\| ≤ 0,02 |
+| Fotoconsistência A (células, grupos) | 840, 123 | 841, 123 |
+| Fotoconsistência B (células, grupos) | 8 966, 600 | 8 937, 604 |
+| Empates nas 60 esferas (0,5°) | 21 | 21 (lista idêntica) |
+| Empates de dentro, 1 294 pontos (1°) | 295 | 295; a única linha diferente é o empate antigo de 4 raios no pé da parede v −0,45 (z 0,06, rodapé × dado), com a cor nova do dado |
+| Empates de fora, 120 pontos (0,5°) | 6 | 6 (lista idêntica) |
+| `testa_modelo.py` | base | Saída idêntica; código anulado 0 |
+| `testa_geo.py`, `testa_medidas.py`, `testa_dados.py` | 0 | 0 |
+
+**Fotoconsistência.** A célula e a janela de amostra segura dependem da cor da peça, por isso A e B mudam um pouco mesmo com a geometria igual:
+
+- A muda em 1 célula;
+- na lista dos 40 maiores grupos de B, sai o dado do corredor de cima (v −0,1, z 3,4 a 5,8; 45 células; esferas 48, 47 e 45; foto quente × modelo neutro);
+- entra, por troca de posição, um grupo do foyer em v 6,5 (44 células; esferas 19 e 20), cuja cor não mudou.
+
+**Auditoria das 9 esferas que veem as paredes recoloridas** (a auditoria usa a cor do render):
+
+| Esfera | Mediana | p90 | Fração abaixo de 1° |
+|---|---|---|---|
+| 10 | 0,344 = | 2,23 → 2,06 | 0,772 → 0,778 |
+| 13 | 0,246 = | 1,03 = | 0,887 = |
+| 14 | 0,688 = | 4,29 → 4,27 | 0,582 → 0,573 |
+| 15 | 0,516 = | 3,61 → 3,74 | 0,674 → 0,665 |
+| 16 | 0,516 = | 3,27 → 3,78 | 0,674 → 0,660 |
+| 18 | 1,255 → 1,203 | 9,63 → 9,99 | 0,439 → 0,454 |
+| 46 | 0,418 = | 3,38 = | 0,699 → 0,700 |
+| 47 | 0,344 = | 2,41 = | 0,735 → 0,734 |
+| 48 | 0,344 = | 2,31 → 2,30 | 0,742 → 0,739 |
+
+- A mediana não piora em nenhuma e melhora na 18.
+- As pioras de setor são a junção parede–forro do térreo S, que passou a ter contraste (seção anterior):
+  - esfera 14, az 90 a 120: 0,96 → 2,04;
+  - esfera 16, az −120 a −90: 1,55 → 1,89.
+- A linha da faixa alta antiga, em 2,38, sumiu da sobreposição verde da esfera 14, onde a foto não tem borda.
+
+**Chrome** (`?v=20261220a`, câmera posicionada de propósito):
+
+- **Térreo S:** parede clara, dado quase imperceptível e sem faixa alta, como nas fotos 14 e 15;
+- **Térreo E:** dado e faixa alta mais escuros que a parede, como na 10 e na 12;
+- **Andar de cima S:** dado creme com a borda visível, como na 47;
+- **Andar de cima W:** dado neutro.
+
+**Não refeito nesta rodada:** frestas, chão, verso das fotos, intrusão, nuvem e `compara_visivel.py`. Com a geometria idêntica, eles dão por construção o mesmo que no cel68.

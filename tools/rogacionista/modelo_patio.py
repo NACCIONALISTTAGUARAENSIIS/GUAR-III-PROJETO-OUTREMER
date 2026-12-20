@@ -56,7 +56,23 @@ for e in (11,50,51,17,49):
 def sup_crop(nome,p0,ea,eb,e,az0,az1,el0,el1,pxm=90):
     SF.append(dict(nome=nome,p0=np.array(p0,float),ea=np.array(ea,float),eb=np.array(eb,float),px=pxm,esf=[],crop=(e,az0,az1,el0,el1)))
 PAR_B=(.86,.85,.84);PAR_D=(.62,.59,.55);PAR_A=(.66,.64,.58);TET=(.62,.6,.54);COR.update(par=PAR_B,dado=PAR_D,alta=PAR_A,teto=TET,fech=(.76,.62,.47))
-reg('cores','cores medidas',['fotos'],'medianas na foto crua: parede 0,78-0,82 (esferas 47 e 13), dado 0,53-0,66, faixa alta 0,53-0,66 (esfera 10), fechamento (0,75-0,83; 0,54-0,66; 0,40-0,45); a correção de branco foi retirada porque deixava a parede lilás','medida')
+# 14 e 20/12/2026 (faixas_cor.py): cor RELATIVA das faixas, foto(faixa)/foto(parede) no mesmo trecho de 1 m e na mesma esfera (mesma
+# luz), e perfil vertical retificado para ver se a faixa tem borda. Antes o dado e a faixa alta vinham da esfera 10 em valor absoluto
+# (0,53-0,66, parede à sombra a mais de 20 m) e valiam para todas as paredes. Por parede do corredor (nível, lado):
+#  térreo S: dado = parede × 0,94 (esferas 14, 15, 16 e 18; degrau de 5 a 6 % em 1,0-1,1); faixa alta NÃO existe (sem borda em 2,38 em
+#    14, 15, 16 e 18, o tom só esquenta aos poucos rumo ao forro);
+#  térreo E: dado = parede × (0,87; 0,86; 0,815) e faixa alta = parede × (0,85; 0,835; 0,80) (esferas 9, 10, 12, 14 e 16; bordas em
+#    0,95-1,05 e em 2,35-2,55 nas esferas 10 e 12); térreo W: sem medida (nenhuma esfera a vê de perto), igual à E por simetria (inferida);
+#  andar de cima S: dado = parede × (0,915; 0,86; 0,815) (46, 47 e 48; borda nítida entre 4,32 e 4,42);
+#  andar de cima E e W: dado = parede × 0,915, neutro (44 e 46; 41, 43, 45 e 48); a 46 e a 48 veem a S mais quente que a E/W na mesma foto.
+# O dado escuro (PAR_D) continua nas outras paredes com dado (portaria, blocos da entrada, fachada leste...): a razão o confirma no recuo
+# de espera v −38,9 (esferas 6 e 7: 0,62-0,72) e em u 5,5 (esfera 9, quase perpendicular: borda em 0,85-0,95, razão 0,70); nas demais não
+# foi medido por razão (20/12/2026: nenhuma esfera as vê de perto com a parede lisa acima).
+def _rel(r):return tuple(round(a_*b_,2) for a_,b_ in zip(PAR_B,r))
+FAIXA={(0,'S'):(_rel((.94,.94,.94)),PAR_B),(0,'E'):(_rel((.87,.86,.815)),_rel((.85,.835,.8))),(0,'W'):(_rel((.87,.86,.815)),_rel((.85,.835,.8))),
+       (1,'S'):(_rel((.915,.86,.815)),PAR_B),(1,'E'):(_rel((.915,.915,.915)),PAR_B),(1,'W'):(_rel((.915,.915,.915)),PAR_B)}  # (nível, lado): (dado, faixa alta)
+COR.update(dado_t=FAIXA[(0,'S')][0])  # pilares do térreo: a mesma razão da parede S (esferas 14, 15 e 16: 0,9-0,98)
+reg('cores','cores medidas',['fotos'],'medianas na foto crua: parede 0,78-0,82 (esferas 47 e 13), fechamento (0,75-0,83; 0,54-0,66; 0,40-0,45); a correção de branco foi retirada porque deixava a parede lilás. **Corrige** (14/12/2026) o dado e a faixa alta, que vinham da esfera 10 em valor absoluto (0,53-0,66, parede à sombra a mais de 20 m): pela razão foto(faixa)/foto(parede) na mesma esfera e trecho (faixas_cor.py), por parede do corredor (FAIXA): térreo S e pilares, dado = parede × 0,94 e sem faixa alta (esferas 14, 15, 16 e 18: borda em 1,0-1,1, nenhuma em 2,38); térreo E, dado = parede × (0,87; 0,86; 0,815) e faixa alta = parede × (0,85; 0,835; 0,80) (9, 10, 12, 14 e 16: bordas em 0,95-1,05 e 2,35-2,55); térreo W igual à E por simetria (inferida: nenhuma esfera a vê de perto); andar de cima S, dado = parede × (0,915; 0,86; 0,815) (46, 47 e 48: borda em 4,32-4,42); andar de cima E e W, dado = parede × 0,915, neutro (44 e 46; 41, 43, 45 e 48). O dado escuro PAR_D continua nas outras paredes; a razão o confirma no recuo de espera (6 e 7) e em u 5,5 (9)','medida')
 def sup(nome,p0,ea,eb,pxm,esf,ev,st='medida',rg=True):
     p0=np.array(p0,float);ea=np.array(ea,float);eb=np.array(eb,float);SF.append(dict(nome=nome,p0=p0,ea=ea,eb=eb,px=pxm,esf=esf))
     if rg:reg(nome,'imagem real recuada',[list(np.round(p0,2)),list(np.round(p0+ea+eb,2))],ev,st)
@@ -491,14 +507,14 @@ for nv,topo,ltp in ((0,FOR,'térreo'),(1,TOPO_L1-FF,'mezanino')):
     for par in 'EWS':
         eixo,c,a0,a1,sg,z0=plano(par,nv);vs=sorted([x for x in VAOS if int(x['nivel'])==nv and x['parede']==par],key=lambda x:float(x['a0']));pos=a0
         def trecho(i0,i1):
-            pano(eixo,c,sg,i0,i1,z0,z0+DADO['par'],COR['dado'])
-            if nv==0:pano(eixo,c,sg,i0,i1,z0+DADO['par'],z0+2.38,COR['par']);pano(eixo,c,sg,i0,i1,z0+2.38,z0+topo,COR['alta'])
+            pano(eixo,c,sg,i0,i1,z0,z0+DADO['par'],FAIXA[(nv,par)][0])
+            if nv==0:pano(eixo,c,sg,i0,i1,z0+DADO['par'],z0+2.38,COR['par']);pano(eixo,c,sg,i0,i1,z0+2.38,z0+topo,FAIXA[(nv,par)][1])
             else:pano(eixo,c,sg,i0,i1,z0+DADO['par'],z0+topo,COR['par'])
         for x in vs:
             b0,b1=float(x['a0']),float(x['a1']);zb0,zb1=float(x['z0']),float(x['z1'])
             if b0>pos:trecho(pos,b0)
-            if zb0>0:pano(eixo,c,sg,b0,b1,z0,z0+min(zb0,DADO['par']),COR['dado']);pano(eixo,c,sg,b0,b1,z0+min(zb0,DADO['par']),z0+zb0,COR['par'])
-            pano(eixo,c,sg,b0,b1,z0+zb1,z0+topo,COR['alta'] if nv==0 else COR['par'])
+            if zb0>0:pano(eixo,c,sg,b0,b1,z0,z0+min(zb0,DADO['par']),FAIXA[(nv,par)][0]);pano(eixo,c,sg,b0,b1,z0+min(zb0,DADO['par']),z0+zb0,COR['par'])
+            pano(eixo,c,sg,b0,b1,z0+zb1,z0+topo,FAIXA[(nv,par)][1] if nv==0 else COR['par'])
             # batente em relevo
             fr=.07;pr=.05;cf=c-sg*pr
             for (p,q,r,s_) in (() if x['id']=='S_c' else ((b0,b0+fr,zb0,zb1),(b1-fr,b1,zb0,zb1),(b0,b1,zb1-fr,zb1))):  # S_c: sem batente azul (esfera 16)
@@ -592,7 +608,7 @@ for c in ('C1','C2','C3','C4','C5','C6'):
     u,v,_=P[c];cil((u,v,0),(u,v,TOPO_COL),.35,COR['colunaR'],20);caixa_tex(u-.85,u+.85,v-.85,v+.85,0,.36);ocl(u-.3,u+.3,v-.3,v+.3,0,TOPO_COL);ocl(u-.85,u+.85,v-.85,v+.85,0,.36)
     reg(c,'coluna',[round(u,2),round(v,2)],'interseção de azimutes lidos em 12 fotos, erro mediano 0,1°; diâmetro 0,70 m; topo 8,9 m','medida');reg('ped_'+c,'pedestal',[round(u,2),round(v,2)],'largura 1,7 m; **altura 0,36 m** (corrige 0,5), pela face retificada vista do térreo (base em 0, aresta de cima a cerca de 0,35) e do mezanino (separação de 0,36 m entre as arestas); antes: altura 0,5 m pelas elevações das esferas 12 e 13','estimada')
 for k in('P1','P2','P3'):
-    u,_,_=P[k];v0_,v1_=PS-.105,PS-.105+.5;caixa(u-.25,u+.25,v0_,v1_,0,1.05,COR['dado']);caixa(u-.25,u+.25,v0_,v1_,1.05,FOR,COR['par']);ocl(u-.25,u+.25,v0_,v1_,0,FOR);reg(k,'pilar',[round(u,2),v0_,v1_],'u pelo ajuste de azimutes (espaçamento 4,92 e 4,99 m); largura 0,5 m pela esfera 13; face externa alinhada à viga do parapeito, sem degrau nas esferas 13 e 15; a profundidade de 0,5 m é suposta','medida')
+    u,_,_=P[k];v0_,v1_=PS-.105,PS-.105+.5;caixa(u-.25,u+.25,v0_,v1_,0,1.05,COR['dado_t']);caixa(u-.25,u+.25,v0_,v1_,1.05,FOR,COR['par']);ocl(u-.25,u+.25,v0_,v1_,0,FOR);reg(k,'pilar',[round(u,2),v0_,v1_],'u pelo ajuste de azimutes (espaçamento 4,92 e 4,99 m); largura 0,5 m pela esfera 13; face externa alinhada à viga do parapeito, sem degrau nas esferas 13 e 15; a profundidade de 0,5 m é suposta','medida')
 def prisma(pol,o,e1,e2,e3,tt,col):
     "extruda o polígono (a,b) no plano e1,e2, com espessura tt ao longo de e3"
     o,e1,e2,e3=[np.array(x,float) for x in (o,e1,e2,e3)];Pp=[o+a_*e1+b_*e2 for a_,b_ in pol];m_=np.mean(Pp,0)
