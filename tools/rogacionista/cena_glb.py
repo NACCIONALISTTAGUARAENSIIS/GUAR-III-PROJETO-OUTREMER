@@ -7,8 +7,8 @@ import geo
 import open3d as o3d
 FL={'fotos':(.55,.5,.5),'piso_bege':(.7,.62,.5),'piso_granilite':(.45,.4,.33),'piso_ceramica':(.68,.66,.62),'piso_mez':(.6,.52,.4),'piso_pastilha':(.75,.75,.8),'piso_sala':(.62,.56,.5)}
 NOME=[]  # malha de cada triângulo da última chamada de cena() (frestas.py)
-def cena(glb,tudo=False):
-    "tudo=True inclui vidro e telas (frestas.py: o visualizador as desenha)"
+def cena(glb,tudo=False,fora=()):
+    "tudo=True inclui vidro e telas (frestas.py: o visualizador as desenha); fora = prefixos de nomes de malha a deixar de fora (21/12/2026: ceu_foto.py sem telas)"
     b=open(glb,'rb').read();n=struct.unpack('<I',b[12:16])[0];J=json.loads(b[20:20+n]);bn=b[20+n+8:]
     def ac(i,tp):
         x=J['accessors'][i];v=J['bufferViews'][x['bufferView']];c={'VEC3':3,'SCALAR':1,'VEC2':2,'VEC4':4}[x['type']]
@@ -18,6 +18,7 @@ def cena(glb,tudo=False):
     for no,m in zip(J['nodes'],J['meshes']):
         pr=m['primitives'][0]
         if not tudo and (m['name']=='vidro' or m['name'].startswith('tela_')):continue
+        if any(m['name'].startswith(f) for f in fora):continue
         V=ac(pr['attributes']['POSITION'],'f4');I=ac(pr['indices'],'u4').ravel();T=V[I].reshape(-1,3,3)
         if 'COLOR_0' in pr['attributes']:C=ac(pr['attributes']['COLOR_0'],'f4');Cf=C[I].reshape(-1,3,C.shape[1]).mean(1)[:,:3]
         else:Cf=np.tile(np.array(FL.get(m['name'],(.5,.5,.5))),(len(T),1))

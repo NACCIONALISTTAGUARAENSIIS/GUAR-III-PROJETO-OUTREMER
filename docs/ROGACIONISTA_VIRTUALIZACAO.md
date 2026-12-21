@@ -4501,3 +4501,273 @@ O GLB instalado é o do cel70. O cel71 só reescreveu o texto da peça `cores` n
 - **Andar de cima W:** dado neutro.
 
 **Não refeito nesta rodada:** frestas, chão, verso das fotos, intrusão, nuvem e `compara_visivel.py`. Com a geometria idêntica, eles dão por construção o mesmo que no cel68.
+
+## Partes abertas e destroçadas (20 e 21/12/2026; cel71 → cel83)
+
+O usuário mandou uma imagem do visualizador no alto da escada externa oeste, no patamar da rampa oeste. Nela havia uma "caixa branca flutuando", céu através da cobertura e guarda-corpos que pareciam caóticos. O pedido:
+
+> "ir atrás de partes abertas ou destroçadas, por aberto eu quero dizer buracos evidentes ou não tão evidentes, por destroçado eu quero dizer isso da imagem"
+
+Os testes que havia não pegavam nenhum dos dois casos:
+
+- **Peça que atravessa outra.** O `empates.py` acha faces coplanares; o `frestas.py`, vãos cercados de peças; o `aprofunda.py`, só o que mudou entre duas versões. Nenhum acha uma peça que entra numa outra e sai do outro lado.
+- **Céu onde a foto mostra outra coisa.** Nenhum teste perguntava isso esfera por esfera.
+
+### Métodos novos
+
+1. **`base_origem.py`** (novo no repositório). Roda o gerador com `tri()` instrumentado e grava, por triângulo, os vértices em (u, v, z), a cor e a cadeia de chamadas (função e linha real do gerador). A base do cel73 tem 163 099 triângulos; leva alguns minutos.
+2. **`quem_raio.py`** (novo). Para um raio de uma esfera ou de um ponto: o triângulo atingido e a linha do gerador que o fez. Imprime o texto da linha do arquivo **atual**: se o gerador mudou depois da base, a linha impressa pode ser outra (isso me enganou duas vezes).
+3. **`atravessa.py`** (novo), com `vista.py` e `pranchas_atr.py`.
+   - **Critério.**
+     - Os triângulos A e B se cruzam: cada um tem vértices dos dois lados do plano do outro, a mais de 2 mm, e o trecho comum na reta de interseção passa de 5 mm.
+     - A é **visto dos dois lados** do plano de B, a 2 cm da linha de corte: algum ponto de vista vê cada lado sem bater antes em nada.
+     - Pontos de vista: as 60 esferas e as malhas interior e exterior de `pontos_vista.py`, 1 474 ao todo.
+     - Triângulos consecutivos da mesma chamada não contam.
+     - Uma peça só encostada ou embutida (pé de pilar na laje) não passa no critério, porque o lado de dentro fica escondido.
+   - **Números.**
+     - cel73 (o log do cel71 não foi guardado): 4 217 865 pares candidatos, 114 409 que se cruzam, em 19 004 grupos de 0,3 m e mesma dupla de linhas;
+     - **1 654** grupos vistos dos dois lados (cel71: 1 655, em 211 pares de linhas). A diferença é um grupo, por renumeração de linhas.
+   - **Triagem.** `pranchas_atr.py` desenha, por grupo, as vistas dos dois lados a partir dos pontos de vista mais próximos. Fiz 53 pranchas de 4 grupos, com uma seleção representativa por par de linhas, e vi todas.
+   - **O que é legítimo:** fios de tela e barras de grade, trave, treliça e guarda-corpo que se cruzam; folhas de porta abertas; objetos (vasos, armários, ventilador).
+   - **O que era defeito** está na seção seguinte. O que ficou está em "O que ficou".
+4. **`ceu_foto.py`** (novo). Para cada esfera, onde o modelo (com vidro e telas) deixa ver o céu e a foto mostra outra coisa.
+   - Foto "não céu certo": nem azulada nem quase branca e pouco saturada.
+   - Máscaras erodidas em 3 px (cerca de 1°, o erro de pose) e componentes de pelo menos 25 px a 0,36°/px.
+   - Saída: lista por esfera e um recorte foto × modelo de cada componente.
+   - Opção `--sem-telas` (nova nesta rodada, com o argumento `fora` de `cena_glb.cena`): o céu atrás de uma tela só aparece sem ela.
+   - **Limite.** A erosão apaga faixas de céu com menos de cerca de 2,5° de largura. A parede do ginásio sobre o laboratório, no cel71, não apareceu na esfera 29 por isso: atrás da tela da quadra, e sem telas estreita demais. Só a 30 a mostrou.
+5. **`parhr.py`** (novo). Recorte da foto na resolução original × modelo por raios (com vidro e telas), na mesma moldura de az e el, com a grade marcada. Foi a ferramenta de conferência de cada achado.
+6. No rascunho, sem ir para o repositório:
+   - `plano.py`: ponto onde o raio de um pixel da foto corta um plano u, v ou z dado;
+   - `quem_ve.py`: esferas com linha livre até um ponto, com az e el da foto;
+   - `raio_esc.py`: caminho de um raio que escapa;
+   - `escapes.py`: raios que saem para o céu a partir de pontos numa caixa, agrupados por onde saem;
+   - `vt.py`: vistas com vidro e telas, como o visualizador;
+   - `ceu_fechado.py`: céu do modelo que não se liga ao céu aberto, sem erosão, a 0,18°/px.
+7. **Ferramenta pronta.** Antes de escrever o `atravessa.py`, instalei o PyMeshLab 2025.7 no ambiente (aarch64, sem GPU: instala e roda). Ele acha autointerseção, mas não diz se o trecho que fura é visível nem de que linha do gerador vem cada face, que é o que a triagem precisa.
+
+### O que foi corrigido
+
+| # | Onde | Defeito | Fonte | Correção |
+|---|---|---|---|---|
+| 1 | Patamar oeste, forro | O forro começava em u −18,35 e a faixa sobre a verga oeste (u −18,83 a −18,71, de 5,2 a ZPAS) ficava solta, com **36 cm de céu** entre as duas, de v −4,44 a LS. Era a "caixa branca flutuando" | Esfera 49: forro contínuo até a verga (az −180 a −165, el 18 a 37). Esfera 48 (12,9 m): forro e nenhum céu | Forro de −18,71 a LW − 0,05 |
+| 2 | Patamar oeste, face norte entre a faixa e a tela existente (u −18,71 a −17,3) | Aberta para o céu acima da cobertura da rampa | Esfera 49: a mesma tela em moiré (az −150 a −143) e um poste em u ≈ −17,9. Esfera 48: nenhum céu | Tela em gomos que descem até a cobertura da rampa pelas mesmas cordas do arco (`malha_q`, nova: quadrilátero convexo com textura contínua) |
+| 3 | Mesma face | Viga azul horizontal sob a tela, ausente | Esfera 49 em 4 pontos (az −142 a −95): z 4,84 a 4,98 no plano v −4,34. Esfera 53 (21 m): faixa azul-escura a el −0,35 a 0,1, z 5,0 a 5,2, dentro de 0,4° | Viga de 4,85 a 4,95, de u −17,8 a UB_ (altura estimada) |
+| 4 | Canto noroeste do patamar | Fenda de 10 cm para o céu entre a ponta da faixa (VP0) e a tela | Vista do patamar (frestas) | A faixa vai até VP0 − 0,1 |
+| 5 | Face norte do ressalto sobre a escada (v = LS, u −20,06 à faixa) | Aberta do vidro (4,3) ao forro inclinado: céu ao lado da faixa | Esfera 49 (az 163 a 171, el 0 a 13): caixilho, pilar branco e árvores por trás | Vidro, como as faces vizinhas. O pilar branco (az 166 a 169) não foi modelado: fonte única |
+| 6 | Entre o patamar da rampa (até v −4,34) e o da escada (desde −2,38), a oeste de u −18,3 | Sem laje: céu | Esfera 17, por baixo: teto escuro e viga sobre as paredes de u −19,45 e −20 (az −172 a −155, el 10 a 28; `ceu_foto.py`, 25,8 graus²) | Laje `patamar_O_oeste` no nível das vizinhas (ZLP), até u −20. **Inferida:** fonte única |
+| 7 | Parede sul do ginásio sobre o laboratório (u −7,8 a −5,1, z 5,46 a 8,05) | Não existia: céu | Esfera 30 (az −164 a −154, el 9,5 a 17; `ceu_foto.py`, 23,3 graus²): parede branca recuada até a testeira. Esfera 29 (az 34 a 37, el 5 a 11): a mesma parede | Parede no plano e no topo das vizinhas (inferida quanto à espessura). Começa em GW − 0,2: em GW a ponta empatava com a faixa de balaústres (`empates.py` de fora, 3 raios, cel75) |
+| 8 | Lado leste da passarela sobre o `telhado_auditorio` (u CU1, v 10,75 a 18,5) | Aberto entre a laje (6,2) e o forro do corredor (ZC_ + 3,4): céu de az −165 a −55, el 27 a 34 na esfera 53 (`ceu_foto.py`, 19,1 graus²) | Esfera 53: tela em moiré sobre uma viga azul. De az −130 a −50, o topo da viga e a borda do forro caem em 6,2 e 6,7 a 6,9 no plano u = CU1 | Tela de 6,17 a ZC_ + 3,4. **Estimada:** ao norte de v 15 a viga sobe na foto e não cabe no plano; a viga não foi modelada |
+| 9 | Telhados de 7,6 e 7,2 junto à pele leste | Iam a u 22,6 e passavam 2,3 cm (a 7,6 m) e 6,8 cm (a 7,2 m) para fora da pele, que curva para fora no alto. A borda cinza aparecia por fora cortando a faixa vermelha | `atravessa.py`: 120 grupos vistos dos dois lados, até 121 pontos de vista | `tel_rib` ganhou `uc_`: corta em u = uc_ sem mudar a divisão das faixas. Os telhados param na face da pele (`PEL_L`, interpolação linear entre as cotas dos quadriláteros dela). Ao norte de v 6,3 não há pele (auditório) e o beiral fica em 22,6 |
+| 10 | Treliças do ginásio, metade norte | A cumeeira (v 33,29) não fica no meio das paredes (18,7 e 48,25). Com 14,85 m para os dois lados, a metade norte passava 0,16 m além da testeira de v 18,6, e os banzos e o último montante apareciam por fora como tocos marrons | `atravessa.py`: 29 grupos, até 140 pontos de vista | Ao norte a treliça para 2 cm antes da testeira; montantes e diagonais além disso saem |
+
+### O que ficou, e por quê
+
+- **Pele azul oeste (esferas 5 e 17).**
+  - **Topo.** Na esfera 5 a pele é uma "vela": a quina sobe quase reta e curva no alto até el 80°, a 1,1–1,3 m da câmera. O modelo a mostra a el 63°. Pelos raios da borda vermelha cortados por planos horizontais de 7,5 a 9 m:
+    - esfera 5 (v −41 a −26, a 6–18 m): u −16,5 a −17,0;
+    - esfera 17 (silhueta da borda de v −48 a −21, a 20–46 m): u −16,5 a −16,9;
+    - modelo: −15,45.
+    As duas concordam em cerca de 1,25 m mais para fora, quase sem depender da altura suposta.
+  - **Base** (borda de baixo da chapa, z 1,1), que as duas não fecham:
+    - a 5, junto à ponta sul (v −40 a −34), dá −15,9 a −16,2;
+    - a 17, junto à ponta norte (v −9 a −6), dá −15,25 a −15,3;
+    - o modelo tem −15,05.
+  - **Ponta sul.** No alto ela também avança cerca de 1 m em v (só a 5 vê).
+  - **Decisão.** Não mudei: o exterior está congelado, a base não fecha entre as fontes e a ponta é fonte única. Fica em aberto com os números acima.
+- **Tela abaixo da viga azul do patamar** (u −17,3 a −15,45, z 4,0 a 4,85).
+  - Na esfera 49, a 1,1–1,6 m, abaixo da viga não há moiré: vê-se o guarda-corpo da rampa, a cobertura vermelha e as nuvens nítidas. A tela existente desce até ZLP + 1,3.
+  - Uma fonte só (a 48 e a 53 não resolvem esse trecho). Não mudei; fica em aberto.
+- **Esfera 22, alto da escada externa** (az 84 a 88, el 6 a 10,5).
+  - O modelo deixa ver céu e a cobertura vermelha da rampa pelo alto da escada. A foto mostra guarda-corpos azuis e nenhum céu.
+  - Na foto a escada vai mais alto (el 6,5 contra 5,2), é mais estreita (az 84,5 a 89,5 contra 82 a 92) e a borda do forro fica em el 8,6 contra 11.
+  - Isso aponta para a pose da 22 nessa direção (ou para a escala da escada), e não para uma peça que falta. Não resolvido.
+- **Esfera 17, nicho iluminado** (az −157 a −147). A foto mostra luz do sol vinda de cima num nicho com planta (abertura ou poço de luz). O modelo tem forro fechado. O modelo é mais fechado que a realidade, e a fonte é única: sem mudança.
+- **Esfera 28.** A suspeita anterior (passagem coberta × escada) não se confirmou: o panorama inteiro foto × modelo bate.
+- **Esfera 49, leituras de fonte única:** forro inclinado da verga (−18,77; 5,46) até cerca de (−18,26; 6,3), e borda norte do forro em arco (5,9 em u −18 a 6,23 em −16,2). O modelo segue plano em 6,3.
+- **Atravessamentos pequenos**, vistos quase só de cima e sem foto:
+  - mísula azul 2 cm acima do telhado de 7,2 (u 14,85, v −32,3);
+  - peça avermelhada acima do mesmo telhado (u 16,5, v −36,4);
+  - faixa vermelha da fachada sul acima do telhado (u −13,75, v −41,0, z 7,35);
+  - tira laranja da linha de lote passando por uma caixa branca, no chão (u 28,9, v 17,4);
+  - vareta preta saindo da parede azul (u 13,0, v 52,5);
+  - hastes radiais do anel sobre o nicho do auditório entrando na parede (u 7,8, v 11,9, z 4,3).
+- **Correção de descrição.** Na primeira versão desta lista eu tinha escrito "lâmina azul", "vareta laranja pelo chão" e "pás do ventilador". Conferi pela cor e pela linha do gerador no `atr71.txt.json` e corrigi para o que está acima.
+- **Céu que sobra no `ceu_foto.py`** (cel83): 35 componentes e 1 243,3 graus² (cel71: 41 e 1 334,8). Todos ficam nas esferas 0, 1, 3, 4, 5 e 6:
+  - árvores e horizonte além do fim do modelo (0, 1, 3 e 6);
+  - a faixa de lona sobre a marquise (4);
+  - a vela da pele oeste (5).
+
+  Saíram os componentes das esferas 17, 30 e 49 e os dois da 53, os itens 6, 7, 1 e 8 da tabela.
+
+### Erros meus nesta rodada
+
+1. **Memória.** Rodei três `empates.py`, a `base_origem.py` e o `atravessa.py` ao mesmo tempo, e o `testa_modelo.py` foi morto por falta de memória (Killed, bateria do cel73). Parei a bateria e passei a rodar o `testa_modelo.py` depois dos empates.
+2. **`parhr.py`.** Empilhei de novo a saída de `geo.direcao`, que já vem empilhada: o recorte saía listrado. Corrigido com `.reshape(-1, 3)`.
+3. **Telhados encurtados 1 cm a mais** (cel74 a cel76).
+   - Para não furar a pele, fiz os telhados pararem 1 cm antes da face dela. Isso abriu uma fenda de 1 cm para o céu entre a borda e a pele. O `aprofunda.py` contra o cel71 achou 1 993 raios que iam mais fundo, 1 345 sem acerto, em u 22,6, v 4,2 a 9,5.
+   - O encurtamento também mudou a divisão das faixas do telhado. O `compara_visivel.py` mostrou 3 166 raios de cor diferente na esfera 21, e o `empates.py` de dentro, um empate novo de 5 raios numa aresta de faixa em z 7,6.
+   - No cel77 a borda para na face e a divisão é a de antes.
+4. **Ponta da parede nova do ginásio no plano da parede oeste** (cel75): empate com a faixa de balaústres, de fora, 3 raios. Corrigido começando em GW − 0,2.
+5. **Explicação errada do furo da esfera 29.** Escrevi primeiro que o `ceu_foto.py` não o pegava por causa da tela da quadra, e criei o `--sem-telas`. Rodando sem telas no cel71, a 29 continuou sem componente: a faixa de céu tem 2,5° de largura e a erosão de 3 px a apaga. Corrigi o comentário do gerador e o cabeçalho da ferramenta.
+6. **Dois laços de varredura no visualizador.** A primeira chamada ao console expirou do lado da extensão, mas continuou rodando na página. Ao chamar de novo, ficaram dois laços disputando `window.OUT2`. Recarreguei a página e passei a carregar e disparar em chamadas curtas, com guarda contra segundo disparo.
+7. **Faltava `superficies_foto.json` na pasta de saída** do `intrusao.py` e do `confere_solo.py` (eles rodam o gerador). Erro na bateria do cel76; refeito no cel77 com o arquivo copiado.
+
+### Céu fechado (cel77, depois das correções)
+
+O `ceu_foto.py` erode as máscaras e por isso perde faixas finas. Para não deixar passar fendas, escrevi no rascunho o `ceu_fechado.py`. Ele procura céu do modelo que não se liga ao céu aberto da esfera, ou seja, céu visto por uma fenda ou por um vão cercado de peças, a 0,18°/px e sem erosão. Um componente é candidato quando a foto mostra ali, em pelo menos 60 por cento, coisa que não é céu.
+
+- **Teste no cel71** (esferas 29, 30, 49 e 17, sem telas). Pegou a laje que faltava a oeste do patamar (esfera 17, 74,5 graus²). Não pegou a parede do ginásio sobre o laboratório: nas esferas 29 e 30 aquele céu se liga ao céu aberto. Os dois detectores se completam.
+- **cel77, todas as esferas:**
+  - com telas: 100 componentes, 774,3 graus²;
+  - sem telas: 105 componentes, os mesmos mais três pequenos;
+  - não achei buraco novo. Por onde vai o raio de cada componente:
+- **A mais de 40 m.** É a maior parte das esferas 2, 4, 5, 6, 7 e 10: horizonte e árvores além do fim do modelo, entre postes e grades. A foto não mostra céu ali porque mostra árvores, e não há o que modelar.
+- **Abertura de luz sobre o telhado do corredor do pátio** (z 7,28 a 8,1). Pegam a 13 (quatro trechos, 182 graus² ao todo), a 12, a 10, a 47, a 15 e a 16. A abertura é real e está registrada como medida.
+  - Perfil foto × modelo na esfera 13, em az 100: a foto tem um pixel branco saturado (V 254, S 2) em el 26,4, exatamente onde o modelo vê céu.
+  - Em az −35, a borda escura do telhado na foto vai até el 25,8, e a do modelo, até 25,0. Na foto a fresta fica escondida. São 0,8°, uns 18 cm a 13 m, dentro do erro de pose. Sem mudança.
+- **Esfera 49, canto noroeste do patamar** (az −152 a −135, el −4 a 5; 58,7 graus²). É a abertura entre o patamar da passarela e o patamar de virada da rampa, documentada na etapa 2: mureta curva até (−18,12; −4,02), poste do guarda-corpo norte em (−17,34; −3,94).
+  - Por ela o modelo deixa ver céu sob o arco da rampa.
+  - A foto mostra árvores e, no meio, uma peça azul horizontal em el 1,4 a 4°. A esfera 48 (az −177, a 12 m) também mostra azul onde o modelo tem a fenda, entre z 4,2 e 4,9 em u −20,5.
+  - As duas leituras concordam numa peça azul em u ≈ −20,5, z ≈ 4,6 a 4,8, perto do fim sul do arco. Ainda assim, a forma não se determina: pode ser viga de borda ou travessa alta da grade, e na leitura mais ao norte (az −125) a altura não segue a da rampa.
+  - Não modelei. Fica registrada.
+- **Esfera 22** (az 83 a 84, el 8 a 11). É o item da escada já registrado, de pose.
+- **Pequenos (menos de 2 graus²)** nas esferas 3, 14, 17, 18, 26, 28, 48 e 53: frestas entre peças a mais de 20 m, de menos de 1°. **Correção (cel82):** dois deles, da 26 (rumo −87,4) e da 17 (rumo 89,4), eram o vão de 0,85 m no fim norte do corredor oeste (item 14 e erro 11, na segunda passada).
+
+
+### Segunda passada (21/12/2026; cel77 → cel83)
+
+A bateria do cel77 rodou inteira. A varredura de frestas no Chrome parou no ponto 300 de 1 496: o último trecho chegou às 03:39, e a extensão do Chrome deixou de responder depois disso. Para não depender dela, escrevi o `frestas_raios.py`.
+
+#### Método novo: `frestas_raios.py`
+
+- Faz o mesmo que o `frestas_visor.js` no Chrome, por raios do open3d em vez de WebGL. Para cada ponto de vista desenha as 6 faces de um cubo (90°, 512 px). Cada componente de fundo (raio sem acerto) que não toca a borda da face é gravado com o pixel semente e o alcance para os quatro lados. A saída tem o formato de `window.OUT2` e vai para `frestas.py classifica`.
+- **Tempo.** 18 s para 100 pontos, contra cerca de 22 min no Chrome (4,6 pontos por minuto).
+- **Diferenças do Chrome.**
+  - As telas são planos cheios. O que só aparece pelos furos da textura da tela não entra (no Chrome eram 11 362 dos 16 417 componentes dos pontos 0 a 300).
+  - Efeitos do desenho (z-fighting, plano de corte perto) também não entram.
+- **Validação nos pontos 0 a 300 do cel77.**
+  - Chrome: 15 grupos finos e 322 médios. Raios: 51 finos e 334 médios.
+  - Dos 15 finos do Chrome, 14 têm par a menos de 0,6 m na varredura por raios.
+  - Dos 322 médios, 280 têm par. Os 42 sem par ficam entre barras de guarda-corpo azul, onde o raster do Chrome fecha regiões que os raios veem ligadas à borda.
+- **Limite.** Uma fenda comprida que cruza a borda da face não é "cercada" e não entra. Um exemplo: a fenda entre o friso e o telhado da faixa norte do ginásio. No cel71 os tocos das treliças a cortavam em pedaços, e eles entravam na lista. Sem os tocos ela é uma componente só e sai da lista, sem ter fechado.
+
+#### O `compara_visivel.py` cel71 → cel77, grupo a grupo
+
+- O `compara_visivel.py` lista 682 de 1 354 pontos de vista com diferença, em 2 773 grupos. Para não conferir um a um à mão, escrevi no rascunho o `classif.py`:
+  - acha os triângulos que mudaram entre os dois GLB (por vértices arredondados a 1 mm e cor a 0,01): 388 saíram e 486 entraram, todos da malha `pecas`;
+  - confere se cada grupo encosta, a 5 cm, num triângulo que saiu (ponto "antes") ou que entrou (ponto "depois").
+- Resultado: os 2 773 grupos são explicados, e nenhum fica sem triângulo mudado perto.
+- O `aprofunda.py` cel76 → cel77 deu 0 raios: a fenda de 1 cm do cel76 fechou.
+- No cel71 → cel77, os grupos ficam nos dois lugares que encurtei de propósito:
+  - os telhados de 7,2 e 7,6 junto à pele leste: mediana 0,07 a 0,14 m a mais;
+  - as treliças do ginásio: 0,19 m.
+- O grupo de u 24,9 tem 142 raios sem acerto no cel77. Conferi um por um:
+  - 141 vêm de pontos sobre os telhados, a z 7,8 a 9,2, olhando para leste quase na horizontal. Passam rente à fachada norte do ginásio, onde antes batiam no toco da treliça, e seguem além da quina, para fora do lote;
+  - o último foi o que levou à quina, a seguir.
+
+#### O que foi corrigido
+
+| # | Onde | Defeito | Como achei | Fonte | Correção |
+|---|---|---|---|---|---|
+| 11 | Os 4 cantos do ginásio, de 8,05 ao telhado | As empenas iam de v 18,7 a 48,2: o `arange` parava 5 cm antes de GS. A faixa do topo fica em v 18,6 e 48,35. Sobravam fendas para o céu de 10 cm (norte) e 15 cm (sul) | Raio sem acerto no `aprofunda.py`; sondas retas nos 4 cantos | Esferas 29 e 30: os 4 cantos fechados. No modelo, a 30 via 50 px de céu no canto nordeste (0,02°/px); no cel78, 0 nas 6 vistas | Empenas de GN − 0,1 a GS + 0,1. A cor da chapa leste segue a contagem antiga das faixas |
+| 12 | Cumeeira das duas empenas | A faixa de v 33,2 a 33,45 tinha o topo reto: até 1,4 cm abaixo do telhado em VRG | Sondas logo abaixo do telhado: 44 raios passavam em cada empena | Continuidade | VRG entra como vértice das empenas |
+| 13 | Paredes do nicho a noroeste da esfera 17, pilar e poste | Paravam em 2,38 (a altura do patamar antigo). A laje `patamar_O_oeste`, que pus no cel77, tem a face de baixo em ≈ 2,50: sobrava uma fenda de 11,5 cm para o céu | `frestas_raios.py`, cel78: 4 grupos novos, de 1 a 3 pontos de vista cada | Esfera 17: paredes e pilar chegam ao forro, sem fresta | Sobem até a face de baixo da laje. Dos 1 584 raios de teste, 376 saíam para o céu; depois, 0. No cel79 entravam 1 cm na laje; ver o erro 12 |
+| 14 | Fim norte do corredor oeste, canto noroeste (u −20,0 a −19,15, v 53) | A parede do fundo começava em CSW. Entre a parede oeste e CSW só havia o rodapé de 0,45: **vão de 0,85 m até a laje, com céu** | `frestas_raios.py` (4 pontos de vista); par foto × modelo | Esfera 38 (a 4,6 m): parede de azulejo com dois canos no canto, sem vão. Esfera 37: o mesmo canto | Parede do fundo desde a parede oeste. Céu na janela de 0,08°/px: esfera 38 de 15 728 px para 0; esfera 37 de 2 865 para 1 206 |
+| 15 | Quina nordeste do ginásio, de 5,65 a 7,58 | Depois do último painel de cobogó da parede norte (24,8) até a quina não havia nada: entalhe de 0,45 × 0,2 m, com céu visto de fora | `frestas_raios.py`: 3 grupos de 2 a 5 cm, de fora a leste; sondas retas | Nenhuma esfera vê a quina por fora | O mesmo pilar AZ_C dos vãos entre painéis. Cor inferida |
+| 16 | Quina noroeste do ginásio, de 3,18 a 8,05 | A parede norte começa em GW e a oeste em GN: faltava o bloco de 0,2 × 0,2 m da quina | Sondas retas nos 4 cantos depois do item 15 | Continuidade. Visto de oeste acima de 6 m; de 3,5 a 5,5 m o volume vizinho (face em u −9,53) o esconde | Bloco na cor da parede oeste |
+
+#### Triagem da varredura por raios (cel79)
+
+A varredura do cel79 deu 116 grupos finos e 554 médios, em 92 e 255 pontos de vista. Separei os grupos pelas cores dos dois lados:
+
+| Classe | Finos | Médios | O que é |
+|---|---|---|---|
+| azul/azul | 57 | 431 | grades e guarda-corpos: legítimo |
+| azul/outra | 17 | 56 | painel e corrimão da rampa, guarda-corpo contra parede: legítimo |
+| vidro | 6 | 5 | vidro dos dois lados. No visualizador o vidro é transparente e a fresta não aparece |
+| escuro/escuro | 2 | 2 | treliças e banzos: legítimo |
+| outras | 34 | 60 | vistas uma a uma, abaixo |
+
+As 94 "outras":
+
+- **Chão do pátio** (`piso_bege`, juntas, asfalto): 0,6 a 1,1 cm em v −23,01, −18,01, −13,01 e −8,01.
+  - Não é furo. A faixa de junta (v −18,006 a −17,994, um quadrilátero só de u −4,95 a 12,65) e as placas de 1 m têm a mesma borda, e raios verticais acertam dos dois lados.
+  - Os vértices não coincidem ao longo da borda comum (junção em T), e o raio que cai exatamente na aresta escapa por arredondamento.
+  - Os 6 raios "isolado: aresta?" do `furos_chao.py`, em v −20,99, são o mesmo caso. Sem mudança.
+- **Friso × telhado do ginásio** (v 18,55 a 18,73, z 8,53 a 8,56, de u −14 a −7,8 e em 25,2):
+  - fenda de até 5 cm entre o friso (topo 8,53) e o telhado (8,58 em v 18,6) na faixa norte, e de menos de 1 cm na sul;
+  - só aparece de pontos na altura dos telhados ou de fora, a oeste. De dentro, a z 5, os raios batem no beiral, que vai até v 18,4;
+  - nenhuma esfera a vê, e uma fresta de ventilação sob a telha é plausível: **ilegível**, sem mudança.
+- **Painel e corrimão da rampa oeste** (u −20,5 e −18, z 1,4 a 2,4), azul-marinho × cinza: vãos do guarda-corpo. Legítimo.
+- **Vegetação** (u −19,4, v −40,8): legítimo.
+- **Janela em u 9,2** (v −35,9, z 2,0): céu pelo vão da janela (`jan_faixa`, sem vidro no modelo). Legítimo.
+- **Fim norte do corredor de cima** (v 53, z 4,3): a esfera 53 mostra o fim aberto para fora, com prédios e rua além do parapeito. Legítimo.
+- **Abertura de luz** (u −7,06, v −0,29, z 8,28; esfera 43): a abertura já registrada.
+- **Pequenos, de 1 ponto de vista cada, sem mudança:**
+  - (−14,47; 52,95; 6,82) e (−8,43; 0,75; 10,34): nenhuma esfera os vê.
+  - (−14,47; −39,71; 3,56), 7,2 cm. A esfera 5 vê o lugar a 4,2 m, sem céu no modelo nessa direção. É o trecho da pele oeste já registrado como aberto, onde foto e modelo diferem na forma.
+  - (−3,4; −41,82; 6,55), 8 cm. A 0 o vê a 18,4 m e a 44 a 26 m, mas o recorte de ±4° não fecha com a foto.
+- **Fresta de mesma cor** (−7,17; −2,17; 4,42), da esfera 46, 6,5 cm. A esfera 48, a 1,9 m, vê o lugar: poste azul e travessas do guarda-corpo, como no modelo. Entre duas peças da mesma cor, sem céu na foto. Sem mudança.
+
+#### Uma contradição achada: a laje `patamar_O_oeste` do cel77
+
+A linha 1466 do gerador registra uma correção antiga. Uma plataforma de u −20,5 a −18,3, a 2,38–2,52 m, tinha sido tirada porque a esfera 49 vê, pela planta retificada, o piso do patamar terminar na mureta em u −18,7, e "além dela, na foto, é ar livre (árvores e rua)". No cel77 pus de volta uma laje nessa área, pela esfera 17, sem ter lido essa linha.
+
+- **Esfera 17, por baixo:** forro com viga sobre o pilar, e as paredes do nicho chegando a ele (rumos −172 a −155). Há cobertura sobre o nicho.
+- **Altura.** O perfil no rumo −172 põe a junção parede–forro em el ≈ 14,8°, z ≈ 2,6. É fonte única.
+- **Esfera 49, por cima.** Pela fresta de 3° entre a mureta (el −29,4°) e o painel do guarda-corpo (el −26,3°), a foto mostra uma faixa clara. Pode ser a laje ao sol, ou ar livre.
+- **Decisão.** A laje fica, porque a 17 mostra a cobertura. A contradição fica registrada como aberta. A altura do forro do nicho (2,50 no modelo, ≈ 2,6 pela 17) também fica em aberto.
+
+#### Erros meus
+
+8. **Laje `patamar_O_oeste` contra a linha 1466.** Não li a correção antiga da esfera 49 antes de pôr a laje. Achei a contradição pela fenda do nicho; fica registrada.
+9. **Teste diagonal dos cantos.** O primeiro teste das quinas do ginásio usou raios diagonais para alvos em volta de cada canto. Boa parte dos alvos fica fora do prédio, e os raios passarem não indicava nada. Troquei por sondas retas.
+10. **Ponto cego do `ceu_foto.py`.** O classificador conta como céu o que é quase branco e pouco saturado (V > 200, S < 40). Por isso o canto do corredor da esfera 38, com azulejo branco atrás do vão, não apareceu em nenhuma rodada. Fica no cabeçalho da ferramenta.
+11. **Vão do corredor descartado como fresta distante.** O `ceu_fechado.py` do cel77 já via o vão do fim norte do corredor oeste, de duas esferas:
+    - esfera 26, a 33,6 m: rumo −87,4, el 0,9, 1,81 graus²;
+    - esfera 17, a cerca de 55 m: rumo 89,4, el 1,8, 0,55 graus².
+
+    Eu os juntei aos "pequenos, a mais de 20 m, de menos de 1°" sem traçar o raio. Eles somem no cel82, e o traçado no cel77 mostra raios sem acerto onde o cel82 bate na parede nova em v 53. Daqui em diante, cada componente pequeno é traçado até o fim antes de ser posto de lado.
+12. **Paredes do nicho dentro da laje** (cel79 a cel82). Subi as paredes 1 cm para dentro da laje `patamar_O_oeste`. As pontas ficaram no plano das pontas da laje, em u −20 e u −18,3, e o `empates.py` achou dois planos novos: 5 raios de dentro e 1 da esfera 17. No cel83 as paredes param na face de baixo da laje. Os empates ficam abaixo do cel77 e não há plano novo.
+
+#### Conferências do cel83
+
+- **`aprofunda.py` cel82 → cel83:** 2 raios de um ponto exterior, em (−19,4; −4,4; 2,5), vão 0,53 m mais longe. São raios rasantes que passavam pelo topo da parede norte do nicho, agora 1 cm mais baixo. Eles seguem por cima dela até a face de baixo do piso da rampa, que fica a 2,695 nesse trecho.
+- **`atravessa.py`:** 1 500 grupos vistos dos dois lados, contra 1 493 no cel77. Nenhum grupo saiu, e entraram 7, todos nas quinas das empenas.
+  - A empena, que agora vai até o plano da faixa do topo (v GN − 0,1 e GS + 0,1), entra no friso de 4 cm. Há 4 grupos na empena oeste e 3 na leste, com 15 a 84 pontos de vista.
+  - Nas pranchas, a empena termina dentro do friso, sem fenda e sem ponta para fora.
+  - É encaixe legítimo de chapa em peça: sem mudança.
+- **`compara_visivel.py` cel82 → cel83:** 4 de 1 354 pontos de vista com diferença, em 8 grupos, todos encostados num triângulo que mudou.
+- **Chrome.** A extensão voltou depois de horas sem responder. Conferi no visualizador (versão `20261221d`):
+  - as quinas nordeste e sudeste do ginásio, de fora, a nordeste e a sudeste;
+  - a fachada norte, de noroeste;
+  - a quina nordeste por dentro, onde os cobogós se encontram no pilar sob a treliça;
+  - o fim norte do corredor oeste;
+  - o nicho, do ponto da esfera 17.
+
+  Não vi céu nessas vistas. A quina noroeste não ficou clara: o volume vizinho a esconde do ponto que escolhi. Para ela valem as sondas.
+
+### Resultado (cel71 → cel83; `modelo_patio.glb?v=20261221d`)
+
+| Medida | cel71 | cel77 | cel83 |
+|---|---|---|---|
+| Triângulos das peças | 161 467 | 161 565 | 161 605 |
+| `empates.py`: esferas / interior / exterior (raios) | 21 / 295 / 6 | 21 / 291 / 6 | 20 / 280 / 6 |
+| `frestas_raios.py` (1 496 pontos): componentes cercados | 10 940 | 10 710 | 10 557 |
+| Grupos finos / médios | 119 / 605 | 116 / 567 | 114 / 552 |
+| `ceu_foto.py`: componentes / graus² | 41 / 1 334,8 | 35 / 1 243,3 | 35 / 1 243,3 |
+| `ceu_fechado.py`, com telas: componentes / graus² | — | 100 / 774,3 | 95 / 771,4 |
+| `ceu_fechado.py`, sem telas | — | 105 / 800,5 | 100 / 797,7 |
+| `atravessa.py`: grupos vistos dos dois lados | 1 655 | 1 493 | 1 500 (7 novos, legítimos) |
+| `verso_fotos.py` (4 056 pontos de vista) | — | 0 | 0 |
+| `intrusao.py`: parede / laje / própria | — | 0 / 0 / 0 | 0 / 0 / 0 |
+| `furos_chao.py` (1 496 pontos): sem chão / raios pelo chão | 0 / 6 (cel68) | 0 / 6 | 0 / 6 (aresta em v −21) |
+| Fotoconsistência A / B (células em grupos) | 841 em 123 / 8 937 em 604 (cel70) | — | igual |
+| `testa_modelo.py`: código anulado / grupos soltos | 0 / 0 | 0 / 0 | 0 / 0 |
+| `testa_geo`, `testa_medidas`, `testa_dados` | 0 falhas (cel70) | 0 falhas (cel76) | 0 falhas |
+
+- O `aprofunda.py` cel77 → cel82 deu 0 raios, e cel82 → cel83 deu os 2 explicados acima.
+- O `compara_visivel.py` cel71 → cel83: 766 de 1 354 pontos de vista com diferença, em 3 111 grupos, todos encostados num triângulo mudado.
+- Auditoria nas esferas 17, 22, 30, 46, 47, 48, 49 e 53: medianas iguais às do cel76. O p90 da 17 passa de 4,90 a 4,93; o da 53 vai de 2,97 a 2,96.
+- O `confere_solo.py` dá o mesmo que no HEAD, salvo a contagem de triângulos.
