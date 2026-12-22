@@ -4771,3 +4771,307 @@ A linha 1466 do gerador registra uma correção antiga. Uma plataforma de u −2
 - O `compara_visivel.py` cel71 → cel83: 766 de 1 354 pontos de vista com diferença, em 3 111 grupos, todos encostados num triângulo mudado.
 - Auditoria nas esferas 17, 22, 30, 46, 47, 48, 49 e 53: medianas iguais às do cel76. O p90 da 17 passa de 4,90 a 4,93; o da 53 vai de 2,97 a 2,96.
 - O `confere_solo.py` dá o mesmo que no HEAD, salvo a contagem de triângulos.
+
+## Alto da escada externa e patamar oeste: o que estava montado errado (21/12/2026; cel83 → cel84)
+
+**Registro histórico.** As medidas da rampa, dos vasos, do quadro alto e do patamar desta seção foram tiradas com poses erradas das esferas 5, 49 e 17 e estão **substituídas pela seção seguinte**.
+
+
+O usuário mandou uma captura do visualizador tirada do alto da escada externa, olhando para o norte. Nela aparecem guarda-corpos azuis sobrepostos sem ordem e uma caixa branca pendurada no alto. Ele disse que essa era a parte principal, mas que havia outras.
+
+### Método
+
+Para cada peça daquele trecho, a foto foi comparada com o modelo em recortes da resolução original (`parhr.py`). Depois as medidas foram feitas em recortes só da foto, com grade de 1° (`fg.py`, no rascunho), corrigindo a inclinação da esfera (`pl.py`, agora com `foto_para_nivel`). Uma peça só foi corrigida quando duas esferas concordam.
+
+Para medir com duas esferas, foram usados dois procedimentos:
+
+- triangulação de um ponto (`tri.py`);
+- reta 3D pela interseção dos planos formados por cada câmera e pela reta vista na foto (`linha2.py`).
+
+Antes de procurar a segunda fonte, a visibilidade de cada peça foi conferida em todas as 60 esferas, por raios até pontos da peça. Assim se sabe quais esferas podem servir de segunda fonte.
+
+| Peça | Esferas que a veem |
+|---|---|
+| Toco de guarda-corpo | 22, 26, 28, 32, 38, 46, 47, 48, 49 |
+| Faixa branca | 46, 47, 48, 49 |
+| Poste alto | 5, 46, 47, 48, 49, 53 |
+
+### O que foi corrigido
+
+1. **Guarda-corpo no meio do topo da escada.** `guarda((LW,VP1),(LW,LS),ZLP)` era um toco de 0,48 m em u −18,3, de v −2,38 a −1,9. Sobrou de quando a escada estava 1 m a leste: com a escada em u −19,42 a −17,78, ficou no meio do degrau de chegada. Nenhuma das duas fontes vê guarda-corpo ali:
+   - esfera 49, a 2,9 m, rumos 158 a 168;
+   - esfera 48, a 12,6 m, rumos 170 a 173.
+   
+   A esfera 22 não decide, porque a viga da passagem tapa tudo acima de el 8,5. **Retirado.**
+
+2. **Guarda-corpo leste da escada: um quadro alto, no plano errado e baixo demais.** O modelo tinha travessas a 1,05, 1,25 e 1,45 m e postes de 1,47 m em u −17,71. Tinham sido ajustados antes só pela esfera 49, no plano da borda da escada. A foto mostra um quadro bem mais alto.
+   - **Poste alto.** Triangulado pelas esferas 49 (az 153,5, el 9,7) e 48 (az 174,6, el −2,4): topo em (−16,99; −2,53; 4,71), com 7 cm de erro entre os raios. O pé, lido no piso pela 49, fica em (−17,13 a −17,30; −2,31 a −2,46) e está sobre uma mureta.
+   - **Viga de cima.** Calculada pela interseção dos dois planos de foto:
+     - na 49, pontos az 138,6/el 5,4 e 119,9/−12,8;
+     - na 48, pontos 171/−2,5 e 161,6/−7,5 (ou 166/−5,1 e 161,6/−7,5).
+     
+     Dá o plano u −17,20 a −17,38, com inclinação 0,556 a 0,576 (a escada tem 0,68). A viga é horizontal a ≈ 4,73 até v −1,85: a 48 vê a dobra no rumo 171 e a 49 no 137. Depois, desce.
+   - **Travessas junto ao poste.**
+     - esfera 48: el −3,9, −4,9, −5,9 e −7,0, que dão z 4,44, 4,24, 4,04 e 3,83;
+     - esfera 49: el −2,25 e −8,1, que dão 4,39 e 4,25.
+     
+     Adotado: 0,26, 0,44, 0,64 e 0,85 abaixo do eixo da viga.
+   - **No gerador.** As travessas e os postes altos do lado leste da escada saíram. O painel da escada ficou. Entrou o `quadro_escada_O` (u −17,27).
+   - **O que é estimado.** O fim do quadro no pé da escada (v = EFT) e o poste de lá até o chão: nenhuma foto vê esse trecho.
+   - **Conferência com as fotos** (`parhr`, cel84): a forma bate nas duas esferas. Na 49, o poste aparece nos rumos 148 a 155, com o topo em el ≈ 10, e a dobra no 137. Na 48, o poste está no rumo ≈ 174, a dobra no 171 e há quatro travessas.
+
+3. **"Caixa branca pendurada".** Era a face leste da faixa sobre a verga oeste do patamar: `caixa(UJW−0,06, UJW+0,06, VP0−0,1, LS, 5,2, 6,3)`, um plano vertical branco de 1,1 m.
+   - **Esfera 49, a 2,9 m.** A verga aparece em el 14,5 a 17, com topo a 5,24–5,37 no plano u −18,77. Acima dela, uma superfície lisa sobe até uma dobra reta em el 36 a 39,5 (rumos 160 a −150). No forro de 6,3, essa dobra cai em u −18,06 a −18,19, de v −2,0 a −4,15.
+   - **Esfera 48, a 12,9 m.** O forro ripado aparece até o topo da janela (el +1,2), sem parede vertical.
+   - **Mudança.** Entrou um forro inclinado de (u −18,71; z 5,33) a (−18,10; 6,30), de v VP0 − 0,1 a LS, com a ponta sul fechada até a cunha do forro da escada. As duas faces vão afastadas 2 cm, porque `tri` só tem uma face.
+   - **A faixa continua.** Por fora, as esferas 46 e 47 a veem e o exterior está congelado. Por dentro, o forro inclinado a cobre.
+   - **Relação com a leitura antiga.** A linha antiga de ESTADO, "forro inclinado (fonte única)", dava (−18,77; 5,46) até (−18,26; 6,3). A medida nova corrige a inclinação da esfera e tem a 48 como segunda fonte.
+
+### O que ficou, e por quê
+
+- **Tela abaixo da viga azul** (u −17,3 a −15,45, z 4,0 a 4,85). Só a 49 resolve. Na 53 (21 m), o painel azul escuro translúcido dos rumos −170,5 a −168 cai em u −15,5 a −14,55, ou seja, é a pele. Abaixo da viga ela vê listras e árvores, sem como separar tela de vão. A 48 tem a ponta da pele na frente. A 5 está a 37 m. **Continua uma fonte só: sem mudança.**
+- **Guarda-corpo da borda norte** (v −4,32, u −16 a −13). Na 49 é alto: travessas a ≈ 1,05, 1,32, 1,56 e 1,81 m, com a viga em ≈ 2,15. A 17 não o vê, porque a abóbada sob a rampa tapa (rumos −65 a −50, el 16 a 49). A 48 e a 53 têm a pele na frente. **Uma fonte só: sem mudança.**
+- **Rampa da cantina (RM): contradição nova, em aberto.** A posição atual (u −17,03 a −15,77, subindo 11%) vem de uma correção com quatro esferas: 22, 17, 53 e 49. Duas leituras desta rodada não batem com ela:
+  - Na 49, ao pé do quadro alto, há uma caixa baixa de guarda-corpo:
+    - painel do poste alto até um poste de canto, com pé em (−16,56; −2,45);
+    - dali para o sul, barras verticais com base em u −16,50 a −16,56, de v −2,45 a −1,43;
+    - topo do painel a ≈ 0,8 m.
+  - Na 48, o topo do painel azul grande (rumos 156,5 a 173) fica quase nivelado, em el −8,2 a −8,6 (≈ 3,5 m), quando um guarda-corpo da rampa em −17,03 subiria de el −7,5 para −6,2.
+  
+  Refazer a rampa pede um trabalho próprio, com todas as esferas que a veem. Fica registrado para a próxima rodada.
+
+### Erros meus nesta rodada
+
+13. **Leitura de pontos sem grade.** Na primeira leitura da 49, usei pontos tirados a olho de uma prancha sem grade fina, como (148, 20) para o topo do quadro, e sem corrigir a inclinação da esfera. Isso deu a inclinação 0,5 "em qualquer plano" e alturas de 2,7 a 3,4 m acima dos degraus, que não fazem sentido. Refeito com a grade de 1° e com `foto_para_nivel`, o topo do poste ficou em el 9,7, e não 20.
+14. **Confusão de plano.** Pus o quadro, de início, no plano da borda da escada (−17,71), como na rodada que errou antes. O poste triangulado e a interseção dos planos mostram u ≈ −17,27.
+
+### Rampa coberta oeste: obstruída, com tamanho errado e sem as grades (cel84 → cel87)
+
+Depois da correção acima, o usuário apontou: "a rampa é obstruída", "o tamanho da rampa" estava errado, havia "uma grade azul obstruindo a planta" e faltavam grades. Ele esclareceu que falava da rampa coberta que vai de fora para dentro.
+
+A visibilidade foi medida em todas as esferas, por raios até pontos da rampa em oito trechos de v:
+- a esfera 5 vê o pé da rampa de 4 a 6 m;
+- a esfera 49 vê o lado leste do patamar até v −36;
+- as outras só veem o topo, de longe.
+
+**O que as fotos mostram e o modelo não tinha:**
+
+1. **Pé da rampa e portão** (esfera 5, recorte com grade de 1°).
+   - O portal do pé, lido nos planos v −37,5 / −38,0 / −38,6, dá a base dos montantes em z −0,04 e −0,12 / +0,17 e +0,10 / +0,43 e +0,37. O plano em que a base fica no chão é v ≈ −37,5.
+   - Montantes em u −18,63 e −20,51, viga do portal a 2,27–2,30, fecho do arco a 3,15 (o modelo tem 3,2).
+   - O portal é fechado por um portão de barras verticais: 12 barras e um montante no meio, travessa a ≈ 1,0 m.
+   - O modelo começava a rampa em v −38,6, 1,1 m mais ao norte, e a ponta encostava no vaso de (−19,8; −39,2). As barras finas do lado oeste ficavam na frente da planta. É a "grade azul obstruindo a planta".
+2. **Largura: a face leste fica em −18,6, não em −18,0.**
+   - Esfera 5: montante leste do portal em −18,63.
+   - Esfera 49: a linha do beiral leste (rumos −115, −103 e −92) foi lida no plano −18,63. Dá z 4,91 / 4,75 / 4,20, contra o beiral do modelo em 5,01 / 4,79 / 4,19: diferenças de −0,10 a +0,01 m. No plano −18,0, a diferença ficava entre −0,2 e −0,3.
+   - A leitura antiga da esfera 17 (face leste em −17,4) continua em contradição: ela vê a parede de baixo, ao sul de v −17.
+3. **Grade lateral até a cobertura.**
+   - Esfera 5, de fora: o lado leste tem travessas e caixilhos do painel até o beiral.
+   - Esfera 49, de cima, com as telas escondidas: travessas e postes até o telhado.
+   - O modelo tinha travessas só até 1,1 m, e barras finas apenas nos dois primeiros vãos do norte.
+   - Entraram travessas a 1,4, 1,75 e 2,05 m nos dois lados, em todo o comprimento (alturas estimadas). As barras finas saíram.
+   - Montantes intermediários foram postos no cel85 e retirados no cel86: na 49 não aparecem. Os caixilhos da 5 ficam como fonte única.
+
+**Mudanças no gerador:**
+- `AW1` −18,0 → −18,6 e `AVN` −38,6 → −37,5. Muda o piso, as paredes, o telhado, os guarda-corpos, `patamar_O_rampa` e a parede de baixo com portas e janelas. A inclinação passa de 8,3% para 8,6%.
+- Portão novo.
+- Grade lateral nova.
+- As cordas da tela da face norte do patamar foram refeitas para o arco novo, que vai até −18,4 (`QT_`). Entre −18,4 e −17,8 a tela desce até a altura do beiral.
+
+**Passagem.** Foram lançados raios a 0,3, 1,0 e 1,7 m acima do piso no caminho da rampa até o patamar: subida até v −5,3, virada a leste até u −17,7, entrada ao sul até v −3,0. O caminho está livre no cel83 e no cel86. O que obstruía era o pé. No eixo da rampa (u −19,55), um raio de fora para dentro, de v −40,4 a −35:
+- no cel83 batia no vaso a 0,3 m e a 1,0 m de altura (v −39,24 e −39,42);
+- no cel86, também no vaso (os vasos ainda estavam no lugar antigo) e, a 1,7 m, no portão novo (v −37,53).
+
+4. **Vasos fora do lugar** (cel87). Na esfera 5, com a inclinação corrigida, o contato da frente de cada vaso com o piso cai em:
+   - (az 143,5, el −37,3) → (−19,66; −40,42);
+   - (168, −36,5) → (−20,11; −41,30);
+   - (179,5, −39,5) → (−19,91; −41,77).
+   
+   Os centros ficam em (−19,88; −40,27), (−20,31; −41,27) e (−20,18; −41,82). Antes estavam em (−19,8; −39,2), (−20,2; −40,2) e (−19,9; −41,1), cerca de 1 m mais ao sul cada um: o primeiro ficava colado ao pé da rampa. Depois da mudança, na sobreposição da 5 os três vasos caem nos rumos da foto (140–150, 164–170, 172–185), e a frente do portão fica livre: raios de v −40,4 até o portão (−37,6), em u −19,55, −19,2 e −18,9, a 0,3, 1,0 e 1,7 m de altura, não batem em nada no cel87. É fonte única: só a 5 vê os vasos.
+
+**Conferência com as fotos (cel85/86).**
+- Na esfera 5, o portal, o portão e o arco caem nos mesmos rumos da foto (100 a 121), e o vaso fica fora da entrada.
+- Na esfera 49, o beiral e as janelas sob a rampa batem.
+
+## Rampa coberta oeste: não existe virada, e o erro era de pose (21 e 22/12/2026; cel87 → cel103)
+
+**Esta seção substitui as medidas da rampa, dos vasos, do quadro alto e do patamar da seção anterior** (cel84 a cel87). Elas foram tiradas com três poses erradas.
+
+O usuário circulou, visto de cima, o trecho saliente entre a rampa e o patamar: "ele não tem essa virada, ele vira em 90 graus direto".
+
+### O que a foto mostra
+
+Esfera 49, a 3 m, rumos −180 a −95:
+
+- a mureta, o painel e as barras do lado oeste do patamar são **uma reta só**, que segue para dentro da rampa;
+- a lateral leste da rampa acaba no poste de canto do guarda-corpo norte;
+- as faixas antiderrapantes são transversais à rampa até a face do patamar.
+
+Não há patamar de virada. A peça saliente (u −18,6 a −17,3, v −6,3 a −4,35) era um remendo, com largura marcada como "não medida diretamente", para ligar ao patamar uma rampa que estava no lugar errado.
+
+### Por que a rampa estava no lugar errado
+
+As esferas discordavam da face leste da rampa: 5 em −18,5, 17 em −17,4 e 49 em −17,1. Em vez de meio-termo, foi testada a hipótese de pose errada, com a mesma régua em cada foto: a faixa vermelha do chão.
+
+| Esfera | Largura da faixa ao norte de v −15 | Borda oeste | Borda leste |
+|---|---|---|---|
+| 5 (pose antiga) | 1,46 a 1,50 m | −18,11 a −18,19 | −16,65 a −16,70 |
+| 17 (rumo antigo) | 1,34 a 1,40 m | −16,77 a −16,88 | −15,49 a −15,53 |
+
+A largura quase igual diz que a escala da 5 está certa. O deslocamento, de cerca de 1,2 m, diz que a posição está errada. Ao sul de v −15,45 a faixa é mais larga (vai até o pé da parede), e por isso a comparação antiga entre a 5 e a 17 não fechava.
+
+**Poses novas** (`pose_esfera49.py`, `pose_esfera5.py`, `poses_entrada.json`):
+
+| Esfera | Antes (u, v, rumo) | Depois | Incerteza | Restrições |
+|---|---|---|---|---|
+| 49 | −15,90; −3,30; 74,00 | −16,22; −3,48; 73,95 | 0,10; 0,18; 0,86 | faixa vermelha, 6 cantos de portas e janelas comuns com a 17, poste alto comum com a 48 |
+| 17 | rumo 87,00 | rumo 86,26 | 0,49 | as mesmas |
+| 5 | −17,75; −41,70; 85,0 | −16,74; −42,03; 84,19 | 0,10; 0,06; 1,11 | 8 pontos comuns com a 4 (muro, portão, vasos, torneira) e a faixa vermelha |
+
+No ajuste da 49 e da 17 o custo cai de 79,9 para 5,4, com todos os resíduos normalizados até 1,4. O da 5 termina em 1,6.
+
+**Conferências que não entraram no ajuste:**
+
+- os 3 montantes da cerca da frente vistos pela 5 caem em v −45,0 a −45,3 (com u −16,58, valor da primeira rodada); a cerca está em −45,1;
+- a quina do prédio vista pela 5 cai em v −40,0 a −40,3; a parede está em −39,85;
+- a auditoria já sugeria dv −0,33 para a 49, e eu não tinha agido;
+- a foto aérea de 2016 (10 cm) mostra a cobertura reta, com 1,7 m de largura;
+- a esfera 4, sozinha, põe o muro branco em u −19,0 a −19,4, e não em −21.
+
+**Discordâncias antigas que eram o mesmo erro:** a face leste da rampa (5 × 17), a faixa vermelha (5 × 17, "sem terceira esfera"), a ligação da rampa com o patamar ("não foi resolvida") e os cerca de 1,4 m entre a 17 e a 49 no lugar da escada.
+
+### Medidas com as poses novas
+
+Linhas marcadas com † foram corrigidas na segunda passada, abaixo.
+
+| Peça | Fontes | Valor adotado |
+|---|---|---|
+| Face leste da rampa | 5: −17,37 a −17,41; 49: −17,39 a −17,42; 17: −17,41 a −17,47 | −17,42 |
+| Lateral oeste | 49: −19,03 a −19,05; 5: −19,10 | −19,05 |
+| Pé da rampa | 5: base dos montantes em z 0,00 | v −38,25 |
+| Topo | 49: faixas em v −4,09, −4,33 e −4,56 | v −4,34, face norte do patamar |
+| Inclinação † | conta: 2,695 m em 33,9 m | 7,9% |
+| Beiral † | 5: 2,28 no pé; 49: 4,66 a 4,71 no fim | 2,28 a 4,68 |
+| Guarda-corpo oeste do patamar | 49: pé da mureta em −18,77 a −18,80; viga 4,59 a 4,71 | plano −19,0 |
+| Guarda-corpo norte † | 49: poste −17,46 a −17,82, montante leste −15,1, barras lidas em 4 rumos com menos de 0,1 m de variação | plano v −4,33 |
+| Vão sob a rampa | 17: começo em v −15,44; 5: fim em v −29,6 | aberto de −29,5 a −15,45 |
+| Muro branco e portão opaco | 5 e 4 | u −19,52 e −19,8; encontro em v −42,1 |
+| Escada externa | 22: pé em v 2,55 a 2,69; 17: 2,6 (antes 2,07) | v 2,6; u −19,20 a −17,58 |
+
+### O que mudou no gerador
+
+1. Rampa refeita: laje, faixas, muretas, painéis, corrimão, três barras, testeira, montantes, cobertura e portão, iguais nos dois lados.
+2. Saíram `patamar_O_rampa`, `patamar_O_entrada_rampa`, os dois guarda-corpos da virada, a mureta diagonal e as lajes de emenda.
+3. Entraram o guarda-corpo norte alto, o oeste reto e o guarda-corpo baixo entre a escada e a rampa da cantina (49: pé em v −2,47 a −2,52).
+4. Escada com o pé em v 2,6 e guarda-corpos altos dos dois lados. A inclinação passa de 0,68 a 0,60, mais perto da viga medida (0,56 a 0,58).
+5. Muro, portão opaco e vasos 1,0 a 1,5 m mais a leste. O muro segue ao lado da rampa até v −30 (só a 5 o vê).
+6. A tela da face norte só existe acima da viga: resolve a linha "Tela abaixo da viga azul".
+7. O letreiro da marquise oeste acompanha a pose da 5: plano u −14,14, borda da marquise no cadastro.
+
+### Passagem (cel90)
+
+Raios a 0,25, 1,0 e 1,7 m do piso, em 40 trechos por percurso: de fora ao portão, subida pelo eixo e pelos dois lados, curva de 90° para leste, passarela e chegada da escada. **Todos livres.** O portão fechado é a única barreira.
+
+### Erros meus nesta rodada
+
+1. **Mexi na geometria sem testar a pose.** No cel85 levei a face leste para −18,6 e o pé para −37,5 para concordar com a esfera 5, e deixei a 17 como "contradição". A 17 estava certa. O pé certo é −38,25; o valor antigo (−38,6) era melhor que a minha correção.
+2. **Mantive o remendo da virada** mesmo com a largura registrada como não medida.
+3. **Afirmei que a rampa era oblíqua**, pela foto aérea de 2021. É efeito de altura numa tomada oblíqua: a de 2016 mostra a cobertura reta.
+4. **Mirei a esfera 4 no rumo errado** (para a rua) na primeira conferência.
+5. **Enterrei a ponta da laje da rampa 16 cm** no cel90. Isso deslocou a grade do `testa_modelo.py` e criou 4 lajes "em balanço" falsas a 40 m dali. Corrigido no cel91.
+6. O texto anterior diz que a escada "confere" com a 22. O pé estava 0,5 m ao norte do que a própria 22 mede com a inclinação corrigida.
+
+### O que fica em aberto
+
+- **Largura da escada a oeste:** a 22 dá −19,49 por fora e a 49 vê a lateral em linha com a do patamar (−19,0). Adotado −19,20, a 0,3 m da 22.
+- **Quina da pele azul vista pela 5:** no modelo aparece 8° (cerca de 0,4 m) a oeste da foto. O exterior está congelado e a base da pele tem outras fontes (4 e 17). Não mudou.
+- **Fundo do vão sob a rampa, topo dos postes do pé da escada e um montante da rampa** (v −23,05): sem foto que resolva.
+
+### Segunda passada: a passarela é uma rampa só, e o patamar estava 15 cm alto demais (cel91 → cel103)
+
+A bateria do cel91 não acusou nada grave, mas os pares foto × modelo da esfera 49 ainda mostravam barras e viga do guarda-corpo norte fora do lugar. Medidas em 8 rumos cada uma, no plano v −4,33:
+
+| Peça do guarda-corpo norte | z em u −17,54 | z em u −15,53 | Subida |
+|---|---|---|---|
+| Viga, topo | 4,765 | 4,960 | 0,195 |
+| Viga, base | 4,596 | 4,789 | 0,193 |
+| Barra alta | 4,372 | 4,554 | 0,182 |
+| Barra do meio | 4,127 | 4,294 | 0,167 |
+| Barra baixa | 3,883 | 4,033 | 0,150 |
+| Corrimão | 3,617 | 3,798 | 0,181 |
+
+Todas sobem em linha reta, e o montante leste está inclinado no mesmo sentido (face em u −15,53 no alto e −15,42 embaixo). **O guarda-corpo acompanha um piso em rampa.** O modelo tinha ali um piso plano.
+
+**A régua: as faixas antiderrapantes.**
+
+- A esfera 48 vê 31 faixas seguidas, da borda do piso alto até o patamar. O ajuste dá passo de 0,279 m, declividade de 8,4% e resíduo de 0,036°, sem trecho plano.
+- A 49 vê as mesmas faixas dos dois lados da câmera. São 35 passos ao todo. As cinco de cima ficam escondidas no reflexo do piso, e a borda aparece em el −6,1°, onde a conta a prevê.
+- `pose_conjunta_48_49.py` junta as faixas, o guarda-corpo oeste (8 alturas vistas pelas duas), a faixa vermelha do chão e os 6 cantos comuns com a 17. Resultado: última faixa em u −17,55, piso a **2,534 m**, passo 0,281 ± 0,004, declividade 8,5 ± 0,3%. A 49 fica em u −16,20 ± 0,10 (era −16,22) e z 4,43 (era 4,45): a pose da primeira passada se confirma.
+- Os dois guarda-corpos, medidos de forma independente, encontram-se no poste de canto com as mesmas alturas, até 2 cm: oeste 4,33, 4,09, 3,85 e 3,60; norte 4,35, 4,11, 3,86 e 3,60.
+- A esfera 17 vê o conjunto por baixo. A base da viga norte sobe de 2,51 (u −17,4) a 2,72 (u −14,7) em linha reta: 7,9%.
+- As vergas do nicho sob o patamar tinham sido medidas em 2,38 m. No cel79 eu as subi porque o patamar estava alto demais.
+
+**O que mudou:**
+
+1. **Passarela:** 8,2% contínuos, de u −7,42 a −17,55. Antes: 7,8% até −13, 8% até −16 e plano dali em diante. O começo em −7,42 foi mantido, embora a 48 peça −7,7 ± 0,15.
+2. **Patamar:** 2,695 → 2,54 m. A rampa coberta passa de 7,9% a 7,5%.
+3. **Laje:** 0,20 → 0,09 m. O forro liso acaba junto da mureta sul, em vez de passar por cima da 17.
+4. **Largura da passarela:** 1,86 → 1,43 m entre muretas. Pés em linha reta: norte v −4,15 a −4,17 (49) e −4,01 a −4,08 (48); sul −2,71 a −2,76 (49) e −2,60 a −2,63 (48).
+5. **Guarda-corpos da passarela:** mureta branca, painel cheio, corrimão e segundo corrimão por dentro. O modelo tinha barras vazadas.
+6. **Laterais da rampa coberta:** travessas a 1,26, 1,49 e 1,71 m, iguais na 5 e na 49, nos dois lados, com uma quarta a 1,92 no trecho baixo. A testeira tem 0,16 m; os 0,28 que eu tinha posto a leste escondiam a travessa de cima.
+7. **Cobertura da rampa:** arco de círculo (raio 0,99, flecha 0,71), por 14 pontos da 5, no lugar da parábola. Entraram os arcos de tubo; o do pé e o do segundo montante são vistos na 5, os outros são inferidos.
+8. **Portão do pé:** 12 barras iguais, sem o montante central, que a foto não tem.
+9. **Montante de v −19,2, que era interpolado:** lido pela 49 em −19,7. Só o de −23,05 segue interpolado.
+10. **Rampa da cantina:** pés dos guarda-corpos em u −16,87 e −15,73 (49, a 1 m); entrou o portão de barras verticais no começo do lado oeste.
+11. **"Arco na borda da abóbada":** não existe. É a viga reta da ponte vista a 0,5 m: as elevações 43°, 60° e 44° cabem numa reta. Entraram as duas vigas laterais.
+12. **Ressalto de 9 cm** atravessando a ponte da cantina em v 3,9 (topo da viga acima do piso): retirado.
+13. **Banda da escada externa:** faltava a face de baixo, e a 17 via os degraus por dentro.
+
+**Item antigo explicado:** a luz do sol no nicho visto pela 17 (rumos −157 a −147) entra pela faixa aberta entre a borda oeste do patamar (u −19,2) e a parede do nicho (−19,45). No modelo as paredes do nicho passam 17 cm da laje, com altura não lida.
+
+**Rumo da 17:** a auditoria sugeria mais −0,7°. Com a média truncada por região, o mínimo fica em −0,15° na rampa, −1,4° a leste e +2° ao sul, e a curva do conjunto é plana (1,33 a 1,41). Não é erro de pose. Ficou em 86,26.
+
+### Passagem (cel103)
+
+`passa.py` (rascunho): nove percursos, com passos de 0,1 m, a 0,25, 1,0 e 1,7 m do piso, procurando também furos e degraus de mais de 6 cm. São eles: de fora ao portão, rampa pelo eixo e pelos dois lados, curva de 90° com a passarela, passarela pelos dois lados, ponte da cantina e chegada da escada. **Todos livres, sem furo e sem degrau.** O portão fechado é a única barreira.
+
+### Resultado (`modelo_patio.glb?v=20261222a`)
+
+| Medida | cel83 | cel91 | cel103 |
+|---|---|---|---|
+| `empates.py`: esferas / interior / exterior (raios) | 20 / 280 / 6 | 37 / 305 / 7 | 13 / 173 / 5 |
+| `frestas_raios.py`: componentes cercados | 10 557 | 9 190 | 9 611 |
+| Grupos finos / médios | 114 / 552 | 107 / 460 | 119 / 472 |
+| `ceu_foto.py`, com telas: componentes / graus² | 35 / 1 243,3 | 35 / 1 078,3 | 35 / 1 078,3 |
+| `ceu_foto.py`, sem telas | 37 / 1 262,4 | 41 / 1 165,7 | 40 / 1 178,5 |
+| `ceu_fechado.py`, com telas | 95 / 771,4 | 97 / 629,7 | 98 / 637,1 |
+| `ceu_fechado.py`, sem telas | 100 / 797,7 | 99 / 650,2 | 100 / 661,0 |
+| `atravessa.py`: grupos vistos dos dois lados | 1 500 | 1 418 | 1 408 |
+| Fotoconsistência A (células em grupos) | 841 em 123 | 829 em 121 | 830 em 121 |
+| Fotoconsistência B | 8 937 em 604 | 9 039 em 613 | 9 035 em 610 |
+| Auditoria, esfera 17: mediana / p90 | 1,083 / 4,93 | 1,031 / 4,47 | 1,009 / 4,89 |
+| Auditoria, esfera 49 | 0,688 / 3,65 | 0,665 / 3,20 | 0,590 / 2,75 |
+| Auditoria, esfera 22 | 0,590 / 2,75 | 0,590 / 2,75 | 0,590 / 2,73 |
+| `verso_fotos.py`; `intrusao.py`; `testa_*` | 0 | 0 | 0 |
+| `furos_chao.py`: sem chão / raios pelo chão | 0 / 6 | 0 / 6 | 0 / 6 |
+
+- **Pioras em relação ao cel83:** 5 grupos finos a mais e B de 604 para 610 grupos. Os grupos finos do lado oeste foram listados e quase todos estão entre barras da cerca, do portão e das laterais da rampa. Os grupos novos de B não foram vistos um a um.
+- A auditoria sugere −1,9° no rumo da 49. A mediana quase não muda (0,59 → 0,52) e o ajuste conjunto dá 73,6 ± 0,9. Não foi mexido.
+- As outras medianas da auditoria (30, 46, 47, 48 e 53) são iguais às do cel91.
+- `compara_visivel.py` cel83 → cel103: 403 de 1 354 pontos de vista com diferença, em 1 472 grupos, todos encostados num triângulo mudado.
+- **Regressão achada pela bateria do cel102 e corrigida:** ao trocar a laje plana pela inclinada, o vão entre a escada e a ponte (u −17,55 a −16,96) ficou aberto. O céu fechado da 17 subiu de 17,3 para 165,8 graus². A 17 mostra concreto ali; com o fundo do vão no lugar e as paredes do nicho 17 cm acima da laje, caiu para 1,5.
+
+### Achado que fica para uma rodada própria: o corredor de cima da ala oeste está alto demais
+
+- A esfera 53 (corredor da cantina, z 5,151) vê as barras do guarda-corpo norte em 5,07, 4,85, 4,62 e 4,40; elas estão em 4,46, 4,22, 3,98 e 3,72. A diferença é de 0,61 a 0,68 m.
+- A 17 e a 22, em sentidos opostos, põem a viga do fim da passagem de z 2,51 a 2,74 (22) ou 2,80 (17), em v ≈ 4,0. O modelo tem 2,85 a 3,34.
+- A ponte da cantina é quase plana: a viga leste vista pela 17 vai de 2,56 (v −0,3) a 2,74 (v 3,6), e na 49 os guarda-corpos só ficam paralelos com declividade perto de zero até v ≈ 2,5. No modelo ela sobe 9%, por conta entre os dois pisos, sem leitura direta.
+
+Tudo aponta para o piso daquele corredor em torno de 2,8 a 2,9 m, e não 3,34. Mudar isso mexe nas poses 53 a 59, no forro da passagem (3,20), na escada azul da cantina (20 espelhos contados até 3,34) e nas salas da ala. Não foi mexido.
+
+### Erros meus na segunda passada
+
+1. O perfil das barras (1,27, 1,53 e 1,78 acima de 2,695) estava 12 cm alto. O par da 48 já mostrava 0,55° de diferença e eu o tinha dado como bom.
+2. Dei a testeira leste como 0,28 "medida pela 5 e pela 49". As duas dão 0,16.
+3. Tratei as faixas paralelas a v, na 49, como uma faixa solta. Eram o fim da sequência da passarela, a melhor régua do trecho.
+4. No cel102, uma troca de texto no roteiro da bateria alterou também o caminho de uma pasta. Empates de dentro e de fora, furos do chão, comparações, intrusão, solo e atravessamento rodaram sem os pontos extras. Os resultados foram descartados e a bateria inteira foi refeita no cel103.
