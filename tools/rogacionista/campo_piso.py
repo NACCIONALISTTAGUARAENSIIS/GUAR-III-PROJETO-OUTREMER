@@ -1,5 +1,7 @@
 # Campo de deslocamento entre as plantas de duas esferas no piso (z=z0): mede o erro relativo das poses.
 # Uso: campo_piso.py O e1 e2 u0 u1 v0 v1 [z] [px_m] [janela_px]. Ajusta translação, rotação e escala por mínimos quadrados e imprime o resíduo.
+# **Limite (22/12/2026):** só aceita deslocamentos de até 1/4 da janela. Serve para medir o resíduo de poses já certas, não para achar erro de pose: com erro maior, devolve
+# coincidências perto de zero. Foi assim que 28 e 32 "concordavam a menos de 1 cm" estando a 1,4 m uma da outra. Para achar erro, corr_piso.py.
 import sys,json,numpy as np,cv2
 import geo  # geometria canônica (inclinação exata, rumo do eixo, poses)
 O,e1,e2=sys.argv[1],int(sys.argv[2]),int(sys.argv[3]);u0,u1,v0,v1=map(float,sys.argv[4:8]);z0=float(sys.argv[8]) if len(sys.argv)>8 else 0.;S=int(sys.argv[9]) if len(sys.argv)>9 else 30;NJ=int(sys.argv[10]) if len(sys.argv)>10 else 128
