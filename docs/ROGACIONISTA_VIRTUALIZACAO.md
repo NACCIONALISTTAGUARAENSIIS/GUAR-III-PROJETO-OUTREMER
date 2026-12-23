@@ -5470,3 +5470,139 @@ Não conferido no Chrome (sem acesso nesta rodada); a comparação foto × model
 - Datei como 23/12 textos que eram de 22/12.
 - No primeiro ajuste supus a 17 e a 22 em cima do tablado; elas estão na faixa.
 - Subi o piso de cima para 3,14 e desloquei o fim do guarda-corpo da cantina; a 49 e a 53 desmentiram os dois, e voltei atrás antes de fechar.
+
+## Portal oeste, chapa azul e a prova circular do 1,75 m (23/12/2026; cel150 → cel153)
+
+Fui medir a altura do patamar oeste e, ao pôr a foto da 17 ao lado do modelo, vi que tudo ao norte dela estava errado. A auditoria já apontava para lá: das esferas do térreo oeste, a 17 era a de pior mediana (0,911°).
+
+As leituras estão em `tools/rogacionista/portal_oeste.py`. As correções usam as esferas 17, 15 e 5. A 22 não entrou em medida nenhuma e serviu de prova: mostra nos mesmos rumos o poste, a chapa suspensa e, atrás dela, a parede com barrado azul e janelas.
+
+### O portal e a chapa: o que estava errado (cel150 → cel151)
+
+| Lugar | Modelo (cel150) | Fotos | Fontes |
+|---|---|---|---|
+| Sob a chapa azul | mureta cheia de 1,1 m em 35 m de extensão, com escoras inclinadas a cada 2,1 m | **nada**: a chapa pende de postes a cada 4,42 m e o piso azul passa por baixo | 17, 5 (22) |
+| Parede atrás da chapa, v −39,7 a −27,5 | **não existia**: o raio entrava 13 m no prédio | parede azul encostada nos postes, u −14,46, que acaba em v −27,5 | 5 |
+| Forma da chapa | reta embaixo e curva para fora no alto; de v −39,85 | inclinada desde baixo (u −15,12 a 1,05 m; −15,35 a 2,6; −15,6 a 7,8); de v −40,65, com a ponta norte inclinada igual | 17 e 5; o topo bate em três leituras (−15,57, −15,59, −15,62) |
+| Fim do corredor oeste | bloco de parede de 0,6 × 1,8 m que tapava metade do portão visto pela 15 | pilar solto, com recuo aberto atrás | 15 e 17 |
+| Junto ao portão | parede de 1,4 m em v −3,41 | outro pilar solto, de 0,35 × 0,69 m, com mísula | 17 |
+| Portão | duas folhas fechadas, montante no meio | **uma folha de correr**, de 3,09 m, num trilho em u −13,32 | 17 e 15 |
+| Parede sul da sala junto ao portão | vidro de 3,3 m | parede lisa; o "vidro" da 15 era reflexo na tinta | 17 |
+| Parede oeste dessa sala | branca, sem janela | barrado azul até 1,09 e janela com grade ornamental, v −4,97 a −8,2 ou mais, z 1,09 a 2,30 | 17 |
+| Parede das salas, z 3,00 a 3,37 | faixa sem parede; acima, o rodapé e o barrado de dentro da Sala 18 apareciam por fora | branca e contínua | 17 |
+
+### Por que confio nas medidas
+
+- **Peças horizontais lidas nas duas pontas dão a mesma altura.** Topo do portão: 2,57 e 2,56 m. Barrado: 1,07 e 1,10. Janela: 2,30 e 2,31.
+- **A folha mede 3,09 m e o vão que ela fecha, 3,04** (v −0,33 a −3,37 pela 15). O topo fechado, pela 15, dá 2,59 e 2,60.
+- **Postes:** do primeiro (17) ao último (5) há 35,4 m, 8 vãos de 4,42. A 17, sozinha, mede 4,33.
+- **Pilar do corredor:** v −3,81 a −3,08 pela 17 e −3,73 a −3,11 pela 15, que o vê do lado oposto.
+
+### O portão: duas fotos, dois instantes
+
+A pergunta antiga ("a 15 mostra fechado, a 17 mostra aberto") se resolve com uma folha só, de correr. Na 15 ela fecha o vão; na 17 está recolhida ao norte do pilar. O modelo adota **aberto**: a 17 está a 3 m dele, a 15 a 14 m, e o tour liga as duas por ali. Vale para a mesinha do recuo, que a 15 mostra como um banquinho mais a leste: fica a da 17.
+
+### Sala junto ao portão
+
+A divisa norte, suposta em v −7,6, passava no meio da janela que a 17 mostra. Foi para −8,6, e a sala W_12, cujo limite era "a sala junto ao portão", ficou com 3,68 m (eram 4,68). As duas continuam inferidas: nenhuma foi fotografada por dentro.
+
+### Canto do patamar
+
+A varredura densa do cel150 achou 5 cm abertos entre a mureta do patamar e a da escada que refiz na rodada anterior. Na 49 as duas são uma peça só, que vira o canto, e o painel azul também. Fechado.
+
+### Os pedestais do pátio: 1,39 m, e não 1,70 (cel151 → cel152)
+
+O portão só fechava com a câmera da 15 a 1,86 m do piso, e não a 1,75. Fui medir a 15 nos pedestais das colunas vermelhas, de onde vinha o 1,75, e o ajuste não fechava: resíduo de 1,3°, quase todo numa quina. Com o **lado do pedestal livre**, caiu para 0,14°.
+
+O lado de 1,70 m nunca tinha sido medido. O registro dizia "largura 1,7 m" sem fonte, e `altura_por_pedestal.py` e `base_pedestal.py` calculavam a altura da câmera com ele. **A prova do tripé a 1,75 m era circular.**
+
+O rumo de uma quina não depende da altura da câmera, e a posição das colunas vem de rumos de 12 fotos. Então a largura angular dá o lado, e a depressão da base dá a câmera. `patio_conjunto.py` resolve tudo junto: 161 equações, 8 esferas (12 a 16, 43, 45 e 47), resíduo de 0,16°.
+
+| Medida | Modelo | Medido | Agora |
+|---|---|---|---|
+| Lado do pedestal (C1, C4, C5, C6) | 1,70 | 1,393 ± 0,008 | 1,39 |
+| Altura do pedestal | 0,36 | 0,437 ± 0,007 | 0,435 |
+| Diâmetro da coluna vermelha | 0,70 | 0,604 ± 0,011 | 0,604 |
+| Pedestal da C3 (`pedestal_c3.py`; 9 e 10) | 1,70 × 0,36 | 0,83 ± 0,02 × 0,17 ± 0,01 | 0,83 × 0,17 |
+| Pilares P1 a P3: largura | 0,50 | 0,524 ± 0,008 | 0,524 |
+| Pilares P1 a P3: profundidade | 0,50, "suposta" | **0,183 ± 0,009** | 0,175 |
+| Pilares: u | 9,20; 4,21; −0,71 | 9,147; 4,149; −0,873 | medidos |
+
+Três coisas que o ajuste não recebeu como condição saíram certas: os pilares ficam a 5,00 e 5,02 m um do outro; a profundidade deles é a do parapeito que apoiam; e o diâmetro das colunas é o mesmo na C3 (0,593), medido à parte. O pedestal da C2 não é visto do térreo por nenhuma esfera; ficou com a medida dos outros, como inferido.
+
+**Consequência: a câmera está a 1,80, e não a 1,75, na escala do pátio** (em metros, ver a seção seguinte). Pelo ajuste, 13: 1,799; 15: 1,800; 14: 1,811; 16: 1,825 (±0,01 a 0,02). A 12 dá 1,90, presa por um pedestal só. No mezanino, 45 dá 5,195 e 47 dá 5,213: o piso a piso, com o mesmo tripé, sai em **3,40 a 3,41 m**, perto dos 3,37 em uso. **Isso não foi aplicado:** as alturas de todo o térreo e as fotos coladas nas paredes foram lidas com 1,75, e trocar só a pose desalinha umas das outras. O teste com as poses novas melhorou a auditoria da 16 (0,516 → 0,418°) e da 15 (0,516 → 0,493°), não mudou a mediana das outras três e piorou o p90 da 14 (4,13 → 4,62°).
+
+### Quanto vale isso em metros: a escala do pátio
+
+A escala do pátio foi posta pela própria câmera ("vem só do contato com o piso e da altura da câmera (1,75 m)", no começo deste diário). Logo o 1,80 é um número **em unidades do pátio**, e faltava uma régua de fora.
+
+**A régua que vale: as duas calhas do telhado grande** (`calhas_patio.py`). Elas aparecem na foto aérea de 2016, em metros, e por dentro, como duas faixas cinza. Com o teto retificado num plano horizontal, seis esferas (10, 12, 13, 43, 44 e 45) as leem com 0,004 de dispersão:
+
+| | Distância entre as calhas |
+|---|---|
+| Por dentro, em unidades do pátio | 14,838 ± 0,057 (sem uma das esferas: 14,76 a 14,91) |
+| Foto aérea de 2016, em 4 trechos | 15,127 m (15,112 a 15,135) |
+| Escala do pátio | **1,020**, ou **1,013** descontando 0,6% de aproximação do telhado ao avião; ± 0,004 |
+
+O modelo do pátio está **1,3 a 2,0% pequeno**, e a câmera a **1,82 a 1,84 m**. O gerador já anotava "calhas em −3,35 e 11,8 [aérea] contra −3,12 e 11,52 lidas por dentro", ou seja, 15,15 contra 14,64: a diferença estava escrita e foi lida como imprecisão.
+
+**Réguas testadas que não decidem.** Todas dependem de um tamanho comercial suposto ou da inclinação de uma foto só, e discordam entre si:
+
+| Régua | Câmera |
+|---|---|
+| Placa do tatame, se tiver 1,00 m (36, `regua_absoluta.py`) | 1,87 m |
+| Pilares do ginásio vistos da área coberta, módulo 4,94 m (36 e 35) | 1,72 a 1,79 m, com um vão fora (1,54) |
+| Peça dos pedestais, igual à do banco da passagem oeste (`peca_revestimento.py`), se a 22 estiver a 1,75 m do tablado | 1,89 m |
+
+Com base no tatame e na peça cheguei a concluir 1,89 m e um pátio 4,7% pequeno. As calhas descartam isso por folga. A marca de solo dos extintores tem 4% de dispersão e não separa nada.
+
+A última linha, lida ao contrário, é uma pista: a peça é a mesma nas duas áreas, e com o pátio a 1,825 ela mede 0,341 m e **a 22 fica a 1,69 m do tablado, não a 1,75**. Somados os 0,11 m do rebaixo, dá 1,80: o mesmo tripé do pátio. O 1,865 do corredor oeste pode estar uns 3% alto. O ajuste da passagem, com a câmera presa em cada valor, tem custo 37,9 a 1,876 (livre), 42,4 a 1,825 e 46,3 a 1,800: prefere o valor alto, mas sem descartar o do pátio com folga (cerca de 3σ a 1,825), e a peça de revestimento não entrou nele. Sem as duas âncoras de posição (17 e 31) nem os azulejos, dá 1,856 ± 0,044, compatível com o pátio: a margem estreita vem das âncoras, e é nelas que está a dúvida.
+
+**Prova que o ajuste não recebeu: o patamar oeste.** Com a escala nova o piso a piso passa de 3,406 (unidades do pátio) para 3,45 a 3,47 m. Descendo a passarela medida (8,2 a 8,5% em 10,13 m, também na escala nova), o patamar cai em **2,58 a 2,63 m**. A escada externa pede 2,61 a 2,72, e o guarda-corpo da rampa coberta, 2,68. A passarela dava 2,53 e era a fonte que destoava.
+
+### Resultado (cel150 → cel153)
+
+A bateria completa rodou no cel152 (gerador e poses conferidos por md5 antes e depois). Ela achou dois empates novos, os dois em peças minhas, corrigidos no **cel153**: a ponta do trilho do portão dividia a face da parede em v −0,40, e o fecho da ponta sul da chapa era uma caixa reta que dividia a face dela no alto e saía até 3,5 cm dela embaixo; agora segue o perfil. No cel153 repeti os empates, as frestas, as rotas, os furos no chão e os `testa_*`. Comparados raio a raio em 1 354 pontos de vista, o cel152 e o cel153 só diferem nessas duas peças (1 810 raios, nenhum fora delas). O resto da tabela é do cel152.
+
+| Teste | cel150 | agora |
+|---|---|---|
+| Faces coincidentes (raios): esferas, interior, exterior | 10, 162, 5 | 9, 154, 5 (cel153) |
+| Frestas nos 1 496 pontos: componentes; grupos finos; médios | 9 350; 115; 459 | 9 328; 116; 460 (cel153) |
+| Varredura densa, 340 pontos no lado oeste: grupos finos; médios | 43; 240 | 51; 257 (cel153) |
+| Céu onde a foto não tem (`ceu_foto`; sem telas) | 1 078,3; 1 159,4 graus² | **968,3; 1 044,2** |
+| Céu cercado por peças (`ceu_fechado`; sem telas) | 634,9; 655,8 | 638,0; 655,0 |
+| Peças que atravessam outras (`atravessa`) | 1 387 de 19 421 | 1 428 de 19 292 |
+| Fotoconsistência, grupos A (fotos discordam) e B (modelo discorda) | 112 e 594 | 113 e 588 |
+| Células de A e de B | 821 e 8 895 | 824 e 8 838 |
+| Furos no chão, peças soltas, fotos vistas por trás, falhas de `testa_*` | 0 | 0 |
+| Rotas a pé (9) | livres | livres (cel153) |
+
+- **Céu:** toda a queda vem da esfera 5 (133,8 → 23,8 graus²), onde a chapa antiga começava 0,8 m tarde demais. A 13 sobe 2 graus² nas mesmas quatro aberturas de antes.
+- **Cruzamentos novos: 131, em 10 pares de peças.** 114 são a tampa da chapa sobre o topo dela, de propósito. Os outros são encontros de fecho com telhado, poste e tela. Dois eram o fecho sul corrigido no cel153.
+- **Varredura densa:** passei os mesmos 340 pontos nos dois modelos, porque a lista mudou desta vez. Os 23 grupos novos são quase todos vãos entre barras do guarda-corpo da rampa coberta (u −17,45), que a mureta falsa escondia.
+- **Uma laje em balanço sem apoio** (u 13,30 a 14,35, v −43,3 a −36,7) continua, como no cel150.
+
+**Auditoria, 31 esferas (mediana; p90).** Contra o cel150, melhoram quatro e nenhuma piora: 17 (0,911 → **0,739**; 4,77 → 4,12), 49 (0,590 → 0,516), 46 (0,418 → 0,344) e 22 (0,516 → 0,493); na 5 a mediana fica em 0,344 e o p90 cai de 3,51 para 1,94. As esferas do pátio não estavam na lista do cel150; contra o cel151, antes dos pedestais, a 13 vai de 0,246 para 0,172 e o p90 da 16 cai de 3,78 para 3,27, com 10, 12, 14 e 15 de mediana igual.
+
+Não conferido no Chrome nesta rodada; a comparação foto × modelo foi feita por raios e por recortes lado a lado.
+
+### Em aberto
+
+- **Escala do pátio e câmera do térreo. É o próximo passo.** Aplicar juntos, em torno das calhas: escala de 1,013 a 1,020 no bloco do pátio; câmera a 1,82–1,84; poses das esferas 12 a 16; alturas lidas do térreo (+7 a 9 cm na linha do horizonte); fotos coladas. A escala vale igual em u e em v: o ajuste é de rumos, que não esticam um eixo sem o outro. Antes, ver o que os 0,2 a 0,3 m a mais empurram: a fachada (−41,85) e o ginásio estão presos à foto aérea.
+- **Câmera do corredor oeste (1,865).** Refazer o `ajuste_passagem_oeste.py` com a peça de revestimento como observação. Se cair para 1,80, a passagem encolhe uns 2 a 3%.
+- **O portão visto pela 15** passa de 0,85 para 0,38 m de erro só com a pose nova; com a escala, resta conferir.
+- **Altura do patamar** (rodada anterior): a borda da passarela, vista de baixo pela 17, aparece cerca de 1,5° acima da do modelo, o que pede uns 6 cm a mais. Mais um indício a favor de 2,6 a 2,7.
+- **Forro do corredor visto pela 15:** cerca de 1° mais alto que no modelo. Depende do item acima.
+- **Segunda pele a leste:** foi desenhada por simetria com a de oeste, mureta incluída. Não há foto de 02/2024 desse lado, e não mexi. Se a simetria valer, a mureta de lá também não existe.
+- Supostos, sem foto: a volta da parede azul em v −27,5, o fecho branco acima da marquise, a ponta sul da chapa acima da cobertura da passarela e a espessura do pilar do corredor (igual à do outro).
+
+### Tentativa que não serviu
+
+Procurei a altura do patamar casando pontos da 17 com a 49 pelo LightGlue: 51 casamentos, só 10 coerentes, e uma direção absurda entre as câmeras (43° de elevação, contra 60° das poses). A diferença de altura entre as duas é grande demais. Descartado.
+
+### Erros meus
+
+- Em 21/12 usei a 17 e a 5 para refazer a rampa e a passarela e não conferi o que havia ao lado delas. As duas fotos mostram que a mureta não existe.
+- Registrei o 1,80 como metros antes de perguntar de onde vinha a escala do pátio, e depois cheguei a 1,89 com réguas de tamanho suposto. Só a foto aérea, que não supõe nada, decidiu.
+- Um comando de espera meu procurava o próprio nome na lista de processos e travou dez minutos.
+- O vidro da sala, "visto" só pela 15, ficou registrado como evidência, embora a 17 olhe para aquela parede quase de frente.
