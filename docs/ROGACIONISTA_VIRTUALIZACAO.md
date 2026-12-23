@@ -5287,3 +5287,186 @@ As outras doze (29, 30, 46 a 48, 52 e 54 a 59) ficaram iguais. Nenhuma mediana p
 - Anunciei três provas independentes para o piso a 3,05 m quando só duas valiam. A terceira era a coincidência do hall.
 - Dei a passagem como rampa antes de testar.
 - Registrei, na seção anterior, a estimativa de 2,8 a 2,9 m para o piso. No sistema do chão são 3,04; no sistema do andar de cima as fotos dão 2,75 a 2,9. Os dois números só se reconciliam no ajuste global.
+
+## Passagem e corredor oeste: a câmera estava a 1,86 m, e não a 1,75 (22 e 23/12/2026; cel121 → cel150)
+
+O próximo passo registrado era "mover a esfera 22 cerca de 1,35 m para o sul". **Estava errado, no tamanho e no sentido.** A 22 foi 0,55 m para o norte, e a causa não era ela.
+
+### Como o 1,35 m caiu
+
+1. **O piso da passagem não é um plano só.** A faixa vermelha é um rebaixo entre dois tablados azuis. Na 26 a face do degrau sul mede 0,14 a 0,15 m; na 17 a do norte mede 0,11. Comparar as plantas da 22 e da 26 no mesmo z, como eu tinha feito, desloca tudo o que está sobre o tablado.
+2. **Ajuste com a altura de cada ponto livre** (`ajuste_passagem_oeste.py`): quinas, janelas, dois pilares, degrau, caixa do banco e uma grelha metálica que fica debaixo da 22 e que a 17 e a 26 veem de longe. Resíduos quase todos abaixo de 0,1°.
+3. **Resultado:** entre a 17 e a 26 o modelo tinha 22,75 m, e as fotos, com a câmera a 1,75, dão cerca de 20,1.
+
+### Qual das pontas, ou a escala?
+
+As duas pontas têm âncora fora dessa cadeia: a 17 pela rampa, a 48 e a 49; a 32 pela 31 e pela grade do ginásio. A foto aérea de 2021 as confirma: a cobertura da rampa termina em v −4,2 (patamar do modelo em −4,34) e a borda norte do ginásio está em 18,6 (18,7). Restava a escala, isto é, a altura da câmera:
+
+| Fonte | Câmera |
+|---|---|
+| Fechamento entre as âncoras, sem usar nenhuma das outras | 1,886 ± 0,018 m |
+| Trecho 32 a 38 (15,02 m com 1,75, contra 15,9) | 1,86 ± 0,05 m |
+| Portão a leste da 17: 2,66 m por ela e 2,67 pela 15, que está no pátio (1,75 provado pelos pedestais); a 17 está 0,11 m abaixo do piso do portão | 1,86 ± 0,04 m |
+| Azulejo da parede oeste, passo aparente de 0,1472 a 0,1492 m (`passo_azulejo.py`) | 1,85 a 1,90 se for o de 15,5 cm com junta; **1,76 a 1,82 se for o de 15** |
+
+O azulejo **não decide sozinho**: os dois formatos existem no mercado. Com o de 15 cm, as âncoras deixariam de fechar por 1,85 ± 0,45 m. Adotado **1,865 m** acima da faixa e do corredor. O ajuste final dá 1,876 ± 0,016.
+
+O passo "0,19 m" do azulejo registrado antes vinha do plano de parede errado (u −20).
+
+### Conferências que não entraram no ajuste
+
+- **Pé da escada externa:** os três pares (17 × 22, 17 × 26, 22 × 26) o punham em v 2,85, 2,63 e 3,25; no primeiro ajuste, antes de o ponto entrar nele, passaram a 2,70, 2,65 e 2,80.
+- **Pilares da parede oeste:** 8,5; 14,95; 21,1; 27,4; 33,55; 39,6; 45,5; 51,95. Vão médio de 6,2 m (5,9 a 6,45). Antes o primeiro vão era 7,2 e os outros de 5,8 a 6,2.
+- **Topo da escada azul:** a 53, cuja posição não mudou, põe as quinas do guarda-corpo em u −14,65, −13,2 e −12,04 e v 15,2. A escada, reposicionada pela 22 e pela 26, está em u −13,3 a −12,06 e chega em v 15,3.
+- **Salas laranja e rosa:** as larguras maiores encostam na parede do ginásio. O "muro" de 0,88 m de espessura que preenchia o vão (u −8,28 a −7,4) era suposto e saiu; a parede entre as salas e o ginásio ficou com 0,19 m (ver a seção das salas).
+
+`corredor_comuns.py`, com as distâncias corrigidas pela escala: a pior diferença entre esferas para a mesma peça cai de 0,24 para **0,12 m** (0,10 antes do ajuste fino dos rumos pela auditoria). Essas leituras entram no ajuste; o ganho mostra que a escala as concilia, não é prova independente.
+
+### Poses
+
+| Esfera | Antes | Agora |
+|---|---|---|
+| 17 | (−16,3; −1,95), rumo 86,26, z 1,75 | (−16,3; −1,95), rumo 86,2, z 1,75 |
+| 22 | (−16,53; 9,8), rumo 254, z 1,75 | (−16,53; 9,25), rumo 254,1, z 1,75 |
+| 25 | (−11,66; 21,3), rumo 82, z 1,75 | (−11,16; 20,665), rumo 83,15, z 1,865 |
+| 26 | (−17,47; 20,8), rumo 264, z 1,75 | (−17,52; 19,85), rumo 263,9, z 1,865 |
+| 27 | (−11,72; 28,05), rumo 84,5, z 1,75 | (−11,144; 27,93), rumo 84,3, z 1,865 |
+| 28 | (−17,55; 29,42), rumo 169,5, z 1,75 | (−17,56; 29,06), rumo 169,4, z 1,865 |
+| 32 | (−16,45; 33,2), rumo 173,5, z 1,75 | (−16,46; 33,09), rumo 173,3, z 1,865 |
+| 38 | (−17,28; 49), rumo 171,25, z 1,75 | (−17,17; 49), rumo 170,6, z 1,865 |
+| 52 | (−8,5; 16,5), rumo 344, z 5,07 | (−8,5; 16,5), rumo 344, z 5,12 |
+| 53 | (−16,613; 17,039), rumo 166,58, z 4,85 | (−16,613; 17,039), rumo 166,58, z 4,9 |
+| 54 a 59 | z 4,676 a 4,755 | z 4,726 a 4,805 (acompanham o piso) |
+
+### Níveis de piso (não desenhados)
+
+O tablado da passagem está no nível do pátio, que é o zero do modelo. **A faixa vermelha, o corredor, as salas, a alcova e o ginásio estão cerca de 0,14 m abaixo**, sem degrau entre si. O modelo continua plano. Rebaixar só o corredor criaria soleiras que não existem; rebaixar também o ginásio é uma mudança grande, em aberto. Enquanto isso o forro fica em 3,00 m e as vigas em 2,79, entre o medido sobre a passagem (2,93 e 2,66) e sobre o piso do corredor (3,10 e 2,88). Piso de cima: 3,09, com laje de 9 cm. Testei também 2,95 e 2,71 (cel140): nas esferas 26 e 28 a fração do contorno a menos de 1° caía de 0,735 para 0,673 e de 0,704 para 0,667.
+
+### Peças novas ou refeitas no recuo da escada azul
+
+| Peça | Antes | Agora | Fontes |
+|---|---|---|---|
+| Dois pilares brancos na borda do corredor | **não existiam** | (−14,78; 12,71) e (−14,78; 14,87), 0,19 m | 22 e 26 |
+| Face sul do bloco da Sala 17 | v 8,2, com uma parede solta em 7,85 e um vão na quina | v 7,58, contínua, com barra azul | 17, 22 e 26 |
+| Grade de ferro entre o bloco e a parede da escada | não existia | u −11,7, v 7,6 a 9,5, topo a 2,9 | 22 e 26 |
+| Parede da escada | barra azul até 1,05 m | creme até o chão | 22 e 26 |
+| Portão de barras no fim do recuo | não existia | v 15,4 a 16,6, topo a 2,5 | 22; 26 por trás do vidro |
+| Escada azul | pé em v 10,77, degraus vazados, sem barras | pé em 10,63, pisada de 0,246, espelhos fechados, guarda-corpo de barras | 22 e 26 |
+| Portas das salas laranja e rosa | só o vão | painel de vidro, vão e painel cego branco: 18,71 a 20,73 e 28,21 a 30,16 | 26 e 28 |
+| Janelas das salas | 22,1 a 24,35 e 25,4 a 27,35 | 21,49 a 23,97 e 24,57 a 26,92, com peitoril escuro | 26 e 28; a borda norte da primeira sai em 21,49 e 21,56 |
+| Pilares salientes entre as salas e na quina da alcova | não existiam | v 24,01 a 24,28 e 30,69 a 31,1 | 26 e 28 |
+| Painéis azuis no topo da escada | não existiam | dois | 53 e 22 |
+| Piso do hall de cima, v 17,3 a 18,6 | **aberto**: via-se o teto da sala laranja | contínuo | 53 |
+
+O corredor de serviço atrás da grade é **estimado**: só se vê o começo.
+
+### As duas salas, refeitas (cel143 → cel146)
+
+A bateria do cel143 mostrou a esfera 25 **pior** que no commit anterior (mediana 0,688 → 0,860). A causa era minha: eu tinha posto a câmera das salas a 1,80 m como "estimativa", e aberto a sala laranja até 7,39 m de comprimento para encostar nas peças vizinhas.
+
+1. **Planta retificada do piso.** Juntas e rodapés saem retos. A razão entre largura e comprimento é 0,955 na foto e era 0,888 no modelo, e as juntas pedem a 25 girada 1,05°: rumo 83,05.
+2. **Ressecção da 25** (`resseccao_sala_laranja.py`, `sala_laranja_pontos.csv`), só com alvos medidos por outras esferas e vistos pela porta e pelos vidros: dois pilares do recuo, duas vigas, pé do banco, porta e janela. Resultado: (−11,16 ± 0,05; 20,66 ± 0,03), rumo 83,17 ± 0,31, maior resíduo 0,8 σ. Sem porta e janela dá o mesmo: (−11,17; 20,66).
+3. **Altura.** A ressecção livre dá z 1,823 ± 0,034 com o piso do corredor em −0,09, isto é, 1,91 acima dele. **Ela não fixa a altura sozinha.** Adotei 1,865, a do corredor, porque com ela a parede leste cai em −7,59, a 0,19 m da face do ginásio (−7,4, de outras esferas), e a sul em 23,97, na borda da janela lida do corredor. Com 1,92 a parede leste ficaria em −7,48, a 8 cm da face do ginásio.
+4. **Esfera 27, com o mesmo 1,865:** largura de 6,81 m, contra 6,79 na 25. Porta e janela lidas de dentro: 28,23 a 29,50 e 24,63 a 26,98; pelo corredor, 28,21 a 29,51 e 24,57 a 26,92. Isto **resolve** a pendência antiga do vão da porta da sala rosa, que não batia por 0,27 a 0,59 m.
+
+| Peça | Antes | Agora (elevações retificadas a 150 px/m) |
+|---|---|---|
+| Sala laranja | 6,56 × 7,39 m | 6,79 × 7,11 m |
+| Sala rosa | 6,56 × 6,55 m | 6,79 × 6,53 m |
+| Parede do corredor | 0,15 m em todo o comprimento | 0,35 m; 0,15 m só na copa da laranja |
+| Vidro norte da laranja | **painel cego** | vão de 1,47 × 1,96 m com vidro; vê-se o recuo da escada |
+| Ripas da laranja | **na parede leste** | de leste a oeste em v 18,45, fechando um nicho |
+| Pilar preto da laranja | encostado na parede norte | solto, v 17,86 a 18,69, até o forro |
+| Pia | 1,03 m ao longo da parede norte | 0,49 × 1,15 m, encostada na parede preta |
+| Forro da laranja | plano | viga de v 20,99 a 21,48 e rebaixo sobre a copa, os dois a 2,63 m |
+| Forro da rosa | rebaixo nos quatro lados (estimado) | só no lado leste, a 2,62 m, e uma viga de v 27,02 a 27,52 |
+| Altura do forro | 2,91 m | 2,99 m (as fotos dão de 3,00 a 3,09; o piso de cima está a 3,09) |
+| Portas | folhas perpendiculares, as duas ao norte | folhas na posição da foto: laranja com dobradiça ao norte, rosa ao sul |
+| Luminárias | não existiam | quatro por sala, mais as pequenas dos rebaixos |
+| Ar, TV, quadros, ventiladores, arandelas | até 0,5 m fora | relidos |
+
+A pilastra preta da sala laranja (v 18,45 a 18,73) fica onde chega a parede norte do ginásio (v 18,5 a 18,7), medida por outras esferas.
+
+Três pontos de vista das listas de verificação ficaram dentro da parede sul da sala laranja, que recuou, e passaram de v 24,0 para 23,7. Os números abaixo usam as listas corrigidas.
+
+### O que a bateria do cel146 mostrou, e a escada externa (cel146 → cel150)
+
+A bateria do cel146 deu frestas **idênticas** às do cel143, embora as salas tivessem sido refeitas. Conferi: as salas são fechadas e nenhum raio sai delas; tirando de propósito as peças acima de um ponto da sala laranja, 26 829 raios passam a sair. O teste enxerga. Mas a lista de pontos tinha pouco no corredor, e uma varredura mais densa (salas, copa e corredor, a três alturas, e as poses atuais) achou o que ela só tocava em um ponto.
+
+| Defeito | Causa | Correção |
+|---|---|---|
+| Faixa aberta de 10 cm na janela oeste, z 2,90 a 3,00 (esfera 17) | 2,90 escrito à mão no vidro, o nível antigo do corredor; **criado por mim nesta rodada**, ao subir o piso | o vidro segue o nível do corredor |
+| Vão de 25 cm na ponta da mesma janela, v 2,20 a 2,45 | o mesmo: 2,20 era o começo antigo da parede | vidro até 2,45 |
+| Fenda de 3,7 × 19 cm no canto do forro de cima (esfera 53) | viga curta | viga até a parede |
+| Ponta do forro da alcova no plano de uma parede | a parede recuou | forro até u −7,87 |
+
+O céu novo da esfera 22 (0,81 grau²) é a vista por cima da escada, não fenda.
+
+**A escada externa estava errada, e a faixa de céu era só o sintoma.** Na foto da 17 a mureta clara sobe cheia até o painel azul; no modelo sobrava um vão entre as duas peças. Medida por duas esferas (`degraus_escada_externa.py`):
+
+| Medida | Antes | Fotos | Agora |
+|---|---|---|---|
+| Espelhos | 14 iguais, mais um rodapé de 0,28 | **16** (22), o primeiro de 0,28 e os outros de 0,156 a 0,162 | 16; 0,28 e 0,151 |
+| Inclinação | 0,56 | 0,544 (22); 0,549 e 0,526 (17, topo e base da mureta) | 0,50, presa pelo patamar em 2,54 |
+| Mureta, altura vertical | 0,30 m | 0,55 (17) | 0,55 |
+| Topo da mureta no pé | 0,30 m | 0,49 (22) e 0,45 (17) | 0,49 |
+| Painel azul | solto, 2 cm acima | apoiado na mureta, até 0,95 (17) | idem |
+| No patamar | mureta e painel acabavam no último degrau | seguem até o poste alto (49) | idem |
+
+A escada foi ajustada ao patamar que existe no modelo. Com ele em 2,7 os números das fotos se reproduzem todos; ver "Em aberto".
+
+### Resultado (cel121 → cel150)
+
+| Teste | cel121 | cel150 |
+|---|---|---|
+| Faces coincidentes (raios): esferas, interior, exterior | 10, 161, 5 | 10, 162, 5 |
+| Frestas nos 1 496 pontos: componentes; grupos finos; médios | 9 284; 114; 465 | 9 350; 115; 459 |
+| Céu onde a foto não tem (`ceu_foto`; sem telas) | 1 078,3; 1 159,4 graus² | iguais |
+| Céu cercado por peças (`ceu_fechado`; sem telas) | 634,7; 655,0 | 634,9; 655,8 |
+| Peças que atravessam outras (`atravessa`) | 1 392 de 19 360 | 1 387 de 19 421 |
+| Fotoconsistência, grupos A (fotos discordam) e B (modelo discorda) | 111 e 612 | 112 e 594 |
+| Células de A e de B | 775 e 8 660 | 821 e 8 895 |
+| Furos no chão, peças soltas, fotos vistas por trás, falhas de `testa_*` | 0 | 0 |
+| Rotas a pé (9) | livres | livres |
+
+O raio de empate a mais é isolado, em (−19,26; 4,75; 0), longe do que mudou. Os três grupos finos novos em relação ao cel121 junto a v 52,9 são barras da cerca do fundo. As células de A e B crescem porque as poses mudaram e as esferas passaram a cobrir mais superfícies em comum; os grupos de B diminuem.
+
+**Auditoria, 24 esferas (mediana; p90), contra o cel121.** Melhoram quatro: 25 (0,688 → 0,344), 27 (0,688 → 0,344), 38 (0,493 → 0,418) e 17 (0,934 → 0,911; p90 4,96 → 4,77). **Pioram quatro:** 26 (0,418 → 0,516, com o p90 de 3,07 para 2,75 e a fração abaixo de 1° de 0,669 para 0,725), 28 (0,344 → 0,418), 37 (0,418 → 0,493) e 49 (0,516 → 0,590). As outras dezesseis ficam iguais. Na 26 o erro típico sobe e o grosso cai; na 28, na 37 e na 49 a piora é real e pequena.
+
+Uma varredura mais densa (289 pontos na passagem, no corredor e nas salas) achou um defeito novo: 5 cm abertos no canto oeste do patamar, entre a mureta dele e a da escada refeita. A 49 mostra mureta e painel contínuos ali. **Corrigido no cel151.** O resto são vãos entre barras.
+
+Não conferido no Chrome (sem acesso nesta rodada); a comparação foto × modelo foi feita por raios.
+
+### Em aberto
+
+- **Altura do patamar oeste. É o próximo passo.** O modelo o tem em 2,54 m. Os indícios não concordam entre si:
+
+  | Fonte | Patamar |
+  |---|---|
+  | Degraus da escada externa (22), com o pé entre v 2,4 e 2,67 | 2,61 a 2,72 m |
+  | Mureta da escada (17): 2,95 em v −1,9, menos os 0,21 dela | 2,74 m |
+  | Guarda-corpo da rampa coberta, que sobe 7,9% em 33,9 m | 2,68 m |
+  | Passarela, 8,5 ± 0,3% desde 3,37 m (48, 49 e 17) | 2,53 m |
+  | Ponte da cantina quase plana na 49, se o piso de cima está a 3,09 | perto de 3,0 m |
+
+  Três fontes ficam perto de **2,7**. A da passarela depende da altura do piso alto do auditório, e a da ponte, de o corredor de cima ser plano até ela. Mexe na rampa, no patamar, na passarela e na pose da 49.
+- **Janelas altas da sala rosa.** São as mesmas que o ginásio mostra. A largura confere (2,34 e 2,33 m), mas elas ficam 0,11 a 0,25 m fora em v e 0,14 a 0,20 em z. Pode ser o desnível do piso ou a altura da câmera no ginásio (1,75 m, não conferida). Cada lado está na posição lida do seu lado.
+- **Portão de barras do recuo:** cerca de 1,6° mais estreito que na foto da 22 (fonte única).
+- **Corrimãos de tubo com volta no pé da escada externa** e a cor clara dos degraus: só a 22 os mostra; não modelados.
+- **Desnível de 0,14 m** entre o pátio e o conjunto corredor–ginásio.
+- **Esfera 38:** com a escala nova, o piso a põe em v 49,1 (está em 49,0), mas o pilar 5 pede cerca de +0,4 m. A contradição é de rumo ou de leitura, não de distância.
+- **Hall da 52:** a 53 mostra uma parede ao norte e uma porta que o modelo não tem.
+- Rampa coberta, esferas 5 e 49: medidas com 1,75 m. A largura da faixa vermelha é igual na 5, na 17, na 22 e na 26, o que sugere a mesma altura para a 5. Não verificado.
+
+### Erros meus nesta rodada
+
+- Escrevi no rascunho que o patamar ficaria perto de 3,0 m porque "a rampa coberta mede 8,5 ± 0,3%". **Essa medida é da passarela.** A rampa coberta tem 7,5% no modelo. Só vi ao conferir a origem do número.
+- Subi o nível do corredor sem procurar os números escritos à mão que dependiam dele. Procurei agora na passagem, no corredor e nas salas: era só aquela linha.
+- Pus a câmera das duas salas a 1,80 m sem medir e estiquei a sala laranja para encostar nos vizinhos. Só a bateria final mostrou.
+- Registrei, como próximo passo, um deslocamento de 1,35 m para a 22 a partir de **uma** janela de piso, comparando superfícies de alturas diferentes. O sentido estava trocado.
+- Aceitei "o tripé está a 1,75 m" para a ala oeste porque valia no pátio.
+- Na rodada passada baixei o piso de cima mantendo a pisada da escada azul, o que mudou a inclinação medida.
+- Na primeira passada **escalei** as janelas e as portas da parede leste em vez de relê-las: ficaram 3° fora, e a auditoria da 26 e da 28 piorou até eu ler as fotos de novo.
+- Datei como 23/12 textos que eram de 22/12.
+- No primeiro ajuste supus a 17 e a 22 em cima do tablado; elas estão na faixa.
+- Subi o piso de cima para 3,14 e desloquei o fim do guarda-corpo da cantina; a 49 e a 53 desmentiram os dois, e voltei atrás antes de fechar.

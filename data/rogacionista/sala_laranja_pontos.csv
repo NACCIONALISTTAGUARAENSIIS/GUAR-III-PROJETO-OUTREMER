@@ -1,0 +1,15 @@
+alvo,az_foto,el_foto,u,v,z,tipo
+"pilar N quina SO, base",-115.38,-12.14,-14.9,12.8,0.09,ponto
+"pilar N quina SE, base",-114.60,-12.24,-14.71,12.8,0.09,ponto
+"pilar N quina NE",-114.09,-5.00,-14.71,12.62,,rumo
+"pilar S quina SO",-122.69,-5.00,-14.83,14.96,,rumo
+"pilar S quina SE",-121.09,-5.00,-14.64,14.96,,rumo
+"pilar S quina NE",-120.24,-5.00,-14.64,14.77,,rumo
+"viga 19.6, ponta",-172.90,5.35,-19.43,19.6,,rumo_frouxo
+"viga 18.05, ponta",-162.70,5.06,-19.43,18.05,,rumo_frouxo
+"banco, pe a",-174.56,-13.84,-19.28,,,pe_da_parede
+"banco, pe b",-160.17,-13.42,-19.28,,,pe_da_parede
+"porta, batente S",-174.98,-3.99,,20.34,,caixilho
+"porta, batente N",-159.79,-3.99,,19.38,,caixilho
+"janela, borda N",166.94,1.48,,21.49,,caixilho
+"janela, borda S",136.10,1.48,,23.97,,caixilho

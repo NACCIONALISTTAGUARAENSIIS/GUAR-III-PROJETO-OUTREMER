@@ -1,5 +1,5 @@
 nome,valor,unidade,situacao,metodo,fontes,incerteza,dep_camera,observacao,nota,epoca
-ZU,3.04,m,medida,piso do andar de cima da ala oeste (o mesmo nível do corredor da cantina: 52 e 53 ajustadas por 12 pontos comuns),"esferas 17, 22, 25, 26, 27, 28 e 38 (laje sobre o chão logo abaixo); 52 e 53",0.05,,,"era FF = 3,37; do ginásio, as venezianas do corredor já liam 0,18 m mais baixo",2024-02
+ZU,3.09,m,medida,piso do andar de cima da ala oeste (o mesmo nível do corredor da cantina: 52 e 53 ajustadas por 12 pontos comuns),"esferas 17, 22, 25, 26, 27, 28 e 38 (laje sobre o chão logo abaixo); 52 e 53",0.05,,,"era FF = 3,37; do ginásio, as venezianas do corredor já liam 0,18 m mais baixo",2024-02
 ZUC,ZU+ALT_FORRO_ALA,m,medida,pé-direito do corredor pela razão forro/câmera (RAZAO_FORRO) e altura da câmera (ALT_CAM_ALA),,,,,"antes: FF+3,0, suposto e nunca medido (0,4 m alto)",2024-02
 DV_,.38,m,medida,venezianas vistas do corredor contra as janelas da parede oeste do ginásio,"esferas 29 e 30 (ginásio); 54, 55, 56, 58 (corredor)",0.1,"54,56,58",,desloca para o sul o que foi medido pelas esferas 54 a 58,2024-02
 DV2,.55,m,medida,"as esferas 56 e 58 veem as venezianas 0,55 a 0,7 m ao norte das janelas do ginásio; a 54 as vê a ±0,1",esferas 56 e 58,0.15,"56,58",,"conflita com o espaçamento dos hidrantes (resíduo de 0,5 m na 56, docs)",2024-02
