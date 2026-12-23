@@ -16,7 +16,7 @@ import open3d as o3d
 DIST=float(os.environ.get('DIST','.02'))
 L_=open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'modelo_patio.py'),encoding='utf-8').read().split('\n')
 def _pilha():return tuple(f.lineno for f in inspect.stack()[2:9] if f.filename.endswith('modelo_patio.py'))[:4]
-i_=L_.index('def tri(p,c):')+1;ind=len(L_[i_])-len(L_[i_].lstrip());L_[i_]=L_[i_][:ind]+'ORIG.append(_PILHA());'+L_[i_][ind:]
+a_='for q in T_:k=len(TV);';i_=[i for i,l in enumerate(L_) if a_ in l];assert len(i_)==1,'tri() mudou no gerador';L_[i_[0]]=L_[i_[0]].replace(a_,'for q in T_:ORIG.append(_PILHA());k=len(TV);')  # 23/12/2026: uma origem por triângulo GRAVADO, não por chamada: tri() corta na divisa do prédio e a lista ficava curta
 L_[0]='ORIG=[];'+L_[0]
 d0=L_.index('def desenha_solo():')+1;d1=d0
 while d1<len(L_) and (L_[d1].startswith((' ','#')) or not L_[d1].strip()):d1+=1
@@ -28,6 +28,7 @@ else:
     TV=np.array(g['TV']);ORIG=g['ORIG'];FEITO=g['SOLO_FEITO'];NIV=g['SOLO_NIV'];DZ=g['SOLO_DZ']
     if CACHE:pickle.dump((TV,ORIG,FEITO,NIV,DZ),open(CACHE,'wb'))
 E,Z,N=TV[:,0],TV[:,1],-TV[:,2];U,V=geo.en_para_uv(E,N);P=np.stack([U,V,Z],1).reshape(-1,3,3)
+assert len(P)==len(ORIG),(len(P),len(ORIG))
 fora=np.array([not (o and d0<=o[0]<=d1) for o in ORIG]);nn=np.cross(P[:,1]-P[:,0],P[:,2]-P[:,0]);cima=nn[:,2]>1e-12
 cimaR=nn[:,2]>.1*np.linalg.norm(nn,axis=1);zmin=P[:,:,2].min(1)
 print('mosaico: linhas',d0,'a',d1,'de modelo_patio.py;',int((~fora).sum()),'triângulos de',len(ORIG),'; níveis (registrados → desenhado):',', '.join(f'{a:.4f}..{b:.4f} → {c:.4f}' for a,b,c in NIV))

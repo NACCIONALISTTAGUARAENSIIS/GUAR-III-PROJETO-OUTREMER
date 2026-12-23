@@ -54,6 +54,7 @@ def tem_cor(qual,cor,o,D,t0):
     "para cada raio: o modelo qual ('A'/'B') tem face com a cor cor a até TOL_T da distância t0?"
     k=(qual,)+tuple(np.round(cor,3))
     if k not in _sub:
+        if len(_sub)>=200:_sub.clear()  # 23/12/2026: sem limite, dois modelos muito diferentes acumulavam centenas de cenas e o Embree caía (falha de segmentação)
         CC,TT=(CA,TA) if qual=='A' else (CB,TB);sel=np.abs(CC-cor).max(1)<=TOL_C;T_=TT[sel]
         sc=o3d.t.geometry.RaycastingScene()
         if len(T_):sc.add_triangles(o3d.core.Tensor(T_.reshape(-1,3)),o3d.core.Tensor(np.arange(len(T_)*3,dtype=np.uint32).reshape(-1,3)))

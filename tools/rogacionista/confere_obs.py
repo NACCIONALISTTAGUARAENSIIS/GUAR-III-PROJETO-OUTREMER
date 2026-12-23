@@ -39,7 +39,7 @@ def recalcula(o,nova=None,amb=None):
         return a+d*math.tan(math.radians(float(o['el'])))
     raise ValueError('tipo desconhecido '+t)
 sys.path.insert(0,'tools/rogacionista');from medidas import carrega
-FF=geo.FF;V,L=carrega('data/rogacionista/medidas.csv',{'FF':FF,'GW':-7.8,'CU1':-14.5})
+FF=geo.FF_LEITURA;V,L=carrega('data/rogacionista/medidas.csv',{'FF':FF,'GW':-7.8,'CU1':-14.5})
 print(f"{'medida':10s} {'tabela':>8s} {'recalc.':>8s} {'dif.':>6s}"+(''.join(f'  {"alt "+str(k)+"="+str(x):>12s}' for k,x in alt_nova.items()))+'   observação')
 # cenários de outra altura: primeiro as medidas lidas na planta do piso (paredes), depois as que dependem delas
 CEN={}
@@ -51,6 +51,6 @@ for k,x in alt_nova.items():
     CEN[k]=amb
 for n,l in L.items():
     if not l['observacao'].strip():continue
-    o=obs(l['observacao']);e=int(o['esf']);r=recalcula(o,PE[str(e)][3]-FF)  # altura atual da câmera = z da pose − piso (FF)
+    o=obs(l['observacao']);e=int(o['esf']);r=recalcula(o,float(geo.z_leitura([PE[str(e)][0],PE[str(e)][1],PE[str(e)][3]])[2])-FF)  # altura atual da câmera = z da pose − piso (FF)
     ext=''.join(f'  {recalcula(o,x if e==k else None,CEN[k]):12.3f}' for k,x in alt_nova.items())
     print(f"{n:10s} {V[n]:8.3f} {r:8.3f} {r-V[n]:+6.2f}{ext}   {l['observacao']}")

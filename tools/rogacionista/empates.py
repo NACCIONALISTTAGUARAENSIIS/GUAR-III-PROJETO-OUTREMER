@@ -16,18 +16,18 @@
 # mínimo 2 mm. Foi assim que apareceram as tampas de verso 3 mm atrás das fotos, que piscavam de longe (a placa "COLÉGIO ROGACIONISTA"
 # sumia a 100 m no Chrome). Desde 10/12/2026 o visualizador usa logarithmicDepthBuffer (degrau ≈ (1+d)·ln(401)/2^24, 36 µm a 100 m),
 # e a tolerância padrão de 2 mm já cobre o que pisca nele.
-# Uso: empates.py modelo.glb [--res 0.5] [--extra "u,v,z;u,v,z"] [--visor-linear] [--sem-esferas]   (sai com código 1 se houver empate visível)
+# Uso: empates.py modelo.glb [--por-cor] [--res 0.5] [--extra "u,v,z;u,v,z"] [--visor-linear] [--sem-esferas] [--so 1,2,3: só essas esferas, para dividir em processos]   (sai com código 1 se houver empate visível)
 import sys,collections,numpy as np
 import geo
 import open3d as o3d
 from cena_glb import cena,monta
 GLB=sys.argv[1];arg=sys.argv[2:]
 def opc(n,pad):return arg[arg.index(n)+1] if n in arg else pad
-RES=float(opc('--res','0.5'));EXTRA=opc('--extra','');TOL_T,TOL_C=.002,.02;VISOR='--visor-linear' in arg
+RES=float(opc('--res','0.5'));EXTRA=opc('--extra','');TOL_T,TOL_C=.002,.02;VISOR='--visor-linear' in arg;SO=[x for x in opc('--so','').split(',') if x]
 _,CC,TT=cena(GLB)
 nrm=np.cross(TT[:,1]-TT[:,0],TT[:,2]-TT[:,0]);nrm/=np.maximum(np.linalg.norm(nrm,axis=1),1e-12)[:,None]
 nx,ny=int(round(360/RES)),int(round(180/RES));az=-180+(np.arange(nx)+.5)*RES;el=np.clip(90-(np.arange(ny)+.5)*RES,-89.9,89.9);AZ,EL=np.meshgrid(az,el)
-pts=[] if '--sem-esferas' in arg else [(f'esfera {e}',geo.pose(e)) for e in geo.esferas_com_pose()]
+pts=[] if '--sem-esferas' in arg else [(f'esfera {e}',geo.pose(e)) for e in geo.esferas_com_pose() if not SO or str(e) in SO]
 for s in [s for s in EXTRA.split(';') if s.strip()]:
     u,v,z=map(float,s.split(','));pts.append((f'extra ({u:g}; {v:g}; {z:g})',(u,v,geo.AX,z)))
 # 1) primeira face de cada raio, na cena inteira
@@ -42,7 +42,20 @@ O_=np.array([[u,v,z] for _,(u,v,h,z) in pts],'f4')
 #    (±TOL_T), há ali uma face coplanar de outra cor: empate, qualquer que seja a ordem dos triângulos
 _,cid=np.unique(np.round(CC,3),axis=0,return_inverse=True);cid=cid.ravel();hc=cid[G0];ordem=np.argsort(hc,kind='stable');lim=np.searchsorted(hc[ordem],np.arange(cid.max()+2))
 emp=np.zeros(len(T0),bool);outro=np.full(len(T0),-1)
-for c in np.unique(hc):
+if '--por-cor' not in arg:
+    # 23/12/2026: método rápido (padrão), com o mesmo raio e a mesma tolerância. As cores são numeradas em binário; para cada bit, o raio que bateu numa cor de bit 0 é lançado de novo só contra as
+    # cores de bit 1, e vice-versa. Duas cores diferentes diferem em algum bit, então ~20 cenas fazem o que eram centenas (uma por cor; --por-cor refaz assim, para conferir).
+    # list_intersections foi testado e recusado: quando duas faces coplanares caem na mesma distância, às vezes devolve só uma (5 045 raios em vez de 5 309 no cel168)
+    for b_ in range(int(cid.max()).bit_length()):
+        for lado in (0,1):
+            fora=np.where((cid>>b_)&1==lado)[0];j=np.where((hc>>b_)&1!=lado)[0]
+            if not len(fora) or not len(j):continue
+            sc=monta(TT[fora])
+            for a_ in range(0,len(j),2000000):
+                k_=j[a_:a_+2000000];r=sc.cast_rays(o3d.core.Tensor(np.concatenate([O_[K[k_]],D[k_]],1)));t1=r['t_hit'].numpy()
+                tol=np.maximum(TOL_T,3*T0[k_]**2/(.05*2**24)) if VISOR else TOL_T;m=np.where(np.abs(t1-T0[k_])<=tol)[0];g=fora[r['primitive_ids'].numpy()[m].astype(np.int64)];i_=G0[k_[m]]
+                m_=(np.abs(CC[g]-CC[i_]).max(1)>TOL_C)&(np.abs((nrm[g]*nrm[i_]).sum(1))>.999);emp[k_[m[m_]]]=True;outro[k_[m[m_]]]=g[m_]
+for c in np.unique(hc) if '--por-cor' in arg else ():
     j=ordem[lim[c]:lim[c+1]];cor=CC[np.where(cid==c)[0][0]];fora=np.where(np.abs(CC-cor).max(1)>TOL_C)[0]
     r=monta(TT[fora]).cast_rays(o3d.core.Tensor(np.concatenate([O_[K[j]],D[j]],1)))
     t1=r['t_hit'].numpy();tol=np.maximum(TOL_T,3*T0[j]**2/(.05*2**24)) if VISOR else TOL_T;m=np.abs(t1-T0[j])<=tol;o_=np.full(len(j),-1);o_[m]=fora[r['primitive_ids'].numpy()[m].astype(np.int64)]

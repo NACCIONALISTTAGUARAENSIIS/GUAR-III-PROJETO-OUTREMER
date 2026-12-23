@@ -17,8 +17,30 @@ import json,math,os,numpy as np
 RAIZ=os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 DADOS=os.path.join(RAIZ,'data','rogacionista')
 AX=83.1                      # rumo de bússola do eixo u
-FF=3.37                      # piso a piso entre o térreo e o andar de cima (pedestais e espelhos da escada principal)
-Z_TERREO,Z_MEZANINO=1.75,5.12  # z padrão da câmera para esferas sem z próprio (tripé de 1,75 validado pelos pedestais)
+# Alturas do prédio principal (23/12/2026). Tudo ali foi lido com a câmera a 1,75 m do piso, valor "provado" com pedestais de 1,70 m de lado que
+# medem 1,39. O ajuste do pátio (patio_conjunto.py) e as arestas das fotos (pose_arestas.py, sem os pedestais) dão 1,80 no térreo e 5,206 no andar
+# de cima. Uma altura lida do térreo com 1,75 está 5 cm baixa; uma lida do andar de cima, 8,6 cm; o piso do térreo não muda. Entre um caso e outro, interpola.
+# O gerador e medidas.csv guardam as alturas de LEITURA; z_modelo() as leva às do MODELO, ao gravar os vértices. z_leitura() é a inversa, para passar
+# ao gerador uma altura medida com as poses de hoje. Fora do prédio principal (portal, passagem oeste, ginásio) as fotos não pedem a correção, e ela não se aplica.
+FF_LEITURA=3.37              # piso a piso como o gerador o usa (altura de leitura)
+_ZL=(0.,.9,2.8,3.37,3.6,4.1,5.,12.);_ZM=(0.,.95,2.85,3.406,3.65,4.175,5.086,12.086)
+# O prédio principal: v <= 18 (vão entre ele e o ginásio) e u >= -13,0 (parede das salas a oeste); ao norte de v -4,4, u >= -14,65, a borda do
+# telhado, para a cobertura ficar inteira. A oeste de u -4, v <= 10: dali para o sul é a ala da cantina, lida pelas esferas 22, 52 e 53. O portal, a
+# passarela, a rampa e os corredores a oeste ficam de fora. As divisas passam onde cortam menos peças acima de 0,3 m: a primeira escolha, u -14,65 em
+# toda a extensão, cortava o corredor oeste de cima e o torcia (a 53 piorou, e foi como apareceu).
+def no_predio(u,v):
+    u=np.asarray(u,float);v=np.asarray(v,float);return (u>=np.where(v<-4.4,-14.65,-13.))&(v<=np.where(u<-4.,10.,18.))
+def _zz(z,de,para):
+    z=np.asarray(z,float);return np.where((z<=0)|(z>=12),z+np.where(z>=12,para[-1]-de[-1],0.),np.interp(z,de,para))
+def z_modelo(p):
+    "pontos (…, 3) com altura de leitura → os mesmos pontos com a altura do modelo"
+    p=np.array(p,float);p[...,2]=np.where(no_predio(p[...,0],p[...,1]),_zz(p[...,2],_ZL,_ZM),p[...,2]);return p
+def z_leitura(p):
+    "inversa de z_modelo(); aceita também só a altura, de um ponto do prédio principal"
+    if np.ndim(p)==0:return float(_zz(p,_ZM,_ZL))
+    p=np.array(p,float);p[...,2]=np.where(no_predio(p[...,0],p[...,1]),_zz(p[...,2],_ZM,_ZL),p[...,2]);return p
+FF=3.406                     # piso a piso entre o térreo e o andar de cima, no modelo
+Z_TERREO,Z_MEZANINO=1.80,5.206  # z padrão da câmera para esferas sem z próprio (tripé de 1,80, ver acima)
 MEZANINO=(43,44,45,46,47,48)  # esferas do ajuste do pátio tiradas do mezanino
 _a=math.radians(AX);UX,UY=math.sin(_a),math.cos(_a);VX,VY=math.cos(_a),-math.sin(_a)  # (u,v) → (leste, norte)
 

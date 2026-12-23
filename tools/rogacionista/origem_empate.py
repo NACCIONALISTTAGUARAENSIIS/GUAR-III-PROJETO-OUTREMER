@@ -7,8 +7,8 @@ import sys,os,re,inspect,collections,numpy as np
 src0=open('tools/rogacionista/modelo_patio.py',encoding='utf-8').read();L0=src0.split('\n')
 def pilha():return [(f.function,f.lineno) for f in inspect.stack()[2:12] if f.filename=='modelo_patio.py'][:6]
 g0=src0.index('def tri(p,c):\n')
-src='EXTRA_=[]\n'+src0[:g0]+'ORIG=[]\n'+src0[g0:].replace('def tri(p,c):\n','def tri(p,c):\n    ORIG.append(_PILHA())\n',1)
-INS=[i+1 for i,l in enumerate(src.split('\n')) if l in ('EXTRA_=[]','ORIG=[]','    ORIG.append(_PILHA())')]
+src='EXTRA_=[]\n'+src0[:g0]+'ORIG=[]\n'+src0[g0:].replace('for q in T_:k=len(TV);','for q in T_:ORIG.append(_PILHA());k=len(TV);',1);assert src.count('ORIG.append')==1,'tri() mudou no gerador'  # 23/12/2026: uma origem por triângulo GRAVADO, não por chamada: tri() corta na divisa do prédio e a lista ficava curta
+INS=[i+1 for i,l in enumerate(src.split('\n')) if l in ('EXTRA_=[]','ORIG=[]')]
 def real(n):return n-sum(1 for i in INS if i<n)
 grupos=[]
 for f in sys.argv[4:]:

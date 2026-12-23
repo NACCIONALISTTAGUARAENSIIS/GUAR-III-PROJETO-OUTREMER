@@ -1,9 +1,14 @@
 id,nivel,parede,a0,a1,z0,z1,fonte,epoca
-mural_E1,0,E,-26.05,-23.2,1.0,2.3,"esfera 10 az -125,7/-95,3",2024-02
-mural_E2,0,E,-18.9,-16.4,.96,2.39,"esfera 10 az -48/-34,4; esfera 13 az -28,5/-16,8",2024-02
-mural_E3,0,E,-9.6,-6.84,.96,2.39,"esfera 13 az 19/31",2024-02
-mural_W1,0,W,-25.05,-22.47,1.0,2.3,"esfera 13 az -137/-129,7",2024-02
-mural_W2,0,W,-18.43,-16.18,.96,2.39,"esfera 13 az -166,3/-153,7",2024-02
-mural_W3,0,W,-9.95,-7.4,.96,2.39,"esfera 13 az 141,9/154,5",2024-02
-hidrante_E,0,E,-14.97,-14.38,.75,1.75,"esfera 13 az -9,1/-5,9",2024-02
-hidrante_W,0,W,-26.1,-25.4,.75,1.75,"esfera 13 az -128,8/-127,2",2024-02
+mural_E1,0,E,-26.1,-23.39,1.15,2.36,"esferas 13, 10 e 43 (relido em 23/12/2026 no plano medido por paredes_pares.py)",2024-02
+mural_E2,0,E,-18.79,-16.11,1.12,2.34,"esferas 13, 10 e 43 (relido em 23/12/2026 no plano medido por paredes_pares.py)",2024-02
+mural_E3,0,E,-9.72,-7.0,1.12,2.32,esferas 13 e 45 (relido em 23/12/2026 no plano medido por paredes_pares.py),2024-02
+mural_W1,0,W,-26.07,-23.33,1.16,2.36,esferas 13 e 12 (relido em 23/12/2026 no plano medido por paredes_pares.py),2024-02
+mural_W2,0,W,-18.86,-16.1,1.17,2.39,"esferas 13, 12, 10 e 44 (relido em 23/12/2026 no plano medido por paredes_pares.py)",2024-02
+mural_W3,0,W,-9.62,-6.88,1.17,2.39,"esferas 13, 12 e 10 (relido em 23/12/2026 no plano medido por paredes_pares.py)",2024-02
+hidrante_E,0,E,-14.95,-14.36,0.75,1.64,"esferas 13, 45 e 43 (relido em 23/12/2026 no plano medido por paredes_pares.py)",2024-02
+hidrante_W,0,W,-27.2,-26.55,0.75,1.64,"esferas 13, 12 (de lado) e 43 (relido em 23/12/2026 no plano medido por paredes_pares.py)",2024-02
+hidrante_W3,0,W,-5.33,-4.6,0.72,1.61,"esferas 13, 12, 10 e 16 (relido em 23/12/2026 no plano medido por paredes_pares.py)",2024-02
+placa_W,0,W,-23.1,-22.26,1.48,2.23,"placa escura com texto claro, ilegível: esferas 13 e 12 (relido em 23/12/2026 no plano medido por paredes_pares.py)",2024-02
+hidrante_M_E,1,E,-15.0,-14.4,4.12,5.01,"esferas 43, 45, 47 e 48; parede retificada, 23/12/2026",2024-02
+hidrante_M_W,1,W,-5.38,-4.7,4.12,5.01,"esferas 12, 44, 46 e 47; parede retificada, 23/12/2026",2024-02
+hidrante_M_WN,1,W,-27.2,-26.55,4.12,5.01,"esferas 43, 47 e 12; parede retificada, 23/12/2026",2024-02

@@ -5606,3 +5606,135 @@ Procurei a altura do patamar casando pontos da 17 com a 49 pelo LightGlue: 51 ca
 - Registrei o 1,80 como metros antes de perguntar de onde vinha a escala do pátio, e depois cheguei a 1,89 com réguas de tamanho suposto. Só a foto aérea, que não supõe nada, decidiu.
 - Um comando de espera meu procurava o próprio nome na lista de processos e travou dez minutos.
 - O vidro da sala, "visto" só pela 15, ficou registrado como evidência, embora a 17 olhe para aquela parede quase de frente.
+
+## Câmera a 1,80 m, bloco norte, biblioteca, escada leste e patamar oeste (23/12/2026; cel153 → cel184)
+
+Rodada pedida como "continue rigorosamente e com documentação rigorosa". Partiu da pendência do cel153, a altura da câmera do pátio, e seguiu para o que essa correção deixou à mostra.
+
+### 1. A câmera estava a 1,80 m, e não a 1,75
+
+O ajuste único do pátio (`patio_conjunto13.py`: 13 esferas, 597 equações, 277 casamentos automáticos de parede, sem nada do GLB) dá a câmera a **1,808 ± 0,006 m** no térreo e a **5,191 a 5,195 ± 0,015 m** em cima. Adotado: 1,80 e 5,206, com piso a piso de **3,406 m** no modelo.
+
+O gerador e `medidas.csv` continuam em alturas de **leitura** (as que se tiram com a câmera a 1,75). `geo.z_modelo()` leva à altura do modelo ao gravar cada vértice, e `geo.z_leitura()` faz o caminho inverso. Uma altura lida do térreo sobe 5 cm; uma lida do andar de cima, 8,6 cm; o piso do térreo não muda.
+
+**Onde a correção vale.** Só no prédio principal (`geo.no_predio`). Estendida ao resto, a soma dos erros piora de 31,732 para 32,251. A oeste de u −13 os números do gerador já são alturas do modelo.
+
+**O que não apliquei.** A escala horizontal do pátio (1,013 a 1,020, pela foto aérea) segue fora do modelo. Aplicá-la empurra a fachada e o ginásio, que estão presos à mesma foto. É decisão, não esquecimento.
+
+### 2. Paredes do pátio
+
+`paredes_pares.py` casa a mesma parede entre pares de fotos e dá o plano dela.
+
+| Parede | Antes | Medido |
+|---|---|---|
+| Oeste, térreo | u −4,95 | −5,761 ± 0,040 |
+| Leste, térreo | u 14,25 | 14,029 ± 0,019 |
+| Sul, térreo e andar de cima | v −0,45 e −0,25 | −0,314 ± 0,022, um plano só |
+| Leste, andar de cima | u 15,55 | 15,635 ± 0,070 (mantido 15,55) |
+| Oeste, andar de cima | u −7,15 | −7,182 ± 0,025 (mantido −7,15) |
+
+Provas que o ajuste não recebeu: os três murais passam a medir 2,72 a 2,75 m; o barrado, 1,10 m; o beiral, 1,55 m dos dois lados; a Sala 06, 5,86 m de fundo contra 5,92 medidos por dentro. Portas, murais e hidrantes foram relidos nesses planos (`vaos.csv`, `placas.csv`). A porta "W_29" não existia. A divisa entre as Salas 08 e 07 andou 0,20 m para o sul, porque a porta da 08 passava dela.
+
+### 3. Escada principal
+
+É um lance só, com **19 espelhos** e um trecho em leque, e não 18 iguais. Trinta ângulos (17 na esfera 10, 13 na 43) dão resíduo de 0,07° e 0,18°: 10 espelhos de 0,1926 m e 9 de 0,1644 somam 3,406 m, o mesmo piso a piso das câmeras. Com 18 iguais o resíduo é 0,22° e 0,32°. A **esfera 43** estava um degrau acima do real: 5,206 → 5,048 m.
+
+### 4. Bloco norte
+
+- **Face norte do pátio: v −24,9 → −25,55.** Quatro provas: paralaxe, −25,659 ± 0,087 (custo 6,3 contra 34,4 em −24,9); contato com o piso, −25,4 e −25,6; fim da parede do corredor, −25,54; vão do corredor visto do pátio, u −0,63 a 0,65.
+- **Corredor de cima:** 1,37 m de largura (três leituras: 1,37, 1,34 e 1,40), 0,3 m mais a leste. Forro a **6,35 m**, e não 5,94 (6,355 na 41; 6,37 a 6,40 na 39).
+- **Biblioteca, refeita.** Eu lia o trecho norte da parede leste como se fosse a parede inteira, e isso jogava a esfera 40 0,42 m para leste. Há um nicho com chanfro, um recuo diante da porta e três vigas. Quatro mesas batem entre a 40 e a 42 a menos de 0,1 m. O "arco até 2,55" do recuo era a curva da projeção: a verga é reta, a 2,39 m. A folha da porta abre no batente sul.
+- **Fim do corredor oeste e poço de luz.** O vidro que o modelo punha ali não existe. Há parede com porta de veneziana, um bloco com janela, aletas, cobogó (só na 41) e cobertura azul translúcida.
+- **Fechamento norte sobre o vidro:** é um trapézio, de u −4,2 a 12,6 em cima e −2,2 a 10,7 embaixo; o painel azul antigo tapava o céu. O ajuste livre põe o plano em v −30,461 ± 0,064. Mantive −29,6, com as quinas onde as fotos as veem: a diferença é a da escala não aplicada (item 1).
+- A faixa azul do beiral dá a volta nos lados leste e oeste.
+
+### 5. Escada leste, refeita
+
+O modelo punha uma **gaiola de grades** em volta do poço, com uma folha atravessada na passagem, e um vidro com a foto colada em u 19,4. A esfera 46 mostra outra coisa:
+
+- grade num plano só (u 15,81), mureta de 1,01 m dos dois lados e **vão livre** de 1,29 m, com a folha do portão aberta contra a mureta norte;
+- lance de cima com **9 espelhos** de 0,175 m (de leitura; 0,18 no modelo) e pisos de 0,259 ± 0,001 m, lidos em nove focinhos da 46: borda em u 15,885 ± 0,003 e pé em 17,96 (18,00 pela 14). São 19 espelhos na escada toda. Vai entre paredes inclinadas até um patamar com parapeito a 2,74 m (46) e 2,76 m (14);
+- a **janela é a da segunda pele** (u 22,15), de v −4,02 a −0,01, com topo a 6,80 m. Prova: os caibros do teto caem a 3,03, 5,8 e 8,5 m, o último no plano da pele, e a janela cabe no vão que a chapa já tinha. O vidro dela é **suposição**, pelos montantes: a foto não mostra reflexo que o prove;
+- os degraus da Sala 14 são dois, com a frente em diagonal até o poste da grade.
+
+A 14, que olha a mesma escada de baixo, confirmou o parapeito e a borda norte do vão (v −1,73), e mostrou uma fenda que eu tinha deixado ao lado da porta de veneziana.
+
+### 6. Peças que faltavam no andar de cima
+
+Medidas no chão retificado (`chao_retificado.py`): seis vasos altos com palmeira, quatro quadrados amarelo e vermelho de extintor, uma lixeira preta e o extintor da parede oeste em v −5,01. Três vasos saem em duas esferas cada, com 0,3 a 0,5 m de diferença; os outros três, em uma só.
+
+### 7. Peças torcidas, uma rampa dobrada e a pose da 49
+
+**Como apareceu.** Os empates nas esferas saltaram de 9 para 5 309 raios no cel168. Parte era sobreposição nas peças novas. O maior grupo, de 1 750 raios na 49, tinha outra origem: a correção de altura acaba em u −13, e toda peça que cruzava essa linha saía com uma ponta corrigida e a outra não. Eram **29 linhas do gerador**, com até 8,6 cm de torção, entre elas a testeira, a laje do corredor oeste, as paredes do lado sul e as telhas.
+
+**Correção.** `tri()` corta na divisa todo triângulo que a cruza. O prédio fica exato; a passagem de uma altura à outra acontece só do lado de fora. Os vizinhos cortam no mesmo plano, e não abre fresta.
+
+**A regra do corte também estava errada.** A primeira versão olhava só os vértices. Uma telha comprida atravessa o prédio com os três vértices fora dele e passava sem corte, abrindo 2 a 3 cm no beiral oeste e em v 11,7. A regra agora testa a caixa da peça contra cada divisa (cel180).
+
+### 8. O patamar oeste está a 2,66 m, e não a 2,54
+
+Isto fecha a pendência "Altura do patamar oeste" e **corrige um erro meu de 21/12/2026**.
+
+**O erro.** O `pose_conjunta_48_49.py` supunha 35 passos entre a primeira e a última faixa antiderrapante da passarela. São **30 passos, 31 faixas**. Na 49, olhando para leste, a rampa acaba em el −9,3° e dali em diante o piso é plano; o modelo tinha cinco faixas a mais. A linha escura que eu lia na 48 como a faixa 35 (el −12,85°) é a borda da mancha de sol no patamar.
+
+**Por que passou.** Eu tinha prendido a distância da 48 ao valor do pátio. Preso assim, o ajuste rejeita a contagem certa (custo 46,7) e aceita a errada (cerca de 16). Nesta rodada cheguei a propor 30, voltei atrás por causa desse custo, e só a vista direta da 49 decidiu. Com a distância livre, 30 passos dão custo 16,9.
+
+| Grandeza | Ajuste com 30 passos |
+|---|---|
+| Passo das faixas | 0,2872 ± 0,0022 m |
+| Declividade | 8,55 ± 0,26% |
+| Câmera da 49 acima do piso | 1,811 ± 0,015 m |
+| Piso na última faixa | **2,670 m** |
+
+Outras duas fontes dão a mesma altura: os espelhos da escada externa, pela 22 (2,66), e o guarda-corpo da rampa coberta, a 7,9% (2,68). Adotado **2,66**. Subiram juntos a rampa coberta, o patamar, a escada externa, a passarela e a câmera da 49, que vai para (−16,15; −3,58; 73,8°; 4,60).
+
+**O guarda-corpo oeste do patamar**, por 48 e 49 num ajuste só (`guarda_oeste.py`, 32 leituras, todas a menos de 1,8 desvio), em metros acima do piso: viga 2,06 a 2,205; barras em 1,86, 1,635, 1,415 e 1,18; painel de 0,38 a 1,08; segundo corrimão a 0,85; pé dos prumos a 0,27. O plano sai em u −19,107 ± 0,045; mantive −19,0, alinhado com a rampa.
+
+**O lado norte do patamar.** O que o modelo tinha como montante inclinado não é montante. As barras passam na frente dele e acabam num poste fino e vertical em u −15,11. O inclinado é o arremate da ponta sul da chapa azul, atrás. As janelas altas a leste do patamar subiram para 4,85 a 5,85 m, e as vergas e o forro inclinado subiram os mesmos 0,12 m da câmera que os leu.
+
+**O que não fecha, e fica aberto.** As faixas dão uma passarela inclinada de 8,6 m (30 × 0,287), mas as duas pontas do modelo, a do pátio (u −7,42) e a do bloco oeste (u −17,55), estão a 10,13 m. A escala do pátio explica 0,2 a 0,35 m e a cobertura da rampa, na foto aérea, mais uns 0,3 m. Sobram de 0,4 a 0,8 m sem explicação. Mover o bloco oeste mexe no exterior, que está congelado. Mantive as duas pontas e distribuí as 31 faixas entre elas: no modelo o passo é de 0,338 m e a declividade de 7,4%, e **não** os 0,287 m e 8,55% medidos.
+
+### 9. Ferramentas
+
+- **`empates.py` ficou bem mais rápido.** Montava uma cena por cor. Agora numera as cores em binário e lança o mesmo raio contra as cores que diferem em cada bit: umas 20 cenas. Conferido no cel168: os 24 grupos do método antigo, com os mesmos 5 309 raios, mais um raio que ele escondia. As 60 esferas passam a levar 58 s num processo só. `--por-cor` refaz pelo método antigo; `--so` divide as esferas em processos.
+- **Recusado:** usar `list_intersections` do Open3D. Quando duas faces caem na mesma distância, às vezes devolve só uma. Achava 5 045 dos 5 309 raios e perdia um grupo inteiro.
+- **Novas:** `chao_retificado.py`, `foto_modelo.py`, `quem_desenha.py` (que linha do gerador desenha uma face), `parede_retificada.py`, `auditoria_raios.py`, `pose_arestas.py`, `alturas_arestas.py`, `alturas_acordo.py`, `patio_conjunto13.py`, `paredes_pares.py`, `colunas_rumo.py`, `aletas_parapeito.py` e `guarda_oeste.py`.
+- **`compara_visivel.py` caía** com falha de segmentação quando os dois modelos diferem muito: guardava uma cena por conjunto de faces, sem limite. Agora esvazia a guarda a cada 200.
+
+
+### 10. Resultado
+
+A bateria completa rodou no **cel182**. O cel183 tira dois empates e o cel184 fecha uma fresta no nicho; neles repeti só o que está indicado.
+
+| Verificação | cel153 | Agora |
+|---|---|---|
+| `testa_geo`, `testa_medidas`, `testa_dados` | 0 falhas | 0 falhas (cel184) |
+| Peças apoiadas; soltas | 122; 0 | 122; 0 (cel182) |
+| Balanço | 1, de 6,1 m² | o mesmo (cel182) |
+| Rotas de passagem livres | 9 de 9 | 9 de 9 (cel184) |
+| Empates: esferas; dentro; fora (raios) | 9; 154; 5 | 8 (cel182); 122 (cel183); 4 (cel182) |
+| Frestas: componentes; finas; médias (grupos) | 9 328; 116; 460 | 8 972; 128; 532 (cel182) |
+| Frestas densas: finas; médias | 51; 257 | 41; 255 (cel182) |
+| Céu onde a foto não mostra céu (graus²), com telas; sem | 968,3; 1 044,2 | 969,1; 1 101,8 (cel182) |
+| Céu cercado (graus²), com telas; sem | 638,0; 655,0 | 675,0; 700,9 (cel182) |
+| Fotoconsistência A; B (células/grupos) | 824/113; 8 838/588 | 885/114; 9 040/592 (cel182) |
+| Verso de foto visível; intrusão | 0; 0 | 0; 0 (cel182) |
+
+**O que piorou, e por quê.** As frestas finas e médias subiram. Das finas novas que olhei, as da rampa são vãos entre barras do guarda-corpo, que mudou de lugar; as outras são cerca, folha de palmeira, rejunte e o vão real sob a empena. **As médias novas não foram triadas uma a uma**, nem os grupos novos da fotoconsistência. O céu a mais sem telas está quase todo na 49 (75,9 → 132,7) e é falso: a foto mostra nuvens atrás da tela, e o moiré engana o critério de cor. O céu cercado a mais vem da faixa do beiral (10, 14 e 43, abaixo) e da fresta do nicho (17), fechada no cel184.
+
+**Três ferramentas estavam quebradas pelo corte de `tri()`:** `confere_solo.py`, `base_origem.py` (que alimenta o `atravessa.py`) e `origem_empate.py` guardavam uma origem por chamada, e não por triângulo gravado. Corrigidas, com asserção. **O `confere_solo.py` e o `atravessa.py` ainda não têm resultado nesta rodada:** caíram no cel182, e a repetição no cel183 não tinha terminado no fechamento.
+
+**Não feito:** conferência no Chrome; bateria completa no cel184; auditoria das 60 esferas no modelo final. Na esfera 49 a média da auditoria subiu de 0,850 para cerca de 0,90: a geometria do patamar concorda melhor com as faixas e com o guarda-corpo, mas nem todas as arestas dela melhoraram.
+
+### 11. Em aberto
+
+- **Beiral oeste do pátio.** Nas esferas 10 e 14 o telhado do beiral vai até a chapa marrom do lanternim. O modelo deixa entre os dois uma faixa clara de cerca de 1,2°. Já era assim no cel153. Primeira estimativa, só pela 10: a chapa desce a 7,7 m, contra 8,4 no modelo. Falta medir pela 14; na 43 há claridade ali, e as fotos precisam ser conciliadas.
+- Comprimento da passarela oeste (seção 8) e escala do pátio (seção 1).
+- Triagem das frestas médias e da fotoconsistência; `confere_solo.py` e `atravessa.py`.
+
+### 12. Erros meus nesta rodada
+
+- A contagem de 35 passos na passarela, de 21/12/2026, e a ida e volta até corrigi-la.
+- O corte de `tri()` pelos vértices, que deixou fendas de 2 a 3 cm, e as três ferramentas que ele quebrou sem eu notar até a bateria.
+- Duas alturas do nicho escritas como 2,62 em vez de "patamar + 0,08": ao subir o patamar, abriu a fresta.
+- O vidro da janela da escada leste, perdido no cel172 e reposto no cel181.
