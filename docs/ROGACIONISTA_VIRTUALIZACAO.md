@@ -5738,3 +5738,134 @@ A bateria completa rodou no **cel182**. O cel183 tira dois empates e o cel184 fe
 - O corte de `tri()` pelos vértices, que deixou fendas de 2 a 3 cm, e as três ferramentas que ele quebrou sem eu notar até a bateria.
 - Duas alturas do nicho escritas como 2,62 em vez de "patamar + 0,08": ao subir o patamar, abriu a fresta.
 - O vidro da janela da escada leste, perdido no cel172 e reposto no cel181.
+
+## Lanternim do pátio, cobertura do corredor oeste e bloco oeste 1,5 m fora (24/12/2026; cel184 → cel196)
+
+Resumo: a treliça e a chapa do lanternim paravam um vão antes do fim em três lados; as mísulas estavam até 1,2 m fora do lugar; a cobertura do corredor oeste, a porta da Sala 17 e seis caixas de hidrante estavam erradas. **E uma segunda medida, independente das faixas da passarela, confirma que o bloco oeste está cerca de 1,5 m longe demais do pátio.** Esse último ponto não foi corrigido: mexe no exterior, que está congelado.
+
+### 1. Treliça e chapa do lanternim (`trelica_patio.py`)
+
+O "beiral oeste" que a rodada anterior deixou em aberto não era o beiral. **A primeira estimativa estava errada:** eu supus que a chapa marrom descia a 7,7 m. Ela não desce: está mais para fora. Ajuste conjunto da última linha de nós da treliça e do pé da chapa em 8 esferas (93 resíduos, 35 parâmetros, custo 54,0; pior resíduo 0,17°):
+
+| Peça | Medido | Modelo até o cel184 |
+|---|---|---|
+| Nós, última linha oeste (u) | −8,08 ± 0,05 | um módulo a menos |
+| Nós, última linha leste (u) | 16,45 ± 0,05 | um módulo a menos |
+| Nós, última linha sul (v) | −0,48 ± 0,04 | um módulo a menos |
+| Altura dos nós | 8,70 ± 0,02 | 8,79 |
+| Chapa, oeste; leste (u) | −8,45 ± 0,17; 16,98 ± 0,29 | −6,2; 14,6 |
+| Chapa, sul (v) | −0,24 ± 0,11 | −1,25 |
+| Pé da chapa | 8,64 ± 0,06 | 8,19 |
+
+- **Conferência por fora:** a borda do telhado na foto aérea de 2016 está em u −8,47 e −8,55 a oeste e 16,87 e 16,94 a leste. A chapa medida por dentro cai na mesma linha.
+- **Por que as fotos pareciam se contradizer:** de longe (12, 14, 43, 45) se vê a abertura de luz sob a chapa; de perto (10, 13, 16) a borda do beiral a esconde. Com a chapa no lugar, o modelo repete as duas coisas.
+- **Saiu a faixa clara `BRILHO`**, um retângulo quase branco que fingia a luz. Agora o vão é céu de verdade.
+- **Suposição:** sob a chapa, o telhado das alas segue até a parede do corredor, a 7,6 m. Nenhuma foto vê essa parte.
+- **Conflito que fica aberto, em v:** a foto aérea põe o galpão de −29,38 e −29,1 a +1,04 e +1,16; por dentro dá −30,46 ± 0,06 a −0,24 ± 0,11. O comprimento é o mesmo (30,4 e 30,2 m), deslocado cerca de 1,1 m. O exterior não foi movido.
+- **Indício de escala:** os módulos medidos são 2,453 m em u e 2,473 m em v. Se o módulo real for 2,50 m, a escala do pátio é 1,019 em u e 1,011 em v, dentro da faixa de 1,013 a 1,020 já registrada. O 2,50 é suposição; não apliquei nada.
+
+### 2. Mísulas, lâmpadas e tubos do corredor de cima
+
+As mísulas eram cunhas a cada 3,85 m a leste e a oeste (a oeste "por simetria") e a cada 3,95 m ao sul, com a fase errada. Retificadas no plano da parede (oeste: 10, 12, 13, 16 e 44; leste: 9, 13, 15 e 45; sul: 10, 12, 13, 43 e 45), são caixas de 1,42 × 0,11 m, base a 6,90 m, com treliça em V. O passo é de 4,03 m a leste e a oeste e de 3,95 m ao sul. São 23: 21 no pátio (a última a leste, v −32,62, pela 10 e pela 44) e 2 no corredor oeste (u −9,33 e −13,04; 13 e 48).
+
+- Lâmpada sob a ponta de uma mísula sim, outra não: oito trianguladas, desvio dos raios de até 0,10 m.
+- O tubo vermelho da parede leste começa em v −15,02; antes corria a parede inteira.
+- O do sul vira em u −7,1 e atravessa o vão até a parede oeste (13, 45, 47, 48 e 49); antes seguia para oeste.
+- Saiu a viga azul-escura sob a borda do telhado: nenhuma das sete fotos que veem a borda a mostra.
+
+### 3. Boca do corredor oeste (`boca_corredor_O.py`) e o deslocamento do bloco
+
+Quinas lidas só em esferas do pátio (12, 13, 45, 47 e 48), cada uma presa ao plano da própria parede:
+
+| Ponto | u | v |
+|---|---|---|
+| Parede norte, quina leste | −7,19 ± 0,04 | −4,18 ± 0,03 |
+| Parede norte, ponta oeste | −13,61 ± 0,59 | −4,19 ± 0,06 |
+| Parede sul, ponta oeste | −13,13 ± 0,17 | −0,34 ± 0,04 |
+| Conduíte da parede sul | −11,81 ± 0,14 | −0,37 ± 0,04 |
+
+- A face da parede norte estava em v −4,42. Fica em −4,20, o plano da parede do térreo.
+- A ponta da parede sul (−13,13) combina com a face de dentro da Sala 17, medida pela 51 (−12,84), mais a espessura da parede.
+- **A esfera 49, posta nessas mesmas quinas, vai de u −16,15 para −14,66: 1,49 m a leste, e 0,00 m em v.**
+- As faixas da passarela já davam 10,13 − 8,6 = 1,53 m a menos entre o pátio e o bloco. As quinas não usam as faixas: são duas medidas independentes com o mesmo resultado.
+- **Limites:** o ajuste das quinas tem custo 7,9, com a 47 puxando 0,2°, e na 49 só a posição ficou livre. A foto aérea, pela cobertura da rampa, só admite uns 0,3 m. As três fontes não fecham juntas.
+- **Decisão: não movi.** Aproximar o bloco oeste mexe em fachada, rampa coberta e portal, que são exterior congelado. Fica para quem decide o projeto.
+
+### 4. Cobertura e fechamento do corredor oeste
+
+- A borda do telhado da ala oeste vai até o canto sudoeste (12, 13 e 47). Parava em v −4,42 e deixava um vão de céu.
+- Telha nervurada ao longo de u, com terças escuras a cada 2,0 m e viga azul-escura no alto da parede norte (47, 48 e 49). Era um plano liso.
+- A testeira oeste era parede cheia de 6,30 a 7,15. A 47 e a 48 mostram viga branca até 6,45, **tela vazada de 6,48 a 6,73** e viga escura acima, no mesmo plano (u −14,0 ± 0,5).
+- As vigas do forro do patamar correm ao longo de v (49: três vigas, e a da borda norte). Havia uma ao longo de u.
+- A parede sul é um plano só, sem o ressalto de 24 cm em u −10,7 e sem barrado a oeste do parapeito (48 e 49).
+- O guarda-corpo da passarela, a leste do poste de u −13, tem painéis de película enrugada em quadro escuro (48 e 49), não chapa azul. A cor é a média das duas fotos, porque a película reflete.
+
+### 5. Porta da Sala 17 e caixas de hidrante
+
+- **Porta:** topo a 5,85 m e largura de u −6,70 a −5,83 (45, 47, 48 e 13), sem bandeira, com a placa na parede acima. O modelo tinha bandeira até 6,25. A esfera 51, que está dentro da sala e não foi usada, melhora com isso (tabela abaixo).
+- **Hidrantes:** os seis (três embaixo, três em cima) eram quadros de 3 cm com moldura preta. São caixas vermelhas de 0,20 m de fundo (48, a 1,7 m), com o tubo ao lado.
+- **Saiu um extintor que não existe** (W, v −5,01). Eu o tinha posto em 23/12 pelo quadrado do piso, na 48; o vermelho da foto é a caixa de hidrante.
+- Entraram os acionadores de alarme, as placas ao lado das caixas de cima e a lixeira verde junto à Sala 17 (47 e 48).
+
+### 6. Corredor nordeste, janela leste e muro norte
+
+O fim do corredor de cima, a nordeste, estava quase todo errado. Medido pelas esferas 10, 44 e 46:
+
+| Peça | Medido | Modelo até o cel188 |
+|---|---|---|
+| Telha clara, nervurada ao longo de u | borda sul em v −29,09 ± 0,05, z 7,30 ± 0,03 (10 e 44); sobe para 7,42 no fundo (44: 7,47; 46: 7,37) | chapa azul lisa a 7,29 do modelo, a partir de v −29,6, com céu por cima |
+| Vidro lateral (u 12,55) | 5 panos, montantes em v −31,19, −32,49, −33,87 e −35,23, travessas a 4,84, 5,45, 6,08 e 6,70, topo a 7,25 (44) | 6 panos, travessas a 4,85, 5,70 e 6,30, topo a 6,90 |
+| Janela do fundo | dois panos altos, montante largo no meio, bandeira de 6,76 a 7,19, topo a 7,25 (44: 7,24; 46: 7,17) | três colunas, topo a 6,77, parede em cima |
+| Cor do caixilho | cinza-lilás (44, e 10 no vidro norte) | azul |
+
+- **Prova interna:** cada travessa lateral, lida em quatro pontos ao longo de 6 m, dá a mesma altura a ±0,04 m; duas delas se repetem na janela do fundo (6,07 e 5,44).
+- **Prova de fora:** o que se vê pela bandeira é o verso da faixa vermelha da fachada, que o modelo já tinha de 6,75 a 7,20. A leitura de dentro deu 6,76 a 7,19. A faixa não foi mexida; a janela é que passa por trás dela.
+- **Lida só num pano:** a travessa larga de baixo (4,72 a 4,94) aparece a oeste do montante (44 e 46); a leste o vaso a tapa, e ela foi continuada.
+- **Mexeu no telhado de fora, por necessidade:** a telha externa no mesmo lugar (u 11,95 a 15,55) subiu de 7,20 para 7,32 a 7,45 m, senão ficaria abaixo da de dentro. A foto aérea dá a planta desse telhado, não a altura. É a única mudança no exterior além do lanternim.
+- **Janela leste da escada:** a verga vai até a telha (47). Havia céu entre as duas.
+- **Muro norte (v −33,9):** o topo furava a telha em 12 cm, de u −7,15 a −0,8. O `atravessa.py` já o acusava em 37 grupos, sem que eu tivesse medido. Agora para 5 mm sob ela. A pele fina da face sul do mesmo muro (6 mm, v −33,82) tinha ficado de fora da primeira correção e furava a telha em 14 grupos novos (cel194); na cel195 o topo dela desceu para 7,12.
+
+### 7. Conferência
+
+Bateria completa sobre a cel195. A cel196 só fecha dois fios de céu acima da janela do fundo do corredor nordeste (mais abaixo); nela repeti os testes que poderiam mudar.
+
+| Verificação | Antes | cel195 |
+|---|---|---|
+| Soma das médias foto × modelo, 60 esferas (`auditoria.py`) | 70,000 (cel184) | 69,519; melhor em 17, pior em 3 (17, +0,027; 16, +0,016; 9, +0,002), igual em 40 |
+| Medianas que mudaram | 0: 0,688; 12: 0,344; 47: 0,344; 51: 0,665 | 0,665; 0,246; 0,246; 0,590 |
+| Topo visto de cima (`mapa_topo.py`) | cel184 | 2 manchas: telha do canto nordeste (25,9 m²) e topo do muro norte (1,3 m²); nenhuma perda de cobertura |
+| Pontos de vista com diferença (`compara_visivel.py`) | cel184 | 860 de 1 353; 2 670 grupos, todos encostados num triângulo que mudou |
+| Céu cercado de peças onde a foto não mostra céu, em graus² (`ceu_fechado.py`; sem telas) | 675,0; 700,9 (cel182) | 409,0; 447,3 |
+| Céu em geral onde a foto não mostra céu, em graus² (`ceu_foto.py`; sem telas) | 969,1; 1 101,8 (cel182) | 969,1; 999,3 |
+| Empates: esferas, interior, exterior (raios) | 8 (cel182), 122 (cel183), 4 (cel182) | 9, 122, 4 |
+| Frestas: componentes; grupos finos; médios | 8 972; 128; 532 (cel182) | 10 448; 125; 527 |
+| Fotoconsistência: A; B (células / grupos) | 885 / 114; 9 040 / 592 (cel182) | 953 / 113; 9 022 / 590 |
+| Grupos vistos dos dois lados (`atravessa.py`) | 1 499 de 19 736 (cel183) | 1 734 de 20 365 |
+| Peças soltas; verso de foto; intrusão; chão sem piso; falhas em `testa_*` | 0 | 0 |
+| Rotas de passagem | livres | as nove livres |
+
+- **O que a tabela não diz sozinha:**
+    - **Raio a mais na esfera 42:** é a base de um móvel da biblioteca no plano do piso (z 3,406), igual na cel184.
+    - **Componentes de fresta:** a alta é toda do lanternim, que agora tem luz sob a chapa e barras na frente dela. Componentes cujo raio cruza o volume do lanternim: 1 025 → 2 600; por outros lugares: 7 947 → 7 848.
+    - **`atravessa.py`:** 290 dos 351 grupos novos são as barras em V das mísulas encostando nas chapas delas. O resto é junta de treliça e de telha.
+    - **Fotoconsistência A:** as 68 células a mais são sobretudo a parede v −0,4 do corredor oeste (u −12,4 a −9,2), que a 48 vê azulada e a 49 bege. Não é cor do modelo.
+- **Abertura sob a chapa do lanternim:** o `aprofunda.py` contra a cel184 deu 95 700 raios que antes batiam na chapa antiga e agora chegam ao céu. É a faixa de luz de 7,7 a 8,6 m da seção 1. Na esfera 10 o `ceu_fechado.py` a acusou como erro (21,9 graus² em az −150). Comparei os recortes: a foto tem a mesma faixa clara, da elevação 37,5° a 41°. O teste tomou o branco estourado por parede.
+- **Janela do fundo (cel196):** havia dois fios de céu, de cerca de 1 a 2 cm entre a faixa oliva e o caixilho e de 5 mm entre o caixilho e a viga azul (`frestas.py`, 44 e 50). Na 44 a faixa encosta no caixilho. A faixa subiu para 7,225 e a viga desceu para 7,24. Na cel196 os grupos médios de fresta caem de 527 para 522 (saem os cinco dali), com 10 438 componentes; topo sem mudança, empates 9 nas esferas, 122 no interior e 4 no exterior, soma das médias 69,519, intrusão 0, nenhum raio mais fundo que na cel195 (`aprofunda.py`), rotas livres.
+- **Visualizador no Chrome: não conferido nesta rodada.** O servidor está desligado e só é religado com o usuário presente.
+
+### 8. Em aberto
+
+- **Bloco oeste a 1,5 m** (seção 3): decisão do usuário.
+- Deslocamento de 1,1 m em v entre a foto aérea e o interior (seção 1).
+- O detalhe novo do corredor oeste, visto de baixo pela 17, herda o 1,5 m: ali a nota piora (0,86° → 1,16° no setor de az −30 a 0), embora as peças sejam as da foto.
+
+### 9. Erros meus nesta rodada
+
+- **Apaguei 319 m² de telhado e a bateria passou sem falhas.** Ao mexer no telhado do canto nordeste, depois da cel190, pus um comentário no meio de uma linha do gerador. Ele engoliu as duas chamadas seguintes (`tel_rib` de v 1,0 a 9,55, u −15 a 22,6). As cel192 a cel194 ficaram sem esse telhado: de cima via-se o forro a 6,64 m no lugar da telha a 7,69. Nenhuma delas foi instalada nem entrou em commit, mas eu já tinha dado a cel194 por conferida nas verificações rápidas. A regra contra isso está no ESTADO desde 08/12/2026, e já houve dois casos iguais (08 e 10/12); eu a descumpri. Achei lendo a linha para entender outro grupo do `atravessa.py`, não por um teste. Por que cada teste não viu:
+    - `testa_modelo.py` (código anulado: 0) procurava uma lista fixa de funções, sem `tel_rib`. Agora pergunta ao próprio Python se o trecho depois do `;` é uma chamada, atribuição, `for` ou `if`; no gerador da cel194 acusa as duas chamadas, no atual nenhuma.
+    - A auditoria das 60 esferas e o `ceu_fechado.py` não veem telhado escondido por forro (soma das médias 69,525 sem o telhado, 69,519 com ele).
+    - `compara_visivel.py` e `aprofunda.py` rodavam contra modelos antigos (cel71, cel83 e cel153). Contra a cel71 e a cel83 os 1 353 pontos de vista já diferiam todos; contra a cel153 a conta foi 1 123 tanto na cel190, com o telhado, quanto na cel194, sem ele. A referência passa a ser sempre a última versão instalada.
+    - Teste novo: `mapa_topo.py ANTES DEPOIS`, um raio vertical a cada 0,1 m em todo o lote (2 s). Na cel190 → cel194 acusa "319,07 m², z 7,69 → 6,64, PERDEU COBERTURA" e sai com código 1.
+- **Nivelei leituras que já estavam niveladas.** Os recortes de `bruto_m.py`, `lado.py` e `ret.py` saem com a inclinação da câmera descontada, e eu passei as leituras de novo por `geo.foto_para_nivel`. A telha clara saiu em v −29,00 e z 7,46 (cel189 e cel190) e o deslocamento do bloco oeste em 1,51 m. O que denunciou foi a mesma janela dar 7,48 pela 44 e 6,78 pela 46; com a conta certa, 7,26 e 7,17. Reli os outros usos que fiz desta função: os recortes de lá (`foto.py`, `rec.py`) são crus, e a conversão estava certa. **Regra:** leitura em recorte nivelado vai direto para `geo.direcao`.
+- "A chapa desce a 7,7 m" foi escrita no diário e no ESTADO como estimativa de uma foto só. Estava errada.
+- O extintor inventado e as mísulas "por simetria" eram dedução, não leitura.

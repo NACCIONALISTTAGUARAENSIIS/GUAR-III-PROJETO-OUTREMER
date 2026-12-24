@@ -21,7 +21,7 @@ M_E12,porta,1,E,-12.31,-11.42,0,2.8,esferas 13 e 15 de frente,2024-02
 M_W21,porta,1,W,-21.55,-20.6,0,2.8,esferas 12 e 16 de frente,2024-02
 M_W13,porta,1,W,-13.45,-12.58,0,2.8,"Sala 19, esferas 12 e 16 de frente",2024-02
 M_W12,porta,1,W,-12.22,-11.36,0,2.8,"Sala 18, esferas 12 e 16 de frente",2024-02
-M_S17,porta,1,S,-6.6,-5.82,0,2.8,"Sala 17, esferas 13 e 10 de frente",2024-02
+M_S17,porta,1,S,-6.7,-5.83,0,2.44,"Sala 17, esferas 45, 47, 48 e 13 (24/12/2026): topo a 5,85, sem bandeira",2024-02
 M_S16,porta,1,S,0.36,1.18,0,2.8,"Sala 16, esferas 13 e 10 de frente, iguais",2024-02
 M_S15,porta,1,S,3.22,5.18,0,2.8,"Sala 15, esferas 13 e 10 de frente, iguais; de dentro (esfera 50) a largura dá 1,90 contra 1,96",2024-02
 M_S10,porta,1,S,9.17,10.0,0,2.8,esferas 13 e 10 de frente; substitui a minha correção por vista oblíqua,2024-02

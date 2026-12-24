@@ -1,22 +1,31 @@
 # Testes automáticos do modelo do piloto Rogacionista.
-# 1) código anulado: linha de modelo_patio.py em que um comentário ('  # ') vem antes de mais código (';caixa(', ';quad(' etc.)
+# 1) código anulado: comentário de fim de linha que engole código (qualquer chamada, atribuição, for ou if que o Python aceite depois de um ';')
 # 2) peças soltas: voxeliza o GLB (0,15 m), junta voxels vizinhos e lista os grupos que não tocam o chão nem outra peça
 # 3) lajes em balanço: placas horizontais (voxels com vazio 2 acima e 2 abaixo) acima de 1 m, de mais de 1 m²,
 #    cujos pontos de apoio (encosto em parede, pilar, viga ou tirante) ficam todos numa linha só (desvio < 0,25 m
 #    no eixo menor) enquanto a placa avança mais de 1 m para fora dessa linha. São candidatas: marquises e beirais são
 #    balanços de verdade; lajes presas só pela borda numa parede, não.
 # Uso: testa_modelo.py modelo.glb [voxel=0.15]. Sai com código 1 se achar código anulado.
-import sys,json,struct,math,re,numpy as np
+import sys,json,struct,math,ast,io,tokenize,numpy as np
 import geo  # geometria canônica (inclinação exata, rumo do eixo, poses)
 from scipy import ndimage as ni
 GLB=sys.argv[1];VX=float(sys.argv[2]) if len(sys.argv)>2 else .15
 falhas=0
 import glob
+def anulado(txt):
+    "trechos de código dentro de comentários de fim de linha: cada parte entre ';' que o Python aceita como chamada, atribuição, for ou if. 24/12/2026: antes era uma lista fixa de funções, sem tel_rib, e um telhado de 37 x 8,5 m engolido por um comentário passou com 0"
+    R=[]
+    for t in tokenize.generate_tokens(io.StringIO(txt).readline):
+        if t.type!=tokenize.COMMENT or not t.line[:t.start[1]].strip():continue
+        for p in t.string.split(';')[1:]:
+            p=p.split('  # ')[0].strip()
+            try:n=ast.parse(p).body
+            except (SyntaxError,ValueError):continue
+            if any(isinstance(x,(ast.Assign,ast.AugAssign,ast.For,ast.If)) or isinstance(x,ast.Expr) and isinstance(x.value,ast.Call) for x in n):R.append((t.start[0],p[:120]))
+    return R
+assert anulado("a(1);b(2)  # nota;tel_rib(1.,2.)\n") and anulado("a(1)  # nota;x=3\n") and not anulado("a(1);tel_rib(2)  # nota; a telha (v 1) fica; empatava\n")
 for arq in ['tools/rogacionista/modelo_patio.py']+sorted(set(glob.glob('tools/rogacionista/*.py'))-set(glob.glob('tools/rogacionista/modelo_patio*.py'))):
-  for n,l in enumerate(open(arq).read().split('\n'),1):
-    k=l.find('  # ')
-    if k>0 and not l.lstrip().startswith('#') and (re.search(r';\s*(caixa|quad|cil|chao|tri|ocl|GL\.append|malha|reg|guarda|sup|painel|pisoq|for |if )\(?',l[k:]) or re.search(r';\s*[A-Za-z_][A-Za-z_0-9,]*\s*=[^=]',l[k:])):
-        print(f'CÓDIGO ANULADO {arq} linha {n}: {l[k:k+120]}');falhas+=1
+    for n,p in anulado(open(arq).read()):print(f'CÓDIGO ANULADO {arq} linha {n}: {p}');falhas+=1
 print('código anulado:',falhas)
 g=open(GLB,'rb').read();jl=struct.unpack('<I',g[12:16])[0];J=json.loads(g[20:20+jl]);B=g[20+jl+8:]
 ux,uy,vx,vy=geo.UX,geo.UY,geo.VX,geo.VY
