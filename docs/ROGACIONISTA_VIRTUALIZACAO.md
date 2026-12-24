@@ -5869,3 +5869,39 @@ Bateria completa sobre a cel195. A cel196 só fecha dois fios de céu acima da j
 - **Nivelei leituras que já estavam niveladas.** Os recortes de `bruto_m.py`, `lado.py` e `ret.py` saem com a inclinação da câmera descontada, e eu passei as leituras de novo por `geo.foto_para_nivel`. A telha clara saiu em v −29,00 e z 7,46 (cel189 e cel190) e o deslocamento do bloco oeste em 1,51 m. O que denunciou foi a mesma janela dar 7,48 pela 44 e 6,78 pela 46; com a conta certa, 7,26 e 7,17. Reli os outros usos que fiz desta função: os recortes de lá (`foto.py`, `rec.py`) são crus, e a conversão estava certa. **Regra:** leitura em recorte nivelado vai direto para `geo.direcao`.
 - "A chapa desce a 7,7 m" foi escrita no diário e no ESTADO como estimativa de uma foto só. Estava errada.
 - O extintor inventado e as mísulas "por simetria" eram dedução, não leitura.
+
+## Fotos aéreas medidas borda a borda e posição das esferas no visualizador (24/12/2026)
+
+### 1. cel196 conferido no Chrome
+
+A seção anterior diz que o visualizador não foi conferido. Foi, depois do commit, em seis vistas: pátio e lanternim, corredor nordeste, corredor oeste, exterior por noroeste, nordeste e sudoeste. Telhado inteiro, faixa de luz sob a chapa, janelas e corredor no lugar.
+
+### 2. Bordas de telhado nas fotos de 2016 e 2021 (`bordas_aereas.py`)
+
+Cada borda é o máximo do gradiente no perfil mediano de faixas de 3 a 4 m em v. O valor é a mediana entre as faixas, com meia amplitude. Coordenadas do modelo (u da foto menos 3,4).
+
+| Borda (u) | Cota | 2016 | 2021 crua | 2021 corrigida | cel196 | O modelo pede (2016; 2021) |
+|---|---|---|---|---|---|---|
+| Lanternim, oeste | 10,46 | −8,55 ± 0,05 | −8,42 | −8,50 | −8,49 | −0,06; −0,01 |
+| Lanternim, leste | 10,46 | 16,57 ± 0,03 | 16,55 | 16,48 | 16,83 | −0,25; −0,35 |
+| Telhado grande, oeste | 7,84 | −15,20 ± 0,10 | −15,62 | −15,07 | −15,67 | +0,47; +0,60 |
+| Telhado grande, leste | 7,93 | 22,27 | 21,57 | 22,11 | 22,63 | −0,35; −0,52 |
+| Ginásio, oeste | 9,48 | −14,40 ± 0,05 | −14,48 | −14,32 | −14,45 | +0,05; +0,13 |
+| Bloco oeste, borda de fora (v 5 a 48) | 3,07 | −19,45 ± 0,30 | −19,67 | não vale | −19,85 | +0,40; não vale |
+| Rampa coberta, oeste, metade norte | 2,96 | −18,77 | −20,40 | −18,67 | −19,50 | +0,73; +0,83 |
+| Rampa coberta, leste, metade norte | 3,08 | −17,20 ± 0,18 | −18,25 | −16,55 | −17,29 | +0,09; +0,74 |
+| Rampa coberta, oeste, metade sul | 4,14 | −18,77 ± 0,12 | −19,67 | −18,23 | −19,27 | +0,50; +1,04 |
+| Rampa coberta, leste, metade sul | 4,05 | −17,07 | −17,32 | −15,86 | −17,29 | +0,22; +1,43 |
+
+- **A foto de 2021 é inclinada em u:** 0,240 m por metro de altura e −0,28 m a 9 m, pelas cinco bordas que não são do bloco (resíduo máximo 0,17 m). A correção foi tirada entre 7,8 e 10,5 m de altura. Nas peças baixas (3 a 4 m) ela é extrapolação, e a coluna de 2021 ali só serve de sinal. No bloco oeste a cobertura branca é posterior a 2016 e nem a borda é a mesma.
+- **A cobertura da rampa tem 1,57 a 1,70 m de largura na foto de 2016 e 1,98 a 2,21 m no modelo.** Fica em aberto.
+- **O telhado grande é 0,8 m mais estreito em u na foto de 2016 que no modelo** (37,47 contra 38,30 m), quase igual dos dois lados. É mais um dado para a questão da escala, e aponta para o lado contrário ao das calhas do pátio.
+
+### 3. Posição das esferas no visualizador (`poses_visualizador.py`)
+
+O `esferas.json` servido era de 11/11/2026. **Em 37 das 60 esferas a câmera do visualizador estava a mais de 0,1 m ou 0,3° da pose em uso**: 1,14 m na 27, 1,06 m na 5 e na 28, 0,88 m e 6,8° na 55. Ao alternar foto e modelo, os dois não casavam, e o erro parecia ser do modelo. A ferramenta regrava posição e rumo a partir de `geo.pose`. Foram 54 esferas regravadas (limiar de 5 mm). Conferido no Chrome na 17 e na 49: a foto e o modelo mostram a mesma cena do mesmo ponto.
+
+### 4. Erros meus nesta rodada
+
+- **Li a foto de 2021 sem descontar a inclinação** e escrevi que a rampa era torta em planta e que a chapa azul fazia a borda do telhado andar 0,4 m para fora entre as duas fotos. As duas coisas são inclinação da foto. Corrigi antes de usar.
+- **As posições do visualizador ficaram erradas desde novembro** em todas as conferências que alternaram foto e modelo ali. A auditoria por números não passa por esse arquivo e não foi afetada.
