@@ -5905,3 +5905,87 @@ O `esferas.json` servido era de 11/11/2026. **Em 37 das 60 esferas a câmera do 
 
 - **Li a foto de 2021 sem descontar a inclinação** e escrevi que a rampa era torta em planta e que a chapa azul fazia a borda do telhado andar 0,4 m para fora entre as duas fotos. As duas coisas são inclinação da foto. Corrigi antes de usar.
 - **As posições do visualizador ficaram erradas desde novembro** em todas as conferências que alternaram foto e modelo ali. A auditoria por números não passa por esse arquivo e não foi afetada.
+
+## Bloco oeste 0,40 m para leste, revogável (24/12/2026; cel196 → cel202)
+
+**Decisão do usuário (24/12/2026):** "Só mova o bloco oeste se tiver certeza que deve ser feito, se não tiver, mova mas já deixe pronto para ser revogado". **Não tenho certeza da medida. Movi 0,40 m e deixei a revogação pronta.**
+
+**Para revogar:** pôr `BLOCO_O_DU=0` em `tools/rogacionista/geo.py` (o número no fim da linha que começa com `BLOCO_O_DU=`), regerar, rodar `poses_visualizador.py --grava` e instalar. O GLB sai idêntico ao do cel196, byte a byte (conferido com `cmp`). `git revert` do commit desta seção faz o mesmo. Para testar sem editar nada: `BLOCO_O_DU=0` (ou outro valor) no ambiente.
+
+### 1. O que as fontes dizem sobre a distância
+
+| Fonte | Quanto o bloco deveria ir para leste |
+|---|---|
+| Foto aérea de 2016, seis bordas do lado oeste (telhado, bloco, rampa dos dois lados e nas duas metades) | 0,09 a 0,73 m; **média 0,40** |
+| Portal oeste no térreo: portão pela 15 (pátio) contra a 17 (bloco) | 0 a 0,35 m (0,7 se o piso do corredor for 5 cm mais alto do que o modelo diz) |
+| Pilar 2 do mesmo portal, 15 contra 17 | 0,7 a 1,0 m, supondo 0,35 m de espessura |
+| Faixas da passarela (30 × 0,287) | 1,53 m |
+| 49 posta nas quinas do corredor lidas do pátio (`boca_corredor_O.py`) | 1,49 m |
+| Parede da Sala 17: por dentro pela 51 (−12,84), por fora pela 17 e pela 49 (−14,75) | 1,5 a 1,8 m, conforme a espessura |
+
+- **Todas apontam para leste.** O sentido é seguro; o tamanho, não.
+- **Contra 1,5 m:** a cobertura da rampa ficaria 0,8 a 1,4 m a leste de onde a foto de 2016 a mostra, e a borda do telhado, 1,0 m. A foto é a única fonte que vê o bloco e o ginásio juntos, e nela o ginásio está no lugar (0,05 m).
+- **A base do 1,49 m é mais fraca do que escrevi antes.** Onde cada esfera, sozinha, põe cada ponto da boca do corredor (`boca_corredor_O.py`, com `BLOCO_O_DU=0`; entre parênteses, a faixa com 0,25 grau de erro):
+
+| Ponto | 47 (pátio) | 48 (pátio) | 49 (bloco) |
+|---|---|---|---|
+| Quina da parede sul | −14,41 (−14,96 a −13,90) | −13,11 (−13,19 a −13,02) | −14,81 (−14,83 a −14,79) |
+| Conduíte da parede sul | −13,22 (−13,70 a −12,77) | −11,83 (−11,90 a −11,77) | −12,96 (−12,99 a −12,93) |
+| Quina da parede norte | −12,04 (−13,00 a −11,19) | −13,74 (−14,07 a −13,43) | −14,92 (−14,93 a −14,90) |
+
+- Pela 48, o bloco iria 1,1 a 1,7 m para leste. Na parede sul, a 47 concorda com a 49 quase **sem** deslocamento (0,40 e −0,26 m, dentro do erro dela); na norte, pede 2,9 m.
+- A 47 vê as paredes quase de lado e pesa pouco no ajuste. O 1,49 m é, na prática, a medida da 48.
+- **A nota contra as fotos** piora devagar com a distância, nas 14 esferas testadas: +0,14 com 0,40 m, +0,18 com 0,80, +0,31 com 1,50, num protótipo deste mapa. As esferas do pátio quase não mudam. A nota não escolhe a medida; só diz que 0,40 custa pouco.
+
+### 2. O que anda e onde o modelo encurta
+
+- **Andam 0,40 m, inteiros:** rampa coberta, patamar, escada externa, vidro sobre ela, chapa azul e postes, face de fora das paredes oeste, letreiro da quina noroeste e as esferas 5, 17 e 49.
+- **Encurta onde nenhuma foto mede:**
+    - na espessura das paredes oeste da biblioteca e da Sala 17, que tinha 1,5 a 1,9 m;
+    - nas salas W, nunca fotografadas por dentro;
+    - na passarela, entre u −9 e −13, onde o passo das faixas cai de 0,338 para 0,304 m (medido nas fotos: 0,287).
+- **Ao sul, para nos dentes que a parede oeste já tinha:** v 6,3 no térreo e 4,9 em cima. Dali em diante o corredor está preso ao ginásio. A faixa vermelha do chão, contínua nas fotos, inclina 1 grau em vez de quebrar.
+- **Primeiro tentei mover só o bloco,** sem a fachada: as esferas 5, 17, 22, 49 e 53 pioraram com qualquer distância (+0,64 na soma com 0,40 m). Elas veem a fachada, e o encaixe entre as duas já estava certo.
+- **Como é feito:** `geo.bloco_O` diz quanto cada ponto anda; `bloco_oeste.py` aplica ao GLB no fim do gerador. Os CSV, `poses_entrada.json` e as leituras continuam no quadro antigo.
+
+### 3. Conferência
+
+| Prova | cel196 (antes) | cel202 |
+|---|---|---|
+| Auditoria, 60 esferas (soma das médias) | 69,519 | 69,662; pior em 9, melhor em 5, igual em 46 (limiar 0,0005) |
+| Empates: esferas; interior; exterior (raios) | 9; 122; 4 | 10; 152; 6 |
+| Frestas finas e médias (grupos) | 125 e 522 | 120 e 500 |
+| Frestas sem telas, finas e médias (grupos) | 41 e 251 | 69 e 253 |
+| Peças atravessadas (`atravessa.py`) | 1 734 de 20 365 (cel195) | 1 616 de 20 366 |
+| Céu no modelo onde a foto mostra outra coisa (`ceu_foto.py`), com e sem telas (graus²) | 969,1 e 999,3 (cel195) | 969,3 e 999,5 |
+| O mesmo, só o céu cercado de peças (`ceu_fechado.py`), com e sem telas (graus²) | 408,9 e 447,3 (cel195) | 424,2 e 454,5 (a 5 soma 13,6) |
+| Fotoconsistência A; B (células em grupos) | 953 em 113; 9 022 em 590 (cel195) | 954 em 115; 9 069 em 584 |
+| Verso à vista; intrusão; chão sem piso | 0; 0; 0 | 0; 0; 0 |
+| Solo: grupos coplanares | 3, cobertos | 3, cobertos |
+| Topo (`mapa_topo.py`, contra o cel196) | | 14 manchas, 146,9 m²; 3 perderam cobertura (21,9; 12,2; 14,7 m²) |
+| Fendas na divisa (1 cm, quatro planos) | | 0 |
+| Rotas a pé | | as nove livres |
+| `testa_geo`, `testa_dados`, `testa_medidas` | | 0 falhas; `testa_geo` também com a chave em 0 |
+
+- **A 22 e a 17 pioram** (+0,111 e +0,037). A 22 ficou parada e vê a escada e a parede da Sala 17, que andaram. É o preço de juntar o bloco ao ginásio, e uma pista de que parte da folga está entre a 17 e a 22.
+- **Esfera 5, céu cercado (22,3 → 35,9 graus²):** é o vão entre as barras da cerca da frente (v −45,1), antes e depois: 21,3 e 34,9 graus² passam por ela. A câmera andou 0,40 m e as barras caem em outro alinhamento. A cerca não mudou.
+- **Frestas finas sem telas (41 → 69 grupos):** quase todas as novas são vãos de 1,5 a 3 cm entre as barras da rampa coberta (u −17,05 a −17,07 e −18,6), vistas de lado. O deslocamento mudou o ângulo dos pontos de vista fixos com a rampa. Com telas, o total cai (125 → 120).
+- **Empates a mais no interior (30 raios):** quase todos no encontro do patamar com o corredor (v 4,88 a 4,90), onde duas lajes se sobrepõem 2 cm, com cores quase iguais. Nenhuma das 60 esferas vê.
+- **Topo:** as 3 manchas que "perdem cobertura" são as bordas de rampa, telhado e chapa, que saíram de onde estavam. Nenhuma ficou aberta (`fendas_divisa.py`).
+- **Chrome** (cel201 e cel202)**:** corredor oeste nos dois andares, rampa, passarela dos dois lados, escada, fachada por noroeste e vista de cima. Nas esferas 17 e 49, foto e modelo comparados do mesmo ponto.
+
+### 4. Em aberto
+
+- **O tamanho do deslocamento.** Faltam cerca de 1,1 m para as faixas da passarela. O que decidiria: uma trena na passarela ou no corredor de cima, ou uma foto entre a 48 e a 49.
+- A borda de fora do bloco ao sul de v 6,3 não andou, e a foto de 2016 ainda pede 0,40 m ali (± 0,30).
+- Largura da cobertura da rampa: 2,2 m no modelo, 1,6 a 1,7 m na foto de 2016.
+
+### 5. Erros meus nesta rodada
+
+- **A primeira versão instalada para teste (cel197) deixava a faixa vermelha com um degrau de 0,40 m.** Apareceu no Chrome; nenhum número mostrava.
+- **A cel198 tinha 0,52 m² de chão faltando, pisos sobrepostos e duas faces coincidentes na quina noroeste** (1 039 raios na esfera 5). A bateria achou.
+- **A cel199 ainda tinha um triângulo sem piso** na divisa, que o `furos_chao.py` (passo de 5 cm) não acusou e o Chrome mostrou como um risco claro. Daí nasceu o `fendas_divisa.py` (1 cm, quatro planos).
+- **A cel201 tinha a fachada norte sobreposta em 316 raios,** por uma regra de altura que cortava a parede ao meio.
+- **Atribuí as manchas da esfera 5 às barras da rampa sem conferir.** São da cerca da frente; o traçado dos raios mostrou. Os rótulos das duas linhas de céu da tabela também estavam trocados no rascunho.
+- **Três números desta seção saíram primeiro de memória,** e a quina da 49 estava errada (−14,5 em vez de −14,81). Refiz a conta com as leituras guardadas antes de gravar, e a ferramenta agora a imprime.
+- Escrevi antes que "o bloco oeste está cerca de 1,5 m longe demais" como fato confirmado por duas medidas independentes. As duas dependem da 48. O título e o resumo da seção anterior ficam como registro; vale o que está aqui.

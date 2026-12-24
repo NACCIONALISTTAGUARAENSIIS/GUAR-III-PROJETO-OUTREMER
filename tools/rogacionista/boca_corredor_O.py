@@ -1,5 +1,6 @@
 # Boca oeste do corredor de cima (24/12/2026): quinas das duas paredes e conduíte da parede sul, lidos na 47 e na 48 (poses do pátio), e quina leste da parede norte também na 12, 13 e 45. Uso: boca_corredor_O.py
-# Depois põe a 49 e a 17 nas mesmas quinas, só com a posição livre, para medir quanto o bloco oeste está afastado do pátio. Saída: pontos com desvio, resíduos em graus, deslocamento da 49
+# Depois põe a 49 e a 17 nas mesmas quinas, só com a posição livre, para medir quanto o bloco oeste está afastado do pátio. Saída: pontos com desvio, resíduos em graus, deslocamento da 49 e, no fim, onde cada esfera sozinha põe cada quina no plano da parede
+# Rodar com BLOCO_O_DU=0 no ambiente: as leituras são do quadro de antes do deslocamento do bloco oeste
 import numpy as np,geo
 from scipy.optimize import least_squares
 # az e el lidos em recortes JÁ NIVELADOS (graus): não passar por geo.foto_para_nivel. Até 24/12/2026 passavam, e o deslocamento da 49 saía 1,51 em vez de 1,49 m
@@ -22,3 +23,6 @@ u,v,h=geo.pose(49)[:3];A=np.zeros((2,2));b=np.zeros(2)
 for k,a in O49.items():
     t=np.radians(rumo(49,*a));n=np.array([-np.sin(t),np.cos(t)]);A+=np.outer(n,n);b+=n*(n@p[k])
 c=np.linalg.solve(A,b);print('49 nas mesmas quinas: u %.2f v %.2f (pose atual %.2f %.2f): deslocamento %.2f %.2f'%(*c,u,v,c[0]-u,c[1]-v))
+for k,V in (('SO',VS_),('COND',VS_),('NO',-4.19)):
+    for e,a in [(e,OBS[k][e]) for e in (47,48)]+[(49,O49[k])]:
+        x,y=geo.pose(e)[:2];g=lambda d:x+(V-y)/np.tan(np.radians(rumo(e,*a)+d));w=sorted((g(-.25),g(.25)));print('%-5s só pela %d: u %.2f (com 0,25 grau de erro, de %.2f a %.2f)'%(k,e,g(0),*w))

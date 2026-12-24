@@ -63,7 +63,7 @@ def cor_foto(e,azm,el):
     s=FOTOS[e];H,W_=s['im'].shape[:2];x=int((azm+180)/360*W_);y=int((90-el)/180*H);q=s['im'][y-12:y+12,x-12:x+12][...,::-1].reshape(-1,3);return tuple((np.median(q,0)/255).tolist())
 FOTOS={}
 for e in N0+N1:
-    k=B.o[e];su,sv,sh,zc_=geo.pose(e);im=cv2.imread(f'{B.R}/eqr/{k}.jpg');a_,b_=geo.inclinacao(e);FOTOS[e]=dict(c=np.array([su,sv,zc_]),h=sh,im=im,A=a_,B=b_)
+    k=B.o[e];su,sv,sh,zc_=geo.pose_gerador(e);im=cv2.imread(f'{B.R}/eqr/{k}.jpg');a_,b_=geo.inclinacao(e);FOTOS[e]=dict(c=np.array([su,sv,zc_]),h=sh,im=im,A=a_,B=b_)
 POSE_E=json.load(open('data/rogacionista/poses_entrada.json'))
 for e in (18,):  # esferas fora do ajuste do pátio usadas só em imagens planas (murais)
     su,sv,sh,zc_=POSE_E[str(e)];FOTOS[e]=dict(c=np.array([su,sv,zc_]),h=sh,im=cv2.imread(f'{B.R}/eqr/{B.o[e]}.jpg'),A=geo.inclinacao(e)[0],B=geo.inclinacao(e)[1])
@@ -71,7 +71,7 @@ SE=FOTOS
 for k_,(su_,sv_,h_,z_) in POSE_E.items():
     e=int(k_)
     if e not in FOTOS:FOTOS[e]=dict(im=cv2.imread(f'{B.R}/eqr/{B.o[e]}.jpg'),A=geo.inclinacao(k_)[0],B=geo.inclinacao(k_)[1],c=np.array([su_,sv_,z_]),h=h_)
-EXTRA={e_:tuple(geo.pose(e_)[i] for i in (0,1,3,2)) for e_ in (11,50,51,17,49)}  # (u, v, z, h)  # 50 e 51: porta e distância às paredes; 17: portão; 49: linhas do piso; leituras já sem a inclinação da foto
+EXTRA={e_:tuple(geo.pose_gerador(e_)[i] for i in (0,1,3,2)) for e_ in (11,50,51,17,49)}  # (u, v, z, h)  # 50 e 51: porta e distância às paredes; 17: portão; 49: linhas do piso; leituras já sem a inclinação da foto
 for e in (11,50,51,17,49):
     d_=dict(im=cv2.imread(f'{B.R}/eqr/{B.o[e]}.jpg'),A=geo.inclinacao(e)[0],B=geo.inclinacao(e)[1])
     if e in EXTRA:d_.update(c=np.array(EXTRA[e][:3]),h=EXTRA[e][3])
@@ -1132,7 +1132,7 @@ for par_,nv_,s_,ev_ in EXT:
     cil(p_(1.),p_(1.42),.08,(.75,.06,.06),10);cil(p_(1.42),p_(1.5),.035,(.08,.08,.09),6);reg(f'extintor_{par_}{nv_}_{abs(round(s_))}','extintor',[par_,nv_,s_],'esferas '+ev_+', nas paredes retificadas','medida')
 VAS=[(13,-158.,-14.5),(13,-27.7,-12.),(13,34.,-9.7),(13,134.,-11.8)]
 for i,(e,azm,el) in enumerate(VAS):
-    su,sv,sh=geo.pose(e)[:3];D=H0/math.tan(math.radians(-el));t_=math.radians(sh+azm-AX);u=su+(D+.2)*math.cos(t_);v=sv+(D+.2)*math.sin(t_);PV=[(0,.16),(.18,.22),(.42,.29),(.62,.33),(.7,.34),(.72,.3)]
+    su,sv,sh=geo.pose_gerador(e)[:3];D=H0/math.tan(math.radians(-el));t_=math.radians(sh+azm-AX);u=su+(D+.2)*math.cos(t_);v=sv+(D+.2)*math.sin(t_);PV=[(0,.16),(.18,.22),(.42,.29),(.62,.33),(.7,.34),(.72,.3)]
     for (z0_,r0_),(z1_,r1_) in zip(PV,PV[1:]):
         for k_ in range(16):
             t0,t1=k_/16*2*np.pi,(k_+1)/16*2*np.pi;quad((u+r0_*math.cos(t0),v+r0_*math.sin(t0),z0_),(u+r0_*math.cos(t1),v+r0_*math.sin(t1),z0_),(u+r1_*math.cos(t1),v+r1_*math.sin(t1),z1_),(u+r1_*math.cos(t0),v+r1_*math.sin(t0),z1_),tuple(np.array(COR['vaso'])*(.9+.1*abs(math.cos(t0)))))
@@ -1163,7 +1163,7 @@ for nm_,(a0_,a1_,b0_,b1_),ev_ in (('S',(-2.05,-1.09,-1.37,-.36),'47 e 48'),('L',
     caixa(a0_,a1_,b0_,b1_,FF,FF+.012,(.78,.58,.1));caixa(a0_+.15,a1_-.15,b0_+.15,b1_-.15,FF+.012,FF+.016,(.72,.14,.1));reg('quadrado_'+nm_,'quadrado de extintor no piso de cima',[a0_,a1_,b0_,b1_],'chão retificado: '+ev_,'medida')
 caixa(15.12,15.5,-5.2,-4.7,FF,FF+.75,(.05,.05,.06));caixa(15.1,15.52,-5.22,-4.68,FF+.75,FF+.8,(.25,.42,.38))
 for i,(e,azm,el,col) in enumerate(((13,-167.5,-16.5,(.05,.05,.06)),(13,-9.5,-13.5,(.05,.45,.3)))):
-    su,sv,sh=geo.pose(e)[:3];D=H0/math.tan(math.radians(-el));t_=math.radians(sh+azm-AX);u=su+D*math.cos(t_);v=sv+D*math.sin(t_);caixa(u-.25,u+.25,v-.25,v+.25,0,.8,col);reg(f'lixeira{i+1}','lixeira',[round(u,2),round(v,2)],f'esfera {e}, az {azm}°, el {el}°','estimada')
+    su,sv,sh=geo.pose_gerador(e)[:3];D=H0/math.tan(math.radians(-el));t_=math.radians(sh+azm-AX);u=su+D*math.cos(t_);v=sv+D*math.sin(t_);caixa(u-.25,u+.25,v-.25,v+.25,0,.8,col);reg(f'lixeira{i+1}','lixeira',[round(u,2),round(v,2)],f'esfera {e}, az {azm}°, el {el}°','estimada')
 # ===== carteira: uma peça só, repetida por instância (x direita, y frente, z cima) =====
 DV=[];DC=[];DI=[]
 def d3(p):
@@ -3669,6 +3669,7 @@ j=dict(asset=dict(version='2.0',generator='modelo Rogacionista'),extensionsUsed=
 jb=json.dumps(j,separators=(',',':')).encode();jb+=b' '*(-len(jb)%4)
 with open(f'{WEB}/modelo_patio.glb','wb') as fo:
     fo.write(struct.pack('<III',0x46546C67,2,12+8+len(jb)+8+len(blob)));fo.write(struct.pack('<I',len(jb))+b'JSON'+jb);fo.write(struct.pack('<I',len(blob))+b'BIN\0'+bytes(blob))
+if geo.BLOCO_O_DU:import bloco_oeste;bloco_oeste.aplica(f'{WEB}/modelo_patio.glb',f'{WEB}/modelo_patio.glb',geo.BLOCO_O_DU)  # revogável: com geo.BLOCO_O_DU = 0 nada muda (24/12/2026)
 print('GLB MB',round((28+len(jb)+len(blob))/1e6,1),'triângulos peças',len(It)//3,'quads foto',len(SF),'peças',len(PECAS))
 if _os.environ.get('COMODOS'):json.dump({k:[round(float(v),4) for v in b] for k,b in COMODOS.items()},open(_os.environ['COMODOS'],'w'),indent=0)  # caixas dos cômodos, para verificações
 with open(DOC,'w',newline='') as f:

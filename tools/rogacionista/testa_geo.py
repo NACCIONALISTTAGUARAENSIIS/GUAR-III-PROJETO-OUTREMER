@@ -38,11 +38,14 @@ confere(geo.inclinacao(46)==(-.75,.67) and INC['46'].get('manual'),'esfera 46 us
 # 5. poses: regra única
 es=geo.esferas_com_pose();confere(len(es)==60 and es==list(range(60)),f'todas as 60 esferas têm pose ({len(es)})')
 PE=json.load(open(os.path.join(geo.DADOS,'poses_entrada.json')));AJ=json.load(open(os.path.join(geo.DADOS,'ajuste_patio.json')))['esferas']
-ok=all(geo.pose(e)==(tuple(map(float,PE[str(e)])) if str(e) in PE else tuple(map(float,AJ[str(e)]))+((5.206 if e in (43,44,45,46,47,48) else 1.80),)) for e in es)
-confere(ok,'pose(e) = poses_entrada, senão ajuste_patio com z 5,206 no mezanino e 1,80 no térreo')
+ok=all(geo.pose_gerador(e)==(tuple(map(float,PE[str(e)])) if str(e) in PE else tuple(map(float,AJ[str(e)]))+((5.206 if e in (43,44,45,46,47,48) else 1.80),)) for e in es)
+confere(ok,'pose_gerador(e) = poses_entrada, senão ajuste_patio com z 5,206 no mezanino e 1,80 no térreo')
 z_=np.array([0,.3,.9,1.75,3.37,5.12,7.28,12.5]);p_=np.stack([np.zeros(8),np.zeros(8),z_],1);m_=geo.z_modelo(p_)
 confere(np.abs(geo.z_leitura(m_)-p_).max()<1e-9 and (np.diff(m_[:,2])>0).all() and abs(m_[4,2]-geo.FF)<1e-9 and abs(m_[3,2]-geo.Z_TERREO)<1e-9 and abs(m_[5,2]-geo.Z_MEZANINO)<1e-9 and geo.z_modelo((-16.,0,3.))[2]==3. and geo.z_modelo((0,30.,3.))[2]==3.,'z_modelo() e z_leitura(): inversas, crescentes, câmeras e piso a piso certos, nada fora do prédio principal')
 # 6. direção ↔ ponto
+MOV={e:round(geo.pose(e)[0]-geo.pose_gerador(e)[0],6) for e in es if geo.pose(e)!=geo.pose_gerador(e)}  # bloco oeste, 24/12/2026
+confere(MOV==({5:geo.BLOCO_O_DU,17:geo.BLOCO_O_DU,49:geo.BLOCO_O_DU} if geo.BLOCO_O_DU else {}),f'pose(e): o deslocamento do bloco oeste move só as esferas 5, 17 e 49, por inteiro ({MOV})')
+_p=np.random.default_rng(1).uniform((-40,-60,0),(40,60,9),(20000,3));_o=np.argsort(_p[:,0]);confere(np.array_equal(geo.bloco_O(_p,0.),_p) and (geo.bloco_O(_p)[_p[:,0]>-9]==_p[_p[:,0]>-9]).all(),'bloco_O: com 0 não muda nada; a leste de u -9 não muda nunca')
 u,v,h,z=geo.pose(55);az0,el0=np.array([10.,-100.,170.]),np.array([-30.,5.,60.]);P=np.array([u,v,z])+4.*geo.direcao(az0,el0,h)
 a,e=geo.az_el_de(P[:,0],P[:,1],P[:,2],u,v,h,z);confere(np.abs(a-az0).max()<1e-9 and np.abs(e-el0).max()<1e-9,'direcao() e az_el_de() são inversas')
 E,N=geo.uv_para_en(3.,-2.);uu,vv=geo.en_para_uv(E,N);confere(abs(uu-3)<1e-12 and abs(vv+2)<1e-12,'(u,v) ↔ (leste,norte) ida e volta')

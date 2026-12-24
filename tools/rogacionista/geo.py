@@ -39,6 +39,26 @@ def z_leitura(p):
     "inversa de z_modelo(); aceita também só a altura, de um ponto do prédio principal"
     if np.ndim(p)==0:return float(_zz(p,_ZM,_ZL))
     p=np.array(p,float);p[...,2]=np.where(no_predio(p[...,0],p[...,1]),_zz(p[...,2],_ZM,_ZL),p[...,2]);return p
+# Deslocamento do bloco oeste para leste, em metros (24/12/2026, a pedido do usuário, REVOGÁVEL: 0. devolve o modelo cel196, vértice por vértice).
+# O gerador, os CSV e poses_entrada.json continuam no quadro de antes; bloco_O() é aplicado ao gravar os vértices e em pose(). Andam juntos a rampa coberta, o patamar, a escada externa,
+# a chapa azul e a face de fora da fachada oeste, com as esferas 5, 17 e 49. O encurtamento cai onde nenhuma foto mede: na espessura impossível das paredes oeste da biblioteca e da
+# Sala 17 (1,5 a 1,9 m entre a face lida por dentro e a lida por fora), nas salas W (nunca fotografadas por dentro) e na passarela. Ao sul para nos dentes que a parede oeste já tem
+# (v 6,3 no térreo e 4,9 em cima): dali em diante o corredor está preso ao ginásio, que a foto aérea confirma no lugar. A oeste do muro volta a zero (u -22 a -26).
+BLOCO_O_DU=float(os.environ.get('BLOCO_O_DU',.4))
+def bloco_O_fim(u,v,z):
+    "v em que o deslocamento acaba, ao sul, para um ponto em (u, v, z)"
+    u=np.asarray(u,float);z=np.asarray(z,float);return np.where((z>6.8)&(u>-16.5),9.6,np.where(u>-14.9,7.65,np.where(z>2.9,np.where(u>-18.8,4.88,np.where((u<-19.9)&(z<3.05),6.5,5.32)),np.where(u<-19.9,6.5,6.30))))
+def bloco_O_fracao(u,v,z,fim=None,parede=False):
+    "parte do deslocamento em cada ponto, de 0 a 1; fim: divisa sul já escolhida para a peça inteira; parede: encurta só na espessura da parede oeste (bloco_oeste.py)"
+    u=np.asarray(u,float);v=np.asarray(v,float);z=np.asarray(z,float);r=lambda a,b:np.clip((a-u)/(a-b),0.,1.)
+    norte=np.where(z>3.2,-28.35,np.where(u>-12.95,-27.69,-27.75))
+    f=np.where((not parede)&(v>norte)&(v<np.where(z<3.75,-.38,-.45))&(z<np.where(v<-4.25,7.3,6.6)),r(-9.,-13.),np.where((v<-28.35)&(z>3.2)&(z<7.6),r(-13.55,-14.05),r(-12.95,-13.95)))  # biblioteca de cima: a 42 mede por dentro até u -13,5; vale até o topo da fachada norte (7,47), abaixo da emenda do telhado (7,69)
+    return np.where(v>(bloco_O_fim(u,v,z) if fim is None else fim),0.,f)*np.where((z<.06)&(u<-20.2),0.,np.clip((u+26.)/4.,0.,1.))  # pintura do chão fora do muro não anda
+def bloco_O(p,du=None,fim=None,parede=False):
+    "pontos (…, 3) do quadro do gerador, com altura do modelo → quadro do modelo gravado"
+    du=BLOCO_O_DU if du is None else du;p=np.array(p,float)
+    if du:p[...,0]=p[...,0]+du*bloco_O_fracao(p[...,0],p[...,1],p[...,2],fim,parede)
+    return p
 FF=3.406                     # piso a piso entre o térreo e o andar de cima, no modelo
 Z_TERREO,Z_MEZANINO=1.80,5.206  # z padrão da câmera para esferas sem z próprio (tripé de 1,80, ver acima)
 MEZANINO=(43,44,45,46,47,48)  # esferas do ajuste do pátio tiradas do mezanino
@@ -91,13 +111,17 @@ def nivel_para_foto_linear(az,el,A,B,lim=80.):
     r=np.radians(az);return az+np.tan(np.radians(np.clip(el,-lim,lim)))*(A*np.cos(r)+B*np.sin(r)),el+B*np.cos(r)-A*np.sin(r)
 
 # ---------------- poses ----------------
-def pose(e):
+def pose_gerador(e):
     """(u, v, h, z) da esfera e. Regra única: poses_entrada.json, se a esfera estiver lá; senão ajuste_patio.json (u, v, h) com
     z = Z_MEZANINO para as esferas do mezanino e Z_TERREO para as demais."""
     e=int(e);PE=_json('poses_entrada.json')
     if str(e) in PE:u,v,h,z=PE[str(e)];return float(u),float(v),float(h),float(z)
     u,v,h=_json('ajuste_patio.json')['esferas'][str(e)]
     return float(u),float(v),float(h),(Z_MEZANINO if e in MEZANINO else Z_TERREO)
+
+def pose(e):
+    "(u, v, h, z) da esfera e no modelo gravado: a de pose_gerador(), levada por bloco_O() (só muda a oeste: 5, 17 e 49). O gerador usa pose_gerador()."
+    u,v,h,z=pose_gerador(e);return float(bloco_O((u,v,z))[0]),v,h,z
 
 def pose_teste(e):
     """como pose(e), mas se a variável de ambiente POSES apontar para um arquivo no formato de poses_entrada.json, as esferas
