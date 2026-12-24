@@ -114,10 +114,16 @@ def nivel_para_foto_linear(az,el,A,B,lim=80.):
 # Varanda da entrada (24/12/2026; revogável): 1 usa a pose da 4 medida por pose_esfera4.py (pontos do chão comuns com a 2) e a varanda refeita em modelo_patio.py;
 # VARANDA_NOVA=0 devolve a pose antiga (poses_entrada.json: -5,00; -42,40; 267,0) e a varanda do cel202, byte a byte
 VARANDA_NOVA=int(os.environ.get('VARANDA_NOVA',1));VARANDA_POSE4=(-3.83,-43.10,265.66,1.80)
+# Linha da frente do colégio (24/12/2026; autorizada pelo usuário; revogável): 1 usa as poses das esferas 0 a 6 medidas em conjunto por frente_conjunto.py (1, 2, 3 e 6: primeira versão
+# do ajuste, com a altura presa, menos na 1; 0 e 4: linha CONDICIONADO, com a rua 0,14 m abaixo do hall, as colunas do portão e os montantes da cerca) e leva o portão, a cerca, a varanda, a marquise e a parede leste do hall para o lugar em modelo_patio.py; FRENTE_NOVA=0 devolve o cel209, byte a byte
+FRENTE_NOVA=int(os.environ.get('FRENTE_NOVA',1))
+FRENTE_DV=-.72*FRENTE_NOVA  # portão, cerca e varanda: faces das colunas em v -45,72 (2, 3 e 6) e -45,87 (1), eixo em -45,82 (era -45,10); a parede da varanda não anda com ela: foi relida em v -40,98
+FRENTE_POSES={0:(6.555,-57.059,167.38,2.813),1:(8.668,-46.530,174.96,1.709),2:(4.690,-43.986,87.36,1.80),3:(8.622,-43.595,264.68,1.80),4:(-3.674,-43.562,264.77,1.80),6:(11.160,-41.493,165.18,1.80)}
 def pose_gerador(e):
     """(u, v, h, z) da esfera e. Regra única: poses_entrada.json, se a esfera estiver lá; senão ajuste_patio.json (u, v, h) com
     z = Z_MEZANINO para as esferas do mezanino e Z_TERREO para as demais."""
     e=int(e);PE=_json('poses_entrada.json')
+    if FRENTE_NOVA and e in FRENTE_POSES and (e!=4 or VARANDA_NOVA):return FRENTE_POSES[e]
     if e==4 and VARANDA_NOVA:return VARANDA_POSE4
     if str(e) in PE:u,v,h,z=PE[str(e)];return float(u),float(v),float(h),float(z)
     u,v,h=_json('ajuste_patio.json')['esferas'][str(e)]

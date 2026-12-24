@@ -6194,3 +6194,105 @@ O mesmo erro explica um conflito antigo. A foto aérea de 2016 punha o galpão d
 - **A textura errada da cerâmica passou por todas as baterias.** Nenhum teste compara a textura do piso com a foto; os testes de cor usam uma cor chapada por tipo de piso. Só apareceu ao olhar o piso no Chrome.
 - **O cel208 tinha 427 raios de empate nas esferas (eram 10) e 16 193 no interior (eram 152).** As letras do painel estavam no plano da parede, defeito que eu já tinha visto e deixado para depois; os forros novos tinham o topo no plano do topo das paredes. Corrigido no cel209.
 - **A veneziana do Quadro de Luz saiu virada para dentro** na primeira versão, e só o fundo escuro aparecia.
+
+## Linha da frente no lugar, hall refeito, revogável, e a rua como incógnita (24/12/2026; cel209 → cel218)
+
+Autorizado pelo usuário em 24/12/2026: mover o portão, a cerca, a varanda, a marquise e a parede leste do hall, de modo revogável. **Chave:** `FRENTE_NOVA` em `geo.py`. Com 0, o modelo volta ao cel209 byte a byte (conferido com o código final). **Não autorizado e não movido:** rua, meio-fio, zebra, vagas, fachada de cima e o grupo a oeste medido pela esfera 5.
+
+### 1. Poses
+
+`frente_conjunto.py` (novo) ajusta de uma vez as esferas 0 a 8, com a 9 e a 10 fixas, por 305 leituras no chão: as de `hall_conjunto.py`, as de `pose_esfera4.py`, cantos de lajota comuns a 1, 2 e 3 e a zebra comum a 0, 1 e 3.
+
+| Esfera | Antes (u; v) | Agora (u; v; rumo; altura) | De onde |
+|---|---|---|---|
+| 0 | 7,50; −56,10 | 6,555; −57,059; 167,38; 2,813 | condicionado ao hall |
+| 1 | 8,55; −45,85 | 8,668; −46,530; 174,96; 1,709 | ajuste único |
+| 2 | 4,70; −43,25 | 4,690; −43,986; 87,36; 1,80 | ajuste único |
+| 3 | 8,45; −43,00 | 8,622; −43,595; 264,68; 1,80 | ajuste único |
+| 4 | −3,83; −43,10 | −3,674; −43,562; 264,77; 1,80 | condicionado ao hall |
+| 6 | 11,10; −41,10 | 11,160; −41,493; 165,18; 1,80 | ajuste único |
+
+A 5 fica com a pose antiga: três poses alternativas contra o modelo novo saíram piores (1,135, 0,953 e 1,117 contra 0,928).
+
+**A rua não está no nível do hall.** A primeira versão do ajuste tratava a zebra como se estivesse em z 0 e punha a 0 em v −56,14. Mas as cinco colunas do portão ficavam 5 a 7% mais abertas no modelo do que na foto, com o centro no lugar certo, e a base dos muretes dava a mesma folga. Só as colunas e os muretes põem a 0 em −57,02 ± 0,10; só o asfalto, em −56,16 ± 0,19; e a diferença é quase constante nas cinco marcas (0,59 a 0,91 m), como tem de ser se a zebra estiver mais baixa. Com o nível da rua como incógnita, tudo fecha junto: **a rua fica 0,143 ± 0,017 m abaixo do piso do hall**. A calçada fica no meio, o que explica a câmera da 1 a 1,71 m.
+
+**A 4 também mudou.** Os montantes da cerca, vistos pela 0 e pela 4, entraram no ajuste. Antes os vãos lidos pela 4 encolhiam com a distância (2,92; 2,72; 2,6; 2,5 m).
+
+### 2. Confirmações que não entraram no ajuste
+
+- **Janela alta da varanda:** u −1,65 a −1,12 pela 0, de fora, e −1,64 a −1,10 pela 4, de dentro.
+- **Parede da varanda:** o pé sai em v −40,96 na planta da 4, no mesmo plano da parede do recuo de espera (−40,98), medida por outras esferas.
+- **Cerca a leste do portão:** montantes em u 15,48; 18,71; 21,88; 25,04; 28,92, o mesmo vão de 3,2 m da varanda. Nada no ajuste impunha isso.
+- **Marquise:** os rumos da 0 e da 1 se cruzam em (12,80; −51,08) e (0,62; −51,11). A altura do fundo da viga dá 2,96 e 3,01 m pela 0 e 3,06 e 3,07 m pela 1, e as vigas laterais saem na horizontal. A 4 vê o canto oeste em az 116,4; o ponto novo cai em 118,9 e o anterior caía em 123,4.
+- **Fiadas de lajota:** pouco mais de 20 fiadas de 0,435 m entre a soleira e a placa em T, nas esferas 3, 7 e 9.
+
+### 3. O que mudou no modelo
+
+| Peça | Antes | Agora | Fontes |
+|---|---|---|---|
+| Portão e cerca, eixo | v −45,10 | v −45,82 | 1, 2, 3, 6 |
+| Parede leste do hall | u 13,2 | u 13,90, com janela, porta e janela de 4 folhas | 3, 6, 8 |
+| Quina nordeste do hall | não existia | três faces, com banco | 1, 3, 6 |
+| Parede oeste do hall | chanfro e vão aberto | um plano em u 3,62, com janela e porta | 2, 3, 4 |
+| Portaria, pórtico, floreira, catracas | lugares antigos | relidos nas poses novas | 2, 3, 6, 8 |
+| Forro do hall | abóbada | PVC plano a 3,08 m | 1, 2, 3, 6 |
+| Montantes da cerca | a cada 2,4 m | a cada 3,2 m | 0 e 4 (varanda); só 0 (leste) |
+| Parede da varanda | v −40,38 | v −40,98, um plano só até o hall | 4 e 0 |
+| Barrado da varanda | 1,00 m | 1,08 m | 4 |
+| Catracas e portõezinhos da varanda | | relidos | 2 e 4 |
+| Marquise | u 1,60 a 13,35; frente em v −50,42 | u 0,62 a 12,80; frente em −51,09; vigas laterais cheias | 0 e 1 |
+| Letreiros da marquise e da varanda | | relidos; ponta amarela da varanda por recorte da foto | 0 |
+| Placas de estacionamento | u 14,8 e 17,8; 0,6 × 0,6 m | u 13,45 e 16,55; 0,66 × 0,89 m | 0 e 1 |
+
+**Alturas.** O gerador escreve em altura de leitura e o hall novo foi medido em altura do modelo. As funções `*_z` do bloco convertem; na primeira versão (cel211) tudo saía até 5 cm alto.
+
+### 4. Conferência (cel209 → cel218)
+
+A bateria inteira rodou no cel217 e, depois do conserto da marquise descrito abaixo, de novo no cel218. Os números são do cel218.
+
+| Verificação | cel209 | cel218 |
+|---|---|---|
+| Auditoria, soma das médias das 60 esferas | 69,271 | 66,395 (melhor em 8, pior em 2, igual em 50) |
+| Empates: esferas / interior / exterior | 9 / 131 / 6 raios | 7 / 128 / 4 raios |
+| Frestas: componentes, grupos finos, grupos médios | 10 276; 119; 499 | 10 078; 110; 443 |
+| Frestas em grade densa: finos, médios | 60; 249 | 53; 242 |
+| Furos no chão | 2 componentes, 6 raios | igual |
+| Fotoconsistência A (esferas entre si) | 950 células, 120 grupos | 972, 117 |
+| Fotoconsistência B (modelo × fotos) | 9 053, 578 grupos | 8 893, 573 |
+| Peças que se atravessam | 1 585 de 20 192 grupos | 1 474 de 20 102 |
+| Céu no modelo e não na foto, com / sem telas (graus²) | 963,6 / 993,8 | 1 002,1 / 1 032,3 |
+| Céu por vão fechado, com / sem telas (graus²) | 464,0 / 494,3 | 786,6 / 817,0 |
+| testa_geo, testa_medidas, testa_dados, testa_modelo | 0 falhas, 0 peças soltas | igual |
+| Verso de foto à vista; intrusão em cômodos | 0; 0 | 0; 0 |
+| Rotas de passagem | 9 livres | 9 livres |
+
+- **Por esfera:** 3 −1,024; 6 −0,745; 8 −0,514; 2 −0,409; 7 −0,323; 1 −0,189; 4 −0,130; 9 −0,107; 0 **+0,476**; 5 **+0,100**. Nenhuma outra mudou mais de 0,01.
+- **O aumento de céu por vão fechado não é furo.** Conferido raio a raio no cel217: nas esferas 2 a 8 as manchas são a rua vista entre as barras da cerca da frente; fora disso sobra cerca de 1 grau² na 5.
+- **Defeito achado pela bateria e corrigido:** no cel217 as frestas na marquise subiram de 4 para 103. A telha começava 3 cm acima da testeira e as vigas laterais, horizontais, paravam antes da telha inclinada. A telha desceu 4 cm na frente e cada lado ganhou um friso inclinado; a foto da 1 mostra essa borda.
+
+**Esfera 0, por região** (média das distâncias de aresta, em graus, com teto de 5):
+
+| Região | cel209 | cel213 (pose da primeira versão) | cel216 (pose final) |
+|---|---|---|---|
+| Marquise e letreiro | 0,53 | 0,51 | 0,42 |
+| Cerca a leste | 0,27 (só 74 px) | 0,36 | 0,31 |
+| Fachada de cima, não movida | 0,37 | 0,53 | 0,41 |
+| Portão, cerca e varanda | 2,12 | 2,03 | 2,20 |
+| Rua e calçada, não movidas | 2,09 | 1,85 | **3,50** |
+
+- **A 0 piora por causa da rua**, que ficou no lugar antigo. A região do portão é dominada pelo interior escuro, que a foto não deixa ver atrás do portão fechado; não serve para medir posição.
+- **Parte do ganho nas esferas do hall não é geometria.** As réguas do forro tinham contraste demais na primeira versão e criavam arestas falsas. Só com a geometria (cel210) a soma ia de 69,271 para 68,606; com o tom medido do forro e as vigas da marquise (cel211), 66,120.
+- **O Chrome não respondeu** em nenhuma das tentativas desta rodada. As vistas foram desenhadas por raios (`cam.py`, no rascunho) e comparadas com as fotos lado a lado. **Falta a conferência no visualizador.**
+
+### 5. Em aberto
+
+- **Rua, meio-fio, zebra e vagas** (autorizados depois; ver a seção seguinte). Com as poses novas a 0 e a 1 sobrepõem a zebra e põem o meio-fio em v −47,5 a −47,7; o modelo tem −46,80. A calçada do modelo ficou com 0,9 m; a real tem perto de 1,8. Há também um rebaixo do meio-fio diante do portão, com as abas pintadas de amarelo, de u 3 a 12,4, que o modelo não tem, e a rua fica 0,14 m abaixo do hall.
+- **Grupo a oeste medido pela esfera 5** (boca da rampa, ponta norte da chapa azul, portão azul fechado, faixa vermelha): iria 0,8 a 1,1 m para o norte. O canto oeste da parede da varanda sai em u −13,5 pela 0 e perto de −13,2 pela 4; o modelo tem −14,46.
+- **Altura da cobertura da varanda:** 3,57 a 3,60 m na parede pelas esferas 2, 4 e 5 (cobertura_varanda.py, pela planta); o modelo tem cerca de 3,34, preso ao piso da biblioteca.
+- **Simplificados ou não vistos:** réguas do forro com o dobro da largura real (0,20 contra 0,097 m), cabeças das catracas, guirlanda não modelada, móveis da portaria em posição estimada, ponta leste do portão de correr.
+
+### 6. Erros meus nesta rodada
+
+- **Dei o ajuste das poses por fechado sem comparar a 0 com o portão.** A prova de tirar uma esfera por vez não acusava, porque o erro (rua no nível do hall) era comum a todas. Só apareceu ao pôr foto e modelo lado a lado.
+- **Alturas do hall em quadro errado** no cel211 e no cel212, até 5 cm; achado ao listar as faces de um empate.
+- **Matei o `testa_modelo` duas vezes** por falta de memória, rodando outra coisa pesada junto.

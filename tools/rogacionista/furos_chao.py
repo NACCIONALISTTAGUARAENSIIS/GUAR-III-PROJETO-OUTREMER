@@ -20,7 +20,7 @@ from cena_glb import cena,monta
 GLB=sys.argv[1];arg=sys.argv[2:]
 def opc(n,pad):return arg[arg.index(n)+1] if n in arg else pad
 PS=float(opc('--passo','0.05'));RES=float(opc('--res','0.5'));EXTRA=opc('--extra','');MAPA=opc('--mapa','')
-LOTE=(-21.1,30.2,-45.1,14.);GRADE=(-30.,40.,-55.,58.)
+LOTE=(-21.1,30.2,-45.1+geo.FRENTE_DV,14.);GRADE=(-30.,40.,-55.,58.)
 _,CC,TT=cena(GLB)
 def no_lote(u,v):return (u>LOTE[0])&(u<LOTE[1])&(v>LOTE[2])&(v<LOTE[3])
 # 1) mapa
