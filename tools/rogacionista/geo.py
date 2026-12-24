@@ -111,10 +111,14 @@ def nivel_para_foto_linear(az,el,A,B,lim=80.):
     r=np.radians(az);return az+np.tan(np.radians(np.clip(el,-lim,lim)))*(A*np.cos(r)+B*np.sin(r)),el+B*np.cos(r)-A*np.sin(r)
 
 # ---------------- poses ----------------
+# Varanda da entrada (24/12/2026; revogável): 1 usa a pose da 4 medida por pose_esfera4.py (pontos do chão comuns com a 2) e a varanda refeita em modelo_patio.py;
+# VARANDA_NOVA=0 devolve a pose antiga (poses_entrada.json: -5,00; -42,40; 267,0) e a varanda do cel202, byte a byte
+VARANDA_NOVA=int(os.environ.get('VARANDA_NOVA',1));VARANDA_POSE4=(-3.83,-43.10,265.66,1.80)
 def pose_gerador(e):
     """(u, v, h, z) da esfera e. Regra única: poses_entrada.json, se a esfera estiver lá; senão ajuste_patio.json (u, v, h) com
     z = Z_MEZANINO para as esferas do mezanino e Z_TERREO para as demais."""
     e=int(e);PE=_json('poses_entrada.json')
+    if e==4 and VARANDA_NOVA:return VARANDA_POSE4
     if str(e) in PE:u,v,h,z=PE[str(e)];return float(u),float(v),float(h),float(z)
     u,v,h=_json('ajuste_patio.json')['esferas'][str(e)]
     return float(u),float(v),float(h),(Z_MEZANINO if e in MEZANINO else Z_TERREO)

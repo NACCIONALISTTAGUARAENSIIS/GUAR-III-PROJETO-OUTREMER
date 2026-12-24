@@ -1558,7 +1558,9 @@ ZF_T=lambda u:7.38-(u+13.5)*.3/24.05
 for i,u0_ in enumerate(np.arange(-13.5,10.55,2.4)):
     u0_=float(u0_);u1_=min(u0_+2.4,10.55);c_=BR if i%2 else tuple(np.array(BR)*.985);za,zb=ZF_T(u0_),ZF_T(u1_);parede_x(u0_,u1_,VF2,VF2+.2,3.55,zb-.7,c_,'fachada','v',-1);quad((u0_,VF2,za-.7),(u1_,VF2,zb-.7),(u1_,VF2,zb),(u0_,VF2,za),(.66,.2,.17));quad((u0_,VF2-.02,za-.04),(u1_,VF2-.02,zb-.04),(u1_,VF2-.02,zb+.05),(u0_,VF2-.02,za+.05),(.04,.25,.6))
 caixa_sem_laminas(15.7,22.6,VAL_,VAL_+.2,3.,6.6,BR);caixa_sem_laminas(15.7,22.6,VAL_-.02,VAL_+.2,6.6,7.28,(.66,.2,.17));caixa_sem_laminas(15.7,22.6,VAL_-.04,VAL_+.2,7.28,7.34,(.04,.25,.6))  # 10/12/2026: cedem à lâmina do corredor (u 15,55 a 15,73), em que entravam 3 cm com a face v −36,6 no plano dela (133 raios)
-quad((-13.5,VF2+.2,3.57),(10.7,VF2+.2,3.57),(10.7,VF,3.57),(-13.5,VF,3.57),(.88,.87,.82));quad((2.8,GV,3.6),(10.9,GV,3.6),(10.9,VF,3.6),(2.8,VF,3.6),(.5,.5,.48))
+if geo.VARANDA_NOVA:quad((-.8,VF2+.2,3.57),(10.7,VF2+.2,3.57),(10.7,VF,3.57),(-.8,VF,3.57),(.88,.87,.82))  # a oeste de -0,8 fica a biblioteca, com o piso a 3,41: o forro antigo a furava
+else:quad((-13.5,VF2+.2,3.57),(10.7,VF2+.2,3.57),(10.7,VF,3.57),(-13.5,VF,3.57),(.88,.87,.82))
+quad((2.8,GV,3.6),(10.9,GV,3.6),(10.9,VF,3.6),(2.8,VF,3.6),(.5,.5,.48))
 reg('fachada','fachada',[-13.5,10.55,VF2],'modelada, sem foto: painéis brancos a cada 2,4 m, faixa vermelha de 0,70 m e friso azul, lidos na elevação da esfera 0; topo de 7,38 m a oeste a 7,08 m a leste; parede em v=-39,85 no térreo e parte alta em balanço em -41,92 (foto aérea -41,85; biblioteca, por dentro, -41,72). Ponta leste 10,55 na esfera 0 e 9,5 na foto aérea','medida')
 # 13/12/2026: o chapéu da aleta desce a 6,98 (era 7,0): com a borda sul da telha seguindo ZF_T (7,08 neste ponto), a telha chega a 7,0 em
 # v −31,95, no plano do fundo do chapéu (empate de 5 raios visto de dentro, cel57); o fundo fica sob a telha
@@ -1567,24 +1569,60 @@ reg('faces_bloco_frente','faces leste e oeste do bloco da frente',[10.65,-14.7],
 reg('ala_leste','ala leste da fachada',[12.1,22.6,-36.6],'modelada, sem foto; plano em v=-36,6 pela foto aérea e a esfera 0 (borda em u=12,1); faixa vermelha de 6,6 a 7,28 m','medida')
 # rua, calçada, cerca e lado oeste; acima de z=0 porque o reflexo do piso espelha o que fica abaixo
 # o chão da frente está em 'entorno'
-cerca((12.1,GV),(30.2,GV),.03,2.3,mont=2.4);cerca((-25.4,GV),(3.7,GV),.03,2.6,mont=2.4)
+cerca((12.1,GV),(30.2,GV),.03,2.3,mont=2.4)
+if geo.VARANDA_NOVA:
+    cerca((-25.4,GV),(-15.8,GV),.03,2.6,mont=2.4)
+    for a_,b_ in zip((-15.8,-12.1,-9.2,-6.1,-3.,.3),(-12.1,-9.2,-6.1,-3.,.3,3.7)):cerca((a_,GV),(b_,GV),.03,2.6,mont=9.)
+else:cerca((-25.4,GV),(3.7,GV),.03,2.6,mont=2.4)
 reg('cerca','cerca da frente',[-25.4,30.2,GV],'esferas 0, 4 e 5; montantes a cada 2,4 m nas esferas 4 e 5; do lado leste a extensão é lida só na esfera 0','medida')
 solo_cx(-25.,2.8,GV,VF,.001,.004,(.2,.42,.62),'faixa_azul_frente');solo('faixa_azul_frente',(-15.6,.6,VF,-39.775),.004,(.2,.42,.62))  # etapa 3: a parede baixa sob as janelas (u −15,6 a 0,6) tem a face em v −39,825; a faixa parava em VF = −39,85 e a fresta de 2,5 cm não tinha chão; agora entra 5 cm sob a parede
-parede(-14.46,-39.75,.6,-39.75,0,.95,COL_B);parede(-14.46,-39.75,.6,-39.75,.95,3.55,COR['par']);parede(.6,-40.98,2.8,-40.98,0,.95,COL_B);parede_x(.525,.675,-40.98,-39.7,0,.95,COL_B,'hall_entrada','u',-1);parede_x(.525,.675,-40.98,-39.7,.95,3.55,COR['par'],'hall_entrada','u',-1);ocl(.525,.675,-40.98,-39.7,0,3.55);caixa(2.75,2.85,-41.8,-40.98,0,3.1,COR['par']);caixa(-14.45,-13.5,GV,-40.98,3.55,3.58,(.9,.89,.84));caixa(-13.5,2.8,GV,VF2,3.55,3.58,(.9,.89,.84));caixa(-13.5,2.8,VF2+.2,-40.98,3.55,3.58,(.9,.89,.84));caixa(-14.45,.6,-41.,-39.75,3.55,3.58,(.9,.89,.84))
-for u_ in np.arange(-14.4,2.8,2.4):
-    u_=float(u_);cil((u_,GV,3.51),(u_,-40.,3.51),.04,COL_B,5)  # 13/12/2026: 3,51 (era 3,5): o topo do tubo (3,54) ficava 1 cm abaixo das peças de 3,55 (fresta vista de dentro em u −14,4)
-cil((-14.45,-44.7,3.45),(2.8,-44.7,3.45),.04,COL_B,5);cil((-14.45,-40.1,3.45),(.6,-40.1,3.45),.04,COL_B,5)
-caixa(-2.82,-2.42,-39.83,-39.77,0,2.3,(.03,.05,.1));caixilho('v',-39.83,1,-9.7,-8.6,1.6,2.3,2,.03,JAN_B,d=0)
-for u0_,u1_ in ((-7.8,-2.9),(-14.03,-8.3)):  # 23/12/2026: ponta oeste do banco em −14,03 (5: contato do último pé; era −14,4 e passava do tubo de descida)
-    caixa(u0_,u1_,-40.35,-39.82,.38,.45,(.6,.08,.06))
-    for u_ in np.linspace(u0_+.2,u1_-.2,4):
-        u_=float(u_);caixa(u_-.05,u_+.05,-40.3,-39.85,0,.38,(.7,.08,.06))
-reg('lado_oeste','passagem coberta a oeste',[-15.6,2.8,GV,-39.75],'esferas 4 e 5: barra azul de 0,95 m, dois bancos vermelhos, porta preta em u=-2,6, janela em u=-9,7 a -8,6, nervuras azuis e cobertura a 3,55 m','medida')
-# catraca externa e portões da passagem
-caixa(-6.47,-6.33,-42.8,-42.65,0,.98,INOX);caixa(-6.55,-6.25,-42.9,-42.55,.98,1.04,(.09,.09,.1));q=(-6.47,-42.73,.86)
-for t_ in (0,2.09,4.19):cil(q,(q[0]-.42*math.cos(t_),q[1]+.42*math.sin(t_)*.7,q[2]+.42*math.sin(t_)*.5),.012,INOX,4)
-cerca((-7.9,-41.9),(-7.9,-39.8),.05,1.55,passo=.17,mont=2.1);cerca((-8.,-44.4),(-8.,-43.1),.05,1.5,passo=.17,mont=1.3)
-reg('catraca_lateral','catraca e portões da passagem oeste',[-6.4,-42.7],'esfera 4: az -21 a -7, com portão de grade em az -4 a 25; distâncias por elevação na base','medida')
+if geo.VARANDA_NOVA:
+    # 24/12/2026, esferas 4 (pose nova) e 5: parede única com a face em v -40,38; folha branca lisa até ela, sem o balanço à vista; terças e vigas azuis nos montantes da grade.
+    # Altura da folha: a 4 lê 3,5 a 3,7 m; o piso da biblioteca (3,41 no modelo) passa por cima, então a folha fica logo abaixo dele (3,36). Diferença registrada em aberto
+    VW,ZC,ZT,BC=-40.38,3.335,3.36,(.93,.92,.89)
+    parede(-14.46,VW+.075,.6,VW+.075,0,1.,COL_B);parede(-14.46,VW+.075,.6,VW+.075,1.,ZC,COR['par']);caixa(-14.44,-14.31,VW+.15,-39.6,0,1.,COL_B);caixa(-14.44,-14.31,VW+.15,-39.6,1.,ZC,COR['par'])
+    parede(.6,-40.98,2.8,-40.98,0,.95,COL_B);parede_x(.525,.675,-40.98,-39.7,0,.95,COL_B,'hall_entrada','u',-1);parede_x(.525,.675,-40.98,-39.7,.95,3.55,COR['par'],'hall_entrada','u',-1);ocl(.525,.675,-40.98,-39.7,0,3.55);caixa(2.75,2.85,-41.8,-40.98,0,3.1,COR['par'])
+    caixa(.675,2.8,-41.055,-40.905,.95,ZC,COR['par'])  # nas fotos 2 e 4 a parede branca é contínua até a cobertura; a do recuo para em 2,7 e deixava um vão
+    corte(-13.48,-.6,VF2,VW+.15,2.9,ZT,'varanda',99)
+    caixa(-14.08,.6,GV,VW+.15,ZC,ZT,BC);caixa(.6,2.8,GV,-40.98,ZC,ZT,BC)
+    caixa(-14.45,-13.5,GV,-39.75,3.55,3.58,(.9,.89,.84));caixa(-13.5,2.8,GV,VF2,3.55,3.58,(.9,.89,.84));caixa(-.8,2.8,VF2+.2,-40.98,3.55,3.58,(.9,.89,.84));caixa(-.8,.6,-40.98,-39.75,3.55,3.58,(.9,.89,.84))
+    caixa(-14.12,-14.08,GV-.15,VW+.15,ZC-.01,3.55,BC);caixa(2.77,2.8,GV,-40.98,ZT,3.55,BC);caixa(-14.08,2.8,GV-.13,GV,3.17,3.55,COL_B)
+    for u_ in (-12.1,-9.2,-6.1,-3.,.3,2.7):v_=VW if u_<.6 else -41.06;caixa(u_-.04,u_+.04,GV,v_,ZC-.09,ZC-.002,COL_B)
+    for u_ in (-12.1,-9.2,-6.1,-3.,.3):caixa(u_-.05,u_+.05,GV-.05,GV+.05,2.65,ZC-.09,COL_B)  # nas duas fotos os montantes sobem até a cobertura
+    for v_ in (-42.5,-43.6):caixa(-14.05,2.75,v_-.03,v_+.03,ZC-.15,ZC-.09,COL_B)
+    caixa(-14.05,.52,VW-.05,VW,ZC-.12,ZC-.002,COL_B)
+    for a_,b_ in ((-11.65,-10.42),(-5.06,-3.83),(1.,2.2)):caixa(a_,b_,-42.6,-42.4,ZC-.2,ZC-.15,(.97,.97,.95))  # luminárias: a oeste pelas 5 e 2, a do meio pelas 4, 5 e 2, a leste pelas 2 e 5
+    cil((-3.17,GV+.12,0),(-3.17,GV+.12,ZC-.16),.055,COL_B,8)  # tubo de descida no montante (4 e 5)
+    caixa(-1.74,-1.13,VW-.012,VW,.89,2.99,(.03,.05,.1));caixilho('v',VW-.03,1,-1.75,-1.12,.88,3.,1,.03,JAN_B,d=0)
+    caixa(-9.19,-7.81,VW-.012,VW,1.51,2.39,(.62,.72,.78));caixilho('v',VW-.03,1,-9.2,-7.8,1.5,2.4,2,.03,JAN_B,d=0);cil((-6.12,VW-.02,0),(-6.12,VW-.02,ZC-.12),.012,(.6,.6,.58),5)
+    for u0_,u1_,ps_ in ((-5.88,-1.86,(-5.7,-4.5,-3.36,-2.04)),(-13.2,-6.8,(-13.03,-11.81,-10.7,-9.52,-8.22,-7.))):
+        caixa(u0_,u1_,-40.84,VW,.43,.5,(.6,.08,.06))
+        for u_ in ps_:caixa(u_-.05,u_+.05,-40.8,VW-.03,0,.43,(.7,.08,.06))
+    reg('lado_oeste','varanda da entrada',[-14.46,2.8,GV,VW],'**refeita em 24/12/2026 (VARANDA_NOVA), revogável.** Esferas 4 e 5: face da parede em v -40,38, folha branca até ela, terças em v -42,5 e -43,6, vigas nos montantes da grade (u -12,1; -9,2; -6,1; -3,0; 0,3), banco leste de 4 pés e oeste de 6. Só a 4: vidro alto u -1,75 a -1,12, z 0,88 a 3,0; janela u -9,2 a -7,8, z 1,5 a 2,4; barrado de 1,0 m. Três luminárias e um tubo de descida. Altura da folha limitada pelo piso da biblioteca (a 4 lê 3,5 a 3,7)','medida')
+    # catraca acessível, catraca de três braços e os dois portõezinhos, todos perto de u -6
+    caixa(-6.03,-5.87,-41.35,-41.17,0,.96,INOX);caixa(-6.04,-5.86,-41.37,-41.15,.96,1.,(.8,.8,.8))
+    for z_ in (.3,.85):cil((-5.95,-41.37,z_),(-5.95,-42.15,z_),.018,INOX,5)
+    cil((-5.95,-42.15,.3),(-5.95,-42.15,.85),.018,INOX,5)
+    caixa(-5.67,-5.53,-42.5,-42.35,0,.92,INOX);caixa(-5.75,-5.45,-42.55,-42.25,.92,1.,(.09,.09,.1));q=(-5.6,-42.55,.84)
+    for t_ in (0,2.09,4.19):cil(q,(q[0]+.42*math.sin(t_)*.7,q[1]-.42*math.cos(t_),q[2]+.42*math.sin(t_)*.5),.012,INOX,4)
+    cerca((-6.05,-40.96),(-6.05,-40.42),.05,1.45,passo=.17,mont=.54);cerca((-6.05,-44.2),(-6.05,-43.05),.05,1.5,passo=.17,mont=1.15)
+    reg('catraca_lateral','catracas e portõezinhos da varanda',[-6.05,-44.2,-40.42],'esferas 2, 4 e 5: portãozinho norte em u -6,0, v -44,1 a -43,0; só a 4: catraca acessível em (-5,95; -41,26), catraca de três braços em (-5,6; -42,4) e portãozinho sul de 0,55 m junto à parede','medida')
+else:
+    parede(-14.46,-39.75,.6,-39.75,0,.95,COL_B);parede(-14.46,-39.75,.6,-39.75,.95,3.55,COR['par']);parede(.6,-40.98,2.8,-40.98,0,.95,COL_B);parede_x(.525,.675,-40.98,-39.7,0,.95,COL_B,'hall_entrada','u',-1);parede_x(.525,.675,-40.98,-39.7,.95,3.55,COR['par'],'hall_entrada','u',-1);ocl(.525,.675,-40.98,-39.7,0,3.55);caixa(2.75,2.85,-41.8,-40.98,0,3.1,COR['par']);caixa(-14.45,-13.5,GV,-40.98,3.55,3.58,(.9,.89,.84));caixa(-13.5,2.8,GV,VF2,3.55,3.58,(.9,.89,.84));caixa(-13.5,2.8,VF2+.2,-40.98,3.55,3.58,(.9,.89,.84));caixa(-14.45,.6,-41.,-39.75,3.55,3.58,(.9,.89,.84))
+    for u_ in np.arange(-14.4,2.8,2.4):
+        u_=float(u_);cil((u_,GV,3.51),(u_,-40.,3.51),.04,COL_B,5)  # 13/12/2026: 3,51 (era 3,5): o topo do tubo (3,54) ficava 1 cm abaixo das peças de 3,55 (fresta vista de dentro em u −14,4)
+    cil((-14.45,-44.7,3.45),(2.8,-44.7,3.45),.04,COL_B,5);cil((-14.45,-40.1,3.45),(.6,-40.1,3.45),.04,COL_B,5)
+    caixa(-2.82,-2.42,-39.83,-39.77,0,2.3,(.03,.05,.1));caixilho('v',-39.83,1,-9.7,-8.6,1.6,2.3,2,.03,JAN_B,d=0)
+    for u0_,u1_ in ((-7.8,-2.9),(-14.03,-8.3)):  # 23/12/2026: ponta oeste do banco em −14,03 (5: contato do último pé; era −14,4 e passava do tubo de descida)
+        caixa(u0_,u1_,-40.35,-39.82,.38,.45,(.6,.08,.06))
+        for u_ in np.linspace(u0_+.2,u1_-.2,4):
+            u_=float(u_);caixa(u_-.05,u_+.05,-40.3,-39.85,0,.38,(.7,.08,.06))
+    reg('lado_oeste','passagem coberta a oeste',[-15.6,2.8,GV,-39.75],'esferas 4 e 5: barra azul de 0,95 m, dois bancos vermelhos, porta preta em u=-2,6, janela em u=-9,7 a -8,6, nervuras azuis e cobertura a 3,55 m','medida')
+    # catraca externa e portões da passagem
+    caixa(-6.47,-6.33,-42.8,-42.65,0,.98,INOX);caixa(-6.55,-6.25,-42.9,-42.55,.98,1.04,(.09,.09,.1));q=(-6.47,-42.73,.86)
+    for t_ in (0,2.09,4.19):cil(q,(q[0]-.42*math.cos(t_),q[1]+.42*math.sin(t_)*.7,q[2]+.42*math.sin(t_)*.5),.012,INOX,4)
+    cerca((-7.9,-41.9),(-7.9,-39.8),.05,1.55,passo=.17,mont=2.1);cerca((-8.,-44.4),(-8.,-43.1),.05,1.5,passo=.17,mont=1.3)
+    reg('catraca_lateral','catraca e portões da passagem oeste',[-6.4,-42.7],'esfera 4: az -21 a -7, com portão de grade em az -4 a 25; distâncias por elevação na base','medida')
 # 21/12/2026: com a pose nova da 5 os extremos do letreiro, no plano u −14,14 (borda da marquise no cadastro), vão de v −46,3 a −40,6 e de z 3,64 a 4,64; o cadastro dá a borda de v −46,0 a −42
 sup('marquise_rede',(-14.14,-46.28,3.64),(0,5.71,0),(0,0,1.),170,[5],'www.rogacionista.com, @rogacionistabrasilia, REDE ROGACIONISTA, NOSSA VOCAÇÃO É EDUCAR, DESDE 1959: legível na esfera 5, az -55 a 25; imagem real, a 3 m. **Corrige** z=3,0 a 3,86: a borda inferior lê 3,85 m na elevação, com ±0,3 m pela pose da foto')
 caixa(-14.12,-14.08,-46.28,-40.,3.64,4.64,(.92,.9,.8));caixa(-14.12,-14.08,-45.75,-40.,3.55,3.64,(.9,.89,.84))

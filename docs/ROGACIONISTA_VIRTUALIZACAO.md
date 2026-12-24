@@ -5989,3 +5989,105 @@ O `esferas.json` servido era de 11/11/2026. **Em 37 das 60 esferas a câmera do 
 - **Atribuí as manchas da esfera 5 às barras da rampa sem conferir.** São da cerca da frente; o traçado dos raios mostrou. Os rótulos das duas linhas de céu da tabela também estavam trocados no rascunho.
 - **Três números desta seção saíram primeiro de memória,** e a quina da 49 estava errada (−14,5 em vez de −14,81). Refiz a conta com as leituras guardadas antes de gravar, e a ferramenta agora a imprime.
 - Escrevi antes que "o bloco oeste está cerca de 1,5 m longe demais" como fato confirmado por duas medidas independentes. As duas dependem da 48. O título e o resumo da seção anterior ficam como registro; vale o que está aqui.
+
+## Varanda da entrada refeita, revogável, e pose da esfera 4 corrigida (24/12/2026; cel202 → cel207)
+
+**Autorização do usuário (24/12/2026):** corrigir só a varanda (a passagem coberta com catraca e bancos vermelhos, entre a grade da rua e a parede da frente), só o que as fotos 4 e 5 mostram, num commit separado que possa ser desfeito sozinho. O resto do exterior continua congelado, pela regra dada pelo usuário em 02/11/2026: "vamos nos ater ao colégio em si, deixe o exterior como está por agora".
+
+**Para revogar:** `VARANDA_NOVA=0` em `tools/rogacionista/geo.py`, regerar, rodar `poses_visualizador.py --grava` e instalar. O GLB e o CSV de peças saem idênticos aos do cel202, byte a byte (`cmp`). Reverter o commit tem o mesmo efeito.
+
+### 1. O que estava errado
+
+- **Um forro que não existe.** O modelo mostrava, sobre a varanda, um balanço bege de 2 m com viga escura. Nas fotos 4 e 5 a folha branca da cobertura vai lisa até a parede.
+- **A pose da esfera 4 estava 1,36 m e 1,3° fora do lugar.** Bancos, janela, porta e portõezinhos tinham sido medidos com ela.
+- **O erro entrava na biblioteca.** A parede e a cobertura antigas da varanda subiam a 3,60 e 3,63 m, e o piso da biblioteca está a 3,41: por dentro havia um estrado branco junto às estantes. As fotos 40 e 42 mostram piso plano até a parede. As auditorias anteriores não o acusaram.
+
+### 2. Pose da esfera 4 (`pose_esfera4.py`)
+
+Pontos de contato com o chão vistos pela 4 e por outra esfera: capachos, soleira, poste da grade e portãozinho com a 2 (que fica fixa); portãozinho, poste e seis pés do banco com a 5.
+
+| Variante | u | v | rumo | altura | qui²/gl |
+|---|---|---|---|---|---|
+| Pose antiga | −5,00 | −42,40 | 267,0 | 1,80 | |
+| Altura livre (±0,08) | −3,88 ± 0,17 | −43,10 ± 0,04 | 265,67 ± 0,29 | 1,83 ± 0,04 | 21,8/32 |
+| **Altura presa (±0,02), adotada com z 1,80** | **−3,83 ± 0,14** | **−43,10 ± 0,04** | **265,66 ± 0,29** | 1,82 ± 0,02 | 25,5/32 |
+| Sem o portãozinho | −3,92 ± 0,19 | −42,98 ± 0,09 | 264,79 ± 0,65 | 1,85 ± 0,05 | 17,2/24 |
+| Sem os capachos | −3,70 ± 0,20 | −43,09 ± 0,05 | 265,70 ± 0,54 | 1,82 ± 0,05 | 13,2/26 |
+
+A pose fica em `geo.VARANDA_POSE4`; `poses_entrada.json` guarda a antiga.
+
+### 3. O que foi refeito
+
+| Peça | Antes | Agora | Fotos |
+|---|---|---|---|
+| Face da parede | v −39,83 | v −40,38 | 4 (pé a el −33,9), 5 e 2 |
+| Cobertura | folha a 3,60 m, com balanço bege | folha lisa até a parede, a cerca de 3,4 m | 4, 5 |
+| Montantes da grade | a cada 2,4 m, até 2,6 m | u −12,1; −9,2; −6,1; −3,0; 0,3, até a cobertura | 4, 5 |
+| Vigas | transversais a cada 2,4 m | uma por montante; terças em v −42,5 e −43,6; viga de caixa na grade | 4, 5, 2 |
+| Banco leste | 4 pés, u −7,8 a −2,9 | 4 pés, u −5,88 a −1,86 | 4 |
+| Banco oeste | 4 pés, u −14,03 a −8,3 | 6 pés, u −13,2 a −6,8 | 4, 5 |
+| "Porta preta" | do chão a 2,3 m, u −2,82 a −2,42 | vidro alto, z 0,88 a 3,0, u −1,75 a −1,12 | 4; confere com a 2 |
+| Janela | u −9,7 a −8,6, z 1,6 a 2,3 | u −9,2 a −7,8, z 1,5 a 2,4 | 4; confere com a 2 |
+| Barrado azul | 0,95 m | 1,0 m | 4, em três rumos (1,00 a 1,03) |
+| Catracas | uma de três braços | uma de três braços e uma acessível | 4; confere com a 2 e a 5 |
+| Portõezinhos | dois, em u −8,0 e −7,9 | norte v −44,2 a −43,05 e sul de 0,54 m junto à parede, em u −6,05 | norte 2, 4 e 5; sul 4 e 5 |
+| Luminárias e tubo de descida | não havia | três luminárias em v −42,5; tubo no montante de u −3,0 | cada uma em duas fotos ou mais |
+
+Não modelados: presépio e árvore de Natal (temporários), conduíte aparente além do trecho reto, a placa branca e o vidro largo a leste de u 0,6 (só a 4 os vê inteiros).
+
+### 4. Conferência (cel202 → cel207)
+
+| Teste | cel202 | cel207 |
+|---|---|---|
+| Auditoria das 60 esferas, soma das médias | 69,662 | 69,617 (melhor em 6, pior em 5, igual em 49) |
+| Esferas que mais mudam | | 0 −0,028; 4 −0,019; 2 −0,009; 40 e 42 −0,005; 5 +0,017 |
+| Falhas em `testa_geo`, `testa_dados`, `testa_medidas` | 0 | 0 (`testa_geo` também com cada chave em 0) |
+| `testa_modelo` | 122 grupos apoiados, 0 soltos | igual |
+| Empates (esferas, dentro, fora), raios | 10, 152, 6 | 10, 152, 6 |
+| Frestas finas e médias, grupos | 120 e 500 | 118 e 500 |
+| O mesmo, amostra densa | 69 e 253 | 60 e 248 |
+| `atravessa` | 1 616 de 20 366 | 1 607 de 20 173 |
+| `ceu_foto`, com e sem telas (graus²) | 969,3 e 999,5 | 963,6 e 993,8 |
+| `ceu_fechado`, com e sem telas (graus²) | 424,2 e 454,5 | 455,0 e 485,4 |
+| Fotoconsistência A e B, células | 954 e 9 069 | 954 e 9 043 |
+| Verso, intrusão | 0 e 0 | 0 e 0 |
+| Vista de cima (`mapa_topo`) | | 0 manchas diferentes |
+| Nove rotas de passagem | livres | livres |
+
+- **`ceu_fechado` sobe 30,8 graus² sem céu novo.** A ferramenta só conta céu cercado por peças. Tracei os raios das manchas novas nos dois modelos: na esfera 0 nenhum mudou; nas três da esfera 2 mudaram 15, 12 pela grade e 3 pela boca oeste. As manchas já existiam, ligadas ao céu aberto; a cobertura e os montantes novos as cercaram.
+- **A 5 piora 0,017** porque a varanda está no lugar que a 4 e a 2 pedem, e a pose da 5 não foi mexida (item 6).
+- **Chrome:** cel205 em oito vistas (varanda dos dois lados, biblioteca, rua, ponta oeste, saída do hall, de cima), cel206 em duas e cel207, o instalado, em quatro (ponta oeste, saída do hall, biblioteca, rua). O servidor do visualizador ficou ligado só durante as conferências.
+
+### 5. Conflito em aberto: altura da cobertura contra o piso da biblioteca
+
+`cobertura_varanda.py`, eixo das vigas:
+
+| Onde | Esfera 2 | Esfera 4 | Esfera 5 | Modelo |
+|---|---|---|---|---|
+| Na parede | 3,59 a 3,60 | 3,64 a 3,68 | 3,63 a 3,72 | cerca de 3,3 |
+| Na grade | | 3,13 a 3,27 | 3,30 a 3,39 | cerca de 3,3 |
+
+A cobertura real cai uns 0,3 m da parede para a grade. No modelo ela é plana e encosta por baixo no piso da biblioteca, que avança até v −41,72 a 3,41 m: do lado da parede fica 0,3 m baixa. O que testei para explicar:
+
+- **Hall mais baixo que o pátio: não.** O fundo do pátio visto da 7 cai em −2,7° na foto e −2,6° no modelo; o pé do portão visto da 9, em −6,4° e −6,7°. Menos de 0,1 m.
+- **Andar de cima do bloco da frente mais alto que a galeria: não.** A galeria do outro lado do pátio aparece na mesma elevação na foto e no modelo, da 39 (38,6 m) e da 41 (31,6 m); 0,2° seriam 0,13 e 0,11 m.
+- **Varanda fora do lugar em v: não no tamanho necessário (1,3 m).** A borda da cobertura lida pela 5 cai em v −46,3; na foto de 2016 está em −46,0.
+
+Fica registrado sem solução. O que resolveria: uma foto da junta entre a cobertura e a fachada, ou a altura da varanda medida com trena.
+
+### 6. Consequência para a esfera 5 e o bloco oeste
+
+A pose da 5 tinha sido amarrada à 4 antiga. O mesmo ajuste a põe em u −15,65 ± 0,41 (altura livre), v −42,32 ± 0,12, contra −16,74 e −42,03 no quadro do gerador: **1,09 m para leste**, de 1,06 a 1,34 conforme a variante. O modelo gravado já a leva 0,40. É um indício novo, por caminho diferente dos anteriores, de que o deslocamento do bloco oeste pode ser maior que 0,40 m. **Não mudei nem a pose da 5 nem `BLOCO_O_DU`:** a foto de 2016 dá 0,40, e com 1,5 m a cobertura da rampa sairia 0,8 a 1,4 m do lugar que ela mostra.
+
+### 7. Correções a seções anteriores
+
+- **A largura da cobertura da rampa não é uma pendência.** Os "1,98 a 2,21 m no modelo" da seção de bordas aéreas, repetidos nos itens em aberto do bloco oeste, são artefato de leitura do `bordas_aereas.py`. A cobertura do modelo tem 1,91 m e a esfera 5 mostra 1,92 m.
+- **Portão da rampa coberta, em aberto:** a esfera 5 põe a face de fora do montante oeste em u −19,22, e o modelo em −19,08; o leste coincide (−17,41). Só a 5 vê, e ali o exterior está congelado.
+
+### 8. Erros meus nesta rodada
+
+- **O estrado falso da biblioteca passou por todas as baterias** desde que a biblioteca foi refeita, em 23/12/2026. Só apareceu ao comparar foto e modelo lado a lado por causa da varanda.
+- **A primeira versão (cel203) tinha vidros coplanares com as molduras,** e a cel204 tinha 668 raios de empate, 516 a mais que a cel202. Corrigido no cel205.
+- **Pus uma viga na ponta oeste que a foto 5 não mostra,** e deixei um vão de 0,6 m sobre a parede do recuo. Corrigidos no cel207 e no cel206.
+- **Atribuí o céu novo da esfera 2 ao vão oeste antes de traçar os raios.** Os raios mostraram outra coisa (item 4).
+- Interrompi duas baterias (cel205 e cel206) para corrigir o modelo. Os números acima são todos da bateria completa do cel207.
