@@ -25,7 +25,7 @@ A_GLB,B_GLB=sys.argv[1],sys.argv[2];arg=sys.argv[3:]
 def opc(n,pad):return arg[arg.index(n)+1] if n in arg else pad
 RES=float(opc('--res','0.25'));ESF=opc('--esferas','todas');EXTRA=opc('--extra','');IMG=opc('--img','')
 TOL_T,TOL_C=.002,.02
-FL={'fotos':(.55,.5,.5),'piso_bege':(.7,.62,.5),'piso_granilite':(.45,.4,.33),'piso_ceramica':(.68,.66,.62),'piso_mez':(.6,.52,.4),'piso_pastilha':(.75,.75,.8),'piso_sala':(.62,.56,.5)}
+FL={'fotos':(.55,.5,.5),'piso_bege':(.7,.62,.5),'piso_granilite':(.45,.4,.33),'piso_ceramica':(.68,.66,.62),'piso_lajota30':(.8,.76,.68),'piso_mez':(.6,.52,.4),'piso_pastilha':(.75,.75,.8),'piso_sala':(.62,.56,.5)}
 def cena(glb):
     b=open(glb,'rb').read();n=struct.unpack('<I',b[12:16])[0];J=json.loads(b[20:20+n]);bn=b[20+n+8:]
     def ac(i,tp):

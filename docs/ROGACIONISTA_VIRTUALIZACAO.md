@@ -6091,3 +6091,106 @@ A pose da 5 tinha sido amarrada à 4 antiga. O mesmo ajuste a põe em u −15,65
 - **Pus uma viga na ponta oeste que a foto 5 não mostra,** e deixei um vão de 0,6 m sobre a parede do recuo. Corrigidos no cel207 e no cel206.
 - **Atribuí o céu novo da esfera 2 ao vão oeste antes de traçar os raios.** Os raios mostraram outra coisa (item 4).
 - Interrompi duas baterias (cel205 e cel206) para corrigir o modelo. Os números acima são todos da bateria completa do cel207.
+
+## Corredor norte, armários e Quadro de Luz refeitos, poses da 7 e da 8, e lajotas (24/12/2026; cel207 → cel209)
+
+### 1. Como apareceu
+
+O estrado falso da biblioteca, corrigido na rodada anterior, tinha passado por todas as baterias. Escrevi `ressalto_piso.py` para achar outros casos do mesmo tipo: ele lista as faces horizontais à vista entre 3 e 50 cm acima do piso, pela linha do gerador que as desenhou. No cel202 ele acusa o estrado (4,17 m²); no cel207, não.
+
+A triagem não achou outro estrado, mas pôs lado a lado foto e modelo das esferas 8, 9 e 10. Dois defeitos saltaram: o forro do corredor norte estava uns 0,3 m baixo (usava a cota da verga do portal) e a divisória com porta de vidro não existia.
+
+A primeira versão da ferramenta supunha todas as câmeras a 1,80 m, e no andar de cima tomava o fundo da laje como piso, porque a base de origem não traz os pisos com textura. Agora usa os níveis 0 e 3,406 m e aceita pontos avulsos. Com 655 pontos no cel207 deu 100 linhas do gerador; as que somam 0,3 m² ou mais são bancos, degraus, arquibancada, rampas, rodapés, pés de trave ou lajes vistas por janela. Nenhum defeito.
+
+### 2. As poses do hall estavam em corrente, e a corrente estava errada
+
+As esferas 1, 3, 6, 7 e 8 tinham sido posicionadas uma a partir da outra. `hall_conjunto.py` ajusta as cinco de uma vez por pontos do chão, com a 9 e a 10 fixas no quadro do pátio. Resíduo de 0,051 m (0,026 com a escala livre, que sai de 0,956 a 1,014).
+
+| Esfera | du | dv | Rumo | Pose do ajuste (u; v) | Adotada |
+|---|---|---|---|---|---|
+| 1 | +0,13 | −0,82 | −0,30° | 8,679; −46,666 | não |
+| 3 | +0,17 | −0,60 | −0,19° | 8,619; −43,602 | não |
+| 6 | +0,08 | −0,39 | −0,07° | 11,175; −41,487 | não |
+| 7 | +0,14 | −0,06 | +0,13° | 6,968; −40,063 | **sim** |
+| 8 | −0,22 | −0,43 | −0,18° | 11,126; −35,333 | **sim** |
+
+Retirar uma esfera por vez muda os resultados em até 0,05 m.
+
+**Prova independente, pelas lajotas** (`lajotas.py`, passo e fase da malha do piso): o passo sai 0,42 a 0,436 m nas três esferas. As juntas em u caem em 6,215 (7), 6,215 (9) e 6,225 (8, trazida por 8 passos). Em v, trazidas ao mesmo passo: −31,68 (9), −31,60 (8) e −31,58 (7). Com a pose antiga a 8 ficaria a meia lajota das outras em u. **Limite da prova:** em v a correção da 8 (0,433 m) é uma lajota inteira, e a malha não a distingue de zero. Ali vale só o ajuste.
+
+A 1, a 3 e a 6 pedem que a frente do hall vá para o norte. Isso mexe na linha da frente do colégio e **não foi aplicado** (item 6).
+
+### 3. O que foi refeito
+
+| Peça | Antes | Agora | Fotos |
+|---|---|---|---|
+| Forro do corredor norte | 2,97 m | 3,27 m, plano | 7 (3,25), 9 (3,27 e 3,29) |
+| Parede oeste do corredor | u 5,62 | u 5,74, com duas janelas | 7, 9, 10 |
+| Divisória com porta de vidro | não havia | pilar, viga, trilho, folhas de 0,83 m abertas, placa de direções, SAÍDA, extintor | 7, 9 |
+| Parede entre corredor e hall | 0,5 m de espessura | 0,15 m, de v −36,3 a −31,0 | 7, 8, 9, 10 |
+| Quadro de fotos na parede leste | não havia | v −33,95 a −31,98, z 1,37 a 1,87 | 9 e 7 |
+| Janela do recuo | u 9,2, com faixa azul | u 8,9, sem faixa, com pano estreito no canto | 7, 8 |
+| Banco sob a janela | não havia; a floreira avançava sobre ele | v −39,05 a −36,42 | 7, 9 |
+| Floreira | ponta sul em v −38,2 | v −39,05 | 7 |
+| Armários | 10 colunas, topo a 1,97 m | 18 colunas × 4 fileiras, topo a 1,77 m | 8, 9, 10 |
+| Quadro de Luz | portas numa parede cheia | caixa de alvenaria de 0,63 m de fundo, 4 folhas de veneziana, 2,08 m | 8, 9 |
+| Viga, laje e eletrodutos sobre ele | não havia | viga em u 12,5 a 12,68, fundo a 2,87 m | 8, 9 |
+| Forro de PVC ao sul de v −39 | abóbada até 2,7 m | plano a 3,09 m | 8, 9 |
+| Recuo de espera | forro a 2,7 m, sem verga | forro a 3,22 m, verga a 2,92 m, cartazes | 7 |
+| Totem do mapa tátil e carteira | v −37,95 a −37,2 | canto sul da boca do recuo, v −39,1 | 7 |
+| Faixa tátil | u 7,45 | u 7,62, ramal e placas remedidos | 1, 3, 6, 7, 9 |
+| Barra das paredes | marrom | cinza neutro (0,62; 0,63; 0,64) | 7, 9, 10 |
+
+Medido por uma foto só: totem, carteira, recuo e floreira (7). Suposto: altura do assento do banco (0,46 m). Não modelados: cones, carteiras do corredor ao sul da porta, guirlanda, texto do verso da placa.
+
+### 4. A "cerâmica" do modelo era granitina
+
+A amostra da textura `ceramica` era tirada em (10,0; −25,6) na esfera 10. A divisa entre a lajota e a granitina ali fica em v −26,3: a amostra inteira caía na granitina. Com isso o hall, o corredor norte, o laboratório e o pátio coberto apareciam com o piso errado no visualizador.
+
+| Ambiente | Lajota | Fonte |
+|---|---|---|
+| Hall e corredor norte | 0,435 m, clara | amostra da 8, juntas em u 6,215 e v −31,62 (7, 8, 9) |
+| Pátio coberto | 0,295 m, clara manchada | 37 (0,294 × 0,298), 36 (0,290 × 0,292), 35 (0,308 × 0,296) |
+| Laboratório | a mesma de 0,295 m | aparência na 34; **passo não medido com segurança** (só faixas de chão entre as bancadas) |
+
+A cor é a razão piso/parede da própria foto (0,67 a 0,69 no hall, nas esferas 7, 8 e 9). A divisa do modelo confere com as fotos: v −25,64 (9) e −25,37 (10) no corredor, −26,3 (10) a leste.
+
+### 5. Conferência (cel207 → cel209)
+
+| Teste | cel207 | cel209 |
+|---|---|---|
+| Auditoria das 60 esferas, soma das médias | 69,617 | 69,271 (melhor em 17, pior em 16, igual em 27) |
+| Esferas que mais mudam | | 9 −0,159; 7 −0,136; 8 −0,080; 10 −0,029; 0 −0,024; 36 +0,044; 35 +0,036; 1 +0,020; 3 +0,014; 18 +0,010 |
+| Falhas em `testa_geo`, `testa_dados`, `testa_medidas` | 0 | 0 |
+| `testa_modelo` | 122 grupos apoiados, 0 soltos | igual |
+| Empates (esferas, dentro, fora), raios | 10, 152, 6 | 9, 131, 6 |
+| Frestas finas e médias, grupos | 118 e 500 | 119 e 499 |
+| O mesmo, amostra densa | 60 e 248 | 60 e 249 |
+| `atravessa` | 1 607 de 20 173 | 1 585 de 20 192 |
+| `ceu_foto`, com e sem telas (graus²) | 963,6 e 993,8 | iguais |
+| `ceu_fechado`, com e sem telas (graus²) | 455,0 e 485,4 | 464,0 e 494,3 |
+| Fotoconsistência A e B, células | 954 e 9 043 | 950 e 9 053 |
+| Verso, intrusão | 0 e 0 | 0 e 0 |
+| Vista de cima (`mapa_topo`) | | 1 mancha: forro de PVC de 2,95 para 3,11 m |
+| Nove rotas de passagem | livres | livres |
+
+- **A 35 e a 36 não pioraram de fato.** A auditoria pinta cada piso com uma cor chapada, e a lajota nova é mais clara, com menos contraste contra a parede branca. Com a cor antiga as duas voltam aos valores do cel207 (1,4845 e 1,1486).
+- **A 1 e a 3 pioram** porque a pose delas é a antiga, 0,82 e 0,60 m fora em v (item 2), e o que se vê dali já está no lugar novo.
+- **`ceu_fechado` sobe 9 graus²** nas esferas 7, 8 e 10. Tracei o centro de cada mancha: todas cruzam a linha do portão da frente entre z 1,6 e 2,3 m, no vão das grades. É a rua.
+- **Chrome:** cel208 em dez vistas e cel209, o instalado, em seis (corredor nos dois sentidos, hall, pátio coberto, laboratório, mural). `esferas.json` regravado: só a 7 e a 8 mudaram. O servidor ficou ligado só durante as conferências.
+
+### 6. Em aberto: a linha da frente do colégio
+
+Com as poses do ajuste, a soleira do portão fica em v −45,94, e não −45,10: **0,84 m mais ao norte**. O pé da parede leste do hall fica em u ≈ 13,9 (3, 6 e 8), e não 13,2.
+
+O mesmo erro explica um conflito antigo. A foto aérea de 2016 punha o galpão do pátio 1,1 m mais ao sul do que o modelo, e a cerca da frente em v ≈ −44,7. Se o quadro da foto aérea está 1,1 m deslocado, a cerca real fica em −45,8, perto dos −45,94 do ajuste. O modelo escondia isso porque a corrente das poses do hall encurtava o hall em 0,84 m.
+
+**Não apliquei.** A mudança leva junto o portão, a cerca, a varanda e a marquise, que são exterior congelado, e pode mudar a altura da cobertura da varanda e o deslocamento do bloco oeste, que dependem da pose da 2. Precisa de autorização; seria feita com chave própria em `geo.py`, para poder ser desfeita.
+
+**Janelas da parede norte do pátio coberto, medidas e ainda não desenhadas.** A 37 mostra um nicho único, u −13,56 a −10,76, z 1,48 a 2,21, com uns 0,08 m de fundo, e nele duas janelas com venezianas abertas e grade ornamental: u −13,5 a −12,4 e −11,85 a −10,75. O modelo tem barras retas em −13,35 a −12,35 e −12,0 a −11,0.
+
+### 7. Erros meus nesta rodada
+
+- **A textura errada da cerâmica passou por todas as baterias.** Nenhum teste compara a textura do piso com a foto; os testes de cor usam uma cor chapada por tipo de piso. Só apareceu ao olhar o piso no Chrome.
+- **O cel208 tinha 427 raios de empate nas esferas (eram 10) e 16 193 no interior (eram 152).** As letras do painel estavam no plano da parede, defeito que eu já tinha visto e deixado para depois; os forros novos tinham o topo no plano do topo das paredes. Corrigido no cel209.
+- **A veneziana do Quadro de Luz saiu virada para dentro** na primeira versão, e só o fundo escuro aparecia.

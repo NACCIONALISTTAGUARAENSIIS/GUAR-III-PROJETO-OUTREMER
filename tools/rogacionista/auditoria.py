@@ -13,7 +13,7 @@ ux,uy,vx,vy=geo.UX,geo.UY,geo.VX,geo.VY
 def uvz(V):
     E,Z,N=V[:,0],V[:,1],-V[:,2];return np.stack([E*ux+N*uy,E*vx+N*vy,Z],1)
 PV=[];PC=[]
-FL={'fotos':(.55,.5,.5),'vidro':None,'piso_bege':(.7,.62,.5),'piso_granilite':(.45,.4,.33),'piso_ceramica':(.68,.66,.62),'piso_mez':(.6,.52,.4),'piso_pastilha':(.75,.75,.8),'piso_sala':(.62,.56,.5)}
+FL={'fotos':(.55,.5,.5),'vidro':None,'piso_bege':(.7,.62,.5),'piso_granilite':(.45,.4,.33),'piso_ceramica':(.68,.66,.62),'piso_lajota30':(.8,.76,.68),'piso_mez':(.6,.52,.4),'piso_pastilha':(.75,.75,.8),'piso_sala':(.62,.56,.5)}
 for no,m in zip(J['nodes'],J['meshes']):
     pr=m['primitives'][0]
     if m['name']=='vidro' or m['name'].startswith('tela_'):continue

@@ -5,7 +5,7 @@
 import json,struct,math,numpy as np
 import geo
 import open3d as o3d
-FL={'fotos':(.55,.5,.5),'piso_bege':(.7,.62,.5),'piso_granilite':(.45,.4,.33),'piso_ceramica':(.68,.66,.62),'piso_mez':(.6,.52,.4),'piso_pastilha':(.75,.75,.8),'piso_sala':(.62,.56,.5)}
+FL={'fotos':(.55,.5,.5),'piso_bege':(.7,.62,.5),'piso_granilite':(.45,.4,.33),'piso_ceramica':(.68,.66,.62),'piso_lajota30':(.8,.76,.68),'piso_mez':(.6,.52,.4),'piso_pastilha':(.75,.75,.8),'piso_sala':(.62,.56,.5)}
 NOME=[]  # malha de cada triângulo da última chamada de cena() (frestas.py)
 def cena(glb,tudo=False,fora=()):
     "tudo=True inclui vidro e telas (frestas.py: o visualizador as desenha); fora = prefixos de nomes de malha a deixar de fora (21/12/2026: ceu_foto.py sem telas)"
