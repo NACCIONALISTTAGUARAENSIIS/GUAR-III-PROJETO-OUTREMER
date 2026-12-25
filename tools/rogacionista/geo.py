@@ -118,6 +118,12 @@ VARANDA_NOVA=int(os.environ.get('VARANDA_NOVA',1));VARANDA_POSE4=(-3.83,-43.10,2
 # do ajuste, com a altura presa, menos na 1; 0 e 4: linha CONDICIONADO, com a rua 0,14 m abaixo do hall, as colunas do portão e os montantes da cerca) e leva o portão, a cerca, a varanda, a marquise e a parede leste do hall para o lugar em modelo_patio.py; FRENTE_NOVA=0 devolve o cel209, byte a byte
 FRENTE_NOVA=int(os.environ.get('FRENTE_NOVA',1))
 FRENTE_DV=-.72*FRENTE_NOVA  # portão, cerca e varanda: faces das colunas em v -45,72 (2, 3 e 6) e -45,87 (1), eixo em -45,82 (era -45,10); a parede da varanda não anda com ela: foi relida em v -40,98
+# Rua, meio-fio, calçada, zebra e vagas (24/12/2026; autorizada pelo usuário; revogável): 1 desenha a rua medida por rua_conjunto.py; RUA_NOVA=0 devolve o cel218, byte a byte. Só vale com FRENTE_NOVA=1
+RUA_NOVA=int(os.environ.get('RUA_NOVA',1))*FRENTE_NOVA
+RUA_BORDA,RUA_PE_S=-47.70,-58.04  # borda da calçada do colégio e pé da guia do canteiro
+def z_rua(v):
+    "altura do chão da rua (m, contada do piso do hall): desce 20 mm/m do meio-fio do colégio até o canteiro; dali para o norte é suposta plana"
+    return -.123+.0203*(max(float(v),RUA_PE_S)+47.7)
 FRENTE_POSES={0:(6.555,-57.059,167.38,2.813),1:(8.668,-46.530,174.96,1.709),2:(4.690,-43.986,87.36,1.80),3:(8.622,-43.595,264.68,1.80),4:(-3.674,-43.562,264.77,1.80),6:(11.160,-41.493,165.18,1.80)}
 def pose_gerador(e):
     """(u, v, h, z) da esfera e. Regra única: poses_entrada.json, se a esfera estiver lá; senão ajuste_patio.json (u, v, h) com

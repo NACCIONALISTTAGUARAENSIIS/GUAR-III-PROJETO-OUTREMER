@@ -6296,3 +6296,105 @@ A bateria inteira rodou no cel217 e, depois do conserto da marquise descrito aba
 - **Dei o ajuste das poses por fechado sem comparar a 0 com o portão.** A prova de tirar uma esfera por vez não acusava, porque o erro (rua no nível do hall) era comum a todas. Só apareceu ao pôr foto e modelo lado a lado.
 - **Alturas do hall em quadro errado** no cel211 e no cel212, até 5 cm; achado ao listar as faces de um empate.
 - **Matei o `testa_modelo` duas vezes** por falta de memória, rodando outra coisa pesada junto.
+
+## Rua, meio-fio, calçada, zebra e vagas no lugar, revogável (24 e 25/12/2026; cel218 → cel222)
+
+Autorizado pelo usuário em 24/12/2026: "te dou autorização para a rua, contanto que tenha o failsafe de sempre". **Chave:** `RUA_NOVA` em `geo.py`. Com `RUA_NOVA=0` o modelo é o cel218, byte a byte; com `FRENTE_NOVA=0` é o cel209 (a rua nova só vale com a frente nova). **Não autorizado e não movido:** fachada de cima e o grupo a oeste medido pela esfera 5.
+
+### 1. Como foi medida
+
+A rua não está no nível do hall e tem caimento, então nenhuma planta retificada num só nível serve para medi-la. Três passos:
+
+1. **Varredura de planos** (`rua_varredura.py`, novo): em cada trecho, a altura é a que faz a foto 0 coincidir com a 1. Sem as bordas da sombra da marquise, que andou entre as duas fotos: −14,8 cm no meio-fio e 16,5 mm/m de caimento. Na zebra a varredura solta erra uma faixa (deu −0,62 m); por isso só vale com o plano único e a partida certa.
+2. **Ajuste conjunto** (`rua_conjunto.py`, novo): 27 cruzamentos de divisórias e bordas da zebra vistos por três esferas (0, 1 e 3), 21 pontas de vagas (0 e 1), bases das duas placas, os dois meios-fios, o pé da cerca e a soleira do portão. Cada foto pode se corrigir dentro do erro dela.
+3. **Interseção de raios** com as câmeras do ajuste, para a borda da calçada, o rebaixo e o canteiro.
+
+| Resultado | Valor | Contra-prova |
+|---|---|---|
+| Rua junto ao meio-fio | −12,3 ± 1,2 cm do piso do hall | em v −51: −19,0 cm no ajuste e −20,2 na varredura de planos |
+| Caimento para o canteiro | 20,3 ± 2,4 mm/m | 16,5 na varredura |
+| 27 cruzamentos da zebra | as três fotos concordam a 0,06 m | |
+| Meios-fios | v −47,70 a −47,75 e −58,04, paralelos à fachada a 0,1° | cadastro do GDF: paralelos a 0,3°, mas com 11,0 m entre eles; aqui, 10,3 |
+| Divisórias das vagas paralelas | a cada 4,82 a 4,91 m | a regularidade não foi imposta no ajuste |
+
+**Caimento ao longo da rua:** aparecia com 6 mm/m na varredura. Com 0,1 a 0,3° de correção na inclinação das fotos, some. Não foi desenhado.
+
+### 2. O que mudou no modelo
+
+| Peça | Antes | Agora |
+|---|---|---|
+| Altura da rua | igual à do hall | −0,12 m no meio-fio, −0,33 m no canteiro |
+| Borda da calçada | v −46,80, com guia saliente de 0,15 m | v −47,70, rente ao piso do hall, pintada até a borda, face escura |
+| Largura da calçada | 0,98 m | 1,88 m |
+| Rebaixo diante do portão | não existia | faixa amarela de u 3,08 a 12,12, abas, e rampa até o portão |
+| Faixa de embarque | 6 linhas finas | 5 faixas cheias de 0,37 a 0,39 m, duas divisórias |
+| Vagas inclinadas | a cada 2,24 m | a cada 2,5 m a oeste e 2,6 a leste |
+| Vagas paralelas | a cada 4,17 m, linha externa em v −55,2 | a cada 4,85 m, linha externa em v −55,99 |
+| Zebrado a leste | 3 linhas | 5 linhas, u 22,6 a 29,5 |
+| Canteiro | v −59,1 a −57,2 | v −59,42 a −58,04 |
+| Rampa do canteiro | reta, u 1,3 a 2,2 | enviesada, u −0,87 a 0,72 |
+| Avenida | 10,0 m, linhas em −62,1 e −65,7 | 10,8 m, linhas em −62,95 e −66,85 (só a esfera 0) |
+| Placas | v −46,40 | (13,18; −47,19) e (16,14; −47,17) |
+
+`desenha_solo` ganhou um nível próprio para a rua (`RUA_Z`): os revestimentos dela cedem área entre si como os outros e saem na altura `geo.z_rua(v)`, vértice a vértice.
+
+### 3. Conferência
+
+A bateria inteira rodou no cel222, que é o cel221 com o asfalto entrando 2 cm sob a calçada: um raio vertical escapava pela aresta comum, de largura zero.
+
+| Verificação | cel218 | cel222 |
+|---|---|---|
+| Auditoria, soma das médias das 60 esferas | 66,395 | 65,833 (melhor em 2, pior em 1, igual em 57) |
+| Empates: esferas / interior / exterior | 7 / 128 / 4 raios | 8 / 128 / 4 raios |
+| Frestas: componentes, grupos finos, grupos médios | 10 078; 110; 443 | 10 143; 110; 461 |
+| Frestas em grade densa: finos, médios | 53; 242 | 54; 233 |
+| Furos no chão | 2 componentes, 6 raios | 0 componentes, 6 raios |
+| Fotoconsistência A (esferas entre si) | 972 células, 117 grupos | 1 026, 116 |
+| Fotoconsistência B (modelo × fotos) | 8 893, 573 grupos | 8 898, 572 |
+| Peças que se atravessam | 1 474 de 20 102 grupos | 1 474 de 20 061 |
+| Céu no modelo e não na foto, com / sem telas (graus²) | 1 002,1 / 1 032,3 | 1 027,9 / 1 058,1 |
+| Céu por vão fechado, com / sem telas (graus²) | 786,6 / 817,0 | 794,3 / 824,7 |
+| testa_geo, testa_medidas, testa_dados, testa_modelo | 0 falhas, 0 peças soltas | igual |
+| Verso de foto à vista; intrusão em cômodos | 0; 0 | 0; 0 |
+| Rotas de passagem | 9 livres | 9 livres; da rua ao hall, rampa de 7,1% e degrau de 1,3 cm |
+
+O que subiu, e por quê:
+
+- **Um empate a mais:** 1 raio da esfera 42 em z 3,41, junto da biblioteca, onde nenhum triângulo mudou.
+- **Frestas médias:** os grupos a mais estão na cerca e no portão (291 para 310), vistos contra a rua; na rua, 1 para 0.
+- **Fotoconsistência A:** todo o aumento está num grupo do piso do hall (179 para 234 células), que foi dividido em outros triângulos e recebeu mais amostras. As fotos discordam ali como antes.
+- **Céu:** +23,9 graus² na 0; a rua mais baixa abaixa o horizonte do terreno desenhado.
+- **Mapa de topo:** 2,0 m² de cobertura perdida, só na borda do terreno, a 90 m. Saíram também traços da avenida que flutuavam além dela.
+- **Furos na varanda:** os 2 componentes de antes eram uma aresta de largura zero em v −39,775, que o arredondamento acha ou não. Conferido com raios a cada 1 mm: só essa linha. Não é conserto desta rodada.
+- **Laje em balanço:** o testa_modelo lista uma candidata a mais, no auditório (v 13 a 16), onde nada mudou.
+
+**O Chrome não respondeu** nas tentativas desta rodada; as vistas foram desenhadas por raios e postas ao lado das fotos.
+
+**Esferas que veem a rua** (soma da auditoria por esfera): 0 de 1,915 para 1,604; 1 de 1,291 para 0,983; 3 de 0,444 para **0,495**.
+
+**Por que a 3 sobe.** A foto dela tem a rua superexposta, e o detector da auditoria (Canny 40/110) perde boa parte da zebra. Com limiar baixo (12/35) e a rua antiga como controle, bordas do modelo a menos de 1° de uma borda da foto:
+
+| Região e esfera | Rua antiga (cel218) | Rua nova (cel221) |
+|---|---|---|
+| Vagas paralelas, esfera 0 | 0,08 | 0,94 |
+| Zebra e meio-fio, esfera 1 | 0,52 | 0,97 |
+| Zebra e meio-fio, esfera 3 | 0,83 | 1,00 |
+| Zebra e meio-fio, esfera 0 | 0,96, com só 427 px | 0,89, com 4 838 px |
+
+Na zebra da 0, à sombra, este teste não decide: a rua antiga já passava, com poucas bordas. Lá vale a leitura direta dos 27 cruzamentos.
+
+- **As correções das câmeras não foram adotadas.** Com elas a zebra encaixa ainda melhor na 3 (mediana de 0,34° para 0,17°), mas o hall, que foi medido com as poses de hoje, piora (média de 0,27 para 0,32).
+
+### 4. Em aberto
+
+- **Rampa entre a faixa amarela e o portão:** a borda é medida; o plano até o portão é inferido das juntas da calçada.
+- **Ponta leste da calçada** (u acima de 25): a face do meio-fio some nas duas fotos e há uma ilha com poste e palmeira diante do vizinho; não modelado.
+- **Rebaixo a oeste, diante do portão azul** (perto de u −14, só a 0): não modelado; anda junto com o grupo a oeste da esfera 5.
+- **Avenida:** altura suposta igual à do pé do canteiro; guia sul com erro de 0,3 m; tracejado a cada 8,4 a 8,8 m, desenhado a cada 8,65.
+- **Largura da rua:** 10,3 m aqui e 11,0 no cadastro. Resolve: trena.
+
+### 5. Erros meus nesta rodada
+
+- **Dei a primeira versão (cel219) por boa com duas fotos só.** Elas concordavam a 6 cm entre si, e a 3, que eu não tinha incluído, mostrou que a zebra estava 0,23 m perto demais. Com três fotos e pontos físicos, fechou.
+- **Li o caimento lateral como declive** antes de testar a inclinação das fotos.
+- **Variáveis com nome de globais do gerador** quebraram a primeira construção; as do bloco passaram a ter prefixo próprio.

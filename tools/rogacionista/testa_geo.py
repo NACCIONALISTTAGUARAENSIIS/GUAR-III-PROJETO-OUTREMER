@@ -40,6 +40,10 @@ es=geo.esferas_com_pose();confere(len(es)==60 and es==list(range(60)),f'todas as
 PE=json.load(open(os.path.join(geo.DADOS,'poses_entrada.json')));AJ=json.load(open(os.path.join(geo.DADOS,'ajuste_patio.json')))['esferas']
 ok=all(geo.pose_gerador(e)==(tuple(map(float,geo.FRENTE_POSES[e])) if geo.FRENTE_NOVA and e in geo.FRENTE_POSES and (e!=4 or geo.VARANDA_NOVA) else geo.VARANDA_POSE4 if e==4 and geo.VARANDA_NOVA else tuple(map(float,PE[str(e)])) if str(e) in PE else tuple(map(float,AJ[str(e)]))+((5.206 if e in (43,44,45,46,47,48) else 1.80),)) for e in es)
 confere(ok,'pose_gerador(e) = poses_entrada (0 a 4 e 6: FRENTE_POSES, com FRENTE_NOVA; sem ela, a 4: VARANDA_POSE4), senão ajuste_patio com z 5,206 no mezanino e 1,80 no térreo')
+# rua (25/12/2026): só vale com a frente nova; altura contínua, linear do meio-fio ao pé do canteiro e constante dali para o norte
+confere(geo.RUA_NOVA in (0,1) and geo.RUA_NOVA<=geo.FRENTE_NOVA,'RUA_NOVA só com FRENTE_NOVA')
+zr=[geo.z_rua(v) for v in np.linspace(geo.RUA_BORDA,geo.RUA_PE_S,50)]
+confere(-.16<zr[0]<-.09 and np.ptp(np.diff(zr))<1e-9 and zr[-1]<zr[0] and geo.z_rua(-90.)==geo.z_rua(geo.RUA_PE_S),'z_rua: 9 a 16 cm abaixo do hall no meio-fio, linear até o canteiro, constante depois')
 z_=np.array([0,.3,.9,1.75,3.37,5.12,7.28,12.5]);p_=np.stack([np.zeros(8),np.zeros(8),z_],1);m_=geo.z_modelo(p_)
 confere(np.abs(geo.z_leitura(m_)-p_).max()<1e-9 and (np.diff(m_[:,2])>0).all() and abs(m_[4,2]-geo.FF)<1e-9 and abs(m_[3,2]-geo.Z_TERREO)<1e-9 and abs(m_[5,2]-geo.Z_MEZANINO)<1e-9 and geo.z_modelo((-16.,0,3.))[2]==3. and geo.z_modelo((0,30.,3.))[2]==3.,'z_modelo() e z_leitura(): inversas, crescentes, câmeras e piso a piso certos, nada fora do prédio principal')
 # 6. direção ↔ ponto

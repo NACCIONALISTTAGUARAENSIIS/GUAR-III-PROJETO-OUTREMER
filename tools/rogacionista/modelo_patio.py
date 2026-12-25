@@ -395,6 +395,7 @@ def caixa_vazada(u0,u1,v0,v1,z0,z1,col,face,r):
 # revestimentos encadeados no mesmo nível, mas a mais de SOLO_DZ entre si (a −0,002 e a 0,01 no térreo), são desenhados no mesmo z
 # e empatariam. Até o cel56 nenhum par assim se sobrepunha (a troca não mudou a malha); o chão de fundo do lote é o primeiro.
 SOLO=[];SOLO_OK=[];SOLO_TEX={};SOLO_REL=[];SOLO_PQ=[];SOLO_FEITO=[];SOLO_NIV=[];SOLO_DZ=.011
+RUA_Z=-1.  # cota de registro (fictícia) dos revestimentos da rua com RUA_NOVA: formam um nível à parte em desenha_solo e saem na altura geo.z_rua(v); cada pedaço fica dentro de uma faixa em que ela é linear
 def solo(nome,geom,z,acab,prio=0):
     "geom: (u0, u1, v0, v1) ou lista de pontos (u, v) de um polígono; acab: cor (r, g, b) ou tipo de textura de GP"
     assert not SOLO_OK,'revestimento de piso registrado depois de desenha_solo()'
@@ -432,8 +433,10 @@ def desenha_solo():
             c=list(t.exterior.coords)[:3]
             if abs((c[1][0]-c[0][0])*(c[2][1]-c[0][1])-(c[1][1]-c[0][1])*(c[2][0]-c[0][0]))<1e-12:continue
             if (c[1][0]-c[0][0])*(c[2][1]-c[0][1])-(c[1][1]-c[0][1])*(c[2][0]-c[0][0])<0:c=[c[0],c[2],c[1]]
+            if abs(zd-RUA_Z)<SOLO_DZ:c=[(p[0],p[1],geo.z_rua(p[1])) for p in c]  # rua: altura por vértice
+            else:c=[(p[0],p[1],zd) for p in c]
             if isinstance(acab,str):SOLO_TEX.setdefault(acab,[]).append((c,zd))
-            else:tri([(c[0][0],c[0][1],zd),(c[1][0],c[1][1],zd),(c[2][0],c[2][1],zd)],acab)
+            else:tri(c,acab)
     T_=_Tr([p for _,_,p in SOLO_FEITO])
     for i,(n1,z1,A) in enumerate(SOLO_FEITO):
         for j in T_.query(A):
@@ -2402,45 +2405,94 @@ def tira(p0,p1,w,z,col):
     if z<SOLO_DZ:solo('tira',[tuple(p0-n),tuple(p1-n),tuple(p1+n),tuple(p0+n)],z,col)  # pintura no chão: regra de solo() (etapa 3)
     else:quad((*(p0-n),z),(*(p1-n),z),(*(p1+n),z),(*(p0+n),z),col)
 GRAMA=(.36,.44,.2);TERRA=(.5,.4,.3);PAV=(.62,.59,.54);BRANC=(.88,.88,.84);AMAR=(.8,.68,.3);LIN=(.76,.66,.38);GUIA=(.8,.75,.64)
-chao(-90.,90.,-110.,-69.1,.0006,GRAMA);pisoq('asfalto',-90.,90.,-69.1,-59.1,.0008);pisoq('canteiro',-90.,90.,-59.1,-57.2,.0008);pisoq('asfalto',-90.,90.,-57.2,-46.8,.0008);chao(-90.,90.,-46.8,GV,.0008,(.58,.68,.74))
-if geo.FRENTE_NOVA:chao(-90.,-25.,GV,-45.1,.0008,(.58,.68,.74));chao(30.2,90.,GV,-45.1,.0008,(.58,.68,.74))
-for v_,h_ in ((-69.1,.15),(-59.1,.15),(-57.2,.15),(-46.8,.15)):caixa(-90.,90.,v_-.08,v_+.08,-.01,h_,GUIA)  # etapa 3: base enterrada (estava a 0,0006, a cota do asfalto; com o chão desenhado em 0 ficava 0,6 mm de fresta na ponta, em u ±90)
-reg('via_principal','via principal',[-69.1,-59.1],'foto de 2016 e meio-fio do cadastro (camada 213): foto v=-70 a -60','medida')
-reg('canteiro_central','canteiro entre as vias',[-59.1,-57.2],'foto de 2016 e calçada do cadastro (camada 214); na esfera 0 a guia sul cai em -57,1, o que confirma o deslocamento','medida')
-reg('via_servico','via de serviço e estacionamento',[-57.2,-46.8],'foto de 2016; meio-fio sul na foto v=-47,6 e na esfera 1 em -46,95','medida')
-reg('calcada_frente','calçada da frente',[-46.8,GV],'esfera 0 ao sol: de (0,53; 0,65; 0,71) a (0,55; 0,73; 0,83), com trechos gastos em (0,56; 0,60; 0,62); adotado (0,58; 0,68; 0,74), cor lisa; a amostra antiga, (0,45; 0,65; 0,80), era de um ponto na sombra, e a textura esticada formava manchas que não existem; o usuário percebe menos azul do que a foto mostra','medida')
-reg('texturas_chao','texturas do chão externo',['asfalto','calçada','canteiro'],'amostras retificadas das esferas 0 e 1, sem carros, com a cor mediana medida: asfalto (0,56; 0,55; 0,52), o que corrige o cinza escuro que eu usava; repetidas em espelho','medida')
-for u0_,u1_,v0_,v1_ in ((-62.,-21.1,-45.1,60.),(-62.,55.,-85.,-69.1),(30.2,55.,-45.1,60.),(-21.1,30.2,14.,60.)):pisoq('aereo',u0_,u1_,v0_,v1_,.003)
-reg('chao_aereo','terreno ao redor',['lote a oeste','gramado ao norte','lote a leste'],'foto aérea de 2016 do GDF (10 cm), sem a distorção de 3% da versão anterior, registrada no chão com (3,4; -0,7); é foto plana: árvores, galpões e sombras são imagem, sem volume','medida')
-for v_ in (-65.7,-62.1):
-    for k in range(-9,10):
-        a_=-37.1+8.9*k;tira((a_,v_),(a_+3.4,v_),.14,.002,BRANC)
-for k in range(10):
-    v_=-68.6+k*.98;tira((-45.2,v_),(-41.2,v_),.42,.002,BRANC)
-caixa(-45.2,-41.2,-59.1,-57.2,-.01,.17,GUIA)  # etapa 3: base enterrada (0,0006 era a cota do asfalto)
-reg('sinalizacao_via','faixas da via',['2 linhas tracejadas','faixa de pedestres'],'foto de 2016: tracejado de 3,4 m a cada 8,9 m; faixa em u=-45,2 a -41,2; pode ter sido repintada','medida')
-caixa(1.3,2.2,-59.1,-57.2,-.01,.17,(.8,.75,.65))  # etapa 3: base enterrada
-reg('rampa_canteiro','rampa no canteiro',[1.3,2.2],'esfera 0','medida')
-# estacionamento da frente: vagas paralelas ao norte, a 45-60° ao sul, e faixa de embarque
-for k in range(-11,8):
-    a_=-1.83+4.17*k
-    if a_<27.5:tira((a_,-57.05),(a_,-55.2),.09,.002,LIN)
-tira((-47.7,-55.2),(27.5,-55.2),.09,.002,LIN)
-reg('vagas_norte','vagas paralelas junto ao canteiro',[-47.7,27.5,-57.05,-55.2],'linhas amareladas (0,76; 0,66; 0,38); esfera 0: a cada 4,17 m entre u=-1,8 e 19,3, e linha externa em -55,2; a oeste de u=-12 é extensão, sem foto; na foto de 2016 os carros estavam a cada 6 m, sem pintura legível','medida')
-INC_=math.tan(math.radians(28))
-for a_ in list(np.arange(-8.1-2.24*14,1.,2.24))+[15.1,17.35,19.6]:
-    a_=float(a_);tira((a_,-51.3),(a_+4.5*INC_,-46.85),.09,.002,LIN)
-reg('vagas_sul','vagas inclinadas junto à calçada',[-8.1,19.6,-51.3,-46.85],'esferas 0 e 1: linhas a cada 2,24 m, inclinadas 28°, de v=-51,3 até a guia; a oeste de u=-12 é extensão; o limite em -51,3 é lido a 5 m na esfera 0','medida')
-for v_ in (-50.05,-49.4,-48.8,-48.1,-47.55,-46.97):
-    tira((2.05+(v_+46.97)*.1,v_),(11.3+(v_+46.97)*.45,v_),.1,.003,AMAR)
-for s_ in (0.,1/3,2/3,1.):
-    tira((2.05+s_*(11.3-2.05)+(-3.08)*(.1+.35*s_),-50.05),(2.05+s_*(11.3-2.05),-46.97),.1,.003,AMAR)
-reg('faixa_embarque','faixa de embarque',[2.05,11.3,-50.05,-46.97],'esfera 1: 6 linhas amarelas contadas e 4 no outro sentido','medida')
-for v_ in (-49.,-48.3,-47.6):tira((21.8,v_),(28.,v_),.12,.003,AMAR)
-reg('zebra_L','zebrado no fim das vagas',[21.8,28.,-49.,-47.6],'esfera 0, de longe; 3 linhas são a leitura possível','estimada')
-for u_,v_ in ((13.45,-46.4),(16.55,-46.4)) if geo.FRENTE_NOVA else ((14.8,-45.45),(17.8,-45.45)):
+if geo.RUA_NOVA:# rua medida em 24/12/2026 (rua_conjunto.py): plano, meios-fios e pintura lidos nas esferas 0 e 1; avenida só na 0 e no cadastro
+    rua_calc_c=(.58,.68,.74);rua_bd,rua_ps=geo.RUA_BORDA,geo.RUA_PE_S;rua_g1,rua_g2,rua_g3,rua_g4,rua_g5=-58.04,-58.18,-59.28,-59.42,-70.2;rua_zc=geo.z_rua(rua_ps);rua_face_g=(.4,.37,.33);rua_am_g=(.78,.66,.3)
+    chao(-90.,90.,-110.,rua_g5,RUA_Z+.0006,GRAMA);pisoq('asfalto',-90.,90.,rua_g5,rua_g4,RUA_Z+.0008);pisoq('canteiro',-90.,90.,rua_g4,rua_g1,RUA_Z+.0008);pisoq('asfalto',-90.,90.,rua_ps-.02,rua_bd+.02,RUA_Z+.0008)  # entra 2 cm sob a calçada e sob a guia do canteiro: com as bordas no mesmo plano, um raio vertical escapava pela aresta
+    for a_,b_ in ((rua_g5-.14,rua_g5),(rua_g4,rua_g3),(rua_g2,rua_g1)):caixa(-90.,90.,a_,b_,rua_zc-.03,rua_zc+.15,GUIA)
+    # calçada: rente ao piso do hall, pintada até a borda; diante do portão desce 11 cm (rebaixo), entre o portão e a faixa amarela
+    rua_r0,rua_r1,rua_r2,rua_r3=4.43,5.42,10.25,11.4;rua_zr=-.11;rua_va,rua_vt=-47.54,-46.;rua_ya,rua_yb=3.08,12.12
+    chao(-90.,rua_r0,rua_bd,GV,.0008,rua_calc_c);chao(rua_r3,90.,rua_bd,GV,.0008,rua_calc_c);chao(rua_r0,rua_r3,rua_vt,GV,.0008,rua_calc_c)
+    chao(-90.,-25.,GV,-45.1,.0008,rua_calc_c);chao(30.2,90.,GV,-45.1,.0008,rua_calc_c)
+    for a_,b_ in ((rua_ya,rua_r0),(rua_r3,rua_yb)):chao(a_,b_,rua_bd,rua_va,.002,rua_am_g)
+    solo('chao',[(rua_r0,rua_va),(rua_r1,rua_vt),(rua_r0,rua_vt)],.0008,rua_calc_c);solo('chao',[(rua_r3,rua_va),(rua_r3,rua_vt),(rua_r2,rua_vt)],.0008,rua_calc_c)
+    tri([(rua_r0,rua_va,0),(rua_r1,rua_va,rua_zr),(rua_r1,rua_vt,0)],rua_calc_c);quad((rua_r1,rua_va,rua_zr),(rua_r2,rua_va,rua_zr),(rua_r2,rua_vt,0),(rua_r1,rua_vt,0),rua_calc_c);tri([(rua_r2,rua_va,rua_zr),(rua_r3,rua_va,0),(rua_r2,rua_vt,0)],rua_calc_c)
+    quad((rua_r0,rua_bd,0),(rua_r1,rua_bd,rua_zr),(rua_r1,rua_va,rua_zr),(rua_r0,rua_va,0),rua_am_g);quad((rua_r1,rua_bd,rua_zr),(rua_r2,rua_bd,rua_zr),(rua_r2,rua_va,rua_zr),(rua_r1,rua_va,rua_zr),rua_am_g);quad((rua_r2,rua_bd,rua_zr),(rua_r3,rua_bd,0),(rua_r3,rua_va,0),(rua_r2,rua_va,rua_zr),rua_am_g)
+    rua_zb=geo.z_rua(rua_bd)-.03
+    for a_,za_,b_,zd_,c_ in ((-90.,0,rua_ya,0,rua_face_g),(rua_ya,0,rua_r0,0,rua_am_g),(rua_r0,0,rua_r1,rua_zr,rua_am_g),(rua_r1,rua_zr,rua_r2,rua_zr,rua_am_g),(rua_r2,rua_zr,rua_r3,0,rua_am_g),(rua_r3,0,rua_yb,0,rua_am_g),(rua_yb,0,90.,0,rua_face_g)):quad((a_,rua_bd,rua_zb),(b_,rua_bd,rua_zb),(b_,rua_bd,zd_),(a_,rua_bd,za_),c_)
+    reg('via_principal','via principal',[rua_g5,rua_g4],'guia sul em v −70,2 (±0,3) e guia norte em −59,42 pela esfera 0; largura de 10,8 m, contra 11,0 no cadastro; a altura, igual à do pé do canteiro, é suposta','medida')
+    reg('canteiro_central','canteiro entre as vias',[rua_g4,rua_g1],'esfera 0, a 1 m dele: guias de 0,14 m, 1,38 m de largura total (cadastro: 1,45); a terra foi desenhada na altura da rua','medida')
+    reg('via_servico','via de serviço e estacionamento',[rua_ps,rua_bd],'**remedida em 24/12/2026 (RUA_NOVA), revogável.** Ajuste conjunto das esferas 0, 1 e 3 (rua_conjunto.py): 12,3 ± 1,2 cm abaixo do piso do hall junto ao meio-fio e caimento de 20 ± 2 mm/m para o canteiro; 10,34 m de largura; meios-fios paralelos à fachada a 0,1° (cadastro: a 0,3°). Era plana, na altura do hall, com a borda em −46,80','medida')
+    reg('calcada_frente','calçada da frente',[rua_bd,GV],'borda em v −47,67 a −47,69 e z −0,01 a 0,03 pela interseção dos raios das esferas 0 e 1 (três pontos): rente ao piso do hall e pintada até a borda, sem guia aparente; 1,8 m de largura. Cor: esfera 0 ao sol, adotado (0,58; 0,68; 0,74), lisa','medida')
+    reg('rebaixo_portao','rebaixo da calçada diante do portão',[rua_r0,rua_r3,rua_bd,rua_vt],'novo em 24/12/2026: borda norte da faixa amarela em v −47,54, a z −0,11 no meio (0, 1 e 3) e z 0,03 a 0,07 nas abas, desenhadas em 0; abas em u 4,43 a 5,42 e 10,25 a 11,4; amarelo de u 3,08 a 12,12. **A rampa entre a faixa e o portão é inferida** das juntas da calçada, que vão do portão à borda (esfera 1)','medida')
+    reg('texturas_chao','texturas do chão externo',['asfalto','canteiro'],'amostras retificadas da esfera 0, sem carros, com a cor mediana medida: asfalto (0,56; 0,55; 0,52); repetidas em espelho','medida')
+    for u0_,u1_,v0_,v1_ in ((-62.,-21.1,-45.1,60.),(30.2,55.,-45.1,60.),(-21.1,30.2,14.,60.)):pisoq('aereo',u0_,u1_,v0_,v1_,.003)
+    pisoq('aereo',-62.,55.,-85.,rua_g5,RUA_Z+.003)
+    reg('chao_aereo','terreno ao redor',['lote a oeste','gramado ao norte','lote a leste'],'foto aérea de 2016 do GDF (10 cm), registrada no chão com (3,4; -0,7); é foto plana: árvores, galpões e sombras são imagem, sem volume; o gramado do outro lado da avenida fica na altura dela (suposta)','medida')
+    rua_tr=RUA_Z+.002
+    for v_ in (-66.85,-62.95):
+        for k in range(-9,10):
+            a_=-.5+8.65*k;tira((a_,v_),(a_+3.4,v_),.14,rua_tr,BRANC)
+    for k in range(10):
+        v_=-69.7+k*.98;tira((-45.2,v_),(-41.2,v_),.42,rua_tr,BRANC)
+    caixa(-45.2,-41.2,rua_g4-.005,rua_g1+.005,rua_zc-.03,rua_zc+.17,GUIA)
+    reg('sinalizacao_via','faixas da via',['2 linhas tracejadas','faixa de pedestres'],'tracejado lido na esfera 0: linhas em v −62,95 e −66,85, traços de 3,4 m a cada 8,4 a 8,8 m, desenhados a cada 8,65; faixa em u=-45,2 a -41,2 da foto de 2016, pode ter sido repintada','medida')
+    rua_rp=[(-.87,rua_g4-.005),(.21,rua_g4-.005),(.72,-58.41),(-.29,-58.41)];rua_zt=rua_zc+.16;rua_rc=(.85,.76,.66)
+    quad(*[(a_,b_,rua_zt) for a_,b_ in rua_rp],rua_rc)
+    for (a_,b_),(c_,d_) in zip(rua_rp,rua_rp[1:]+rua_rp[:1]):quad((a_,b_,rua_zc-.03),(c_,d_,rua_zc-.03),(c_,d_,rua_zt),(a_,b_,rua_zt),rua_rc)
+    reg('rampa_canteiro','rampa no canteiro',[-.87,.72,rua_g4,-58.41],'esfera 0, a 7 m: laje enviesada de 1,0 a 1,1 m de largura; na foto o lado oeste é curvo, aqui reto','medida')
+    for u_ in [-4.22+4.85*k for k in range(-9,6)]:tira((u_,rua_ps+.04),(u_,-55.99),.1,rua_tr,LIN)
+    tira((-47.7,-55.99),(27.5,-55.99),.1,rua_tr,LIN)
+    reg('vagas_norte','vagas paralelas junto ao canteiro',[-47.7,27.5,rua_ps,-55.99],'esferas 0 e 1: divisórias em u −4,22; 0,69; 5,51; 10,35 e 15,17 (a cada 4,85 m; as duas fotos concordam a 0,1 m) e linha externa em v −55,99; pela 0, também −9,3 e 19,9; a oeste de u −12 é extensão','medida')
+    rua_bs=[(-1.01-2.475*k,.73-2.5*k) for k in range(16)]+[(12.31,14.47),(14.92,16.98),(17.46,19.63),(20.1,22.38),(22.6,25.)]
+    for a_,b_ in rua_bs:tira((a_,-51.45),(b_,rua_bd-.09),.1,rua_tr,LIN)
+    reg('vagas_sul','vagas inclinadas junto à calçada',[-10.9,25.,-51.45,rua_bd],'esferas 0 e 1: pontas em u (−5,97; −4,27), (−3,45; −1,76), (−1,01; 0,73), (12,31; 14,47), (14,92; 16,98), (17,46; 19,63), (20,10; 22,38), de v −51,45 à calçada; a cada 2,5 m a oeste e 2,6 a leste; a 4 e a 5 a oeste (até u −10,9) concordam a 0,2 m; a última a leste têm a ponta sul só pela 0; dali para oeste é extensão','medida')
+    # zebra: cinco faixas cheias de 0,38 m entre duas linhas inclinadas, com duas divisórias
+    rua_uz=lambda q,v:q[0]+(q[1]-q[0])*(v+51.)/(51.-47.8);rua_zo,rua_z2,rua_z3,rua_zl=(1.68,3.21),(4.11,5.65),(7.57,9.34),(10.12,11.82);rua_amz=(.72,.63,.36)
+    for a_,b_ in ((-51.4,-51.04),(-50.67,-50.29),(-49.92,-49.53),(-49.15,-48.78),(-48.41,-48.04)):solo('zebra',[(rua_uz(rua_zo,a_),a_),(rua_uz(rua_zl,a_),a_),(rua_uz(rua_zl,b_),b_),(rua_uz(rua_zo,b_),b_)],RUA_Z+.002,rua_amz)
+    for q_ in (rua_zo,rua_z2,rua_z3,rua_zl):tira((rua_uz(q_,-51.4),-51.4),(rua_uz(q_,-47.8),-47.8),.11,RUA_Z+.003,(.78,.72,.55))
+    reg('faixa_embarque','faixa de embarque',[1.49,11.82,-51.4,-47.8],'**refeita em 24/12/2026:** cinco faixas amarelas cheias de 0,38 m a cada 0,75 m, entre linhas inclinadas, com duas divisórias; os 27 cruzamentos de bordas e divisórias lidos nas esferas 0, 1 e 3 concordam a 0,06 m; eram seis linhas finas','medida')
+    for v_ in (-51.11,-50.42,-49.72,-49.07,-48.39):a_=22.6+(v_+51.45)*(25.-22.6)/(51.45-47.79);tira((a_+.06,v_),(29.5,v_),.12,rua_tr,LIN)
+    reg('zebra_L','zebrado no fim das vagas',[22.6,29.5,-51.1,-48.4],'cinco linhas a cada 0,68 m, lidas nas esferas 0 e 1 (0,1 m em v, até 0,5 em u); fim em u 29,5 só pela 0, a 25 m','medida')
+else:
+    chao(-90.,90.,-110.,-69.1,.0006,GRAMA);pisoq('asfalto',-90.,90.,-69.1,-59.1,.0008);pisoq('canteiro',-90.,90.,-59.1,-57.2,.0008);pisoq('asfalto',-90.,90.,-57.2,-46.8,.0008);chao(-90.,90.,-46.8,GV,.0008,(.58,.68,.74))
+    if geo.FRENTE_NOVA:chao(-90.,-25.,GV,-45.1,.0008,(.58,.68,.74));chao(30.2,90.,GV,-45.1,.0008,(.58,.68,.74))
+    for v_,h_ in ((-69.1,.15),(-59.1,.15),(-57.2,.15),(-46.8,.15)):caixa(-90.,90.,v_-.08,v_+.08,-.01,h_,GUIA)  # etapa 3: base enterrada (estava a 0,0006, a cota do asfalto; com o chão desenhado em 0 ficava 0,6 mm de fresta na ponta, em u ±90)
+    reg('via_principal','via principal',[-69.1,-59.1],'foto de 2016 e meio-fio do cadastro (camada 213): foto v=-70 a -60','medida')
+    reg('canteiro_central','canteiro entre as vias',[-59.1,-57.2],'foto de 2016 e calçada do cadastro (camada 214); na esfera 0 a guia sul cai em -57,1, o que confirma o deslocamento','medida')
+    reg('via_servico','via de serviço e estacionamento',[-57.2,-46.8],'foto de 2016; meio-fio sul na foto v=-47,6 e na esfera 1 em -46,95','medida')
+    reg('calcada_frente','calçada da frente',[-46.8,GV],'esfera 0 ao sol: de (0,53; 0,65; 0,71) a (0,55; 0,73; 0,83), com trechos gastos em (0,56; 0,60; 0,62); adotado (0,58; 0,68; 0,74), cor lisa; a amostra antiga, (0,45; 0,65; 0,80), era de um ponto na sombra, e a textura esticada formava manchas que não existem; o usuário percebe menos azul do que a foto mostra','medida')
+    reg('texturas_chao','texturas do chão externo',['asfalto','calçada','canteiro'],'amostras retificadas das esferas 0 e 1, sem carros, com a cor mediana medida: asfalto (0,56; 0,55; 0,52), o que corrige o cinza escuro que eu usava; repetidas em espelho','medida')
+    for u0_,u1_,v0_,v1_ in ((-62.,-21.1,-45.1,60.),(-62.,55.,-85.,-69.1),(30.2,55.,-45.1,60.),(-21.1,30.2,14.,60.)):pisoq('aereo',u0_,u1_,v0_,v1_,.003)
+    reg('chao_aereo','terreno ao redor',['lote a oeste','gramado ao norte','lote a leste'],'foto aérea de 2016 do GDF (10 cm), sem a distorção de 3% da versão anterior, registrada no chão com (3,4; -0,7); é foto plana: árvores, galpões e sombras são imagem, sem volume','medida')
+    for v_ in (-65.7,-62.1):
+        for k in range(-9,10):
+            a_=-37.1+8.9*k;tira((a_,v_),(a_+3.4,v_),.14,.002,BRANC)
+    for k in range(10):
+        v_=-68.6+k*.98;tira((-45.2,v_),(-41.2,v_),.42,.002,BRANC)
+    caixa(-45.2,-41.2,-59.1,-57.2,-.01,.17,GUIA)  # etapa 3: base enterrada (0,0006 era a cota do asfalto)
+    reg('sinalizacao_via','faixas da via',['2 linhas tracejadas','faixa de pedestres'],'foto de 2016: tracejado de 3,4 m a cada 8,9 m; faixa em u=-45,2 a -41,2; pode ter sido repintada','medida')
+    caixa(1.3,2.2,-59.1,-57.2,-.01,.17,(.8,.75,.65))  # etapa 3: base enterrada
+    reg('rampa_canteiro','rampa no canteiro',[1.3,2.2],'esfera 0','medida')
+    # estacionamento da frente: vagas paralelas ao norte, a 45-60° ao sul, e faixa de embarque
+    for k in range(-11,8):
+        a_=-1.83+4.17*k
+        if a_<27.5:tira((a_,-57.05),(a_,-55.2),.09,.002,LIN)
+    tira((-47.7,-55.2),(27.5,-55.2),.09,.002,LIN)
+    reg('vagas_norte','vagas paralelas junto ao canteiro',[-47.7,27.5,-57.05,-55.2],'linhas amareladas (0,76; 0,66; 0,38); esfera 0: a cada 4,17 m entre u=-1,8 e 19,3, e linha externa em -55,2; a oeste de u=-12 é extensão, sem foto; na foto de 2016 os carros estavam a cada 6 m, sem pintura legível','medida')
+    INC_=math.tan(math.radians(28))
+    for a_ in list(np.arange(-8.1-2.24*14,1.,2.24))+[15.1,17.35,19.6]:
+        a_=float(a_);tira((a_,-51.3),(a_+4.5*INC_,-46.85),.09,.002,LIN)
+    reg('vagas_sul','vagas inclinadas junto à calçada',[-8.1,19.6,-51.3,-46.85],'esferas 0 e 1: linhas a cada 2,24 m, inclinadas 28°, de v=-51,3 até a guia; a oeste de u=-12 é extensão; o limite em -51,3 é lido a 5 m na esfera 0','medida')
+    for v_ in (-50.05,-49.4,-48.8,-48.1,-47.55,-46.97):
+        tira((2.05+(v_+46.97)*.1,v_),(11.3+(v_+46.97)*.45,v_),.1,.003,AMAR)
+    for s_ in (0.,1/3,2/3,1.):
+        tira((2.05+s_*(11.3-2.05)+(-3.08)*(.1+.35*s_),-50.05),(2.05+s_*(11.3-2.05),-46.97),.1,.003,AMAR)
+    reg('faixa_embarque','faixa de embarque',[2.05,11.3,-50.05,-46.97],'esfera 1: 6 linhas amarelas contadas e 4 no outro sentido','medida')
+    for v_ in (-49.,-48.3,-47.6):tira((21.8,v_),(28.,v_),.12,.003,AMAR)
+    reg('zebra_L','zebrado no fim das vagas',[21.8,28.,-49.,-47.6],'esfera 0, de longe; 3 linhas são a leitura possível','estimada')
+for u_,v_ in ((13.18,-47.19),(16.14,-47.17)) if geo.RUA_NOVA else ((13.45,-46.4),(16.55,-46.4)) if geo.FRENTE_NOVA else ((14.8,-45.45),(17.8,-45.45)):
     zp_,lp_=((geo.z_leitura(1.85),geo.z_leitura(2.74)),.33) if geo.FRENTE_NOVA else ((1.95,2.55),.3);cil((u_,v_,0),(u_,v_,zp_[1]),.03,(.6,.6,.62),6);caixa(u_-lp_,u_+lp_,v_-.02,v_+.01,*zp_,(.92,.92,.9));caixa(u_-.1,u_+.1,v_-.03,v_+.015,2.2,2.42,(.05,.05,.06))
-reg('placas_estacionamento','placas de estacionamento',[[13.45,-46.4],[16.55,-46.4]] if geo.FRENTE_NOVA else [[14.8,-45.45],[17.8,-45.45]],('poses novas, bases na calçada: (13,45; -46,77) e (16,44; -46,73) pela 0, (13,45; -47,22) e (16,66; -47,21) pela 1; placa de 0,66 x 0,89 m. O meio-fio do modelo ainda está em -46,8 (real perto de -47,6), por isso foram desenhadas em -46,4. Antes, ' if geo.FRENTE_NOVA else '')+'esfera 0: az -28,1 e -37,9; bases em el -11,7 e -10,3, ambas sobre a calçada; a de u=14,8 tem símbolo de cadeirante, não modelado','medida')
+reg('placas_estacionamento','placas de estacionamento',[[13.18,-47.19],[16.14,-47.17]] if geo.RUA_NOVA else [[13.45,-46.4],[16.55,-46.4]] if geo.FRENTE_NOVA else [[14.8,-45.45],[17.8,-45.45]],'bases na calçada pelas esferas 0 e 1, que concordam a 0,1 m (rua_conjunto.py); placa de 0,66 x 0,89 m' if geo.RUA_NOVA else ('poses novas, bases na calçada: (13,45; -46,77) e (16,44; -46,73) pela 0, (13,45; -47,22) e (16,66; -47,21) pela 1; placa de 0,66 x 0,89 m. O meio-fio do modelo ainda está em -46,8 (real perto de -47,6), por isso foram desenhadas em -46,4. Antes, ' if geo.FRENTE_NOVA else '')+'esfera 0: az -28,1 e -37,9; bases em el -11,7 e -10,3, ambas sobre a calçada; a de u=14,8 tem símbolo de cadeirante, não modelado','medida')
 for u0_,u1_,col_,t0_,t1_ in ((22.1,23.,(.1,.35,.5),22.07,23.025),(23.05,23.95,(.1,.42,.35),23.025,23.98)):
     caixa(u0_,u1_,-44.4,-43.4,.25,1.2,col_);caixa(t0_,t1_,-44.43,-43.37,1.2,1.25,col_)  # 10/12/2026 (empates depois da etapa 3): as tampas (±0,03) se sobrepunham 1 cm entre as duas lixeiras, com cores diferentes (51 raios): dividem o vão ao meio
     for uu in (u0_+.1,u1_-.1):
@@ -2485,7 +2537,7 @@ LOT=(.95,.5,.08);nl=0;nl_fora=0
 # sobre o chão desenhado: o retângulo da ortofoto (u −62 a 55, v −85 a 60; o meio é o terreno do colégio, com os pisos dele) e a
 # faixa da via (u −90 a 90, v −69,1 a −46,8). Na primeira tentativa usei os pisos registrados até aqui (SOLO_PQ), mas os do lado
 # oeste do colégio (u −21,1 a −19,5) só são registrados depois, e o traço do limite oeste do lote sumia junto.
-def sobre_chao(p):return (-62.<=p[0]<=55. and -85.<=p[1]<=60.) or (-90.<=p[0]<=90. and -69.1<=p[1]<=-46.8)
+def sobre_chao(p):return (-62.<=p[0]<=55. and -85.<=p[1]<=60.) or (-90.<=p[0]<=90. and (-70.2<=p[1]<=geo.RUA_BORDA if geo.RUA_NOVA else -69.1<=p[1]<=-46.8))
 for g in CAD['lote']:
     pts=[(p[0]-FOTO_DU,p[1]-FOTO_DV) for p in g['p']]
     if not(min(p[0] for p in pts)<40 and max(p[0] for p in pts)>-30) or max(abs(p[0]) for p in pts)>88.:continue
@@ -2495,6 +2547,11 @@ for g in CAD['lote']:
             p=(a_[0]+(b_[0]-a_[0])*(i+.15)/n_,a_[1]+(b_[1]-a_[1])*(i+.15)/n_);q=(a_[0]+(b_[0]-a_[0])*(i+.85)/n_,a_[1]+(b_[1]-a_[1])*(i+.85)/n_)
             if -19.5<p[0]<30.2 and GV<p[1]<14.:continue
             if not(sobre_chao(p) and sobre_chao(q)):nl_fora+=1;continue
+            if geo.RUA_NOVA and min(p[1],q[1])<geo.RUA_BORDA:  # na rua o traço acompanha a altura dela; o que cruza o meio-fio fica só do lado da calçada
+                if max(p[1],q[1])<geo.RUA_BORDA:d_=np.array(q)-p;d_=d_/np.linalg.norm(d_);n1_=np.array([-d_[1],d_[0]])*.07;quad(*[(*(np.array(w_)+g_*n1_),geo.z_rua(w_[1])+.02) for w_,g_ in ((p,-1),(q,-1),(q,1),(p,1))],LOT);nl+=1;continue
+                w0_,w1_=(p,q) if p[1]>q[1] else (q,p);t_=(w0_[1]-geo.RUA_BORDA)/(w0_[1]-w1_[1]) if w0_[1]>geo.RUA_BORDA else 0.
+                if t_<=0:continue
+                p,q=w0_,(w0_[0]+(w1_[0]-w0_[0])*t_,geo.RUA_BORDA)
             tira(p,q,.14,.02,LOT);nl+=1
 print('traços de lote fora do chão desenhado (omitidos):',nl_fora)
 reg('limites_lote','limites dos lotes (marca de cadastro)',['00152I6B0335 e vizinhos'],'camada 11 (Lotes Registrados): traço laranja que **não existe no chão**, só para mostrar o limite legal. O lote da Sede começa em v=-42,0 no modelo: a frente, os portões e a marquise ficam fora dele','medida')
@@ -3906,7 +3963,7 @@ for tipo,lst in GP.items():
     for u0,u1,v0,v1,z in lst:
         k=len(Ps);c_=W3(np.array([(u0,v0,z),(u1,v0,z),(u1,v1,z),(u0,v1,z)]));Ps+=c_.tolist();ts_=PTAM[tipo];Ts+=([[(u_+FOTO_DU+60)/120,(v_+FOTO_DV+85)/155] for u_,v_ in ((u0,v0),(u1,v0),(u1,v1),(u0,v1))] if tipo=='aereo' else [[u0/ts_,v0/ts_],[u1/ts_,v0/ts_],[u1/ts_,v1/ts_],[u0/ts_,v1/ts_]]);Is+=[k,k+1,k+2,k,k+2,k+3]
     for c3,z in SOLO_TEX.get(tipo,()):  # pedaços do chão recortados por desenha_solo (etapa 3); mesma regra de coordenada de textura
-        k=len(Ps);Ps+=W3(np.array([(p[0],p[1],z) for p in c3])).tolist();ts_=PTAM[tipo];Ts+=([[(p[0]+FOTO_DU+60)/120,(p[1]+FOTO_DV+85)/155] for p in c3] if tipo=='aereo' else [[p[0]/ts_,p[1]/ts_] for p in c3]);Is+=[k,k+1,k+2]
+        k=len(Ps);Ps+=W3(np.array(c3)).tolist();ts_=PTAM[tipo];Ts+=([[(p[0]+FOTO_DU+60)/120,(p[1]+FOTO_DV+85)/155] for p in c3] if tipo=='aereo' else [[p[0]/ts_,p[1]/ts_] for p in c3]);Is+=[k,k+1,k+2]
     Vf[tipo]=np.array(Ps,'f4');Tf[tipo]=np.array(Ts,'f4');If[tipo]=np.array(Is,'u4')
 Vt=np.array(TV,'f4');Ct=np.clip(np.array(TC,'f4'),0,1)**2.2;It=np.array(TI,'u4');Ipf=It[ITP0:ITP1];It=np.concatenate([It[:ITP0],It[ITP1:]]);Pq=np.array(Pq,'f4');Tq=np.array(Tq,'f4');Iq=np.array(Iq,'u4')
 m=[dict(primitives=[dict(attributes=dict(POSITION=ac(Pq,5126,'VEC3',34962,True),TEXCOORD_0=ac(Tq,5126,'VEC2',34962)),indices=ac(Iq,5125,'SCALAR',34963),material=0)],name='fotos'),dict(primitives=[dict(attributes=dict(POSITION=ac(Vt,5126,'VEC3',34962,True),COLOR_0=ac(Ct,5126,'VEC3',34962)),indices=ac(It,5125,'SCALAR',34963),material=1)],name='pecas')]
