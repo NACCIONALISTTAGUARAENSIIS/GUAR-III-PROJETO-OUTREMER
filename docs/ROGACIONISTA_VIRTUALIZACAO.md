@@ -6398,3 +6398,94 @@ Na zebra da 0, à sombra, este teste não decide: a rua antiga já passava, com 
 - **Dei a primeira versão (cel219) por boa com duas fotos só.** Elas concordavam a 6 cm entre si, e a 3, que eu não tinha incluído, mostrou que a zebra estava 0,23 m perto demais. Com três fotos e pontos físicos, fechou.
 - **Li o caimento lateral como declive** antes de testar a inclinação das fotos.
 - **Variáveis com nome de globais do gerador** quebraram a primeira construção; as do bloco passaram a ter prefixo próprio.
+
+## Grupo a oeste no lugar, letreiros no lugar, revogável (27/12/2026; cel222 → cel228)
+
+Pedido: mover o grupo a oeste da entrada, com a possibilidade de voltar atrás. Autorizado por quem encomendou o projeto. Chave: `OESTE_NOVO` em `geo.py`. Com 0, o gerador devolve o cel222, byte a byte; conferido também que `RUA_NOVA=0 OESTE_NOVO=0` devolve o cel218 e `FRENTE_NOVA=0` o cel209. As três provas foram repetidas com o código final.
+
+### 1. O que prova o deslocamento
+
+A esfera 5 estava amarrada à 4 desde antes de a 4 ser corrigida, e levava junto tudo o que só ela mede. `oeste_conjunto.py` (novo) põe a 5 de novo por quatro grupos independentes de pistas: postes da cerca, pés do banco, foto aérea de 2016 e faixa vermelha. O u ficou preso, porque o deslocamento do bloco oeste é outra questão.
+
+| Ajuste | v da câmera 5 | Portal da rampa, v | Quina de baixo da chapa, v |
+|---|---|---|---|
+| Antes (cel222) | −42,03 | −38,25 | −40,65 |
+| Tudo | −42,72 ± 0,08 | −39,12 ± 0,10 | −41,50 ± 0,10 |
+| Sem os postes | −42,84 | −39,08 | −41,50 |
+| Sem o banco | −42,66 | −38,98 | −41,35 |
+| Sem a foto aérea | −42,68 | −39,03 | −41,42 |
+| Sem a faixa | −42,80 | −39,19 | −41,54 |
+| Só os postes | −42,60 | −38,82 | −41,19 |
+| Só o banco | −42,72 | −38,92 | −41,38 |
+| Só a foto aérea | −42,94 | −39,20 | −41,49 |
+| **Adotado** | **−42,72** | **−39,05** | **−41,39** |
+
+- Nenhum grupo sozinho, nem a falta de nenhum, traz a câmera para menos de 0,57 m de onde estava.
+- **Foto aérea de 2016:** o topo claro do muro some debaixo da cobertura da rampa em v −39,18; a quina de cima da chapa está em −42,12. O erro dela em v, nas bordas já conhecidas, vai até 0,18 m.
+- **Sem forçar:** com a pose nova, o pé da cerca cai em v −45,83 na foto 5; o plano medido pelas outras esferas é −45,82.
+- **Auditoria:** a pose nova é um mínimo local da 5 (0,739; com 15 cm a mais ou a menos em v, 0,917 e 0,865). É prova em parte circular, porque o modelo foi desenhado com ela.
+- **Rumo:** adotado 84,45°, que deixa as bordas da faixa vermelha paralelas ao prédio (resíduo de 1 cm); o ajuste dá 85,5 ± 0,7.
+
+### 2. O que mudou no modelo
+
+- **Boca da rampa coberta:** portal de v −38,25 para −39,05; montantes relidos em −36,0, −31,1 e −26,6.
+- **Chapa azul:** ponta norte de −40,65 para −41,39 embaixo e −42,12 no topo; dez postes a cada 4,0 m (eram nove a 4,42). A esfera 17 lia 4,33 porque está sobre a faixa vermelha, abaixo do piso dos postes.
+- **Fecho branco da ponta norte:** a faixa vermelha da fachada segue até a quina da chapa (foto 0). A volta do fecho para a parede da varanda é suposta.
+- **Marquise e placa lateral:** a marquise vai até u −14,21, e a placa "REDE ROGACIONISTA" fica em u −14,25, de v −46,0 a −41,5. Estava 0,6 m a leste, 0,4 m acima e era 1,2 m mais comprida.
+- **Portão azul fechado, quina do muro, vasos, postes da cerca:** relidos com a pose nova.
+- **Novos:** ponta arredondada da faixa vermelha com o braço para leste, duas tampas de inspeção e o motor do portão (tamanho estimado).
+
+### 3. Letreiros fora de lugar, achados no Chrome
+
+O Chrome voltou a responder e mostrou, na ponta da faixa "ENSINO MÉDIO", um trecho escuro: era a árvore de trás. Dois erros diferentes:
+
+- **As fotos da entrada eram lidas com a pose antiga.** O gerador tirava as imagens dos letreiros usando `poses_entrada.json`, e não a regra única `geo.pose_gerador`. O defeito existe desde a linha da frente nova (cel210) e atingiu as pontas da faixa "NOSSA VOCAÇÃO É EDUCAR", a ponta da "ENSINO MÉDIO", a placa de direções (esfera 2) e a placa lateral (esfera 5). Corrigido; `testa_geo.py` agora falha se a leitura voltar ao arquivo.
+- **A faixa "ENSINO MÉDIO" saía 0,40 m mais curta.** A ponta foi lida em u −14,10 no modelo gravado e entrou no gerador sem descontar o deslocamento do bloco oeste. Terminava no azimute 67,1° da foto 0, e a foto mostra 67,5°. Agora termina em 67,5°, e as letras deixaram de sair comprimidas.
+
+Nenhuma das ferramentas automáticas pegou isso: elas comparam geometria e bordas, e a imagem colada numa placa não tem régua. Só olhar o visualizador mostrou. Com `OESTE_NOVO=0` os dois erros voltam, porque a chave devolve o cel222 exato.
+
+### 4. Conferência
+
+| Checagem | cel222 | cel228 |
+|---|---|---|
+| Auditoria foto × modelo, soma das 60 médias | 65,833 | **65,635** (esfera 5: 0,930 → 0,739; as outras mudam até 0,005) |
+| Empates (raios): esferas / interior / exterior | 8 / 128 / 4 | 8 / 128 / 4 |
+| Frestas: componentes / grupos finos / médios | 10 143 / 110 / 461 | 9 925 / 109 / 468 |
+| Varredura densa: grupos finos / médios | 54 / 233 | 43 / 236 |
+| Componentes sem chão | 0 | 0 (os mesmos 6 raios isolados de aresta) |
+| Fotoconsistência A / B (células) | 1 026 / 8 898 | 1 032 / 8 973 |
+| Peça dos dois lados do corte (`atravessa.py`) | 1 474 de 20 061 | 1 480 de 20 112 |
+| Céu a mais, graus² (com / sem telas) | 1 027,9 / 1 058,1 | 1 007,5 / 1 037,7 |
+| Céu fechado, graus² (com / sem telas) | 794,3 / 824,7 | 833,5 / 863,9 |
+| Linhas com ressalto de piso à vista | 104 | 106 (das que passam de 0,3 m², só as três do piso da passagem mudam, com ela) |
+| Verso, intrusão, `testa_*` | 0 | 0 |
+
+A vista de cima mudou em 16 manchas, todas do grupo a oeste, e nenhuma perdeu cobertura. As nove rotas a pé seguem livres. Nas fendas da divisa oeste não apareceu mancha nova de chão.
+
+**O que subiu, e por quê:**
+
+- **Céu fechado:** a esfera 2 responde por 32,6 dos 39,2 graus² a mais. É o céu sobre o muro, visto pela ponta da varanda. O vão ficou **menor**, mas a aba branca nova o separou do céu aberto, e por isso passou a entrar na conta. A foto mostra árvores ali, fora do lote. A mesma foto mostra a aba branca que o cel222 não tinha.
+- **Grupos médios de fresta (+7) e densos (+3):** os que mudaram ficam entre as barras da cerca, em v −45,82, e no portal. São vãos de grade.
+- **`atravessa.py` (+6) e fotoconsistência B (+75 células, dois grupos a menos):** acompanham as peças movidas; os seis não foram vistos um a um.
+- **Laje em balanço:** a marquise mais comprida entra como candidata (13,4 m², apoio numa linha só). Uma marquise é isso mesmo.
+
+**Dois defeitos meus que a bateria pegou no cel227, corrigidos no cel228:** o fecho branco estava no mesmo plano da parede da fachada (v −40,98; 1 579 raios de empate, 9 deles nas esferas), e o piso da passagem entrava 0,5 m na sala ao norte (4 raios).
+
+**Chrome (cel225 e cel226, em 27/12/2026):** frente, rua e grupo a oeste vistos de onze pontos, dentro e fora, do chão e de cima. A frente e a rua das duas rodadas anteriores, que tinham ficado sem essa conferência, estão entre eles. O cel227 e o cel228 só diferem pela ponta da faixa, conferida por raios ao lado da foto 0, e pelos dois empates acima; a ponta norte e a passagem foram olhadas de novo com o cel228 instalado.
+
+### 5. Em aberto
+
+- **Distância do bloco oeste em u:** os postes põem a câmera 5 uns 0,4 m mais a leste, e o banco 0,8 a 1,1 m; a foto aérea e a faixa vermelha confirmam o lugar atual. Nada mudou. Resolve: trena na passarela.
+- **Faixa vermelha rebaixada:** entre v −40,8 e −29 ela está 13 a 15 cm abaixo dos lados azuis (esfera 5). O modelo segue plano.
+- **Fachada de cima:** não autorizada. A ponta oeste da faixa vermelha dela está uns 0,2 m mais baixa que na foto 0; o fecho novo desce até encontrá-la.
+- **Fim da parede azul sob a chapa:** entre v −27,4 (rumo) e −29,3 (elevação).
+- **Cerca a oeste de u −18,95:** na foto 0 são painéis azuis cheios; no modelo, grade.
+- **Não modelados:** rebaixo do meio-fio perto de u −14, ralos.
+- **Montante oeste do portal da rampa:** face de fora, uma foto só.
+
+### 6. Erros meus nesta rodada
+
+- **Usei o passo igual dos montantes da rampa como confirmação do portal.** A 5 mostra vãos desiguais (3,0, 4,9 e 4,5 m). O argumento não vale e foi retirado; os da tabela acima não dependem dele.
+- **Desenhei o fecho da ponta norte todo branco** antes de olhar a foto 0, que mostra a faixa vermelha seguindo.
+- **Movi o fim da parede azul para v −28 sem prova** para fechar o piso; isso invadiu a sala. Voltou a −27,5, dentro da faixa das duas leituras.
+- **Dei as rodadas cel210 a cel222 por prontas sem o Chrome.** Ficou escrito que ele não tinha respondido, mas o defeito das placas passou por todas as checagens automáticas sem aviso.

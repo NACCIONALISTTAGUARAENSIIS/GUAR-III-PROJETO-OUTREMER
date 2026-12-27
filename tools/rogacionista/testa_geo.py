@@ -38,7 +38,10 @@ confere(geo.inclinacao(46)==(-.75,.67) and INC['46'].get('manual'),'esfera 46 us
 # 5. poses: regra única
 es=geo.esferas_com_pose();confere(len(es)==60 and es==list(range(60)),f'todas as 60 esferas têm pose ({len(es)})')
 PE=json.load(open(os.path.join(geo.DADOS,'poses_entrada.json')));AJ=json.load(open(os.path.join(geo.DADOS,'ajuste_patio.json')))['esferas']
-ok=all(geo.pose_gerador(e)==(tuple(map(float,geo.FRENTE_POSES[e])) if geo.FRENTE_NOVA and e in geo.FRENTE_POSES and (e!=4 or geo.VARANDA_NOVA) else geo.VARANDA_POSE4 if e==4 and geo.VARANDA_NOVA else tuple(map(float,PE[str(e)])) if str(e) in PE else tuple(map(float,AJ[str(e)]))+((5.206 if e in (43,44,45,46,47,48) else 1.80),)) for e in es)
+ok=all(geo.pose_gerador(e)==geo.OESTE_POSE5 if e==5 and geo.OESTE_NOVO else geo.pose_gerador(e)==(tuple(map(float,geo.FRENTE_POSES[e])) if geo.FRENTE_NOVA and e in geo.FRENTE_POSES and (e!=4 or geo.VARANDA_NOVA) else geo.VARANDA_POSE4 if e==4 and geo.VARANDA_NOVA else tuple(map(float,PE[str(e)])) if str(e) in PE else tuple(map(float,AJ[str(e)]))+((5.206 if e in (43,44,45,46,47,48) else 1.80),)) for e in es)
+confere(not geo.OESTE_NOVO or (geo.pose_gerador(5)==geo.OESTE_POSE5 and abs(geo.OESTE_POSE5[0]-PE['5'][0])<1e-9),'OESTE_NOVO: a 5 usa OESTE_POSE5, com o u de poses_entrada (só andou para o norte)')
+confere('su_,sv_,h_,z_=geo.pose_gerador(e)' in open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'modelo_patio.py'),encoding='utf-8').read(),'modelo_patio lê as fotos da entrada com geo.pose_gerador, não com o arquivo de poses')
+confere(geo.OESTE_NOVO in (0,1) and geo.OESTE_NOVO<=geo.FRENTE_NOVA,'OESTE_NOVO só com FRENTE_NOVA')
 confere(ok,'pose_gerador(e) = poses_entrada (0 a 4 e 6: FRENTE_POSES, com FRENTE_NOVA; sem ela, a 4: VARANDA_POSE4), senão ajuste_patio com z 5,206 no mezanino e 1,80 no térreo')
 # rua (25/12/2026): só vale com a frente nova; altura contínua, linear do meio-fio ao pé do canteiro e constante dali para o norte
 confere(geo.RUA_NOVA in (0,1) and geo.RUA_NOVA<=geo.FRENTE_NOVA,'RUA_NOVA só com FRENTE_NOVA')

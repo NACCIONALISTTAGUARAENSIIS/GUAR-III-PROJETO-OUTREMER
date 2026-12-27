@@ -124,6 +124,10 @@ RUA_BORDA,RUA_PE_S=-47.70,-58.04  # borda da calçada do colégio e pé da guia 
 def z_rua(v):
     "altura do chão da rua (m, contada do piso do hall): desce 20 mm/m do meio-fio do colégio até o canteiro; dali para o norte é suposta plana"
     return -.123+.0203*(max(float(v),RUA_PE_S)+47.7)
+# Grupo a oeste da entrada (27/12/2026; autorizado pelo usuário; revogável): boca da rampa coberta, ponta norte e postes da chapa azul, portão azul fechado, vasos, ponta da faixa vermelha,
+# letreiro e borda oeste da marquise, cerca entre os portões e a pose da esfera 5 (oeste_conjunto.py), 0,7 a 1,0 m para o norte. OESTE_NOVO=0 devolve o cel222, byte a byte. Só vale com FRENTE_NOVA=1
+OESTE_NOVO=int(os.environ.get('OESTE_NOVO',1))*FRENTE_NOVA
+OESTE_POSE5=(-16.74,-42.72,84.45,1.75)  # quadro do gerador; o u não mudou. O rumo é o que deixa as bordas da faixa vermelha paralelas ao prédio (resíduo de 1 cm)
 FRENTE_POSES={0:(6.555,-57.059,167.38,2.813),1:(8.668,-46.530,174.96,1.709),2:(4.690,-43.986,87.36,1.80),3:(8.622,-43.595,264.68,1.80),4:(-3.674,-43.562,264.77,1.80),6:(11.160,-41.493,165.18,1.80)}
 def pose_gerador(e):
     """(u, v, h, z) da esfera e. Regra única: poses_entrada.json, se a esfera estiver lá; senão ajuste_patio.json (u, v, h) com
@@ -131,6 +135,7 @@ def pose_gerador(e):
     e=int(e);PE=_json('poses_entrada.json')
     if FRENTE_NOVA and e in FRENTE_POSES and (e!=4 or VARANDA_NOVA):return FRENTE_POSES[e]
     if e==4 and VARANDA_NOVA:return VARANDA_POSE4
+    if e==5 and OESTE_NOVO:return OESTE_POSE5
     if str(e) in PE:u,v,h,z=PE[str(e)];return float(u),float(v),float(h),float(z)
     u,v,h=_json('ajuste_patio.json')['esferas'][str(e)]
     return float(u),float(v),float(h),(Z_MEZANINO if e in MEZANINO else Z_TERREO)
