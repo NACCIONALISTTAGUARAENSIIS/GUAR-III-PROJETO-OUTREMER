@@ -6489,3 +6489,109 @@ A vista de cima mudou em 16 manchas, todas do grupo a oeste, e nenhuma perdeu co
 - **Desenhei o fecho da ponta norte todo branco** antes de olhar a foto 0, que mostra a faixa vermelha seguindo.
 - **Movi o fim da parede azul para v −28 sem prova** para fechar o piso; isso invadiu a sala. Voltou a −27,5, dentro da faixa das duas leituras.
 - **Dei as rodadas cel210 a cel222 por prontas sem o Chrome.** Ficou escrito que ele não tinha respondido, mas o defeito das placas passou por todas as checagens automáticas sem aviso.
+
+## Pátio coberto, corredor sul, alcova e laboratório refeitos, e o corredor no nível certo (27/12/2026; cel228 → cel233)
+
+Pedido: continuar com rigor. Quatro ambientes vizinhos, ligados pelas mesmas paredes: o pátio coberto dos tatames (esferas 35, 36 e 37), o corredor sul (32 e 38), a alcova das mesas com o corredorzinho (31 e 33) e o laboratório (34). Nada foi enviado ao repositório remoto.
+
+### 1. O que estava errado: a altura da câmera
+
+As esferas 31, 33, 35, 36 e 37 eram lidas com a câmera a 1,75 m do piso, valor herdado. No resto do térreo ela já tinha sido medida em 1,865 m. Uma altura errada encolhe tudo na mesma proporção, e nenhuma foto sozinha acusa isso. Três ajustes, cada um com tudo solto ao mesmo tempo e com provas independentes:
+
+| Ajuste | Ferramenta | O que prende | Resultado |
+|---|---|---|---|
+| Pátio coberto | `patio_coberto_conjunto.py` | linhas longas das paredes, pilares, pés de ventilador, 38 cantos do xadrez de tatame, a parede do corredor e os pilares do ginásio | altura **1,850 ± 0,024 m**, de acordo com 1,865 (adotado). Sem as duas pistas de escala, ela volta ao valor de partida: são elas que decidem |
+| Corredor sul e laboratório | `patio_lab_conjunto.py` | as mesmas janelas vistas pelo corredor (38, 32) e por dentro do laboratório (34), cano de incêndio, porta e montante do pátio (37) | 38 anda 0,18 m, 32 anda 0,05 m, 34 anda 0,93 m e fica a 2,12 m do corredor |
+| Alcova e corredorzinho | `alcova_conjunto.py` | porta do laboratório vista pela 31 e pela 33, janelinha e bancadas vistas através dela, mural, cano, marca vermelha do piso | 31 a **1,995 m** e 33 a **2,00 m** do corredor; 14 ajustes, cada um sem um grupo de pistas, com até 0,05 m de desvio em planta |
+
+As três câmeras da alcova e do laboratório estão mais altas porque **o piso ali está 0,14 m acima do corredor**. Provas: a marca vermelha do piso, vista pela 31 e pela 32, só coincide com o piso entre 0,11 e 0,16 e a rampinha rosa que a 32 mostra. A 30 não entrou no ajuste e dá o pé da parede sul em −104,0° e −18,0°; o modelo novo dá −103,9° e −18,0°.
+
+### 2. O que mudou no modelo
+
+**Pátio coberto (cel229 a cel231).** O pátio era 6,6% pequeno.
+
+- Parede da rua de v 52,80 para 53,18; fundo de u 18,3 para 20,35; divisória de u −6,3 para −5,71.
+- A janela comprida da parede norte era a mesma janela lida duas vezes (a 36 e a 37 estavam 1,1 m fora uma em relação à outra).
+- Janelas do laboratório com veneziana e grade ornamental, no fundo de um rebaixo. Estavam medidas desde 24/12 e não desenhadas.
+- Paredes, telhado, vigas, tatames (38 cantos medidos, peça de 0,981 m), mesas, estante, camas elásticas e marcas de piso relidos.
+- A lajota pequena passa de 0,295 para 0,316 m, pela mesma escala.
+
+**Corredor sul (cel231 e cel232).**
+
+- Cano vermelho de incêndio, que faltava, da alcova ao portão do fundo.
+- Janelas altas da parede leste nos lugares que os dois lados confirmam: v 40,45 a 42,55; 42,93 a 44,14; 45,90 a 47,92.
+- Porta do pátio em v 48,80 a 49,56. O vestíbulo que havia ali não existe.
+- Portão do fundo de v 53,00 para 53,34, na face de fora do muro.
+- Vigas do teto relidas na planta com a pose nova: as de v 46,25; 47,65; 49,05 e 50,43 estavam de 0,15 a 0,25 m a norte, a de 44,79 era estimada em 44,30, e as de 30,45 a 38,13 andam até 0,08 m.
+
+**Alcova e corredorzinho (cel232).** Redesenhados: rampinha, vigas, três mesas cobertas, bebedouro, hidrante, extintor, trilho e folha do portão azul, grade sanfonada recolhida, porta escura.
+
+**Laboratório (cel232).** Redesenhado inteiro: seis janelas verdadeiras (as mesmas do corredor e do pátio, com abertura real), duas vigas, bancadas, capela, armários, estante, quadros. Um vão que ligava o laboratório ao pátio não existe e foi retirado.
+
+### 3. O corredor sul estava 0,14 m alto (cel233)
+
+`ginasio_nivel.py` põe a 30 e a 31 num ajuste só. Elas veem, de lados opostos, os postes da grade, a linha lateral, uma trave e a borda da alcova.
+
+- **Alcova e corredor azul da quadra estão no mesmo nível** (diferença de até 0,01 m em todos os 15 ajustes), e a quadra até 0,04 m acima deles.
+- **O conjunto está acima do corredor sul:** 0,13 a 0,26 m, conforme a altura da câmera 30 sobre a quadra (3,4 a 3,1 m).
+
+Em 22/12 ficou escrito que o corredor, as salas, a alcova e o ginásio estavam todos 0,14 m abaixo do tablado da passagem, "sem degrau entre si". A primeira parte vale para o corredor; a segunda era impressão, e a rampinha entre o corredor e a alcova a desmente. O certo é: **ginásio, alcova e laboratório no zero do modelo, e o corredor 0,14 m abaixo.** Quatro desacordos antigos fecham com isso:
+
+| Leitura | Pelo corredor, menos 0,14 m | Pelo outro lado |
+|---|---|---|
+| Janelas altas da sala rosa (27 × ginásio) | 1,95 a 2,44 | 1,89 a 2,44 |
+| Verga da alcova (31 × 30) | 2,50 a 2,51 | 2,45 a 2,55 |
+| Forro do corredor, da alcova e do laboratório × forro da passagem | 2,94 a 2,96 | 2,93 |
+| Degrau no fim dos tablados (26 × 22), em v | 16,03 a 16,10 | 16,02 a 16,06 |
+
+A última linha é a prova mais forte: pela 26, topo e pé do degrau só caem no mesmo v, nos quatro pontos lidos, com 0,14 m de altura.
+
+**O que o modelo não tinha e três fotos mostram (17, 22 e 26):**
+
+- **Degrau azul** em v 16,06, de parede a parede, onde os tablados da passagem acabam.
+- **A faixa vermelha é um rebaixo** de 1,53 m entre os dois tablados, com 0,11 m de fundo na ponta norte e 0,14 na sul, bordas pintadas e grelha de v 15,47 a 15,90. O modelo tinha uma pintura plana com uma faixa escura ao lado, anotada como "canaleta ou pintura em sombra: ilegível". Era a face do rebaixo.
+
+**Como foi feito.** `nivel_sul.py` trabalha sobre o GLB já gravado, depois do `bloco_oeste.py`: corta os triângulos nas bordas das zonas de `geo.NIVEL_ZONAS` e desce a parte de dentro. Descem o corredor, as salas laranja e rosa e o pátio coberto (que ficam a −0,14), e também a alcova, o corredorzinho e o laboratório, que o gerador desenha a 0,14 (e ficam a 0). As poses das doze esferas desses ambientes descem junto (`geo.NIVEL_ESFERAS`). Chave: `NIVEL_SUL=0` devolve o piso plano.
+
+**Forro.** Desenhado a 3,00 em toda parte, ficava longe demais do piso novo. Varredura de 0 a 0,12 m de descida, com a auditoria decidindo: a 28 e a 32 têm o melhor valor em 0,04 (2,96, os 3,10 medidos); a 25 e a 27 pedem a descida inteira (3,00 do próprio piso); a passagem não pede nenhuma. As vigas do corredor ficam a 2,84 m do piso dele; a 2,88, o valor medido, três das quatro esferas pioram.
+
+### 4. Efeito por fora
+
+O exterior está congelado. Estas rodadas são de interior, mas duas peças do fundo também aparecem por fora:
+
+- **Telhado do pátio coberto:** 0,06 m mais alto em v 50,5 e 0,11 m em v 53,0 que no cel228 (raios verticais, u −13 a 15), porque a altura vem das fotos de dentro. Em u 19, onde a cobertura ficava a 3,95 m, desceu 0,22 a 0,59 m.
+- **Muro e portão do fundo:** 0,34 m (portão) e 0,38 m (parede) para o sul.
+
+A parede é a mesma por dentro e por fora, então não há chave só para isso. O que é **só** exterior ficou desligado, na chave `FUNDO_NOVO` de `geo.py`, à espera de autorização: telhado do pátio de u −16,2 a 26,5 (hoje −14,6 a 22,7), ala oeste de cima até v 49,7 (hoje 53) e o último vão do corredor sem laje, com grade deitada. Fontes: foto aérea de 2016 e esfera 38.
+
+### 5. Conferência (PARCIAL: a bateria completa do cel233 não foi lida)
+
+| Checagem do cel233 | Resultado |
+|---|---|
+| Auditoria foto × modelo das 15 esferas do conjunto (17, 22, 25 a 28, 30 a 38), soma das médias em graus | cel228 16,957; cel232 15,060; **cel233 14,869** |
+| Esferas que pioram contra o cel228 | 38 (+0,039), 26 (+0,027), 17 (+0,004), 27 (+0,001); a 30 fica igual |
+| `testa_geo`, `testa_dados` | 0 falhas; `testa_medidas` ok |
+| Passagem pelos interiores refeitos | livre; um só degrau, o de v 16,1 |
+| Raios que atravessam o chão, vistos de 15 esferas e 12 pontos | nenhum dentro do conjunto; restam os da rua, iguais aos do cel228 |
+
+**Falta para fechar a rodada:** auditoria das 60 esferas, empates, frestas, furos, fotoconsistência, céu, `atravessa`, `ressalto_piso`, teste de `NIVEL_SUL=0` e conferência no Chrome. O visualizador ainda mostra o cel232.
+
+**Achado e corrigido na conferência:** 1 cm do piso da quadra descia junto com a borda da alcova (zona até u −7,31, piso até −7,32), e faltava a face sob o portão do fundo, entre o piso de dentro e o de fora. A 38 mostrou ali também uma soleira de cimento, de v 52,93 ao portão, agora desenhada.
+
+### 6. Em aberto
+
+- **Nível absoluto do ginásio:** 0,13 a 0,26 m acima do corredor pelo ajuste; adotado 0,14, o da alcova. Com a escala da quadra como está, sairia 0,21 a 0,24. A trave de 2 m pede a câmera 30 a 3,27 m, e ela está a 3,20.
+- **Rebaixo ao norte de v −4,2:** a faixa vermelha segue rebaixada 13 a 15 cm de v −40,8 a −29 (esfera 5); o modelo ali continua plano.
+- **Junta e remendos do tablado** não desenhados.
+- **Laboratório:** lajota de 0,303 m contra 0,316 da textura; móveis por uma foto só (±0,1 m); esqueletos, torsos e modelos anatômicos não desenhados; conteúdo das prateleiras simplificado.
+- **`patio_lab_conjunto.py`, grupo `pilar`:** a identificação dos dois pilares da parede oeste vistos pela 32 e pela 38 não fecha. As poses adotadas são as do ajuste sem ele, e com ele mudam no máximo 0,1 m e 0,2°.
+- **Porta escura do corredorzinho:** o cômodo atrás dela nunca foi fotografado.
+- **Alcova:** grade sanfonada e estandarte simplificados, desenho do estandarte ilegível.
+- **Pátio:** faixa clara no topo da parede na 35; último trecho além da parede do fundo, inferido.
+
+### 7. Erros meus nesta rodada
+
+- **Culpei a pose nova da 38 pela piora da auditoria** antes de ver que o portão, as descidas de água, as tampas e as vigas dela tinham sido medidos com a pose velha. Relidos, a nota volta ao que era (0,824 → 1,071 → 0,821, antes de o corredor descer).
+- **Li como espelho de degrau a faixa escura na borda da alcova**, vista pela 30, e desenhei um degrau para a quadra. Ampliada, é a tira de granilite entre o trilho do portão e a borda, no plano do piso. Só apareceu porque os três desacordos do ginásio me fizeram medir o nível dele. Cheguei a escrever que o ginásio inteiro estava baixo, telhado incluído, antes de reler a que nível o corredor está.
+- **Três leituras erradas no primeiro ajuste da alcova** (pé da parede na 33, quina na 32, piso do laboratório a 0,25 m), corrigidas nas elevações.
+- **Duas variáveis minhas com nome já usado no gerador** (`EV1`, `ZA`): uma peça ia para o lugar de outra. Uma verificação de nomes repetidos entre blocos passou a rodar a cada edição.

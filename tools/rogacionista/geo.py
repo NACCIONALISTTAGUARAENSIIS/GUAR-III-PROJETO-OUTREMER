@@ -59,6 +59,39 @@ def bloco_O(p,du=None,fim=None,parede=False):
     du=BLOCO_O_DU if du is None else du;p=np.array(p,float)
     if du:p[...,0]=p[...,0]+du*bloco_O_fracao(p[...,0],p[...,1],p[...,2],fim,parede)
     return p
+# FUNDO_NOVO (27/12/2026): fundo do lote pela foto aérea de 2016 e pela esfera 38: o telhado do pátio coberto vai de u −16,2 a 26,5 (hoje −14,6 a 22,7), a ala oeste de cima acaba em v 49,7 (hoje 53) e o último vão do corredor fica sem laje, com grade deitada.
+# **Desligado:** aparece por fora, e o exterior está congelado; espera autorização
+FUNDO_NOVO=int(os.environ.get('FUNDO_NOVO',0))
+# Nível do corredor sul (27/12/2026; interior; revogável: NIVEL_SUL=0 devolve o piso plano). O corredor, a sala laranja, a sala rosa e o pátio coberto estão 0,14 m abaixo do tablado da passagem, que é o zero do modelo;
+# a alcova, o corredorzinho, o laboratório e o ginásio estão no zero (ginasio_nivel.py, alcova_conjunto.py). O gerador desenha o corredor no zero, e a alcova e o laboratório a 0,14; nivel_sul.py desce o conjunto ao gravar.
+# Degrau em v 16,06: pela 26 (altura de 1,865 sobre o corredor), topo e pé caem no mesmo v nos quatro pontos com 0,14 m de altura (16,03 a 16,10); pela 22, 16,02 a 16,06. Rebaixo da faixa vermelha entre os dois tablados: 0,11 m na ponta norte (17), 0,14 na sul (26).
+NIVEL_SUL=float(os.environ.get('NIVEL_SUL',.14))
+REB_V=(-4.2,16.06);REB_N,REB_S=(-16.78,-15.27),(-17.18,-15.65);REB_DN=.11  # rebaixo no modelo gravado: v das pontas; u das bordas (oeste, leste) na ponta norte e na sul; fundo na norte
+_ret=lambda a,b,c,d:((a,c),(b,c),(b,d),(a,d))
+NIVEL_ZONAS=[  # polígonos convexos em (u, v), anti-horários; bordas dentro da espessura das paredes (nunca no plano de uma face: −14,72, e não −14,73) ou no degrau
+    dict(nome='rebaixo',pol=((REB_N[0],REB_V[0]),(REB_N[1],REB_V[0]),(REB_S[1],REB_V[1]),(REB_S[0],REB_V[1])),zmax=.06,piso=1),
+    dict(nome='patio',pol=_ret(-14.62,26.58 if FUNDO_NOVO else 22.78,48.35,53.25),zmax=4.6,rigido=1),
+    dict(nome='beiral',pol=_ret(-14.62,26.58 if FUNDO_NOVO else 22.78,53.25,54.3),zmax=4.6,zmin=.1,rigido=1),
+    dict(nome='corredor',pol=_ret(-19.72,-14.72,16.06,53.39),zmax=3.08,teto=.04),
+    dict(nome='soleira do pátio',pol=_ret(-14.72,-14.62,48.35,53.39),zmax=3.08,teto=.04),
+    dict(nome='salas laranja e rosa',pol=_ret(-14.72,-7.6,16.65,30.98),zmax=3.08,teto=.14),
+    dict(nome='alcova e laboratório',pol=_ret(-14.72,-7.6,30.98,48.35),zmax=3.08,teto=.05),
+    dict(nome='borda da alcova',pol=_ret(-7.6,-7.32,31.05,36.02),zmax=3.08,teto=.05)]
+def nivel_dz(p,zona,dz=None):
+    "descida (negativa) dos pontos (…, 3) que estão na zona"
+    dz=NIVEL_SUL if dz is None else dz;p=np.asarray(p,float);z=p[...,2]
+    if zona['nome']=='rebaixo':return -dz/.14*(REB_DN+(.14-REB_DN)*np.clip((p[...,1]-REB_V[0])/(REB_V[1]-REB_V[0]),0.,1.))
+    if zona.get('rigido'):return np.where(z<zona['zmax'],-dz,0.)
+    return -dz/.14*np.interp(z,(2.6,3.,3.08),(.14,zona['teto'],0.))  # teto: descida da face de baixo do forro (desenhada em 3,00), pela altura medida em cada zona e pela auditoria
+def nivel_ponto(p,dz=None):
+    "descida dos pontos (…, 3) do modelo gravado, pela primeira zona que os contém"
+    p=np.asarray(p,float);r=np.zeros(p.shape[:-1]);feito=np.zeros(p.shape[:-1],bool)
+    for z in NIVEL_ZONAS:
+        q=np.array(z['pol'],float);d=(p[...,2]<z['zmax'])&(p[...,2]>=z.get('zmin',-9.))&~feito
+        for (a,b),(c,e) in zip(q,np.roll(q,-1,0)):d=d&((c-a)*(p[...,1]-b)-(e-b)*(p[...,0]-a)>=0)
+        r=np.where(d,nivel_dz(p,z,dz),r);feito=feito|d
+    return r
+NIVEL_ESFERAS=(25,26,27,28,31,32,33,34,35,36,37,38)  # alturas lidas a partir do corredor; a 17 e a 22 já contam do tablado, a 29 e a 30, da quadra
 FF=3.406                     # piso a piso entre o térreo e o andar de cima, no modelo
 Z_TERREO,Z_MEZANINO=1.80,5.206  # z padrão da câmera para esferas sem z próprio (tripé de 1,80, ver acima)
 MEZANINO=(43,44,45,46,47,48)  # esferas do ajuste do pátio tiradas do mezanino
@@ -141,8 +174,8 @@ def pose_gerador(e):
     return float(u),float(v),float(h),(Z_MEZANINO if e in MEZANINO else Z_TERREO)
 
 def pose(e):
-    "(u, v, h, z) da esfera e no modelo gravado: a de pose_gerador(), levada por bloco_O() (só muda a oeste: 5, 17 e 49). O gerador usa pose_gerador()."
-    u,v,h,z=pose_gerador(e);return float(bloco_O((u,v,z))[0]),v,h,z
+    "(u, v, h, z) da esfera e no modelo gravado: a de pose_gerador(), levada por bloco_O() (só muda a oeste: 5, 17 e 49), e com a altura contada do zero do modelo (NIVEL_ESFERAS). O gerador usa pose_gerador()."
+    u,v,h,z=pose_gerador(e);return float(bloco_O((u,v,z))[0]),v,h,z-(NIVEL_SUL if int(e) in NIVEL_ESFERAS else 0.)
 
 def pose_teste(e):
     """como pose(e), mas se a variável de ambiente POSES apontar para um arquivo no formato de poses_entrada.json, as esferas
