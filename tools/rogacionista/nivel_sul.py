@@ -1,16 +1,18 @@
-# Baixa 0,14 m o corredor sul e o que está no nível dele, e abre o rebaixo da faixa vermelha, num GLB já gravado (27/12/2026; revogável): a chave é geo.NIVEL_SUL, e com 0 nada é tocado.
+# Baixa 0,165 m o corredor sul e o que está no nível dele, e abre o rebaixo da faixa vermelha, num GLB já gravado (27/12/2026; revogável): a chave é geo.NIVEL_SUL, e com 0 nada é tocado.
 # O gerador chama aplica() depois do bloco_oeste. Uso avulso: nivel_sul.py ENTRADA.glb SAIDA.glb DZ
-# O gerador desenha tudo com o corredor no zero; aqui cada triângulo é cortado nas bordas das zonas de geo.NIVEL_ZONAS (dentro da espessura das paredes, ou onde há degrau de verdade) e a parte de dentro desce.
-# Sob o piso de cima a descida diminui entre 2,6 e 3,0 m até a do forro de cada zona (corredor 0,04: medido a 3,10 do piso; laboratório e alcova 0,05: 3,08 a 3,10 do corredor; salas laranja e rosa 0,14: 3,00 do próprio piso) e morre a 3,08, dentro da laje. O pátio coberto desce inteiro, com o telhado.
+# O gerador desenha tudo com o corredor no zero; aqui cada triângulo é cortado nas bordas das zonas de geo.NIVEL_ZONAS (na face de uma parede, ou onde há degrau de verdade) e a parte de dentro desce. Face no plano da borda: desce se a peça a que ela pertence, do lado oposto à normal, está dentro.
+# Peça contínua que cruza o degrau (mureta, vigas) é partida nele já no gerador, para que cada metade tenha a sua ponta.
+# Sob o piso de cima a descida diminui entre 2,75 e 3,0 m até a do forro de cada zona (corredor 0,065: medido a 3,10 do piso dele; laboratório, alcova e corredorzinho 0,08: 3,07 a 3,10 do corredor; salas laranja e rosa 0,165: 3,00 do próprio piso) e morre a 3,08, dentro da laje. O pátio coberto desce inteiro, com o telhado.
 import sys,json,struct,numpy as np,geo
-AZ,AZE,VM,VME=(.10,.36,.58),(.07,.28,.50),(.62,.17,.11),(.36,.10,.07)
+AZ,AZE,VM,VME,AZU=(.10,.36,.58),(.07,.28,.50),(.62,.17,.11),(.36,.10,.07),(.9,.88,.8)
+SENT=1  # sentido dos triângulos gravados em (u, v, z): +1 = normal para fora da peça (volume com sinal de uma caixa isolada)
 def degraus(dz):
     "faces verticais nos desníveis à vista, em (u, v, z) do modelo gravado, com a cor"
-    v0,v1=geo.REB_V;(a0,b0),(a1,b1)=geo.REB_N,geo.REB_S;n=geo.REB_DN*dz/.14;F=lambda p,q,zp,zq,c,t=0.:([(*p,zp),(*q,zq),(*q,t),(*p,t)],c)
-    return [F((-19.26,v1),(a1,v1),-dz,-dz,AZ),F((b1,v1),(-14.72,v1),-dz,-dz,AZ),F((-14.72,v1),(-14.72,16.58),-dz,-dz,AZE),F((a0,v0),(a1,v1),-n,-dz,VME,.016),F((b0,v0),(b1,v1),-n,-dz,VM,.016),F((a0,v0),(b0,v0),-n,-n,VM,.016),([(-19.65,v1,3.-.04*dz/.14),(-14.72,v1,3.-.04*dz/.14),(-14.72,v1,3.),(-19.65,v1,3.)],(.87,.85,.76)),F((-19.72,53.39),(-14.62,53.39),-dz,-dz,(.42,.38,.33))]  # as duas últimas: ressalto de 4 cm do forro e face entre o piso de dentro e o de fora sob o portão do fundo
+    v0,v1=geo.REB_V;(a0,b0),(a1,b1)=geo.REB_N,geo.REB_S;n=geo.REB_DN*dz/geo.NIV0;h=3.-.065*dz/geo.NIV0;F=lambda p,q,zp,zq,c,t=0.:([(*p,zp),(*q,zq),(*q,t),(*p,t)],c)
+    return [F((-19.65,v1),(-19.26,v1),-dz,-dz,AZU),F((-19.26,v1),(a1,v1),-dz,-dz,AZ),F((b1,v1),(-14.58,v1),-dz,-dz,AZ),F((-14.58,v1),(-14.58,16.58),-dz,-dz,AZE),F((a0,v0),(a1,v1),-n,-dz,VME,.016),F((b0,v0),(b1,v1),-n,-dz,VM,.016),F((a0,v0),(b0,v0),-n,-n,VM,.016),([(-18.7,v1,h),(-14.58,v1,h),(-14.58,v1,3.),(-18.7,v1,3.)],(.87,.85,.76)),([(-19.8,v1,3.05-.024375*dz/geo.NIV0),(-18.7,v1,3.05-.024375*dz/geo.NIV0),(-18.7,v1,3.05),(-19.8,v1,3.05)],(.87,.85,.76)),F((-19.72,53.44),(-14.575,53.44),-dz,-dz,(.42,.38,.33))]  # as três últimas: ressalto de 6,5 cm do forro, de 2,4 cm da telha translúcida (que ali substitui o forro) e face entre o piso de dentro e o de fora sob o portão do fundo
 def corta(P,A,pl):
     "divide triângulos (n,3,3), com atributos (n,3,k), pelo semiplano pl = (a, b, c): a·u + b·v + c >= 0; devolve dentro e fora"
-    d=P[...,0]*pl[0]+P[...,1]*pl[1]+pl[2];d[np.abs(d)<1e-5]=0.;den=(d>=0).all(1)&(d>0).any(1);fo=(d<=0).all(1)&~den;x=~den&~fo;R=[[P[den]],[P[fo]]];Q=[[A[den]],[A[fo]]]
+    d=P[...,0]*pl[0]+P[...,1]*pl[1]+pl[2];d[np.abs(d)<1e-4]=0.;N=np.cross(P[:,1]-P[:,0],P[:,2]-P[:,0]);no=(d==0).all(1)&(SENT*(N[:,0]*pl[0]+N[:,1]*pl[1])<0);den=(d>=0).all(1)&(d>0).any(1)|no;fo=(d<=0).all(1)&~den;x=~den&~fo;R=[[P[den]],[P[fo]]];Q=[[A[den]],[A[fo]]]
     M=np.concatenate([P,A],2)
     for t,e in zip(M[x],d[x]):
         for s,g in ((0,1.),(1,-1.)):
@@ -26,7 +28,7 @@ def desce(P,A,dz):
     "P, A: triângulos; devolve a sopa nova"
     fora=(P,A);sai=[]
     for z in geo.NIVEL_ZONAS:
-        P,A=fora;pol=np.array(z['pol'],float);lo,hi=P.min(1),P.max(1);t=(hi[:,0]>pol[:,0].min()+1e-4)&(lo[:,0]<pol[:,0].max()-1e-4)&(hi[:,1]>pol[:,1].min()+1e-4)&(lo[:,1]<pol[:,1].max()-1e-4)&(lo[:,2]<z['zmax'])&(lo[:,2]>=z.get('zmin',-9.))
+        P,A=fora;pol=np.array(z['pol'],float);lo,hi=P.min(1),P.max(1);t=(hi[:,0]>pol[:,0].min()-1e-4)&(lo[:,0]<pol[:,0].max()+1e-4)&(hi[:,1]>pol[:,1].min()-1e-4)&(lo[:,1]<pol[:,1].max()+1e-4)&(lo[:,2]<z['zmax'])&(lo[:,2]>=z.get('zmin',-9.))
         if z.get('piso'):t&=hi[:,2]<z['zmax']
         resto=[(P[~t],A[~t])];d=(P[t],A[t]);n=len(pol)
         for i in range(n):
@@ -49,7 +51,7 @@ def aplica(ent,sai,dz,fala=True):
         nV=[V];nX=[X];b0=len(V);IN=[]
         for g,p in enumerate(prims):
             I=ac(p['indices']).reshape(-1,3).astype(np.int64);T=V[I];lo,hi=T.min(1),T.max(1);t=np.zeros(len(I),bool)
-            for z in geo.NIVEL_ZONAS:q=np.array(z['pol'],float);t|=(hi[:,0]>q[:,0].min())&(lo[:,0]<q[:,0].max())&(hi[:,1]>q[:,1].min())&(lo[:,1]<q[:,1].max())&(lo[:,2]<z['zmax'])
+            for z in geo.NIVEL_ZONAS:q=np.array(z['pol'],float);t|=(hi[:,0]>q[:,0].min()-1e-4)&(lo[:,0]<q[:,0].max()+1e-4)&(hi[:,1]>q[:,1].min()-1e-4)&(lo[:,1]<q[:,1].max()+1e-4)&(lo[:,2]<z['zmax'])
             conta[0]+=int(t.sum());P,A=desce(T[t],X[I[t]],dz) if t.any() else (np.zeros((0,3,3)),np.zeros((0,3,X.shape[1])))
             if cor and g==0:
                 for q,c in degraus(dz):q=np.array(q);P=np.concatenate([P,q[[[0,1,2],[0,2,3]]]]);A=np.concatenate([A,np.tile(np.array(c)**2.2,(2,3,1))])

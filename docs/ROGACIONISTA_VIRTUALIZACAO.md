@@ -6492,6 +6492,8 @@ A vista de cima mudou em 16 manchas, todas do grupo a oeste, e nenhuma perdeu co
 
 ## Pátio coberto, corredor sul, alcova e laboratório refeitos, e o corredor no nível certo (27/12/2026; cel228 → cel233)
 
+> **Substituído em parte:** o degrau é de 0,165 m em v 15,96, e não de 0,14 m em v 16,06. Ver "O degrau do corredor é de 0,165 m", adiante.
+
 Pedido: continuar com rigor. Quatro ambientes vizinhos, ligados pelas mesmas paredes: o pátio coberto dos tatames (esferas 35, 36 e 37), o corredor sul (32 e 38), a alcova das mesas com o corredorzinho (31 e 33) e o laboratório (34). Nada foi enviado ao repositório remoto.
 
 ### 1. O que estava errado: a altura da câmera
@@ -6595,3 +6597,53 @@ A parede é a mesma por dentro e por fora, então não há chave só para isso. 
 - **Li como espelho de degrau a faixa escura na borda da alcova**, vista pela 30, e desenhei um degrau para a quadra. Ampliada, é a tira de granilite entre o trilho do portão e a borda, no plano do piso. Só apareceu porque os três desacordos do ginásio me fizeram medir o nível dele. Cheguei a escrever que o ginásio inteiro estava baixo, telhado incluído, antes de reler a que nível o corredor está.
 - **Três leituras erradas no primeiro ajuste da alcova** (pé da parede na 33, quina na 32, piso do laboratório a 0,25 m), corrigidas nas elevações.
 - **Duas variáveis minhas com nome já usado no gerador** (`EV1`, `ZA`): uma peça ia para o lugar de outra. Uma verificação de nomes repetidos entre blocos passou a rodar a cada edição.
+
+## O degrau do corredor é de 0,165 m, em v 15,96 (27/12/2026; cel233 → cel236)
+
+A bateria completa do cel233 mostrou empates novos no degrau, e a remedição do degrau por gradiente derrubou o valor adotado na véspera. **Esta seção substitui o 0,14 m e o v 16,06 da seção anterior.**
+
+### 1. Altura e posição do degrau
+
+| Leitura | Valor |
+|---|---|
+| 26, pé e topo pelo máximo do gradiente, 14 azimutes | 0,157 a 0,178 m; média **0,165 ± 0,003 m** |
+| Forro: 3,08 a 3,10 m do corredor (26, 28, 32, 38) contra 2,93 do tablado (17, 22) | 0,15 a 0,17 m |
+| Centro das janelas altas da sala rosa: 2,335 pela 27 contra 2,165 pelo ginásio | 0,17 m |
+| Pé do degrau pela 26 | v 15,95 a 16,00 no lado oeste, 16,06 a 16,09 no leste |
+| Topo do degrau pela 22, mais longe | v 15,86 a 15,96 |
+
+Adotados 0,165 m (`NIVEL_SUL`) e v 15,96 (`REB_V`). O degrau pode ter cerca de 0,1 m de viés entre as pontas; o modelo o tem reto. A alcova, o corredorzinho e o laboratório continuam 0,14 m acima do corredor, medida própria deles, e ficam portanto 2,5 cm abaixo do tablado e da quadra. A faixa de granito da alcova vence esses 2,5 cm.
+
+### 2. O que mudou no modelo
+
+- **Zonas de nível** (`NIVEL_ZONAS`) com as bordas nas faces das paredes, e não no meio delas. A descida do forro passou a ser a de cada zona, pela altura medida: corredor a 3,10 do piso dele, alcova e laboratório a 3,07 a 3,10 do corredor, salas laranja e rosa a 3,00 do próprio piso.
+- **`nivel_sul.py`:** a face que está no plano da borda desce com a peça a que pertence, pelo lado da normal. Antes ia sempre para o mesmo lado, e a face de uma parede podia ficar sem a parede.
+- **Vigas, banco e mureta** partidos no degrau já no gerador. O banco de pastilha termina no degrau, com topo e face sul de azulejo; a mureta tem a frente em u −19,30 (26, 28 e 32: −19,27 a −19,31).
+- **Corredorzinho (33):** viga sobre a porta do laboratório e canto recortado do reboco.
+- **Três frestas da própria mudança**, achadas pela bateria do cel235 e fechadas no cel236: o ressalto de 2,4 cm da telha translúcida sobre o degrau (1,7 a 4,2 cm), o pé das paredes ao lado da faixa de granito (0,6 a 2,7 cm, vistas da 31) e um painel que parava 5 mm antes da pilastra em (−7,94; 18,45).
+
+### 3. Checagens
+
+| Checagem | cel228 | cel235 |
+|---|---|---|
+| Auditoria, soma das médias de 60 esferas (graus) | 65,635 | **63,448** (cel236: igual) |
+| Empates: esferas / interior / exterior (raios) | 8 / 128 / 4 | 4 / 115 / 5 |
+| Frestas nos 1 496 pontos: grupos finos / médios | 109 / 468 | 125 / 504 |
+| Malha densa de 151 pontos: grupos finos / médios | 43 / 236 | 55 / 239 |
+| Fotoconsistência, células A / B | 1 032 / 8 973 | 1 015 / 8 206 |
+| Peças vistas de lado errado, intrusões próprias | 0 / 0 | 0 / 0 |
+| Furos | 3 raios isolados | 3 raios isolados |
+| `testa_geo`, `testa_dados`, `testa_medidas` | 0 falhas | 0 falhas |
+
+- Auditoria contra o cel228: pioram a 38 (+0,047) e a 17 (+0,005); melhoram 34 (−0,509), 35 (−0,357), 33 (−0,294), 37 (−0,278), 36 (−0,245), 31 (−0,239), 32 (−0,186), 28 (−0,098) e 26 (−0,020).
+- Nos 73 pontos de vista que acusavam as três frestas, o cel236 não tem mais nenhuma delas. **As frestas nos 1 496 pontos e os empates não foram refeitos no cel236**: entram na bateria da próxima versão.
+- `aprofunda.py` acusa dois grupos junto à parede norte do pátio (u −3,4 a −2,8 e 6,2 a 6,8, v 48,7 a 49,0, z 2,6 a 3,3): são partes altas da parede refeita, vistas agora mais fundo.
+- `NIVEL_SUL=0` devolve o piso plano, com 0 falhas em `testa_geo.py`.
+- Passagem: um degrau só, de 0,16 m, em v 16,0; da alcova à quadra, nenhum.
+- **Visto de fora:** o telhado do pátio coberto fica 0,04 a 0,13 m mais alto que no cel228, e 0,25 a 0,62 m mais baixo na ponta leste (u 19 a 22). O `mapa_topo.py` acusa 3,9 m² de cobertura perdida nessa mancha, quase toda na borda que mudou de lugar; descoberto de verdade fica 0,15 m².
+
+### 4. Erros meus
+
+- **O 0,14 m saiu de quatro pontos marcados à mão.** Por gradiente, em 14 azimutes, a mesma foto dá 0,165. Aresta se lê pelo gradiente, com vários azimutes.
+- **Escrevi alturas do telhado do pátio sem conferir** na seção anterior e as corrigi depois de medir.
+- **Bordas de zona no meio de paredes e peças contínuas sobre o degrau** produziram 1 933 raios de empate numa das malhas do cel233.
