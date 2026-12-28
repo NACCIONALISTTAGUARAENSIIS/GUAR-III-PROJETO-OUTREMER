@@ -6647,3 +6647,103 @@ Adotados 0,165 m (`NIVEL_SUL`) e v 15,96 (`REB_V`). O degrau pode ter cerca de 0
 - **O 0,14 m saiu de quatro pontos marcados à mão.** Por gradiente, em 14 azimutes, a mesma foto dá 0,165. Aresta se lê pelo gradiente, com vários azimutes.
 - **Escrevi alturas do telhado do pátio sem conferir** na seção anterior e as corrigi depois de medir.
 - **Bordas de zona no meio de paredes e peças contínuas sobre o degrau** produziram 1 933 raios de empate numa das malhas do cel233.
+
+## Andar de cima ao sul refeito: corredor, música, informática e hall da escada (27 e 28/12/2026; cel236 → cel239)
+
+As esferas 54, 56 e 58 estavam entre as piores da auditoria (médias de 1,97 a 2,25°). As poses delas vinham de uma escala forçada: câmera a 1,66 m do piso, para a parede das salas caber em u −14,65. Foram refeitas num ajuste conjunto, sem usar o modelo, e o andar foi redesenhado por ele.
+
+### 1. O ajuste conjunto
+
+`tools/rogacionista/ala_conjunto.py` segue na foto linhas compridas (piso, forro, vigas, peitoris) pelo máximo do gradiente e junta azimutes de quinas e elevações de pontos. Poses, inclinação e faces das paredes saem ao mesmo tempo. As leituras estão em `data/rogacionista/ajuste_ala/leituras_cima.json`; os resultados, em `conjunto_*.txt`, na mesma pasta.
+
+| Rodada | Esferas | Leituras | s0 | Uso |
+|---|---|---|---|---|
+| v10 | 54 a 59 | 1 111 | 1,22 | Poses da ala, corredor e salas |
+| v14 | 52 a 59, parede comum presa em `CU1` e a 53 presa ao térreo | 1 598 | 1,16 | Pose da 53 |
+| v15 | 52 a 59, com a 52 e a 53 livres e 21 pontos do corredor | 1 618 | 1,19 | Hall e pose da 52 |
+
+| Esfera | Pose antiga (u; v; rumo; z) | Pose nova |
+|---|---|---|
+| 52 | −8,500; 16,500; 344,00; 5,120 | −8,687; 17,477; 350,62; 4,969 |
+| 53 | −16,613; 17,039; 166,58; 4,900 | −16,637; 16,963; 167,07; 4,959 |
+| 54 | −8,697; 29,179; 81,29; 4,745 | −8,745; 29,137; 81,43; 4,989 |
+| 55 | −12,662; 29,173; 351,33; 4,756 | −13,042; 29,023; 350,38; 4,950 |
+| 56 | −8,648; 34,172; 263,34; 4,726 | −8,696; 34,363; 263,25; 4,975 |
+| 57 | −12,287; 36,550; 333,00; 4,754 | −12,366; 35,391; 346,72; 4,918 |
+| 58 | −8,704; 43,500; 87,60; 4,805 | −8,653; 43,763; 85,26; 4,986 |
+| 59 | −12,742; 39,850; 175,60; 4,754 | −12,561; 41,785; 173,90; 4,949 |
+
+O rumo da 57 estava 13,7° errado, o da 52, 6,6°; a 59 estava 1,9 m fora do lugar.
+
+### 2. O que mudou no modelo
+
+- **`ala_cima.py` (novo):** corredor de 1,25 m com forro a 2,62 e oito vigas; frentes de vidro com folhas de correr; sala de música de v 25,62 a 30,61; laboratório de informática de v 31,02 a 45,39, com três vigas, quatro bancadas duplas e as máquinas nas posições lidas. A peça que o modelo chamava de "TV" é um rack de rede com cabos azuis (57 e 59). O hidrante, antes sem posição, saiu do quadro no piso, lido em separado pela 54 e pela 56 com 2 a 4 cm de diferença.
+- **`hall_cima.py` (novo):** hall da 52 com três degraus rebaixados até a porta de vidro, guarda-corpo, duas venezianas, extintor, quadro do piso, pilastra, grade com portão, escada em U (7 espelhos até o patamar e a volta por cima), laje com vigas, telha da passagem, viga azul inclinada e poste.
+- **`medidas.csv`:** de 123 para 14 linhas. As outras descreviam peças que não existem mais no gerador.
+- Guarda-corpos do recuo da escada azul passaram de 1,00 para 1,14 a 1,16 m (52 e 53), e o poste azul da 53, de v 13,90 para 12,96.
+
+### 3. Contradição aberta: o térreo e as janelas do ginásio não dão o mesmo lugar
+
+As salas de cima estão presas às janelas do ginásio; o corredor oeste de cima e o hall, à escada azul e ao térreo. Os dois quadros não fecham:
+
+| Régua | Parede sul do hall (v) | Parede comum com o corredor oeste (u) |
+|---|---|---|
+| Térreo | 18,50 (parede norte do ginásio) | −14,647 (`CU1`) |
+| Ajuste livre (v15) | 17,50 ± 0,11 | −15,19 ± 0,11 |
+| Só a 52 olhando o corredor | 17,52 ± 0,11 | −15,17 ± 0,11 |
+| Só a 54 olhando o hall | 17,27 ± 0,25 | −15,67 ± 0,17 |
+| Tripé a 1,80 m do piso, como no térreo | 17,91 ± 0,10 | −14,88 ± 0,09 |
+
+- **Hipótese do tripé.** O ajuste põe as câmeras da ala de 1,83 a 1,90 m do piso, e o tripé mede 1,80 no térreo. Impor 1,80 tira de 0,3 a 0,4 m das duas diferenças, mas custa ajuste (1 036 contra 1 004). E a altura das venezianas pede o contrário: 1,18 m pelo lado do ginásio, 1,10 pelo corredor. Uma escala vertical livre na foto fica em zero e não explica nada. **Não resolvido.**
+- **O que foi adotado.** O conjunto do hall foi levado inteiro 1,047 m para o sul, encostado na parede do ginásio. A diferença ficou no trecho liso do corredor (v 18,7 a 23,5). A oeste, as salas foram comprimidas até `CU1`: a face dos pilares mede −14,862 ± 0,063.
+- **O que resolveria.** Mover o corredor oeste de cima cerca de 0,4 m para oeste. Num modelo de teste com a parede em −15,012 a auditoria melhora nas três esferas das salas: 55 de 1,488 para 1,239, 57 de 1,419 para 1,262, 59 de 1,441 para 1,319. Aparece na fachada, e por isso espera autorização.
+
+### 4. Checagens
+
+| Checagem | cel236 (*: cel235) | cel239 |
+|---|---|---|
+| Auditoria, soma das médias de 60 esferas (graus) | 63,448 | **61,311** |
+| Empates: esferas / interior / exterior (raios) | 4 / 115 / 5 * | 7 / 116 / 4 |
+| Empates nos 105 pontos novos do andar de cima | não havia | 6 (de aresta) |
+| Frestas nos 1 496 pontos: grupos finos / médios | 125 / 504 * | 113 / 498 |
+| Malha densa de 151 pontos: grupos finos / médios | 55 / 239 * | 46 / 236 |
+| Frestas nos 105 pontos novos: grupos finos / médios | não havia | 1 / 11 |
+| Fotoconsistência, células A / B | 1 015 / 8 206 * | 974 / 8 059 |
+| Peças vistas de lado errado, intrusões próprias | 0 / 0 * | 0 / 0 |
+| Furos | 3 raios isolados * | 3 raios isolados |
+| `testa_geo`, `testa_dados`, `testa_medidas` | 0 falhas | 0 falhas |
+
+| Esfera | cel236 | cel239 | Diferença |
+|---|---|---|---|
+| 52 | 1,001 | 0,814 | −0,187 |
+| 53 | 0,979 | 0,991 | +0,012 |
+| 54 | 1,970 | 1,430 | −0,540 |
+| 55 | 1,359 | 1,488 | **+0,130** |
+| 56 | 2,118 | 1,293 | −0,825 |
+| 57 | 1,615 | 1,421 | −0,195 |
+| 58 | 2,245 | 1,389 | −0,857 |
+| 59 | 1,115 | 1,440 | **+0,325** |
+
+- **A 55 e a 59 pioraram.** Na pose antiga elas combinavam com as paredes do modelo antigo. Agora as paredes seguem o ajuste das seis esferas, mas a oeste estão comprimidas até `CU1`; com a parede solta (seção 3) as duas melhoram.
+- O grupo fino dos 105 pontos não é vão: é um rodapé preto contra um pilar preto na sala laranja. Os 11 médios ficam todos longe do que foi refeito, na faixa do corredor oeste (u −18,7 a −17,2, v −13,5 a −1,0). Os pontos estão em `data/rogacionista/pontos_andar_cima.json`.
+- **Vista no Chrome: não feita.** O navegador não respondeu em três tentativas nos dias 27 e 28. No lugar, oito vistas do mesmo GLB pelo renderizador local (hall, passagem, escada, corredores e as duas salas) e as fotos das esferas 54, 55 e 59 sobre o modelo. Falta repetir no Chrome.
+- `mapa_topo.py`: nenhuma mancha de cobertura diferente entre o cel237 e o cel239.
+
+### 5. Aparece por fora
+
+- A parede do fim sul da ala passou de v 46,18 para 46,50, acima do telhado do pátio coberto.
+- O lanternim sobre a escada (chapa branca, com janela a oeste) foi visto na 52 e **não** foi modelado: subiria acima da cobertura.
+
+### 6. Não resolvido ou suposto
+
+- Espelho dos três degraus do hall: 0,17 m supostos. O rebaixo termina 0,25 m antes do guarda-corpo, porque embaixo está a parede da sala laranja.
+- A porta de vidro do hall ficou com 0,76 m; mede cerca de 1,07. A escada azul ocupa o espaço a oeste.
+- Vigas de v 20,8 e 24,0 lidas só de longe (±0,2 m ou pior). Salas atrás das duas portas escuras e atrás da janela interna: nunca fotografadas.
+- Aonde chega o lance de cima da escada do hall: não aparece em nenhuma foto.
+
+### 7. Erros meus
+
+- **Prender a 53 ao térreo e o hall à 53 antes de testar o corredor.** A primeira montagem do cel238 deixou as peças do corredor de 1 a 2° fora na 52. Só apareceu na sobreposição ampliada do corredor; a nota geral da esfera já parecia boa.
+- **Tiras pretas das cadeiras no plano do encosto**: 28 dos 36 raios de empate nas esferas do cel237.
+- **Peças do hall terminadas no mesmo plano** (laje e espelho do rebaixo, guarda-corpo e poste, pilar e parede da sala): cerca de 1 270 raios de empate que a bateria **não via**, porque nenhum dos pontos de vista dela ficava dentro do hall ou nas salas de cima além das próprias esferas. Com 105 pontos novos ali apareceram, e também uma fresta de 1,3 cm sobre a parede sul do hall, fechada.
+- **Uma ferramenta de ajuste que passava de dois minutos** por percorrer linha a linha; vetorizada, faz a mesma conta em cerca de 20 s (o v10 repete os mesmos números).

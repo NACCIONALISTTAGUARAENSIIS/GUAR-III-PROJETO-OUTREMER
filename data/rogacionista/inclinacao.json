@@ -265,7 +265,7 @@
 "az0": 59.4,
 "n": 134,
 "tot": 434,
-"origem": "fixado \u00e0 m\u00e3o: a medida pelas verticais destoa das outras fotos (59\u00b0 contra cerca de 140\u00b0); usa o valor t\u00edpico (docs, se\u00e7\u00e3o inclina\u00e7\u00e3o; erro da 46 corrigido em 12/11). Antes de 07/12/2026 estava s\u00f3 no c\u00f3digo de 12 ferramentas, e as outras liam o medido"
+"origem": "fixado à mão: a medida pelas verticais destoa das outras fotos (59° contra cerca de 140°); usa o valor típico (docs, seção inclinação; erro da 46 corrigido em 12/11). Antes de 07/12/2026 estava só no código de 12 ferramentas, e as outras liam o medido"
 },
 "47": {
 "A": -0.687,
@@ -308,28 +308,37 @@
 "tot": 157
 },
 "52": {
-"A": -0.578,
-"B": 0.394,
+"A": -0.197,
+"B": 0.959,
 "tau": 0.7,
 "az0": 145.7,
 "n": 314,
-"tot": 658
+"tot": 658,
+"A_antes": -0.578,
+"B_antes": 0.394,
+"manual": "ajuste conjunto do andar de cima (ala_conjunto.py, 27/12/2026)"
 },
 "53": {
-"A": -0.681,
-"B": 0.794,
+"A": -0.467,
+"B": 0.278,
 "tau": 1.05,
 "az0": 130.6,
 "n": 188,
-"tot": 315
+"tot": 315,
+"A_antes": -0.681,
+"B_antes": 0.794,
+"manual": "ajuste conjunto do andar de cima (ala_conjunto.py v14, 27/12/2026)"
 },
 "54": {
-"A": -0.754,
-"B": 0.664,
+"A": -0.921,
+"B": 0.82,
 "tau": 1.0,
 "az0": 138.6,
 "n": 116,
-"tot": 198
+"tot": 198,
+"A_antes": -0.754,
+"B_antes": 0.664,
+"manual": "ajuste conjunto da ala (ala_conjunto.py, 27/12/2026)"
 },
 "25": {
 "A": -0.663,
@@ -446,43 +455,58 @@
 "tot": 99
 },
 "55": {
-"A": -1.103,
-"B": 0.735,
+"A": -0.426,
+"B": 0.756,
 "tau": 1.33,
 "az0": 146.3,
 "n": 69,
-"tot": 159
+"tot": 159,
+"A_antes": -1.103,
+"B_antes": 0.735,
+"manual": "ajuste conjunto da ala (ala_conjunto.py, 27/12/2026)"
 },
 "56": {
-"A": -1.117,
-"B": 0.809,
+"A": -0.811,
+"B": 0.5,
 "tau": 1.38,
 "az0": 144.1,
 "n": 109,
-"tot": 186
+"tot": 186,
+"A_antes": -1.117,
+"B_antes": 0.809,
+"manual": "ajuste conjunto da ala (ala_conjunto.py, 27/12/2026)"
 },
 "57": {
-"A": -0.737,
-"B": 0.904,
+"A": -0.616,
+"B": 0.18,
 "tau": 1.17,
 "az0": 129.2,
 "n": 98,
-"tot": 204
+"tot": 204,
+"A_antes": -0.737,
+"B_antes": 0.904,
+"manual": "ajuste conjunto da ala (ala_conjunto.py, 27/12/2026)"
 },
 "58": {
-"A": -0.749,
-"B": 0.777,
+"A": -0.693,
+"B": 0.956,
 "tau": 1.08,
 "az0": 134.0,
 "n": 91,
-"tot": 150
+"tot": 150,
+"A_antes": -0.749,
+"B_antes": 0.777,
+"manual": "ajuste conjunto da ala (ala_conjunto.py, 27/12/2026)"
 },
 "59": {
-"A": -0.575,
-"B": 0.743,
+"A": -1.133,
+"B": 0.625,
 "tau": 0.94,
 "az0": 127.7,
 "n": 98,
-"tot": 176
+"tot": 176,
+"A_antes": -0.575,
+"B_antes": 0.743,
+"manual": "ajuste conjunto da ala (ala_conjunto.py, 27/12/2026)"
 }
 }
